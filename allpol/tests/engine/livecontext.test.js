@@ -14,7 +14,6 @@ import { liveRecord } from '../../engine/liverecord.js';
 import { liveLines } from '../../engine/live.js';
 import { situation, livePara } from '../../engine/copydesk.js';
 
-const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint', 'standings', 'playerActs', 'tvGraphics', 'forumSlots', 'coverage', 'adviceDue', 'adviceHints', 'liveScenes', 'institutions', 'sceneSlots', 'playerPosts'];
 async function toSitting(g) { while (!isSitting(g.world, g.week) || g.state.flags.campaign) { await g.holdWeek(); g.nextWeek(); } return g; }
 function spy(g) {
   const seen = [];
@@ -59,9 +58,7 @@ test('a question asked in Question Period reaches the world turn, the judge and 
   // the world turn carries it, and the desk writes about it
   await g.endWeek();
   const wt = seen.find((x) => x.kind === 'world_turn').payload;
-  assert.deepEqual(Object.keys(wt.ctx).sort(), WORLD_KEYS.slice().sort());
-  const line = wt.ctx.liveScenes.find((l) => /Question Period/.test(l));
-  assert.ok(line && line.includes('"'), 'the line quotes the question');
+  assert.ok(wt.ctx.you.seen_doing.some((l) => /Question Period/.test(l)), 'the end of the turn knows what the player did in the House');
   const strings = [];
   JSON.stringify(g.state.press.feed[g.week], (k, v) => { if (typeof v === 'string') strings.push(v); return v; });
   assert.ok(strings.some((x) => x.includes(`${g.state.player.name}, `) && /asked .+ in Question Period on/.test(x)), 'the papers or the newscast report the exchange');
@@ -100,8 +97,8 @@ test('races, the campaign and the press leave a record; a private plan is marked
   assert.ok(liveLines(c.state, c.world).some((l) => /^Campaign: /.test(l)));
 });
 
-test('a two-week turn and a fast-forward build the world turn with the same context builder, covering every week', async () => {
-  // two-week turn: one GM world turn, with both weeks in its context
+test('a two-week turn and a fast-forward are told about in the same way, and every week of them counts', async () => {
+  // a two-week turn: one request, and what the player did in its first week is in it
   const g = await toSitting(await opposition(6, { turnWeeks: 2 }));
   while (!(g.pairsNext() && g.live('qp').sitting)) { await g.endWeek(); g.nextWeek(); assert.ok(g.week < 60, 'a two-week turn with the House sitting comes up'); }
   const seen = spy(g);
@@ -110,11 +107,10 @@ test('a two-week turn and a fast-forward build the world turn with the same cont
   await g.endWeek();
   const wts = seen.filter((x) => x.kind === 'world_turn');
   assert.deepEqual(g.state.lastWrap.turnWeeks, [first, first + 1]);
-  assert.equal(wts.length, 1, 'one world turn for the pair');
-  assert.deepEqual(wts[0].payload.ctx.weeks, [first, first + 1]);
-  assert.ok(wts[0].payload.ctx.ledgerDigest.every((l) => /^wk \d+: /.test(l)), 'the digest says which week each line belongs to');
-  assert.ok(wts[0].payload.ctx.liveScenes.some((l) => l.startsWith(`wk ${first}, Question Period`)), 'the first week\'s scene is in the second week\'s context');
-  // fast-forward: the last week of the batch goes to the GM with every context key and all the weeks
+  assert.equal(wts.length, 1, 'one request for the pair');
+  assert.deepEqual(wts[0].payload.ctx.turn.weeks, [first, first + 1]);
+  assert.ok(wts[0].payload.ctx.you.seen_doing.some((l) => /in Question Period/.test(l)), 'the first week\'s scene is in it');
+  // a fast-forward: the same request, about all its weeks
   const f = await game({ seed: 4 });
   await playTo(f, 3);
   await f.endWeek();
@@ -122,12 +118,8 @@ test('a two-week turn and a fast-forward build the world turn with the same cont
   const r = await f.fastForward({ maxWeeks: 3 });
   assert.ok(r.weeks.length >= 2);
   const calls = seenF.filter((x) => x.kind === 'world_turn');
-  assert.equal(calls.length, 1, 'one world turn for the batch');
-  const ctx = calls[0].payload.ctx;
-  assert.deepEqual(Object.keys(ctx).sort(), WORLD_KEYS.slice().sort(), 'the same keys as a normal turn');
-  assert.deepEqual(ctx.weeks, r.weeks);
-  assert.ok(ctx.standings && Array.isArray(ctx.tvGraphics) && Array.isArray(ctx.forumSlots) && Array.isArray(ctx.adviceHints));
-  assert.ok(Array.isArray(ctx.liveScenes), 'the live-scene record rides along');
-  assert.ok(ctx.ledgerDigest.every((l) => /^wk \d+: /.test(l)));
-  assert.ok(f.view('ff').digest || f.state.wraps[f.week].digest, 'the batch has its digest');
+  assert.equal(calls.length, 1, 'one request for the batch');
+  assert.deepEqual(calls[0].payload.ctx.turn.weeks, r.weeks);
+  assert.deepEqual(Object.keys(calls[0].payload.ctx.turn).sort(), Object.keys(wts[0].payload.ctx.turn).sort());
+  assert.ok(f.state.wraps[f.week].digest, 'the batch has its digest');
 });

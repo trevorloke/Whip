@@ -57,7 +57,7 @@ after(async () => {
   try { rmSync(persist, { recursive: true, force: true }); } catch { /* temp */ }
 });
 
-const kindOf = (r) => { const p = r.params?.output_config?.format?.schema?.properties || {}; return p.minister_reply ? 'qp_exchange' : p.scores ? 'judge' : p.reply ? 'npc_turn' : p.events ? 'world_turn' : p.chronicle ? 'compact' : p.answer && p.next_steps ? 'gm_answer' : 'other'; };
+const kindOf = (r) => { const p = r.params?.output_config?.format?.schema?.properties || {}; return p.minister_reply ? 'qp_exchange' : p.scores ? 'judge' : p.reply ? 'npc_turn' : p.week_summary ? 'world_turn' : p.chronicle ? 'compact' : p.answer && p.next_steps ? 'gm_answer' : 'other'; };
 const upstream = () => mock.requests.filter((r) => r.url.startsWith('/v1/messages')).map(kindOf);
 
 async function play(width) {
@@ -204,6 +204,33 @@ async function newGame(page) {
   await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
   await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
 }
+/** The answer the server gave to a call, out of the browser's own network record. */
+const resultOf = (bodies) => { const r = bodies.join('').split('\n\n').find((b) => b.startsWith('event: result')); return JSON.parse(r.slice(r.indexOf('{'))); };
+/** The review as the player reads it: the game master's words where they came, the desk's everywhere else, and no gap. */
+async function tellsTheTurn(page, came) {
+  const seen = await page.evaluate(() => {
+    const g = globalThis.__ALLPOL__.game, w = g.state.lastWrap;
+    const told = (x) => !!x.textContent.trim() || !!x.querySelector('svg, img, canvas, input, button');
+    return {
+      source: w.source,
+      deck: [...document.querySelectorAll('.ui-wrap-deck')].at(-1)?.textContent.trim() || '',
+      people: [...document.querySelectorAll('.ui-people li')].map((li) => li.querySelector('p').textContent.trim()),
+      sent: (w.people || []).length,
+      empty: [...document.querySelectorAll('.ui-main p, .ui-main li, .ui-main h1, .ui-main h2, .ui-main h3, .ui-main blockquote, .ui-main .ui-panel')].filter((x) => !told(x)).map((x) => x.outerHTML.slice(0, 160)),
+      dead: [...document.querySelectorAll('.ui-main button, .ui-main a')].filter((x) => !told(x) && !x.getAttribute('aria-label')).map((x) => x.outerHTML.slice(0, 160)),
+    };
+  });
+  assert.equal(seen.source, 'remote', 'the game used the game master\'s turn');
+  assert.equal(seen.deck, came.week_summary, 'the summary heads the review');
+  assert.equal(seen.people.length, seen.sent);
+  assert.ok(seen.people.length >= 1, 'somebody did something about it');
+  const said = [1, 2, 3, 4, 5].map((n) => came[`person_${n}`]).filter(Boolean);
+  assert.deepEqual(seen.people.slice(0, said.length), said, 'and why, in the game master\'s words as far as they came');
+  for (const t of seen.people) assert.ok(t.split(/\s+/).length > 6, `a line for each of the others too: ${t}`);
+  assert.deepEqual(seen.empty, [], 'no empty box');
+  assert.deepEqual(seen.dead, [], 'no key without a word on it');
+  return seen;
+}
 /** The upstream requests for the end of a turn, since `from`. */
 const turnsSince = (from) => mock.requests.slice(from).filter((r) => JSON.stringify(r.params.messages).includes('kind=\\"world_turn\\"'));
 
@@ -230,21 +257,60 @@ test('the end of a turn is still written by the game master when the service ref
 
     const turns = turnsSince(from);
     assert.deepEqual(turns.map((r) => Boolean(r.params.output_config.format)), [true, false], 'the enforced form, then the plain form');
-    const result = (await Promise.all(record)).join('').split('\n\n').find((b) => b.startsWith('event: result'));
-    const data = JSON.parse(result.slice(result.indexOf('{')));
+    const data = resultOf(await Promise.all(record));
     assert.equal(data.valid, true);
-    assert.equal(data.refused_first.message, 'Schema is too complex for compilation.');
-    const state = await page.evaluate(() => JSON.stringify(globalThis.__ALLPOL__.game.state));
-    assert.ok(state.includes('The government counts heads; the opposition counts days.'), 'the game used the game master\'s turn');
+    assert.match(data.refused_first.message, /^The compiled grammar is too large/, 'the reason is kept in the browser\'s own network record');
+    await tellsTheTurn(page, data.output);
     assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.gmStatus().mode), 'remote');
-    for (const text of [state, await page.evaluate(() => document.body.textContent)]) assert.doesNotMatch(text, /too complex for compilation|refused_first|invalid_request_error/, 'the reason is neither shown nor saved');
+    const state = await page.evaluate(() => JSON.stringify(globalThis.__ALLPOL__.game.state));
+    for (const text of [state, await page.evaluate(() => document.body.textContent)]) assert.doesNotMatch(text, /compiled grammar|too large, which|refused_first|invalid_request_error/, 'the reason is neither shown nor saved');
     assert.deepEqual(problems, [], problems.join('\n'));
   } finally { mock.markers = ''; await browser.close().catch(() => {}); }
 });
 
-// The server holds a player to one call at a time, and needs a heartbeat or two to see that a player has left. Here a
-// heartbeat is due every 10 s (5 s on the live site), so the reloaded page meets the lock of the turn it gave up.
-test('a page reloaded in the middle of the end of a turn still gets the turn from the game master', { timeout: 300000 }, async () => {
+// A reply that reaches its limit is cut off in the middle of a word. What is whole of it is on the page, the desk's
+// words stand in every other place, and nobody is told.
+test('a reply that is cut off is used as far as it is whole, and the desk\'s words fill the rest', { timeout: 300000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    page.setDefaultTimeout(30000);
+    const problems = [], record = [];
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('response', (r) => { if (r.url().endsWith('/gm/world_turn')) record.push(r.text()); });
+    await newGame(page);
+    await page.waitForTimeout(500);
+
+    mock.markers = 'MOCK_CUT_IN_person_2';
+    const from = mock.requests.length;
+    await page.evaluate(() => { location.hash = '#office/end'; });
+    await page.click('[data-action="commit-week"]');
+    await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 60000 });
+    await page.waitForSelector('.ui-wrap');
+    assert.equal(turnsSince(from).length, 1, 'one call, and no second one to mend it');
+    const data = resultOf(await Promise.all(record));
+    assert.deepEqual([data.valid, data.partial, data.stop_reason], [true, true, 'max_tokens']);
+    assert.ok(data.output.week_summary && data.output.person_1, 'what came first is what is worth most');
+    assert.ok(!data.output.story_1_body, 'the stories never came');
+    const seen = await tellsTheTurn(page, data.output);
+    assert.equal(data.used_fields, 2, 'the line about the second person was cut in the middle, so none of it is used');
+    assert.ok(seen.sent >= 2, 'the desk told what the others did');
+    const paper = await page.evaluate(() => { const f = globalThis.__ALLPOL__.game.state.press.feed, p = f[Math.max(...Object.keys(f).map(Number))].pages; return p.map((x) => [x.lead.headline, (x.lead.body || []).join(' ').length]); });
+    for (const [head, long] of paper) assert.ok(head && long > 60, `the desk's story stands under "${head}"`);
+    await page.evaluate(() => { location.hash = '#news'; });
+    await page.waitForSelector('.ui-news, .ui-main');
+    await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.evaluate(() => document.body.textContent), /max_tokens|cut off|partial/i);
+    assert.deepEqual(problems, [], problems.join('\n'));
+  } finally { mock.markers = ''; await browser.close().catch(() => {}); }
+});
+
+// The turn is finished and saved before the game master is asked for its words. So a page reloaded while they are
+// being written comes back to the finished turn, with the desk's words, and nothing is asked or paid for twice. The
+// server holds a player to one call at a time, and needs a heartbeat or two to see that a player has left. Here a
+// heartbeat is due every 10 s (5 s on the live site), so the next turn meets the lock of the call that was given up.
+test('a page reloaded in the middle of the end of a turn comes back to the finished turn, and the next one is the game master\'s', { timeout: 300000 }, async () => {
   const browser = await chromium.launch();
   try {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
@@ -257,6 +323,7 @@ test('a page reloaded in the middle of the end of a turn still gets the turn fro
 
     mock.markers = 'MOCK_SLOW_60000';
     const from = mock.requests.length;
+    const started = await page.evaluate(() => globalThis.__ALLPOL__.game.state.week);
     await endTurn();
     for (let i = 0; i < 300 && !turnsSince(from).length; i++) await page.waitForTimeout(100);
     assert.equal(turnsSince(from).length, 1, 'the game master is writing the turn');
@@ -267,9 +334,20 @@ test('a page reloaded in the middle of the end of a turn still gets the turn fro
     await page.evaluate(() => { location.hash = '#title'; });
     await page.click('[data-action="continue"]');
     await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
+    const back = await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; return { phase: s.phase, week: s.week, source: s.lastWrap?.source, summary: s.lastWrap?.summary || '' }; });
+    assert.equal(back.phase, 'wrap', 'the turn is done');
+    assert.ok(back.week > started, `and its weeks are played (${started} to ${back.week})`);
+    assert.equal(back.source, 'desk');
+    assert.ok(back.summary.split(/\s+/).length > 12, 'in the desk\'s words');
+    assert.equal(turnsSince(from).length, 1, 'nothing was asked twice');
+
+    await page.evaluate((w) => { location.hash = `#wrap/${w}`; }, back.week);
+    await page.waitForSelector('.ui-wrap[data-current]');
+    await page.click('.ui-main [data-action="next-week"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.phase === 'open' && location.hash === '#index'); // the page saves the game first
     answers.length = 0;
     await endTurn();
-    await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 120000 });
+    await page.waitForFunction((w) => location.hash.startsWith('#wrap/') && location.hash !== `#wrap/${w}`, back.week, { timeout: 120000 });
     await page.waitForSelector('.ui-wrap');
 
     const busy = answers.filter((x) => x === 429).length;

@@ -1,7 +1,7 @@
 // The news feed (ARCH §3 press.js, §8.2; DESIGN §9C, §11.2): Gallery Gossip with truth flags (about 2 true in 3),
-// the Commentariat and the phone-in voices, the cartoon pick (scene and cast by code; the GM writes only the
-// caption), front pages per outlet, the TV bulletin, the radio open-line show, the ticker, Hansard records, the player's
-// story and the doorstep read. Code facts + the GM's words (templates when the GM is offline).
+// the Commentariat and the phone-in voices, the cartoon pick (scene and cast by code), front pages per outlet, the TV
+// bulletin, the radio open-line show, the ticker, Hansard records, the player's story and the doorstep read. Code facts
+// and the desk's words; when a turn has ended the GM's words are laid over a few of them (turnwords.js).
 import { genIssues } from './issuegen.js';
 import { hasRiding } from './home.js';
 import { issueLive } from './issues.js';
@@ -11,13 +11,16 @@ import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './ti
 import { BAGGAGE } from './rules/creation.js';
 import { whoOf, outletRef } from './who.js';
 import { card, isActive } from './npc.js';
-import { fill, truncWords, cap1, words, lowerKeep, partyLong, sentences } from './util.js';
+import { fill, truncWords, cap1, words, lowerKeep, partyLong, sentences, firstSentence, quotableSentences, stripLead } from './util.js';
 import { phraseKey } from './phrases.js';
 import { pollsterName } from './polls.js';
-import { situation, composeStory, composeColumn, composeLocal, specialStories, tvGraphics, composeBroadcast, lineOf } from './copydesk.js';
+import { situation, composeStory, composeColumn, composeLocal, specialStories, tvGraphics, composeBroadcast, lineOf, landed, quotesOf, ministerNamed, isDeath, PRIVATE_KINDS } from './copydesk.js';
+import { issueInWords } from './applause.js';
+import { pieceHeadline } from './writing.js';
 import { pollingBrief } from './elections.js';
 import { framedHeadlines, titledHeadlines } from './newsdesk.js';
-import { voiceOf, isFrenchVoice, storyTier, storyRank, anchorCopy, anchorHeadlines, issueHeadlines, issueTvLine, gossipLine, ISSUE_FR, FR_BODY, storyFaces, frIssueBody, tvLeadIn, localLead, isLocalLeadHeadline } from './newsdesk.js';
+import { announcedRate } from './bank.js';
+import { voiceOf, isFrenchVoice, storyTier, storyRank, anchorCopy, anchorHeadlines, issueHeadlines, issueTvLine, gossipLine, ISSUE_FR, FR_BODY, storyFaces, frIssueBody, tvLeadIn, localLead, isLocalLeadHeadline, localLeadBody } from './newsdesk.js';
 
 // a player with no riding hears from the whole country, a different town each time
 const NO_HOME_TOWNS = ['Kamloops', 'Sudbury', 'Moncton', 'Brandon', 'Sherbrooke', 'Red Deer', 'Thunder Bay', 'Truro', 'Lethbridge', 'Rimouski', 'Kitchener', 'Prince George', 'Corner Brook', 'Moose Jaw', 'Kingston', 'Chicoutimi'];
@@ -85,7 +88,7 @@ export function pickCartoon(state, world, { topic = null, newsmakers = [], story
   const wanted = (spec?.scenes || []).map((id) => scenes.find((s) => s.id === id)).filter(Boolean);
   const byTopic = scenes.filter((s) => (s.topics || []).includes(tp) && !last.has(s.id));
   const scene = wanted[0] || rng.pick(byTopic.length ? byTopic : scenes.filter((s) => !last.has(s.id)).length ? scenes.filter((s) => !last.has(s.id)) : scenes);
-  const pool = [...new Set([...newsmakers, state.government?.pm, state.parties?.LIB?.leaderId || world.partyLeaders?.LIB, state.player.id].filter(Boolean))].filter((id) => isActive(state, world, id) || newsmakers.includes(id));
+  const pool = [...new Set([...newsmakers, state.government?.pm, state.parties?.LIB?.leaderId || world.partyLeaders?.LIB, state.player.id].filter(Boolean))].filter((id) => isActive(state, world, id) || (newsmakers.includes(id) && (spec || state.npcs[id]?.status !== 'dead'))); // no joke with a person who has just died
   const cast = [];
   for (const id of pool) {
     if (cast.length >= (scene.castSlots || 1)) break;
@@ -366,18 +369,8 @@ function issueBody(world, issueId, slant) {
   void L; void opp; void name; void lineOf;
   return out;
 }
-/** First sentence, never cut at "Mr." or "St." (the integration bug that printed `"Mr."`). */
-export function firstSentenceOf(text) {
-  const t = String(text || '').trim();
-  const re = /[.!?](?=\s+[A-ZÀ-Ý«"])/g;
-  let m;
-  while ((m = re.exec(t))) {
-    const before = t.slice(Math.max(0, m.index - 4), m.index + 1);
-    if (/\b(Mr|Mrs|Ms|Dr|St|Mt|Hon|M|Mme|Jr|Sr|Ltd|Co|Inc|U\.S|No)\.$/.test(before)) continue;
-    return t.slice(0, m.index + 1);
-  }
-  return t;
-}
+/** The first whole sentence a piece says: never its dateline, and never cut at "Mr." or "St." */
+export const firstSentenceOf = (text) => quotableSentences(text)[0] || stripLead(firstSentence(text));
 
 /** A Hansard record for a document (the Hansard view and the feed). */
 export function hansardEntry(state, world, doc, { interjections = [] } = {}) {
@@ -393,10 +386,30 @@ export function hansardEntry(state, world, doc, { interjections = [] } = {}) {
   };
 }
 
+/**
+ * The facts under a page's lead, as plain paragraphs, for whoever writes that story at the end of a turn
+ * (turnwords.js): a dated event's own copy, or the page's words where the page is itself the facts (a result, a career
+ * moment, the riding's own news). A story on a running issue has none here: its facts are the issue's (storyFacts).
+ */
+export function leadNotes(state, page) {
+  const L = page?.lead;
+  if (!L) return [];
+  const s = L.anchorId ? (state.press.plans?.[state.week]?.stories || []).find((x) => x.id === L.anchorId) : null;
+  const copy = s?.anchor ? anchorCopy(s, storyVars(s))?.body?.en : null;
+  if (copy?.length) return copy.slice(0, 4);
+  return L.issueId ? [] : (L.body || []).slice(0, L.tag === 'riding' ? 1 : 5);
+}
+
+/**
+ * What the week's columnists write about, one after the other: the files of the day, which have two sides to them, then
+ * the events; never a death.
+ */
+export const columnSubjects = (stories) => [...stories.filter((x) => x.issueId), ...stories.filter((x) => !x.issueId && x.id !== 'S-none' && !isDeath(x.title))];
+
 // ------------------------------------------------------------------------------------------------ the feed
 /**
- * Assemble the week's Feed (§8.2) from code facts and the GM's words (a validated world_turn output, or the
- * MockGM's templated one). The rack (a broadsheet, a French daily, a tabloid, the riding paper), the newscast, the
+ * Assemble the week's Feed (§8.2) from code facts and the desk's words (gm.js deskTurn). What the game master writes
+ * about the finished turn is laid over it afterwards (turnwords.js layTurn). The rack (a broadsheet, a French daily, a tabloid, the riding paper), the newscast, the
  * radio open line, Gallery Gossip, the ticker and the wire.
  * @param {object} facts {anchors:[], gossip:[], cartoon, poll, playerStories:[], econ, ledgerDigest:[], events:[]}
  */
@@ -412,11 +425,10 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const turnWeeks = [state.week, ...(facts.bundleWeeks || []).filter((w) => w !== state.week).sort((a, b) => b - a)];
   const allStories = turnWeeks.flatMap((w) => state.press.playerStories[w] || []);
   const isMedia = (p.position || 'mp') === 'media';
-  const playerStory = (isMedia ? allStories.find((x) => x.outletId === p.outlet) : null) || allStories[0] || null;
+  const picked = (isMedia ? allStories.find((x) => x.outletId === p.outlet) : null) || allStories[0] || null;
   // a reporter's other filed pieces run inside the reporter's own paper, under the reporter's byline
-  const moreMine = isMedia ? allStories.filter((x) => x !== playerStory && x.outletId === p.outlet).slice(0, 2) : [];
+  const moreMine = isMedia ? allStories.filter((x) => x !== picked && x.outletId === p.outlet).slice(0, 2) : [];
   const fallback = (i) => (tpl.frontPageFallbacks || ['Ottawa watches and waits'])[(state.week + i) % Math.max(1, (tpl.frontPageFallbacks || ['x']).length)];
-  const narration = Object.fromEntries((wt?.anchor_narration || []).map((n) => [n.anchor_id, n.text]));
   const firedAnchors = (facts.anchors || []).filter((a) => a.fired && !a.skipped);
   const wp = weekPlan(state, world, firedAnchors);
   const plan = wp.plan;
@@ -426,15 +438,16 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const cartoonOutlet = world.outletsRaw?.cartoonist?.outletId || 'O-globe';
   // the copy desk's facts for the week (copydesk.js): every long story, column and newscast is built on them
   const S = situation(state, world);
+  const playerStory = picked || homeStory(state, world, { S, weeks: turnWeeks, top: wp.stories[0] });
   let brief = null;
   if (S.campaign) { try { brief = pollingBrief(state, world); } catch { brief = null; } }
-  const gmParas = (t) => String(t || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
-  // a column the desk wrote short becomes a full column on the week's real story (the live GM's long ones stand)
+  // a column the desk wrote short becomes a full column on one of the matters of the week
+  const said = new Set(), matters = columnSubjects(wp.stories);
   (wt?.commentary || []).forEach((c, ci) => {
     if (c.kind !== 'column' || words(c.text).length >= 90) return;
     const v = (facts.voices || []).find((x) => x.voice_id === c.voice_id);
-    const st = wp.stories.length ? wp.stories[ci % wp.stories.length] : null;
-    c.text = composeColumn(state, world, { voice_id: c.voice_id, outlet: v?.outletId || null }, { S, issueId: st?.issueId || null, topTitle: st?.title || null, k: ci }).join('\n');
+    const st = matters.length ? matters[ci % matters.length] : null;
+    c.text = composeColumn(state, world, { voice_id: c.voice_id, outlet: v?.outletId || null }, { S, issueId: st?.issueId || null, topTitle: st?.title || null, k: ci, said }).join('\n');
   });
   const columns = (wt?.commentary || []).filter((c) => c.kind === 'column').map((c) => {
     const v = (facts.voices || []).find((x) => x.voice_id === c.voice_id);
@@ -457,7 +470,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const anchorById = Object.fromEntries(firedAnchors.map((a) => [a.id, a]));
   const vars = (s) => ({ yeas: s?.vote?.yeas, nays: s?.vote?.nays, survived: s?.vote?.survived, socred: s?.vote?.socred, dissolved: !!s?.dissolved, winnerName: s?.result?.name, winnerParty: s?.result?.party, adapted: !!s?.adapted, ...(s?.vars || {}) });
   const copyOf = (id) => { const s = storyById[id]; return s?.anchor ? anchorCopy(s, vars(s)) : null; };
-  const myDocs = Object.values(p.docs).filter((d) => turnWeeks.includes(d.week) && d.text && ['judged', 'applied'].includes(d.status) && !d.aide);
+  const myDocs = Object.values(p.docs).filter((d) => turnWeeks.includes(d.week) && d.text && ['judged', 'applied'].includes(d.status) && !d.aide && !PRIVATE_KINDS.has(d.kind));
   // the player's career moment leads the first two national papers and the riding weekly
   const career = careerMoment(state, world, turnWeeks);
   const careerAt = new Set(career ? [...outlets.filter((o) => o.kind !== 'weekly' && o.kind !== 'tv' && o.outlet_id !== p.outlet).slice(0, 2).map((o) => o.outlet_id), ...outlets.filter((o) => o.kind === 'weekly').map((o) => o.outlet_id)] : []);
@@ -471,15 +484,20 @@ export function assembleFeed(state, world, wt, facts = {}) {
     const mega = pl?.tier === 'mega';
     const mine = playerStory && !mega && (playerStory.outletId === o.outlet_id || (o.kind === 'weekly' && playerStory.channel === 'local'));
     const hs = (heads[o.outlet_id] || []).filter((h) => h?.text);
+    const aboutMe = playerStory ? truncWords(playerStory.headline, 12) : null; // the desk's headline for the player's own piece
     let lead;
     if (career && !mega && careerAt.has(o.outlet_id)) { const ci = [...careerAt].indexOf(o.outlet_id); const ch = [career.headline, ...(career.alts || [])][ci % (1 + (career.alts || []).length)]; lead = { headline: o.kind === 'tabloid' ? ch.toUpperCase() : ch, deck: null, byline: reporterFor(state, world, o.outlet_id), body: career.body.slice(), photo: ci === 0 || o.kind === 'weekly' ? whoOf(state, world, p.id) : null, tag: 'player', kicker: 'ON THE HILL', long: true, tier: 'big' }; }
-    else if (mine) lead = { headline: playerStory.headline, deck: playerStory.quote ? `"${playerStory.quote}"${isMediaPlayer(state) && playerStory.quoteBy ? ` — ${playerStory.quoteBy}` : ''}` : null, byline: isMediaPlayer(state) ? whoOf(state, world, p.id) : reporterFor(state, world, o.outlet_id), body: isMediaPlayer(state) ? playerStoryParas(state, world, playerStory) : [playerStoryBody(state, world, playerStory, fr)], photo: isMediaPlayer(state) ? null : whoOf(state, world, p.id), kicker: o.kind === 'weekly' ? 'LOCAL' : null, tag: 'player' };
+    else if (mine) {
+      const own = isMedia ? { deck: playerStory.quote ? `"${playerStory.quote}"${playerStory.quoteBy ? ` — ${playerStory.quoteBy}` : ''}` : null, body: playerStoryParas(state, world, playerStory) }
+        : pieceStory(state, world, playerStory, { S, odef, weekly: o.kind === 'weekly', k: i });
+      lead = { headline: playerStory.headline, ...own, byline: isMedia ? whoOf(state, world, p.id) : o.kind === 'weekly' ? whoOf(state, world, p.people.local_editor) : reporterFor(state, world, o.outlet_id), photo: isMedia ? null : whoOf(state, world, p.id), kicker: o.kind === 'weekly' ? 'LOCAL' : null, tag: 'player', long: true, docId: playerStory.docId };
+    }
     else if (o.kind === 'weekly') {
       const maiden = myDocs.find((d) => d.kind === 'maiden_speech');
       const top = wp.stories[0];
       const topTier = top ? storyTier(top) : null;
       const editor = whoOf(state, world, p.people.local_editor);
-      if (maiden) lead = { headline: `${surname(p.name)} makes maiden speech in the Commons`, deck: null, byline: editor, body: [`${p.name} rose in the House of Commons this week to give a first speech as the member for ${world.ridingById[p.ridingId].name}.`, `"${truncWords(firstSentenceOf(skipAddress(maiden.text)), 40)}"`], photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'player' };
+      if (maiden) lead = { headline: `${surname(p.name)} makes maiden speech in the Commons`, deck: null, byline: editor, body: [`${p.name} rose in the House of Commons this week to give a first speech as the member for ${world.ridingById[p.ridingId].name}.`, `"${truncWords(firstSentenceOf(skipAddress(maiden.text)), 40)}"`], photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'player', docId: maiden.id };
       else if (top?.vote) {
         // the government's fall is the riding paper's lead too, with the member's own vote
         const div = (state.house.divisions || []).find((d) => d.confidence && d.week === state.week);
@@ -494,32 +512,28 @@ export function assembleFeed(state, world, wt, facts = {}) {
       } else {
         const mineBefore = (state.press.recentLeads || []).filter((x) => x.outletId === o.outlet_id).map((x) => x.headline);
         const loc = localLead(state.week, state.date, mineBefore);
-        const gm = hs[0]?.text && hs[0].text !== loc.headline && !isLocalLeadHeadline(hs[0].text) && !mineBefore.includes(hs[0].text) ? hs[0].text : null;
-        const gmB = gm ? gmParas(hs[0].body) : [];
-        lead = { headline: gm || loc.headline, deck: null, byline: editor, body: gmB.length >= 2 ? gmB : composeLocal(state, world, { S, lede: [gm ? null : loc.body], doorstep: facts.doorstep || null, k: i }), photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'riding', long: true };
+        const own = hs[0]?.text && hs[0].text !== loc.headline && !isLocalLeadHeadline(hs[0].text) && !mineBefore.includes(hs[0].text) ? hs[0].text : null;
+        lead = { headline: own || loc.headline, deck: null, byline: editor, body: composeLocal(state, world, { S, lede: [!own ? loc.body : own === aboutMe ? playerStoryBody(state, world, playerStory, fr) : null], doorstep: facts.doorstep || null, k: i }), photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'riding', long: true };
       }
     } else {
       const a = pl?.anchor ? anchorById[pl.storyId] || storyById[pl.storyId] : null;
       const copy = pl?.anchor ? copyOf(pl.storyId) : null;
-      const gmHead = hs.find((h) => !printed.has(h.text))?.text || null;
+      const deskHead = hs.find((h) => !printed.has(h.text))?.text || null;
       const fb = fr ? tpl.frontPageFallbacksFr || ['Ottawa compte ses votes'] : tpl.frontPageFallbacks || ['Ottawa watches and waits'];
-      const headline = (gmHead && !printed.has(gmHead) ? gmHead : null) || (pl?.headline && !printed.has(pl.headline) ? pl.headline : null) || rot(fb, state.week + i).find((h) => !printed.has(h)) || fallback(i);
+      const headline = deskHead || (pl?.headline && !printed.has(pl.headline) ? pl.headline : null) || rot(fb, state.week + i).find((h) => !printed.has(h)) || fallback(i);
       const L = fr ? 'fr' : 'en';
       let body;
       if (copy) body = [...(copy.body?.[L] || [])];
       else if (fr) body = [pl?.issueId && FR_ISSUE_BODY(world, pl.issueId, state.week + i) || FR_BODY[pl?.topic] || FR_BODY.house];
       else if (a?.paras?.length) body = a.paras.slice();
-      else if (a) body = [truncWords(dropLead(narration[a.id] || a.outcome || '', [headline, a.title]), 120)];
+      else if (a) body = [truncWords(dropLead(a.outcome || '', [headline, a.title]), 120)];
       else body = pl?.issueId ? issueBody(world, pl.issueId, odef.slant) : [];
       if (!body.filter(Boolean).length) body = [truncWords(wt?.world_desk || fallback(i + 1), 120)];
       const photoId = pl?.photoId && !usedFaces.has(pl.photoId) ? pl.photoId : null;
       const deck = copy?.deck?.[L] && o.kind !== 'tabloid' ? copy.deck[L] : null;
-      lead = { headline, deck, byline: reporterFor(state, world, o.outlet_id), body: body.filter(Boolean), photo: photoId ? whoOf(state, world, photoId) : null, kicker: mega ? (fr ? 'DERNIÈRE HEURE' : 'EXTRA') : null, tag: 'world', topic: pl?.topic || null, issueId: !gmHead || gmHead === pl?.headline ? pl?.issueId || null : null, anchorId: a?.id || null, tier: pl?.tier || null };
-      // the full story: the live GM's own when it wrote one, otherwise the copy desk builds it on the week's facts
-      const gmH = hs.find((h) => h.text === headline);
-      const gb = gmParas(gmH?.body);
-      if (gb.length >= 2) { lead.body = gb; if (gmH.deck) lead.deck = gmH.deck; lead.long = true; }
-      else if (a?.paras?.length) lead.long = true;
+      lead = { headline, deck, byline: reporterFor(state, world, o.outlet_id), body: body.filter(Boolean), photo: photoId ? whoOf(state, world, photoId) : null, kicker: mega ? (fr ? 'DERNIÈRE HEURE' : 'EXTRA') : null, tag: 'world', topic: pl?.topic || null, issueId: !deskHead || deskHead === pl?.headline ? pl?.issueId || null : null, anchorId: a?.id || null, tier: pl?.tier || null };
+      // the full story: the copy desk builds it on the week's facts
+      if (a?.paras?.length) lead.long = true;
       else { lead.body = composeStory(state, world, { S, odef, lede: lead.body, issueId: lead.issueId || (a ? null : pl?.issueId) || null, topic: pl?.topic || null, lead: true, k: i, mega }); lead.long = true; }
       // election night leads every paper, each under its own headline
       const gen = S.reports.find((r) => r.kind === 'general');
@@ -531,8 +545,16 @@ export function assembleFeed(state, world, wt, facts = {}) {
     }
     printed.add(lead.headline);
     if (lead.photo?.id && lead.tag === 'world') usedFaces.add(lead.photo.id);
-    // second-string stories: the GM's other headlines, then the week's other stories in this paper's own words
-    const stories = hs.filter((h) => h.text !== lead.headline).slice(0, 3).filter((h) => !printed.has(h.text)).map((h) => ({ headline: h.text, deck: h.deck || null, body: gmParas(h.body), byline: null, photo: null, tag: 'world', long: gmParas(h.body).length >= 2 }));
+    // second-string stories: the paper's other headlines (the riding's own news with its own paragraph), then the week's
+    // other stories in this paper's own words
+    const below = (s, headline, n) => {
+      const c = s.anchor ? anchorCopy(s, vars(s)) : null;
+      const b = c ? (c.body?.[fr ? 'fr' : 'en'] || []).slice(0, 1) : fr ? [FR_ISSUE_BODY(world, s.issueId, state.week + i + 1) || FR_BODY[s.topic] || ''] : s.issueId ? issueBody(world, s.issueId, odef.slant).slice(0, 2) : [];
+      return { headline, body: s.paras?.length ? s.paras.slice(0, 3) : composeStory(state, world, { S, odef, lede: b.filter(Boolean), issueId: s.issueId || null, topic: s.topic || null, lead: false, k: i + n }), byline: null, photo: null, tag: 'world', topic: s.topic, issueId: s.issueId || null, anchorId: s.anchor ? s.id : null, long: true };
+    };
+    // the story the player's own has put off the top of the page moves down it, with its text
+    const off = o.kind !== 'weekly' && lead.tag === 'player' && pl?.headline ? storyById[pl.storyId] : null;
+    const stories = hs.filter((h) => h.text !== lead.headline && h.text !== aboutMe).slice(0, 3).filter((h) => !printed.has(h.text)).map((h, n) => { const local = localLeadBody(h.text); return !local && off && h.text === truncWords(pl.headline, 12) ? below(off, h.text, n + 1) : { headline: h.text, deck: null, body: local ? [local] : [], byline: null, photo: null, tag: local ? 'riding' : 'world', long: !!local }; });
     if (o.kind !== 'weekly') {
       for (const ms of o.outlet_id === p.outlet ? moreMine : []) stories.push({ headline: ms.headline, body: playerStoryParas(state, world, ms), byline: whoOf(state, world, p.id), photo: null, tag: 'player', long: true });
       if (mega && playerStory && playerStory.outletId === o.outlet_id) stories.push({ headline: playerStory.headline, body: isMediaPlayer(state) ? playerStoryParas(state, world, playerStory) : [playerStoryBody(state, world, playerStory, fr)], byline: isMediaPlayer(state) ? whoOf(state, world, p.id) : null, photo: isMediaPlayer(state) ? null : whoOf(state, world, p.id), tag: 'player', long: isMediaPlayer(state) });
@@ -542,8 +564,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
         const c = s.anchor ? anchorCopy(s, vars(s)) : null;
         const h = c ? anchorHeadlines(c, voice, state.week + i).find((x) => !printed.has(x) && !reserved.has(x)) : s.issueId ? issueHeadlines(s.issueId, voice, state.week + i).find((x) => !printed.has(x) && !reserved.has(x)) : (fr ? null : s.title);
         if (!h || printed.has(h) || reserved.has(h)) continue;
-        const b = c ? (c.body?.[fr ? 'fr' : 'en'] || []).slice(0, 1) : fr ? [FR_ISSUE_BODY(world, s.issueId, state.week + i + 1) || FR_BODY[s.topic] || ''] : s.issueId ? issueBody(world, s.issueId, odef.slant).slice(0, 2) : [];
-        stories.push({ headline: h, body: s.paras?.length ? s.paras.slice(0, 3) : composeStory(state, world, { S, odef, lede: b.filter(Boolean), issueId: s.issueId || null, topic: s.topic || null, lead: false, k: i + stories.length + 1 }), byline: null, photo: null, tag: 'world', topic: s.topic, issueId: s.issueId || null, anchorId: s.anchor ? s.id : null, long: true });
+        stories.push(below(s, h, stories.length + 1));
         printed.add(h);
       }
       // races, campaigns, by-elections and results are in the paper every week they are live (owner feedback 7 Dec)
@@ -562,13 +583,13 @@ export function assembleFeed(state, world, wt, facts = {}) {
     for (const x of stories) printed.add(x.headline);
     if (o.kind === 'weekly') {
       if (lead.tag !== 'riding' || lead.kicker !== 'LOCAL' || !lead.body.includes(facts.doorstep)) if (facts.doorstep) stories.push({ headline: fr ? 'Ce qu\'on dit dans la circonscription' : 'On the doorstep', body: [facts.doorstep], byline: null, photo: null, tag: 'riding' });
-      if (!mine && playerStory) stories.unshift({ headline: playerStory.headline, body: [playerStoryBody(state, world, playerStory, fr)], byline: null, photo: whoOf(state, world, p.id), tag: 'player' });
+      if (playerStory && lead.docId !== playerStory.docId && lead.headline !== aboutMe) stories.unshift({ headline: playerStory.headline, body: [playerStoryBody(state, world, playerStory, fr)], byline: null, photo: whoOf(state, world, p.id), tag: 'player', docId: playerStory.docId });
       // the weeklies print the member's own releases nearly whole (the GM bible): every document the member put out this week
       for (const d of myDocs.filter((d) => d.kind !== 'maiden_speech' && (!playerStory || playerStory.docId !== d.id)).slice(0, 2)) {
         const KIND = { press_release: 'MP\'s office issues statement', so43: 'MP speaks up in the House', qp_question: 'MP questions the government', town_hall: 'MP hosts town hall', caucus_speech: null, caucus_submission: null, pitch_letter: null };
         const h = d.title || KIND[d.kind];
         if (!h) continue;
-        stories.push({ headline: truncWords(h, 10), body: [`${d.kind === 'press_release' ? 'In a statement from the constituency office' : 'In Ottawa'}, ${p.name} said: "${truncWords(firstSentenceOf(skipAddress(d.text)), 45)}"`], byline: null, photo: null, tag: 'player' });
+        stories.push({ headline: truncWords(h, 10), body: [`${d.kind === 'press_release' ? 'In a statement from the constituency office' : 'In Ottawa'}, ${p.name} said: "${truncWords(quotesOf(state, world, d)[0] || firstSentenceOf(skipAddress(d.text)), 45)}"`], byline: null, photo: null, tag: 'player', docId: d.id });
       }
     }
     // one page never says the same thing twice: a paragraph already printed on it is cut from the later story, and the
@@ -620,10 +641,9 @@ export function assembleFeed(state, world, wt, facts = {}) {
     items: [...tvHeads.slice(1, 3).filter((h) => h.text !== tvHead).map((h) => ({ headline: h.text, text: '', who: null })), ...tvItems, ...(playerStory && playerStory.channel === 'national' ? [{ headline: playerStory.headline, text: playerStory.quote || '', who: whoOf(state, world, p.id) }] : [])].slice(0, 3),
   };
   // the full newscasts (owner feedback 7 Dec): every network on the rack gets a running order with filed reports, graphics
-  // read off code's numbers, an interview when the player made news, a panel and a close; the live GM's segments stand
+  // read off code's numbers, an interview when the player made news, a panel and a close
   const graphics = tvGraphics(state, world, { S, brief });
   const tvSpecial = specialStories(state, world, { S, odef: { id: 'tv' }, brief }).slice(0, 2);
-  const gmCasts = Object.fromEntries((wt?.broadcasts || []).map((b) => [b.outlet_id, b]));
   const tvItemFor = (s2, headline = null) => { const c = s2?.anchor ? anchorCopy(s2, vars(s2)) : null; return { headline: headline || (c ? anchorHeadlines(c, 'tv', state.week)[0] : s2?.issueId ? issueHeadlines(s2.issueId, 'broad', state.week)[0] : null) || s2?.title || 'On the Hill', text: c?.tvText?.en || (s2?.issueId ? issueTvLine(s2.issueId, false) : null) || (c?.body?.en || [])[0] || '', topic: s2?.topic || null, issueId: s2?.issueId || null }; };
   const tvOutlets = wp.outlets.filter((o) => o.kind === 'tv').map((o) => world.outletById?.[o.outlet_id]).filter(Boolean);
   const broadcasts = (tvOutlets.length ? tvOutlets : tvO ? [tvO] : []).slice(0, 3).map((o, bi) => {
@@ -633,9 +653,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
     const leadStory = storyById[plan[o.id]?.storyId] || wp.stories[bi % Math.max(1, wp.stories.length)] || null;
     const items = own ? [{ headline: tv.lead.headline, text: tvLine, topic: tvPlan?.topic || null, issueId: tvPlan?.issueId || null }, ...wp.stories.filter((x) => x.id !== tvPlan?.storyId && x.id !== 'S-none').slice(0, 2).map((x) => tvItemFor(x))]
       : [tvItemFor(leadStory, plan[o.id]?.headline && plan[o.id].headline !== tv.lead.headline ? plan[o.id].headline : null), ...wp.stories.filter((x) => x.id !== leadStory?.id && x.id !== 'S-none').slice(1, 3).map((x) => tvItemFor(x))];
-    const gm = gmCasts[o.id];
-    const segments = gm?.segments?.length >= 3 ? gm.segments.map((g) => ({ kind: g.kind, title: g.title, speaker: g.speaker, text: g.text, graphicId: g.graphic_id || null }))
-      : composeBroadcast(state, world, { S, outletId: o.id, show: sh.show, anchor: an?.name || 'the anchor', items, graphics, special: tvSpecial, playerStory: playerStory && (playerStory.channel === 'national' || bi === 0) ? playerStory : null, k: bi }).segments;
+    const segments = composeBroadcast(state, world, { S, outletId: o.id, show: sh.show, anchor: an?.name || 'the anchor', items, graphics, special: tvSpecial, playerStory: picked && (picked.channel === 'national' || bi === 0) ? picked : null, k: bi }).segments;
     return { show: sh.show, slot: sh.slot, network: o.name, outletId: o.id, anchor: an, headline: items[0]?.headline || tv.lead.headline, segments };
   });
   // the radio open line: several callers, never the same one twice
@@ -662,7 +680,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const sitting = isSitting(world, state.week);
   const fits = (t) => !(/OPEC/.test(t) && state.date < '1979-06-28') && !(/FLURRIES/.test(t) && mo >= 5 && mo <= 9) && !(/^HOUSE (SITS|ADJOURNS)/.test(t) && !sitting) && !(/CAUCUS MEETS/.test(t) && !sitting);
   const fillers = (tpl.tickerFillers || []).filter(fits);
-  const tickerT = rot(fillers.map((t) => fill(t, { cad: econ?.cad ?? '85', prime: econ?.prime ?? '13', bank: econ?.bankRate ?? '11.75', n: 4 + ((state.week * 7 + (state.seed || 0)) % 23) })).filter((t) => !/[{}]/.test(t)), state.week % Math.max(1, fillers.length));
+  const tickerT = rot(fillers.map((t) => fill(t, { cad: econ?.cad ?? '85', prime: econ?.prime ?? '13', bank: announcedRate(state) ?? '11.75', n: 4 + ((state.week * 7 + (state.seed || 0)) % 23) })).filter((t) => !/[{}]/.test(t)), state.week % Math.max(1, fillers.length));
   const tickerRaw = [...firedAnchors.map((a) => ({ text: a.title.toUpperCase(), plain: a.title, outletId: 'O-cp' })), ...pages.map((pg) => ({ text: pg.lead.headline.toUpperCase(), plain: pg.lead.headline, outletId: pg.outlet.id })), { text: tv.lead.headline.toUpperCase(), plain: tv.lead.headline, outletId: tv.outletId || 'O-cp' }, ...tickerT.slice(0, 3).map((t) => ({ text: t, outletId: 'O-cp' }))];
   const seenT = new Set();
   const ticker = tickerRaw.filter((t) => t.text && !seenT.has(t.text) && seenT.add(t.text)).slice(0, 8);
@@ -743,7 +761,9 @@ function freshenPapers(state, pages, columns) {
     if (words(t).length >= 4 && words(t).length < 14) { const k = `¶${phraseKey(t)}`; const last = ledger[k]; if (seen.has(k) || (last != null && last !== state.week && state.week - last < PAPER_COOL)) return ''; }
     const ss = sentences(t);
     if (/["“”]/.test(t)) return ss.some(stale) ? '' : t;
-    return ss.filter((x) => !stale(x)).join(' ');
+    // when every full sentence of it has run before, its few opening words do not stay behind alone
+    const left = ss.filter((x) => !stale(x));
+    return left.length < ss.length && !left.some(counts) ? '' : left.join(' ');
   };
   const scrubBody = (body, min = 1) => {
     if (!Array.isArray(body)) return body;
@@ -765,6 +785,16 @@ function freshenPapers(state, pages, columns) {
   for (const [st, isLead] of order) {
     if (!st || typeof st !== 'object' || done.has(st)) continue;
     done.add(st);
+    if (st.own != null) {
+      // the desk's story about a piece of the player's: their own sentences stand; what the paper adds is looked at like
+      // any other, and the shortest of it stays when fewer than two paragraphs would be left
+      const own = st.body.slice(0, st.own), rest = st.body.slice(st.own).map(String), kept = rest.map((t) => scrubPara(t).trim());
+      delete st.own;
+      for (const i of rest.map((_, j) => j).sort((a, b) => rest[a].length - rest[b].length)) if (!kept[i] && kept.filter(Boolean).length < 2) kept[i] = rest[i];
+      st.body = [...own, ...kept.filter(Boolean)];
+      for (const para of st.body) mark(para);
+      continue;
+    }
     if (st.tag === 'player' || st.anchorId || st.tier === 'mega' || (me && (st.body || []).some((x) => String(x).includes(me)))) { for (const para of st.body || []) mark(para); continue; }
     st.body = scrubBody(st.body, isLead ? 3 : 1);
   }
@@ -819,6 +849,34 @@ function playerStoryParas(state, world, s) {
   const out = []; let n = 0;
   for (const p of paras) { const w = p.split(/\s+/).length; if (out.length && n + w > 260) break; out.push(p); n += w; if (out.length >= 6) break; }
   return out;
+}
+/**
+ * What the riding's own paper leads on when no paper picked the player up: the best piece of the turn that was said in
+ * public and that can be quoted. A riding's paper prints whatever its member puts out. (A very big event, an election
+ * night, a vote that may bring the government down and a maiden speech have pages of their own.)
+ */
+function homeStory(state, world, { S, weeks, top }) {
+  const p = state.player;
+  if (isMediaPlayer(state) || p.ridingDeferred || (top && (top.vote || storyTier(top) === 'mega')) || S.reports.some((r) => r.kind === 'general') || S.docs.some((d) => d.kind === 'maiden_speech' && weeks.includes(d.week))) return null;
+  const worth = (d) => ({ good: 2, bad: 1.5 }[landed(d)] || 0) + (d.result?.Q ?? 0);
+  const d = S.docs.filter((x) => weeks.includes(x.week) && !PRIVATE_KINDS.has(x.kind) && quotesOf(state, world, x).length).sort((a, b) => worth(b) - worth(a))[0];
+  return d ? { docId: d.id, outletId: ridingPaperId(state), channel: 'local', headline: truncWords(d.title || pieceHeadline(state, world, d), 12), quote: null, quoteBy: null, week: d.week, kind: d.kind } : null;
+}
+/** The desk's story about a piece of the player's: the player's own sentences, each once, then what the paper has on the matter. */
+function pieceStory(state, world, st, { S, odef, weekly, k }) {
+  const p = state.player, d = p.docs?.[st.docId], bare = (q) => q.replace(/(?:…|[.])+$/, '');
+  const all = [...new Set([st.quote, ...(d ? quotesOf(state, world, d) : [])].filter(Boolean))];
+  // the line a paper chose may be a sentence cut short: the whole one stands for it
+  const said = all.filter((q) => !all.some((y) => y !== q && y.length > q.length && y.startsWith(bare(q))));
+  // a short line that stands on its own goes over the story; the first one opens it
+  const deck = said.slice(1).find((q) => words(q).length <= 20 && !/^(?:They|He|She|It|This|That|These|Those|And|But|So|We)\b/.test(q)) || null;
+  const [first, second] = said.filter((q) => q !== deck);
+  const own = [playerStoryBody(state, world, { ...st, quote: first || st.quote }), second ? `"${second.replace(/[.]$/, ',')}" ${p.gender === 'f' ? 'she' : p.gender === 'm' ? 'he' : surname(p.name)} added.` : null].filter(Boolean);
+  // what the matter is, where the piece names one of the files of the day; else who the minister is that it calls on
+  const issueId = (d && issueInWords(state, world, d)?.id) || null, min = d && !issueId ? ministerNamed(state, world, d.text) : null;
+  const lede = [...own, ...(min ? [`The minister on that file is ${min.name}, ${min.title}.`] : [])];
+  const body = weekly ? composeLocal(state, world, { S, lede, issueId, k, mine: st.kind || 'press_release' }) : composeStory(state, world, { S, odef, lede, issueId, k, mine: true });
+  return { deck: deck ? `"${deck}"` : null, body, own: own.length, line: first || null };
 }
 const isMediaPlayer = (state) => (state.player.position || 'mp') === 'media';
 function playerStoryBody(state, world, s, fr = false) {

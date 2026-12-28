@@ -15,6 +15,11 @@ const ROLE_WORDS = {
 };
 
 const PLAYER_ROLE = { candidate: 'Candidate', senator: 'Senator', staffer: 'Party strategist', organiser: 'Party organiser', mla: 'Provincial member', mayor: 'Mayor', lobbyist: 'Lobbyist', union: 'Labour leader', business: 'Business leader' };
+/** A minister's title in full, as the ministry of the day has it, or null. */
+export function ministerTitle(state, world, id) {
+  const min = ministerEntry(state, world, id);
+  return min ? String(min.portfolio || mainPortfolio(min.portfolios) || min.title || 'Minister').replace(/^Minister\s*[—–-]\s*/, '') : null;
+}
 /** A short role line (≤ 40 chars). */
 export function roleOf(state, world, id) {
   if (id === state.player?.id) {
@@ -32,8 +37,8 @@ export function roleOf(state, world, id) {
   const n = card(state, world, id);
   if (!n) return '';
   // offices as they stand in this game: the ministry of the day, the leaders the parties have now
-  const min = ministerEntry(state, world, id);
-  if (min) return clipRole(String(min.portfolio || mainPortfolio(min.portfolios) || min.title || 'Minister').replace(/^Minister\s*[—–-]\s*/, ''));
+  const min = ministerTitle(state, world, id);
+  if (min) return clipRole(min);
   if (Object.values(state.parties || {}).some((x) => x.leaderId === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 48);
   if (Object.values(world.partyLeaders || {}).includes(id) && state.npcs?.[id]?.status !== 'dead') { const sits = Object.values(state.ridings || {}).some((r) => r.mp === id); return `Former leader, ${partyOf(state, world, id) || ''}${sits ? '' : ' (no seat)'}`.slice(0, 48); }
   if (world.houseOfficers?.speaker === id) return 'Speaker of the House';

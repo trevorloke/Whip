@@ -2,8 +2,9 @@
 // Steps: tolerate the server's placeholder shapes (§10) → shape check against OUTPUT_SCHEMAS → limits (truncate and
 // warn) → ID membership against what was sent → fairness rules (§5.1) → lints (warnings).
 // validate(kind, raw, payload) → { ok, value, errors: [], warnings: [], clamped: [] }
-import { OUTPUT_SCHEMAS, LIMITS, RUBRIC_DIMS } from './gm-schemas.js';
-import { metaLint, realPersonHits, anachronisms } from './lint.js';
+import { OUTPUT_SCHEMAS, LIMITS, RUBRIC_DIMS, WORLD_WORDS, worldFields } from './gm-schemas.js';
+import { metaLint, realPersonHits, anachronisms, outsideWords, houseStyle, HARD_MISCONDUCT } from './lint.js';
+import { sentences } from './util.js';
 
 const words = (t) => String(t ?? '').trim().split(/\s+/).filter(Boolean);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -62,21 +63,10 @@ export function tolerateServer(kind, v, payload) {
     if (!('asks' in v)) { v.asks = null; notes.push('asks filled'); }
     if (!('deal' in v)) { v.deal = null; notes.push('deal filled'); }
   }
-  if (kind === 'world_turn') {
-    for (const e of v.events || []) for (const p of e.params || []) if (p && 'name' in p && !('key' in p)) { p.key = p.name; delete p.name; notes.push('params name → key'); }
-    if (!Array.isArray(v.gossip)) { v.gossip = []; notes.push('gossip filled'); }
-    if (typeof v.doorstep !== 'string') { v.doorstep = ''; notes.push('doorstep filled'); }
-    const slots = payload?.ctx?.inboxSlots || [];
-    (v.inbox || []).forEach((m, i) => { if (m && !('slot_id' in m)) { m.slot_id = slots[i]?.slot_id ?? `S-auto-${i + 1}`; notes.push('inbox slot_id by order'); } });
-    for (const k of ['anchor_narration', 'canon_updates', 'new_npcs', 'npc_moves', 'commentary', 'headlines', 'events']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
-    for (const k of ['world_desk', 'week_summary']) if (typeof v[k] !== 'string') { v[k] = ''; notes.push(`${k} filled`); }
-    for (const m of v.npc_moves || []) if (m && !('target' in m)) m.target = null;
-    // schema 1.2: older outputs (and the desk) may leave the long-form fields out
-    for (const h of v.headlines || []) if (h && typeof h === 'object') { if (typeof h.deck !== 'string') h.deck = ''; if (typeof h.body !== 'string') h.body = ''; }
-    for (const k of ['broadcasts', 'forum_posts', 'scene_lines']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
-    for (const l of v.scene_lines) if (l && typeof l === 'object' && typeof l.reply !== 'string') l.reply = null;
-    for (const b of v.broadcasts || []) for (const g of (b && b.segments) || []) if (g && typeof g === 'object') { if (!('graphic_id' in g)) g.graphic_id = null; if (typeof g.speaker !== 'string') g.speaker = ''; if (typeof g.title !== 'string') g.title = ''; }
-    if (typeof v.gm_advice !== 'string') v.gm_advice = null;
+  if (kind === 'world_turn' && !Array.isArray(v)) {
+    // twenty plain text fields: one that is missing, or is not text, counts as not written
+    for (const k of Object.keys(v)) if (!(k in WORLD_WORDS)) { delete v[k]; notes.push(`${k} ignored`); }
+    for (const k of Object.keys(WORLD_WORDS)) if (typeof v[k] !== 'string') { v[k] = ''; notes.push(`${k} filled`); }
   }
   if (kind === 'compact') {
     if (!Array.isArray(v.dropped_note_ids)) { v.dropped_note_ids = []; notes.push('dropped_note_ids filled'); }
@@ -104,6 +94,20 @@ function truncParas(obj, key, maxWords, out, label) {
   }
   obj[key] = kept.join('\n');
   out.warnings.push(`${label || key} truncated to ${maxWords} words`); out.clamped.push(label || key);
+}
+/** The longest run of whole sentences that fits, paragraph breaks kept: never a broken sentence, never an ellipsis. */
+function wholeSentences(text, maxWords) {
+  const paras = String(text).split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  if (words(text).length <= maxWords) return paras.join('\n');
+  const out = [];
+  let left = maxWords;
+  for (const para of paras) {
+    const kept = [];
+    for (const x of sentences(para)) { const n = words(x).length; if (n > left) { left = 0; break; } kept.push(x); left -= n; }
+    if (kept.length) out.push(kept.join(' '));
+    if (left <= 0) break;
+  }
+  return out.join('\n');
 }
 function truncChars(obj, key, n, out) {
   if (typeof obj?.[key] === 'string' && obj[key].length > n) { obj[key] = obj[key].slice(0, n); out.warnings.push(`${key} truncated to ${n} chars`); out.clamped.push(key); }
@@ -166,9 +170,10 @@ function npcRules(v, payload, out) {
   if (v.deal) truncField(v.deal, 'terms_text', LIMITS.npc_turn.termsWords, out, 'terms_text');
   if (v.perception && metaLint(v.perception).length) { v.perception = null; out.warnings.push('perception failed the meta lint; dropped'); }
 }
-function worldRules(v, payload, out) {
+/** The desk's whole turn (desk_turn): only what code offered, each list held to its number and each text to its length. */
+function deskRules(v, payload, out) {
   const ctx = payload?.ctx || {};
-  const L = LIMITS.world_turn;
+  const L = LIMITS.desk_turn;
   const cands = Object.fromEntries((ctx.candidates || []).map((c) => [c.id, c]));
   const before = v.events.length;
   v.events = v.events.filter((e) => cands[e.candidate_id]);
@@ -182,61 +187,53 @@ function worldRules(v, payload, out) {
   const outlets = new Set((ctx.outlets || []).map((o) => o.outlet_id));
   if (outlets.size) { const b = v.headlines.length; v.headlines = v.headlines.filter((h) => outlets.has(h.outlet_id)); if (v.headlines.length < b) out.warnings.push('headlines: unknown outlet dropped'); }
   keepFirst(v.headlines, L.headlines[1], out, 'headlines');
-  for (const h of v.headlines) { truncField(h, 'text', L.headlineWords, out, 'headline'); truncField(h, 'deck', L.deckWords, out, 'deck'); truncParas(h, 'body', L.bodyWords, out, 'story body'); }
-  const moves = new Set((ctx.npcMoves || []).map((m) => `${m.npc_id}|${m.action}`));
-  { const b = v.npc_moves.length; v.npc_moves = v.npc_moves.filter((m) => moves.has(`${m.npc_id}|${m.action}`)); if (v.npc_moves.length < b) out.warnings.push('npc_moves: moves code did not choose were dropped'); }
-  keepFirst(v.npc_moves, L.npcMoves, out, 'npc_moves');
-  for (const m of v.npc_moves) truncField(m, 'public_text', L.npcMoveWords, out, 'npc move');
-  const slots = new Set((ctx.inboxSlots || []).map((s) => s.slot_id));
-  { const b = v.inbox.length; v.inbox = v.inbox.filter((m) => slots.has(m.slot_id)); if (v.inbox.length < b) out.warnings.push('inbox: unknown slot dropped'); }
-  const slotFrom = Object.fromEntries((ctx.inboxSlots || []).map((s) => [s.slot_id, s.from_npc_id]));
-  for (const m of v.inbox) { if (slotFrom[m.slot_id] && m.from_npc_id !== slotFrom[m.slot_id]) { m.from_npc_id = slotFrom[m.slot_id]; out.warnings.push('inbox: sender set by code'); } truncField(m, 'body', L.inboxBodyWords, out, 'inbox body'); }
-  keepFirst(v.inbox, L.inbox, out, 'inbox');
+  for (const h of v.headlines) truncField(h, 'text', L.headlineWords, out, 'headline');
   const gids = new Set((ctx.gossip || []).map((g) => g.gossip_id));
   v.gossip = v.gossip.filter((g) => gids.has(g.gossip_id));
   keepFirst(v.gossip, L.gossip, out, 'gossip');
   for (const g of v.gossip) truncField(g, 'text', L.gossipWords, out, 'gossip');
-  const aids = new Set((ctx.anchorsDue || []).map((a) => a.id));
-  v.anchor_narration = v.anchor_narration.filter((a) => aids.has(a.anchor_id));
-  for (const a of v.anchor_narration) truncField(a, 'text', L.anchorNarrationWords, out, 'anchor narration');
   const vids = new Set((ctx.commentaryVoices || []).map((c) => c.voice_id));
-  { const b = v.commentary.length; v.commentary = v.commentary.filter((c) => vids.has(c.voice_id)); if (v.commentary.length < b) out.warnings.push('commentary: unknown voice dropped'); }
+  v.commentary = v.commentary.filter((c) => vids.has(c.voice_id));
   keepFirst(v.commentary, L.commentary[1], out, 'commentary');
   for (const c of v.commentary) truncParas(c, 'text', c.kind === 'cartoon' ? L.captionWords : L.commentaryWords, out, 'commentary');
   truncField(v, 'world_desk', L.worldDeskWords, out);
   truncField(v, 'doorstep', L.doorstepWords, out);
   truncField(v, 'week_summary', L.weekSummaryWords, out);
-  const sources = new Set([...v.events.map((e) => e.candidate_id), ...aids]);
-  { const b = v.canon_updates.length; v.canon_updates = v.canon_updates.filter((c) => sources.has(c.source_event) && !metaLint(c.fact).length); if (v.canon_updates.length < b) out.warnings.push('canon_updates: unsourced or meta facts dropped'); }
-  keepFirst(v.canon_updates, L.canonUpdates, out, 'canon_updates');
-  for (const c of v.canon_updates) truncField(c, 'fact', L.canonWords, out, 'canon fact');
-  const nslots = new Set((ctx.newNpcSlots || []).map((s) => s.slot_id));
-  v.new_npcs = v.new_npcs.filter((n) => nslots.has(n.slot_id));
-  keepFirst(v.new_npcs, L.newNpcs, out, 'new_npcs');
-  for (const n of v.new_npcs) truncField(n, 'hook', L.newNpcHookWords, out, 'new npc hook');
-  // the newscasts: only the networks code sent; a graphic is one of code's (its numbers are code's)
-  const tvIds = new Set((ctx.outlets || []).filter((o) => o.kind === 'tv').map((o) => o.outlet_id));
-  const gids2 = new Set((ctx.tvGraphics || []).map((g) => g.id));
-  v.broadcasts = v.broadcasts.filter((b) => tvIds.has(b.outlet_id));
-  keepFirst(v.broadcasts, L.broadcasts, out, 'broadcasts');
-  for (const b of v.broadcasts) {
-    keepFirst(b.segments, L.segments, out, 'segments');
-    for (const g of b.segments) { if (g.graphic_id && !gids2.has(g.graphic_id)) g.graphic_id = null; truncField(g, 'title', L.segmentTitleWords, out, 'segment title'); truncParas(g, 'text', L.segmentWords, out, 'segment'); }
-    b.segments = b.segments.filter((g) => g.text || g.graphic_id);
+}
+// A text a little over its limit stands: the page has the room, and a sentence is not lost to four words.
+const SLACK = 1.2;
+// characters that nobody sees on the page: control codes, joiners, and the marks that turn a line around
+const UNSEEN = /[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
+/**
+ * The end of a turn as the game master writes it (world_turn). The desk has already written every one of these pieces, so
+ * a field that is not fit to print is simply taken as not written, and the desk's words stand in its place.
+ */
+function turnRules(v, payload, out, world) {
+  const asked = new Set(worldFields(payload?.ctx));
+  const sent = JSON.stringify(payload?.ctx ?? {}).toLowerCase();
+  const drop = (k, why) => { v[k] = ''; out.warnings.push(`${k}: ${why}; the desk's words stand`); };
+  for (const [k, max] of Object.entries(WORLD_WORDS)) {
+    let t = v[k].replace(UNSEEN, '').replace(/\*\*|__|^#+\s*/gm, '').trim();
+    if (!t) { v[k] = ''; continue; }
+    if (!asked.has(k)) { drop(k, 'not asked for'); continue; }
+    t = houseStyle(t);
+    const cap = Math.round(max * SLACK);
+    if (words(t).length > cap) {
+      t = /_(?:headline|deck|subject)$/.test(k) ? '' : wholeSentences(t, cap);
+      out.warnings.push(`${k} is over ${max} words`); out.clamped.push(k);
+    } else t = wholeSentences(t, cap);
+    if (/_(?:headline|subject)$/.test(k)) t = t.replace(/\s*\n\s*/g, ' ').replace(/(?<![.\s][A-Za-z])\.$/, '');
+    const words2 = outsideWords(t, sent);
+    if (words2.length) { drop(k, `says "${words2[0]}"`); continue; }
+    const hard = world ? realPersonHits(world, t, { terms: HARD_MISCONDUCT }).filter((h) => !sent.includes(h.term)) : [];
+    if (hard.length) { drop(k, `"${hard[0].term}" beside ${hard[0].name}`); continue; }
+    v[k] = t;
   }
-  v.broadcasts = v.broadcasts.filter((b) => b.segments.length);
-  const fslots = new Set((ctx.forumSlots || []).map((f) => f.slot_id));
-  { const seen = new Set(); v.forum_posts = v.forum_posts.filter((f) => fslots.has(f.slot_id) && String(f.text || '').trim() && !seen.has(f.slot_id) && seen.add(f.slot_id)); }
-  keepFirst(v.forum_posts, L.forumPosts, out, 'forum_posts');
-  for (const f of v.forum_posts) truncParas(f, 'text', L.forumPostWords, out, 'forum post');
-  // a post that answers another names the poster it answers (the thread is a conversation, not a row of statements)
-  { const by = new Map((ctx.forumSlots || []).map((f) => [f.slot_id, f])); for (const f of v.forum_posts) { const sl = by.get(f.slot_id); const sur = String(sl?.answers || '').split(' ').slice(-1)[0]; if (sur && !String(f.text).includes(sur)) { f.text = `${sl.answers}: ${f.text}`; out.warnings.push('forum answer named'); } } }
-  if (v.gm_advice != null) { if (!String(v.gm_advice).trim()) v.gm_advice = null; else truncParas(v, 'gm_advice', L.adviceWords, out, 'advice'); }
-  // the live scenes' lines: only slots code sent; a Question Period slot needs both the question and the answer
-  const sslots = new Map((ctx.sceneSlots || []).map((x) => [x.slot_id, x]));
-  { const seen = new Set(); v.scene_lines = v.scene_lines.filter((l) => sslots.has(l.slot_id) && String(l.text || '').trim() && (sslots.get(l.slot_id).kind !== 'qp' || String(l.reply || '').trim()) && !seen.has(l.slot_id) && seen.add(l.slot_id)); }
-  keepFirst(v.scene_lines, L.sceneLines, out, 'scene_lines');
-  for (const l of v.scene_lines) { truncField(l, 'text', L.sceneTextWords, out, 'scene line'); if (sslots.get(l.slot_id).kind !== 'qp') l.reply = null; else truncField(l, 'reply', L.sceneReplyWords, out, 'scene reply'); }
+  // a headline announces its own story, and a subject its own letter: without it, it goes. A story or a letter that came
+  // without them stays, under the headline or the subject the game has for it (turnwords.js, conversations.js)
+  for (const n of [1, 2, 3]) if (!v[`story_${n}_body`]) for (const part of ['headline', 'deck']) if (v[`story_${n}_${part}`]) drop(`story_${n}_${part}`, 'its story is missing');
+  if (v.letter_subject && !v.letter_body) drop('letter_subject', 'its letter is missing');
+  if (!Object.keys(WORLD_WORDS).some((k) => v[k])) out.errors.push('nothing in the reply can be used');
 }
 /** Ask the GM: an answer there must be; lengths are held; the steps are short and few. */
 function answerRules(v, payload, out) {
@@ -280,12 +277,13 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   if (shape.length) { out.errors.push(...shape); return out; }
   if (kind === 'judge' || kind === 'qp_exchange') judgeRules(v, payload, out, kind);
   else if (kind === 'npc_turn') npcRules(v, payload, out);
-  else if (kind === 'world_turn') worldRules(v, payload, out);
+  else if (kind === 'world_turn') turnRules(v, payload, out, world);
+  else if (kind === 'desk_turn') deskRules(v, payload, out);
   else if (kind === 'compact') compactRules(v, payload, out);
   else if (kind === 'gm_answer') answerRules(v, payload, out);
   // lints → warnings
   if (world) {
-    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'gm_answer' ? [v.answer] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text), ...v.scene_lines.flatMap((l) => [l.text, l.reply || ''])] : [];
+    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'gm_answer' ? [v.answer] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? Object.values(v) : kind === 'desk_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text)] : [];
     for (const t of texts) {
       for (const h of realPersonHits(world, t)) out.warnings.push(`real-person lint: ${h.name} near "${h.term}"`);
       if (date) for (const a of anachronisms(world, t, date)) out.warnings.push(`anachronism: ${a.term}`);

@@ -15,12 +15,17 @@ export function side(o = {}) {
   const s = st();
   const d = g().view('desk');
   if (s.ending) return `<section class="ui-sidecard ui-sidecard--hours"><h3>The end of the chapter</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#end">How it ends</a></section>`;
-  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The turn is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The turn in review</a></section>${onNow()}${notes()}`;
+  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The turn is done</h3>${doneKey('ui-btn--gold ui-btn--wide')}</section>${onNow()}${notes()}`;
   const left = hoursLeft(d);
   const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
   const hours = K.hoursCard(left, d.hours.budget, { week: 'This turn', note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.', end: !(S.route?.name === 'office' && S.route.args?.[0] === 'end') });
   if (!full) return `${hours}${deskFold()}`;
   return `${hours}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+}
+/** When the turn is done: the way to its review, and on the review itself, where that key would lead nowhere, the way on. */
+export function doneKey(cls) {
+  const s = st(), here = S.route?.name === 'wrap' && (+S.route.args?.[0] || s.week) === s.week;
+  return here ? `<button type="button" class="ui-btn ${cls}" data-action="next-week">On to the next turn ›</button>` : `<a class="ui-btn ${cls}" href="#wrap/${s.week}">The turn in review</a>`;
 }
 /** Live events to walk into this week: Question Period, a leadership race, the campaign, a nomination, election night. */
 function onNow() {

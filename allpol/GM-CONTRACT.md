@@ -10,7 +10,7 @@ Sources: DESIGN.md §11A, §13 (split, kinds, schemas, scores to effects, fairne
 
 ## 2. Where the prompts live (temporary) and their module shape
 
-**Done at the M1a checkpoint:** the prompts now live server-side in `functions/allpol/api/_lib/prompts/` (see its README); `allpol/gm-prompts/` is gone, the server's system prompt is `_lib/bible.js` (`bible@0.3`), and the client sends only game data. The rest of this section is the original plan, kept for history.
+**Done at the M1a checkpoint:** the prompts now live server-side in `functions/allpol/api/_lib/prompts/` (see its README); `allpol/gm-prompts/` is gone, the server's system prompt is `_lib/bible.js` (`bible@0.3`; for `world_turn` a short one of its own, `_lib/turnbook.js`), and the client sends only game data. The rest of this section is the original plan, kept for history.
 
 The GM system prompt (the L0 "world bible") and per-kind instructions are ES modules in `allpol/gm-prompts/`, written by CONTENT. **They belong on the server** (§14.1: "the Worker owns the prompts"; API.md: `_lib/bible.js` and `_lib/kinds.js` are placeholders marked `REAL PROMPTS GO HERE`). At merge they move into the server tree and are deleted from `allpol/`. The exports are shaped so the move is a re-export:
 
@@ -62,21 +62,21 @@ Base URL: **`/allpol/api/v1`** (same origin).
 - Only those `data` keys (API.md: `400 unknown_field` otherwise). Everything else rides inside `request`.
 - **Player text appears only in `submission`** (the document, the QP question or supplementary, the player's message) and in transcript lines inside `request` (thread `last`, compact transcripts). All of it is tag-stripped by the client (`engine/lint.js: stripTags`) and again by the server (`sanitizePlayerText`).
 - Submission limits (server): judge 8,000 characters, qp_exchange 1,500, npc_turn 2,000; ≥ 40% letters; no repeated-character or repeated-text spam (`422 submission_*`). The client runs the same pre-filters first (`LIMITS.submission`) and shows the aide's message instead of calling.
-- Body ≤ 64 KB. `world_turn` ctx is the big one: `gmreq.js` trims cards (short cards ≤ 40) to stay under 48 KB and tests assert it.
+- Body ≤ 64 KB. The `world_turn` ctx is about 8 KB, for a fast-forward as well; with the longest writing it may carry (9,000 characters of the player's own text) it stays under 20 KB, and tests assert it.
 - `request.meta.hash` keys the **client-side** result store (`state.aiResults`): an identical resubmission in the same week returns the stored result with no call (DESIGN §13.5 rule 7; the server-side 30-day store is future work).
 
 ### 3.2 SSE stream (API.md)
 
 Events, in order: `meta {request_id, kind, max_tokens, reserved_usd}` → `heartbeat {t}` every 5 s → `progress {phase: "thinking"|"writing"}` → optional `fallback {from, to}` → `delta {text}` (raw JSON text of the model's output, **live-text kinds only**: `qp_exchange`, `npc_turn`) → exactly one of `result` / `refusal` / `error` → `done {request_id, cost_usd, remaining_usd}`.
-- `result {request_id, kind, stop_reason, valid, errors?, output, served_by, fallback_used, usage}`. `valid:false` ⇒ treat as a refusal.
+- `result {request_id, kind, stop_reason, valid, errors?, output, served_by, fallback_used, usage}`. `valid:false` ⇒ treat as a refusal. A `world_turn` that was cut off comes as a `result` too, with `partial: true` and `used_fields`: the texts that are whole are in it, the others are `""` (API.md, "A reply that is cut").
 - `result`, `refusal` and `error` may also carry `refused_first`, and `error` may carry `upstream`: why the AI service refused (API.md). They are for the owner to read in the browser's network record. The client ignores them and the game never shows them.
 - **Live text.** `delta` carries raw JSON, not the field. `gm.js` runs an incremental extractor that finds the string value of `KIND_SETTINGS[kind].liveField` (`minister_reply`, `reply`) wherever it occurs in the stream, unescapes it as it arrives and calls `onDelta(textSoFar)`. Schemas put that field first, so it starts streaming at once.
 - `refusal {category, discard_partial: true, desk_mode: true, hold_for_gm, message}` ⇒ discard shown delta text; judge/QP with `hold_for_gm` ⇒ offer "Hold for GM".
-- `error {error, desk_mode: true, …}`; `max_tokens` carries `refund_hours: true`.
+- `error {error, desk_mode: true, …}`; `max_tokens` and `too_slow` carry `refund_hours: true`.
 
 ### 3.3 Errors and desk mode
 
-Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why in `gm.status().lastError`: network failure; HTTP `401` after one `/session` renewal; `403`, `404 not_found`, `429 *` (`budget_exhausted` empties the GM ink until `resets_at`), `503 not_configured`; SSE `refusal`, `error`, or `result.valid:false`; client validation failing twice in a row for the same request. One exception: a `world_turn` answered `429 request_in_flight` waits `retry_after_s` and asks again, for 90 seconds in all, because the server holds the lock of a call that the player left (API.md). Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". The game never shows a wall: the week goes on at the desk.
+Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why in `gm.status().lastError`: network failure; HTTP `401` after one `/session` renewal; `403`, `404 not_found`, `429 *` (`budget_exhausted` empties the GM ink until `resets_at`), `503 not_configured`; SSE `refusal`, `error`, or `result.valid:false`; client validation failing twice in a row for the same request. One exception: a `world_turn` answered `429 request_in_flight` waits `retry_after_s` and asks again, for 45 seconds in all, because the server holds the lock of a call that the player left (API.md). Two minutes after the first request the game stops waiting for a `world_turn`, whatever holds it up. And a `world_turn` is asked only once: when its reply fails the client's validation, the desk's turn stands, because the player has waited long enough. Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". The game never shows a wall: the week goes on at the desk.
 
 ## 4. Shared context blocks (built by `engine/gmreq.js`)
 
@@ -108,7 +108,7 @@ Numbers about the player (meters, regard) are **not** in `record`; code inserts 
 
 ### 4.3 NPC cards
 
-Short card (≈60 tokens; judge reactions, world_turn): `{id, name, real, party, role, region, voice: "≤20 words", stance: "≤15 words"}`.
+Short card (≈60 tokens; judge reactions): `{id, name, real, party, role, region, voice: "≤20 words", stance: "≤15 words"}`.
 Full card (npc_turn only): short card + `{traits, ideologyWords: "plain words, not numbers", ambition, fear, guardrails (real people: the fixed string), impression (≤200 chars), perceptions: ["Lapointe believes …"], facts: ["Regard: Warm; owes player 1 favour (D-07, wk 31)", "Player broke a promise wk 22"], memory: ["wk 20: you hedged on Petro-Can in caucus"], lang: "fr|en"}`.
 Real people carry `real: true` and the guardrail string; the prompt adds the §12.4 rules verbatim.
 
@@ -158,51 +158,60 @@ The player's message itself is `data.submission` (≤ 120 words, ≤ 40 for a no
 **Scrums** (M1a public channel) are one-to-one exchanges in a `scrum` thread: 2–3 Gallery reporters are present, code picks which one asks each round (round-robin by regard and beat), and each exchange is an ordinary `npc_turn` with that reporter's full card; `ctx.thread.present` lists the others for colour. Up to 3 exchanges; `will_leak` is never offered (it is all on the record). The mood picks the reporter's caricature expression in the UI.
 Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship in M1b.
 
-### 5.4 `world_turn` — end of the turn (one week, or a bundle: a two-week turn, a fast-forward)
+### 5.4 `world_turn` — end of the turn (a two-week turn, or a fast-forward of up to twelve weeks)
 
-`ctx`:
+**The desk writes first, and whole.** `turn.js` resolves each week with the desk's words (kind `desk_turn` in `engine/gm.js`, `DESK_TURN_SCHEMA`: events, headlines, gossip, commentary, the summary, the wire; it never leaves the game), and `copydesk.js`, `newsdesk.js` and `press.js` make the papers, broadcasts, boards and letters of it. `engine/turnwords.js` then finishes the turn (`tellTurn`): what people did about the player and why (`state.lastWrap.people`, from `engine/deeds.js`), the summary, the private word. The game saves here. Only then is **one** request made, about all the weeks of the turn: `askTurn` builds it from the finished turn, and `layTurn` lays each text that comes back over the desk's, in its place. A text that does not come leaves the desk's words, so desk mode and live mode have the same shape and no screen has a gap; and no word that comes back changes what happened. A player who leaves while the request is running finds the desk's turn, whole.
+
+`ctx` (built by `turnwords.js askTurn`; no id of the program's is in it):
 ```json
 {
-  "weeks": [20],
-  "ledgerDigest": ["Local 56→61: fall fair, casework", "Whip 24→22: S.O. 43 on a busy day"],
-  "candidates": [{"id":"EV-B14#3","template":"B14","title":"Plant layoffs at Outboard Marine","region":"ON","params":[{"key":"severity","allowed":["minor","major"]}],"summary":"≤40 words"}],
-  "maxEvents": 2,
-  "anchorsDue": [{"id":"H-1979-12-13","title":"The budget subamendment vote","outcome":"code-computed: defeated 139–133","facts":["…"]}],
-  "npcMoves": [{"npc_id":"npc_sinclair_stevens","action":"policy_crusade","target":null,"note":"≤20 words"}],
-  "gossip": [{"gossip_id":"G-20-3","about":"npc_x|pc_0","angle":"≤25 words (truth flag NOT sent)"}],
-  "inboxSlots": [{"slot_id":"S-20-1","from_npc_id":"fic_ontario_deputy_whip","purpose":"≤20 words","reply_options":["R-call","R-ignore"]}],
-  "commentaryVoices": [{"voice_id":"V-ledger-ed","outlet":"The National Ledger","stance":"Bay Street broadsheet","kind":"column"},
-                       {"voice_id":"V-openline-ON-071","outlet":"Open Line, the riding's AM station (fictional)","stance":"riding callers","kind":"callin"},
-                       {"voice_id":"V-cartoon-ledger","outlet":"The National Ledger","stance":"editorial cartoon","kind":"cartoon"}],
-  "cartoon": {"scene_id":"tightrope","cast":[{"npc_id":"npc_joe_clark","name":"Joe Clark","label":"the Government"}],"props":{"rope":"the budget"},"topic":"budget"},
-  "outlets": [{"outlet_id":"O-globe","kind":"broadsheet","lead_topic":"house","lead_story":"The vote on the budget subamendment","headline_hint":"Clark government defeated on the budget; Canadians vote Feb. 18"},{"outlet_id":"O-national","kind":"tv","lead_topic":"house","lead_story":"…","headline_hint":"…"},{"outlet_id":"O-local-ON-071","kind":"weekly"}],
-  // lead_topic / lead_story / headline_hint: the code's news judgement for that outlet (press.js weekPlan). Write that
-  // outlet's lead about that story; you may reword the hint in the outlet's own voice, never move to another story.
-  "playerStory": {"picked_up": true, "outlet_id": "O-ledger", "headline_hint": "≤12 words from the judge's headline_if_picked_up", "quotable": "≤25 words"},
-  "newNpcSlots": [{"slot_id":"N-20-1","role":"riding weekly reporter","constraints":"fictional; anglophone; Peterborough"}],
-  "headlineBand": [6,16],
-  "standings": "seats by party, the majority line, the latest poll",
-  "playerActs": ["≤6 lines: what the player wrote and did this turn, with the judged band"],
-  "tvGraphics": [{"id":"G-poll","title":"Polling average: voting intention","rows":"Liberals 40, Tories 36, …","foot":"…"}],
-  "forumSlots": [{"slot_id":"F20-1","npc_id":"npc_x","name":"…","party":"PC","board":"caucus|commons|scrums|party_forum|bank|court|fmc|auditor","topic":"…","thread":"T0","reply_to":"≤28 words of the player's own text, or null","reply_to_slot":"the slot this post answers (same thread, earlier in order), or null","answers":"the name of that slot's poster, or null","minister":"true on a scrum thread's minister","fact":"only on an institution's board (slot_id F20-i1…): ≤40 words of what the institution did this week, in code's words"}],
-  "playerPosts": [{"board":"party_forum","title":"…","text":"the first 40 words of the player's free post","addressed":["names"],"issue":"a live issue's title, or null"}],
-  "coverage": [{"topic":"leadership|election|by-election|campaign","headline":"…","facts":"≤150 words of code facts"}],
-  "adviceDue": true,
-  "adviceHints": ["≤6 short lines: what the desk would raise with the player"],
-  "liveScenes": ["≤13 lines (engine/live.js liveLines): where the player's nomination fight, leadership race, campaign or by-election stands, then what the player did in live scenes this turn, e.g. 'wk 20, Question Period: Jane Hollis asked John Crosbie, the Minister of Finance, about interest rates …: \"…\" The minister took the question as notice …'. A line marked '(private plan, not public)' is a plan nobody outside the player's office knows"],
-  "institutions": ["≤12 lines (engine/institutions.js institutionLines): where the institutions around politics stand, e.g. 'Bank of Canada: Bank Rate 11.75 per cent (raised 0.5 this Thursday); Governor …; dollar 85.1 U.S. cents; CPI …', 'Before the Supreme Court: the wellhead tax (argued, judgment reserved), brought by the Government of Alberta', 'Supreme Court ruling wk 25, 6-3: …', 'First Ministers' Conference on … called for wk 31', 'The player went abroad wk 24: …'"],
-  "sceneSlots": [{"slot_id":"qp-21-0","kind":"qp","speaker":"…","party":"LIB","role":"Leader of the Opposition","to":"Joe Clark, Prime Minister","topic":"interest rates","note":"a leader's round question"},
-                 {"slot_id":"deb-33-0-LIB","kind":"debate","speaker":"…","party":"LIB","role":"Liberal leader","to":null,"topic":"The economy","note":"round 1 …; the best of this round"}],
-  "doorstepHint": "≤25 words of code facts for the one-line doorstep read"
+  "turn": {"weeks": [19, 20], "dates": "8 to 21 October 1979", "house": "sitting",
+           "seats": "Progressive Conservative 136, Liberal 114, …; 142 for a majority; the government is Progressive Conservative, the Prime Minister Joe Clark"},
+  "you": {"name": "Peg Hollis, the member for Peterborough", "called": "Mrs. Hollis", "he_or_she": "she",
+          "turning_point": ["≤2, and only on a turn that changed where the player stands: 'You lost Peterborough in the general election, by 542 votes. …'"],
+          "hours_went_to": ["≤6: 'the constituency clinic'"],
+          "moved": ["≤5: 'your standing at home: 56 to 61 (your press release; the doors)'"],
+          "wrote": [{"what": "press release", "title": "…", "text": ["the player's whole text, in paragraphs; ≤3 pieces and ≤9,000 characters in all"], "quotes": ["sentences of it that can be printed"],
+                     "landed": "well; printed by The Globe and Mail", "strongest": "…", "weakest": "…", "private": "true for a piece no paper may print (a caucus speech, a letter)"}],
+          "seen_doing": ["≤3 lines of the live record: 'asked the Minister of Finance in Question Period … The Minister had an answer ready.'"]},
+  "people": [{"slot": "person_1", "name": "…", "he_or_she": "he", "who": "president of the union local at …", "card": "traits; voice; a sample of the voice", "wants": "…",
+              "did": "code's words: what this person did about the player", "because": ["≤4 reasons, from the record"], "about": "the matter, or absent", "real": "true for a real person", "see": "story_2 when the deed is in that paper, reply_1 when it is that answer"}],
+  "advice": {"due": true, "still_open": ["≤6, each still possible in the next turn: requests, promises, a vote that is coming"], "can_do": ["what the game offers next turn"]},
+  "letter": {"from": "…", "he_or_she": "he", "who": "…", "card": "…", "purpose": "≤20 words", "facts": ["what he means to say: …", "he left word before, and you never called back (when it is so)", "≤3 things from the past"], "you_can": ["call back", "leave it"]},
+  "replies": [{"slot": "reply_1", "name": "…", "he_or_she": "he", "who": "…", "card": "…", "title": "…", "post": "the player's own post on a board", "before": ["≤2: what others answered before, or absent"]}],
+  "stories": [{"slot": "story_1", "paper": "The Globe and Mail", "slant": "…", "by": "…", "date": "Saturday 20 October 1979", "headline": "only when the paper took the player's piece up before and the player has read of it under this headline: it stays, and no headline is asked for", "subject": "…", "facts": ["≤8: the only facts the story may use"], "quotes": ["≤4 of the player's own sentences, when the story is about the player; first the line the paper chose"]}],
+  "column": {"by": "…", "paper": "Le Devoir", "stance": "…", "voice": "…", "subject": "…", "facts": ["≤6"]},
+  "world": {"facts": ["≤4: what the institutions and the calendar did this turn"]}
 }
 ```
-Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** everything is written in English (French outlets and francophone characters appear translated; names and mastheads stay French). `headlines[]` items carry `deck` and `body` (the lead for an outlet runs 220–420 words in 4–7 paragraphs; `LIMITS.world_turn.bodyWords`); `broadcasts[]` gives each `tv` outlet a rundown of `segments` (`open|report|graphic|interview|panel|close`; a `graphic` names a `graphic_id` from `ctx.tvGraphics`, whose figures are the code's); `forum_posts[]` fills `ctx.forumSlots` by `slot_id` (a slot with `reply_to` must answer that passage of the player's writing); `gm_advice` is the GM's private word to the player (written when `ctx.adviceDue`, or whenever the turn calls for it; ≤ `LIMITS.world_turn.adviceWords`). All four are tolerant: when a field is missing or fails validation the engine's copy desk (`engine/copydesk.js`) composes it from the game state, so desk mode and live mode produce the same shape (`feed.broadcasts`, `feed.graphics`, `state.press.forum[week]`, `wrap.advice`). The fast-forward bundle does not send the new ctx keys. News-feed rules: at least one headline per outlet listed; the `tv` outlet's headline is the bulletin's lead (rendered as The Nightly card); when `playerStory.picked_up` is true one headline must be about the player and may adapt `headline_hint`; commentary of kind `callin` is 1–3 phone-in callers in plain voices (≤ 60 words, "Caller from Lakefield: …"); kind `cartoon` is the **caption** for `ctx.cartoon` (code chose the scene and cast; ART draws it); real-person rules apply to every line, cartoons included (political metaphor only). Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
+`people` holds at most five, `stories` at most three, `replies` at most one; `letter`, `replies`, `column` and `world` are absent when there is nothing to ask for. Code chooses the people, the pages, the subjects and every fact; the GM writes the words. `story_1` is the player's own act when a paper leads on it (behind only a very big event); the others are the turn's biggest events, never two on one subject. A matter that was written up in the last two turns (`state.press.told`) gives way to one that was not, and the riding paper's own small news comes last, never with a deed of the player's that the record does not hold. The column takes a matter that neither a story nor the desk's two other columnists have.
 
-**Scene lines (schema 1.3):** `scene_lines[]` fills `ctx.sceneSlots` by `slot_id`: for a `qp` slot (one exchange of NEXT week's Question Period, from `live.js qpSlots`) `text` is the question and `reply` the minister's answer; for a `debate` slot (one leader in one round of a leaders' debate held this turn) `text` is that leader's part and `reply` is null. Code keeps them (`keepSceneLines`) and the scene speaks them only if the slot's member, minister and topic are unchanged when the scene opens; every other line comes from the line composer (`engine/lines.js`), which builds from the week's issues, figures, headlines and the player's record and keeps a no-repeat memory in `state.live.said`. Limits: `LIMITS.world_turn.sceneLines`, `sceneTextWords`, `sceneReplyWords`.
+The answer on a board is the last one there, because each of them takes up the words of the one before; what "What they did about it" quotes from a board is what stands on that board. In the same way the line that a paper is said to have used is the one its story opens on.
 
-**Aide replies (no schema change):** at the end of a fast-forward the same `sceneSlots` carry up to five slots of kind `aide` (`slot_id` `aide:<n>`, from `aides.js aideSlots`): replies the player's staff sent in the player's name while the player was away. `note` gives the outcome (already decided), what the person wrote and the desk's reply; `text` is the reply rewritten in the aide's voice, `reply` is null. Code keeps them with `keepAideLines` (the report, the message thread and the item all show the same words); a line of fewer than twelve words is ignored. Still one world turn per batch.
+What a piece of the player's is about is what its own words say (`applause.js issueInWords`), not the subject that the aide suggested for it. Its story gets the facts of that matter; when the words name none, it gets who the minister is that the piece calls on. A death brings no polls and no party lines.
 
-**Live scenes (7 Dec gaps):** `liveScenes` also rides in the `judge`, `qp_exchange` and `npc_turn` ctx (≤ 6 lines; private plans are left out of `npc_turn`). A world turn that covers more than one week (the second week of a two-week turn, the last week of a fast-forward) is built by the same context builder as any turn (`turn.js worldCtx`): `weeks` lists every week covered, `ledgerDigest` carries the earlier weeks' lines first (`wk N: …`, including their anchors' outcomes), and `liveScenes` reaches back over all of them.
+Result: `WORLD_SCHEMA` (schema 1.4): one flat object of 20 plain texts, each a slot above, in the order of their worth to the player, with a word limit each (`WORLD_WORDS`):
+
+| Field | Words | Where the player reads it |
+|---|---|---|
+| `week_summary` | 80 | the top of the turn in review |
+| `person_1` … `person_5` | 60 each | "What they did about it" in the turn in review |
+| `gm_advice` | 120 | the private word |
+| `letter_subject`, `letter_body` | 8, 80 | the letter that opens the next turn's tray |
+| `reply_1` | 50 | the last answer to the player's own post on a board |
+| `story_1_headline`, `_deck`, `_body` | 12, 25, 400 | the first story: the front page of its paper |
+| `column` | 200 | the columnist, in the paper and the Commentariat |
+| `story_2_headline`, `_deck`, `_body` | 12, 25, 280 | the second story |
+| `story_3_headline`, `_body` | 12, 180 | the third |
+| `world_desk` | 45 | the line from the wire |
+
+That is 1,829 words at most. The server asks only for the fields that `ctx` has a slot for (`worldFields(request)` in `engine/gm-schemas.js`, the same function the validator uses), and the others are `""`. There is no list and no object inside the reply, for two reasons. The live service refuses a schema whose compiled form is too large, and refused the old one every time; `functions-test/schema-guard.mjs` holds the sizes it has accepted. And a flat object that is cut off is still whole up to the last text that ended.
+
+Validation (`validate.js turnRules`): a text is taken as not written, and the desk's words stand, when it was not asked for, when it speaks of things outside the game's world, when it puts misconduct beside a real person that the request did not name, when a headline has no story or a letter only a subject. A text over its limit is cut at the end of a sentence once it is a fifth over; a headline or a subject that long is dropped, and the story or the letter runs under the game's own. A person's text is used only when it opens with that person's name. The reply fails as a whole only when nothing in it can be used.
+
+**What the game master no longer writes at the end of a turn** is the desk's: the event of the week, the other headlines and stories, the broadcasts, the gossip, the letters to the editor and callers, the posts on the boards, the exchanges of the live scenes (`engine/lines.js` builds them from the week's issues, figures and the player's record, and keeps a no-repeat memory in `state.live.said`), the staff's replies sent while the player was away (`aides.js`), and the line at the doorstep.
+
+**Live scenes (7 Dec gaps):** the `liveScenes` lines (`engine/live.js liveLines`) ride in the `judge`, `qp_exchange` and `npc_turn` ctx (≤ 6 lines; private plans are left out of `npc_turn`). The end of a turn takes what the player did in public from the same record (`you.seen_doing`, `you.turning_point`), over all the weeks it covers.
 
 ### 5.5 `compact` — thread summary (M1a use only)
 
@@ -210,7 +219,7 @@ Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** 
 
 ### 5.6 `gm_answer` — Ask the GM (live)
 
-The player's question about their own game is `data.submission` (≤ 1200 characters). `ctx` (gmreq.js `answerCtx`): `{context, position, week, phase, sheet: ["Whip 24 of 100", …], hours, standings, poll, sitting, playerActs, liveScenes, institutions (≤ 8 of the same lines the world turn gets), races, campaign, byElections, votesDue, promises, hints, people: [short cards with a regard word, for people named in the question], deskNotes: [the desk's own answer lines: how the game works on the points the question touches]}`. Result: `GM_ANSWER_SCHEMA` `{answer, next_steps[]}` (`answer` streamed; ≤ 420 words; ≤ 4 steps of ≤ 45 words). The client allows `LIMITS.gm_answer.perWeek` live answers a week and falls back to the desk's answer (`engine/askgm.js`) when the GM is away, refuses or the allowance is used; `Game.askGm(text)` is the one entry point.
+The player's question about their own game is `data.submission` (≤ 1200 characters). `ctx` (gmreq.js `answerCtx`): `{context, position, week, phase, sheet: ["Whip 24 of 100", …], hours, standings, poll, sitting, playerActs, liveScenes, institutions (≤ 8 lines, `engine/institutions.js institutionLines`), races, campaign, byElections, votesDue, promises, hints, people: [short cards with a regard word, for people named in the question], deskNotes: [the desk's own answer lines: how the game works on the points the question touches]}`. Result: `GM_ANSWER_SCHEMA` `{answer, next_steps[]}` (`answer` streamed; ≤ 420 words; ≤ 4 steps of ≤ 45 words). The client allows `LIMITS.gm_answer.perWeek` live answers a week and falls back to the desk's answer (`engine/askgm.js`) when the GM is away, refuses or the allowance is used; `Game.askGm(text)` is the one entry point.
 
 ## 6. The adapter (`engine/gm.js`)
 
@@ -227,7 +236,7 @@ export function createGM({ mode = 'auto', fetchImpl, baseUrl = '/allpol/api/v1',
 // }
 ```
 - `RemoteGM`: session handling (`POST /session`, renew once on 401), `GET /budget` for the GM ink (cached 60 s), fetch + SSE parse (`ReadableStream`, no library), heartbeat-tolerant, abortable; incremental extraction of the first string field (`reply` / `minister_reply`) for `onDelta`; final `validate(kind, result, payload)`; on any §3.3 trigger returns the `MockGM` answer with `desk: true`.
-- `MockGM` (deterministic, offline): seeded by `hash`; the desk heuristic judge (length band, readability, keyword hits on `weekIssues`, riding name and `partyLine`, the anachronism list) returns a valid `JudgeResult` with `desk: true`, which code resolves at a fixed 0.5× that can never Flop or Backfire (§14.6); canned NPC lines from `data/canned-lines.json` by archetype, mood and intent; world turns from `data/templates-text.json`. Options for tests and sims: `{judgePolicy: (payload) => scoreVector | null, desk: false}` makes it return full (non-desk) results with those scores so personas can be simulated.
+- `MockGM` (deterministic, offline): seeded by `hash`; the desk heuristic judge (length band, readability, keyword hits on `weekIssues`, riding name and `partyLine`, the anachronism list) returns a valid `JudgeResult` with `desk: true`, which code resolves at a fixed 0.5× that can never Flop or Backfire (§14.6); canned NPC lines from `data/canned-lines.json` by archetype, mood and intent; the desk's whole end of a turn (`desk_turn`, §5.4) from `data/templates-text.json` and the week's facts; and `""` for every text of a `world_turn`, whose words the desk has already written. Options for tests and sims: `{judgePolicy: (payload) => scoreVector | null, desk: false}` makes it return full (non-desk) results with those scores so personas can be simulated.
 - Mode switch at runtime (Settings, or `?gm=desk|remote|mock` in the URL). `auto` = remote if `GET /health` says `ok` and `/session` answers, else desk (re-checked every 5 minutes while in desk mode).
 - **Hold for GM:** the full envelope is snapshotted into `state.held[]` with the hours reserved; `gm.flushHeld()` judges held items when the ink returns, against the state they were written in (§14.6).
 
@@ -237,7 +246,7 @@ export function createGM({ mode = 'auto', fetchImpl, baseUrl = '/allpol/api/v1',
 
 ## 8. Effort, tokens and caching (server notes)
 
-From `KIND_SETTINGS` in `engine/gm-schemas.js`: effort pinned at `medium` at the top level; kinds needing `low` set it with an effort-only mid-conversation system message (beta `mid-conversation-output-config-2026-07-01`); `world_turn` runs at `medium`, and no kind goes above it. Model `claude-opus-5-5`, `thinking: {type: "adaptive"}`, structured outputs via `output_config.format` (no forced `tool_choice`; it 400s on Opus 5.5). `npc_turn` and `world_turn` enable the server-side refusal fallback (`server-side-fallback-2026-07-01`, naming Claude Opus 5; established players only, API.md); `judge`/`qp_exchange` never fall back. A request refused with a 400 is sent once more in a plain form, without the schema, the fallback and the betas (API.md, "One plain retry"). Order: `system` = bible only (1-hour cache) → first user turn = `record` (1-hour cache breakpoint) → `recent` + `ctx` → mid-conversation `role:"system"` per-turn instructions. Fresh-input token budgets (estimated in `tests/content` at 4 chars per token; measured with `count_tokens` on the server): judge 4k, qp 5k, npc 4k, world 16k, compact 1.5k; bible ≤ 28k.
+From `KIND_SETTINGS` in `engine/gm-schemas.js`: effort pinned at `medium` at the top level; kinds needing `low` set it with an effort-only mid-conversation system message (beta `mid-conversation-output-config-2026-07-01`); `world_turn` runs at `low`, because the player waits for the whole of it, and no kind goes above `medium`. Model `claude-opus-5-5`, `thinking: {type: "adaptive"}`, structured outputs via `output_config.format` (no forced `tool_choice`; it 400s on Opus 5.5). `npc_turn` and `gm_answer` enable the server-side refusal fallback (`server-side-fallback-2026-07-01`, naming Claude Opus 5; established players only, API.md); `judge`, `qp_exchange` and `world_turn` never fall back. A request refused with a 400 is sent once more in a plain form, without the schema, the fallback and the betas (API.md, "One plain retry"). Order: `system` = bible only (1-hour cache; `world_turn` has its own short rule book there, about 4,500 tokens, because every fact it may use is in its data) → first user turn = `record` (1-hour cache breakpoint) → `recent` + `ctx` → mid-conversation `role:"system"` per-turn instructions. Fresh-input token budgets (estimated in `tests/content` at 4 chars per token; measured with `count_tokens` on the server): judge 4k, qp 5k, npc 4k, world 5.5k, compact 1.5k; bible ≤ 28k. `max_tokens` for `world_turn` is 10,000: at the measured 95 tokens a second the longest wait is about 113 seconds, and the server's own clock stops a slower reply at 115 (API.md).
 
 ## 9. Change control
 

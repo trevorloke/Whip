@@ -1,16 +1,17 @@
 // The GM adapter (GM-CONTRACT §6): RemoteGM (API.md transport: /session, /gm/<kind> with SSE, /budget, /health;
 // live-text extraction; desk fallback) and MockGM (deterministic desk heuristics, canned lines, templates; a
 // judgePolicy for tests and sims). Switchable at runtime. Never imports gm-prompts/.
-import { KIND_SETTINGS, RUBRIC_DIMS, LIMITS } from './gm-schemas.js';
+import { KIND_SETTINGS, RUBRIC_DIMS, LIMITS, WORLD_WORDS } from './gm-schemas.js';
 import { validate } from './validate.js';
 import { toBody } from './gmreq.js';
 import { makeRng, hashSeed } from './rng.js';
 import { anachronisms } from './lint.js';
-import { words, wordCount, truncWords, fill, clamp, sentences, stripLead } from './util.js';
+import { words, wordCount, truncWords, fill, clamp, proseOf, sentences, stripLead } from './util.js';
 import { leadPlan, weekStories } from './press.js';
 import { columnCopy, lettersCopy, gossipLine, voiceOf, isFrenchVoice, localLead } from './newsdesk.js';
 import { weekStart } from './time.js';
 import { lineOf, issuePhrase } from './copydesk.js';
+import { youDid } from './liverecord.js';
 import { tieOpening } from './recordplay.js';
 
 // ------------------------------------------------------------------------------------------------ MockGM
@@ -72,11 +73,11 @@ const BOILER = /^(for immediate release|my question is for|i rise today|the memb
 const ASKS = /\b(call(s|ed)? on|urg(e|es|ed)|ask(s|ed|ing)?|demand(s|ed)?|propos(e|es|ed)|move that|should|must|will the (minister|prime minister|government)|when will|commit)\b/i;
 // a passage quoted back inside the desk's own quotation marks carries no double quotes of its own
 const head = (t, n = 9) => { const w = words(String(t || '').replace(/["“”]/g, '')); return w.slice(0, n).join(' ') + (w.length > n ? '…' : ''); };
-// the copy without its furniture: no dateline, no "FOR IMMEDIATE RELEASE", no headline in capitals
-const proseOf = (text) => String(text || '').split(/\n+/).map((l) => l.trim()).filter((l) => l && !/^(for immediate release|-30-|###)$/i.test(l) && !(l === l.toUpperCase() && /[A-Z]/.test(l) && wordCount(l) <= 12)).join(' ').replace(/^(?:[A-Z][A-Z .'-]{2,30}(?:,\s*[A-Za-z. ]{2,12})?)\s*(?:[—–-]+|\(CP\)\s*[—–-]*)\s*/, '').replace(/\b[A-Z]{3,}(?:,\s*[A-Z][a-z.]+)?\s*[—–]\s*/g, '');
+// the copy without its furniture (util.js proseOf), and without a dateline left standing in the middle of it
+const bareOf = (text) => proseOf(text).replace(/(?<=\w )\b[A-Z]{3,}(?:,\s*[A-Z][a-z.]+)?\s*[—–]\s*/g, '');
 /** The sentence of a piece most worth quoting: a whole sentence, never a fragment or a dateline. */
 function bestSentence(text, maxWords = 30) {
-  const sents = sentencesOf(proseOf(text)).filter((x) => x !== x.toUpperCase() && wordCount(x) >= 6);
+  const sents = sentencesOf(bareOf(text)).filter((x) => x !== x.toUpperCase() && wordCount(x) >= 6);
   if (!sents.length) return '';
   const score = (x) => (NUMBERY.test(x) ? 3 : 0) + (BOILER.test(x) ? -6 : 0) + (wordCount(x) > maxWords ? -4 : 0) - Math.abs(wordCount(x) - 14) / 6 + (/\?$/.test(x) ? -1 : 0);
   const b = sents.slice().sort((a, c) => score(c) - score(a))[0];
@@ -88,7 +89,7 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   const text = String(payload.submission || '');
   const n = wordCount(text);
   const [lo, hi] = ctx.brief?.wordBand || [50, 400];
-  const sents = sentencesOf(proseOf(text));
+  const sents = sentencesOf(bareOf(text));
   const longest = sents.slice().sort((a, b2) => wordCount(b2) - wordCount(a))[0] || '';
   const lineScore = (x) => (NUMBERY.test(x) ? 3 : 0) + (/["“”]/.test(x) ? 2 : 0) + (BOILER.test(x) ? -6 : 0) - Math.abs(wordCount(x) - 14) / 6;
   const ranked0 = sents.slice().sort((a, b2) => lineScore(b2) - lineScore(a));
@@ -386,10 +387,10 @@ function responsive(payload, world, { base, mood, intent, rng }) {
   if (seen && (ctx.exchangeNo || 1) <= 1) {
     const w = seen.won;
     parts.unshift(press
-      ? `Before anything else: you ${seen.what}. ${w === true ? 'It was good copy. Is there more where that came from?' : w === false ? 'It did not go your way. Do you want to say now what you meant to say then?' : 'I have it in my notebook and I am not yet sure what it means.'}`
-      : mood === 'friendly' ? `I saw that you ${seen.what}. ${w === true ? 'Well done. People noticed, including the ones who pretend not to.' : w === false ? 'It did not come off, and I am sorry for it. It happens to everyone once.' : 'It was noticed.'}`
-        : mood === 'neutral' ? `They tell me you ${seen.what}. ${w === true ? 'That will be remembered for a week or two. Use it.' : w === false ? 'I would let that one lie for a while.' : 'I have not made up my mind what it means.'}`
-          : `You ${seen.what}, I hear. ${w === true ? 'Do not expect it to buy you anything here.' : 'I would not mention it, in your place.'}`);
+      ? `Before anything else: you ${youDid(seen)}. ${w === true ? 'It was good copy. Is there more where that came from?' : w === false ? 'It did not go your way. Do you want to say now what you meant to say then?' : 'I have it in my notebook and I am not yet sure what it means.'}`
+      : mood === 'friendly' ? `I saw that you ${youDid(seen)}. ${w === true ? 'Well done. People noticed, including the ones who pretend not to.' : w === false ? 'It did not come off, and I am sorry for it. It happens to everyone once.' : 'It was noticed.'}`
+        : mood === 'neutral' ? `They tell me you ${youDid(seen)}. ${w === true ? 'That will be remembered for a week or two. Use it.' : w === false ? 'I would let that one lie for a while.' : 'I have not made up my mind what it means.'}`
+          : `You ${youDid(seen)}, I hear. ${w === true ? 'Do not expect it to buy you anything here.' : 'I would not mention it, in your place.'}`);
   }
   parts.push(base);
   // a question back that fits the person asked: nobody asks a reporter or a player with no riding about their riding
@@ -397,7 +398,12 @@ function responsive(payload, world, { base, mood, intent, rng }) {
   if (!['ends_meeting', 'refuses', 'offers_deal', 'wants_something'].includes(intent) && !/\?\s*$/.test(base)) parts.push(pick(rng, back.length ? back : BACK));
   return parts.join(' ');
 }
-function worldResult(payload, world) {
+/**
+ * The end of a turn as the desk writes it (kind `desk_turn`, DESK_TURN_SCHEMA): the event of the week, every paper's
+ * headline, the gossip, the columnists, the wire. It never leaves the game; the game master is asked afterwards, about the
+ * finished turn (engine/turnwords.js).
+ */
+function deskTurn(payload, world) {
   const ctx = payload.ctx || {};
   const T = world?.templates || {};
   const rng = makeRng(hashSeed('world', (ctx.weeks || [0]).join(','), JSON.stringify(ctx.candidates || []).length));
@@ -418,7 +424,7 @@ function worldResult(payload, world) {
   const weekly = (ctx.outlets || []).find((o) => o.kind === 'weekly');
   if (weekly) headlines.push({ outlet_id: weekly.outlet_id, text: ctx.playerStory?.picked_up ? truncWords(ctx.playerStory.headline_hint, 12) : localLead(week, weekStart(week)).headline, topic: 'riding' });
   if (ctx.playerStory?.picked_up && ctx.playerStory.outlet_id && !headlines.some((h) => h.outlet_id === ctx.playerStory.outlet_id)) headlines.push({ outlet_id: ctx.playerStory.outlet_id, text: truncWords(ctx.playerStory.headline_hint, 12), topic: 'player' });
-  const [hlo, hhi] = LIMITS.world_turn.headlines;
+  const [hlo, hhi] = LIMITS.desk_turn.headlines;
   while (headlines.length < hlo && (ctx.outlets || []).length) headlines.push({ outlet_id: ctx.outlets[headlines.length % ctx.outlets.length].outlet_id, text: pick(rng, T.frontPageFallbacks || ['Ottawa watches']), topic: 'politics' });
   headlines.length = Math.min(headlines.length, hhi);
   const town = String(payload.record?.player?.riding?.name || '').split(/[—–-]/)[0].trim() || (/:/.test(String(ctx.doorstepHint || '')) ? String(ctx.doorstepHint).split(':')[0] : 'the riding');
@@ -440,17 +446,11 @@ function worldResult(payload, world) {
   }).filter(Boolean);
   return {
     events, headlines,
-    npc_moves: (ctx.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: truncWords(m.note || m.action, 40) })),
-    inbox: (ctx.inboxSlots || []).map((s) => ({ slot_id: s.slot_id, from_npc_id: s.from_npc_id, subject: truncWords(s.purpose, 10), body: `${s.purpose}. Can you call back this week?`, reply_options: s.reply_options || ['R-call', 'R-ignore'] })),
     gossip: (ctx.gossip || []).map((g, i) => ({ gossip_id: g.gossip_id, text: gossipLine(g.angle, week + i) })),
-    anchor_narration: anchors.map((a) => ({ anchor_id: a.id, text: truncWords(`${a.title}. ${a.outcome || ''}`, 120) })),
     world_desk: rot((T.worldDesk || ['Elsewhere this week, the world went on.']).filter((t) => !(/OPEC/.test(t) && weekStart(week) < '1979-06-28')), week)[0] || 'Elsewhere this week, the world went on.',
     commentary,
     doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
     week_summary: truncWords(`${(ctx.weeks || []).length > 1 ? `Weeks ${ctx.weeks[0]}–${ctx.weeks[ctx.weeks.length - 1]}` : `Week ${(ctx.weeks || [])[0] ?? ''}`}: ${leadTitle || ((ctx.weeks || []).length > 2 ? 'working weeks in Ottawa' : 'a working week in Ottawa')}. ${(ctx.liveScenes || []).filter((l) => /^wk /.test(l) && !/private plan/.test(l)).slice(-2).map((l) => l.replace(/^wk \d+, [^:]+: /, '')).join(' ')}`.trim(), 150),
-    canon_updates: [], new_npcs: [],
-    // the desk leaves the live scenes to the line composer (engine/lines.js), which writes them when the scene opens
-    scene_lines: [],
   };
 }
 const TOPIC_WORDS = { house: 'the minority\'s arithmetic', economy: 'interest rates', energy: 'the price of oil', unity: 'Quebec', world: 'Canada\'s place abroad', social: 'the refugee sponsorships', west: 'the West', atlantic: 'the fishery', local: 'the regions' };
@@ -493,7 +493,9 @@ export function createMockGM({ world = null, desk = true, judgePolicy = null } =
         } else { const ds = deskScores(payload, world); scores = ds.scores; flags = ds.flags; isDesk = desk || pol == null; }
         raw = judgeResult(payload, world, scores, flags, rng, kind);
       } else if (kind === 'npc_turn') raw = npcResult(payload, world, rng);
-      else if (kind === 'world_turn') raw = worldResult(payload, world);
+      else if (kind === 'desk_turn') raw = deskTurn(payload, world);
+      // asked about a finished turn, the desk has nothing to add to it: every field comes back empty
+      else if (kind === 'world_turn') return { ok: true, result: Object.fromEntries(Object.keys(WORLD_WORDS).map((k) => [k, ''])), errors: [], warnings: [], source: 'desk', desk: true, meta: { requestId: payload.meta?.requestId } };
       else if (kind === 'compact') raw = compactResult(payload);
       // Ask the GM at the desk: the rulebook's own answer (engine/askgm.js), which the payload carries
       else if (kind === 'gm_answer') { raw = { answer: (payload.deskAnswer || ['The desk has no answer for that one yet.']).join('\n'), next_steps: [] }; isDesk = true; }
@@ -557,6 +559,7 @@ const DESK_WORDS = {
   not_configured: 'The game master is not set up on this site yet. You are playing at your desk.',
   origin_not_allowed: 'The game master only answers on the game\'s own site. You are playing at your desk.',
   network: 'The game master could not be reached. The week goes on at your desk.',
+  too_slow: 'The game master ran long. The week goes on at your desk.',
   refusal: 'The game master declined this one. Your aide handles it at the desk.',
   invalid: 'The game master\'s answer did not add up. Your aide handles this one at the desk.',
   submission: 'Your aide could not send that to the game master (check its length). Read at the desk instead.',
@@ -566,16 +569,19 @@ const DESK_WORDS = {
 // The server runs one game master call at a time for a player, and needs a heartbeat or two to see that a player has
 // left. So after a reload or a lost connection in the middle of the end of a turn, the next call is refused as
 // `request_in_flight` for about ten seconds, or longer on a slow network. The end of a turn is worth waiting for: it asks
-// again, at the pace the server names, for a minute and a half at most. Any other call goes to the desk at once.
-const IN_FLIGHT_WAIT_S = 90;
+// again, at the pace the server names, for three quarters of a minute at most. Any other call goes to the desk at once.
+const IN_FLIGHT_WAIT_S = 45;
 const inFlightPause = (s) => Math.min(15, Math.max(1, Number(s) || 5));
+// Nobody waits longer than this for the end of a turn, whatever holds it up: the last call, a slow answer, a line that
+// went dead without a word. The desk's words are in place by then, and they stand.
+const TURN_WAIT_MS = 120000;
 
 /**
  * RemoteGM (API.md): POST /session for an anonymous token (renewed once on 401), POST /gm/<kind> streamed as SSE
  * (meta, heartbeat, progress, fallback, delta, then exactly one of result/refusal/error, then done), GET /budget for
  * the GM ink and GET /health. Every failure answers from `fallback` (the desk) with `desk: true` and a `notice`.
  */
-export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback, clock = null, wait = (ms) => new Promise((done) => { setTimeout(done, ms); }) } = {}) {
+export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback, clock = null, wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), turnWaitMs = TURN_WAIT_MS } = {}) {
   // Wall-clock time (ms) comes from the caller: the engine never reads the clock itself. Without one, refusals are
   // not remembered between calls (each call simply asks the server again).
   const now = typeof clock === 'function' ? () => Number(clock()) || 0 : null;
@@ -587,11 +593,11 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
   const fetchJ = (url, init = {}) => fetchImpl(url, { credentials: 'same-origin', ...init });
   class ApiError extends Error { constructor(code, status, body) { super(code); this.code = code; this.status = status; this.body = body || {}; } }
   async function readErr(r) { let j = {}; try { j = await r.json(); } catch { /* not JSON */ } return new ApiError(j.error || `http_${r.status}`, r.status, j); }
-  async function session(renew = false) {
-    const r = await fetchJ(`${baseUrl}/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(renew && token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}' });
+  async function session(renew = false, signal = undefined) {
+    const r = await fetchJ(`${baseUrl}/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(renew && token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}', signal });
     if (!r.ok) {
       const e = await readErr(r);
-      if (renew && (r.status === 401 || r.status === 400)) { token = null; return session(false); }
+      if (renew && (r.status === 401 || r.status === 400)) { token = null; return session(false, signal); }
       throw e;
     }
     const j = await r.json();
@@ -600,9 +606,9 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
     return j;
   }
   async function post(kind, body, signal, renewed = false) {
-    if (!token) await session();
+    if (!token) await session(false, signal);
     const r = await fetchJ(`${baseUrl}/${KIND_SETTINGS[kind].path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal });
-    if (r.status === 401 && !renewed) { await session(true); return post(kind, body, signal, true); }
+    if (r.status === 401 && !renewed) { await session(true, signal); return post(kind, body, signal, true); }
     return r;
   }
   async function readStream(r, kind, onDelta, onProgress) {
@@ -648,16 +654,18 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
         return { ...f, source: 'desk', desk: true, why: code, notice, ...extra.keep };
       };
       if (isBlocked()) return desk(st.blockedWhy || 'budget_exhausted');
+      const limit = kind === 'world_turn' && !signal && typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(turnWaitMs) : undefined;
       let waited = 0; // seconds spent waiting for the player's last call to end
       for (let attempt = 0; attempt < 2; attempt++) {
         let r;
         try {
-          r = await post(kind, toBody(payload), signal);
+          r = await post(kind, toBody(payload), signal || limit);
         } catch (e) {
           if (e instanceof ApiError) {
             if (e.status === 429) { st.blockedUntil = until(10 * 60 * 1000); st.blockedWhy = e.code; }
             return desk(e.code, { message: DESK_WORDS[e.code] ? undefined : e.body?.message });
           }
+          if (limit?.aborted) return desk('too_slow');
           if (e?.name === 'AbortError') return desk('network');
           st.online = false;
           return desk('network');
@@ -683,7 +691,7 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
           return desk(e.code);
         }
         let events;
-        try { events = await readStream(r, kind, onDelta, onProgress); } catch { st.online = false; return desk('network'); }
+        try { events = await readStream(r, kind, onDelta, onProgress); } catch { if (limit?.aborted) return desk('too_slow'); st.online = false; return desk('network'); }
         const end = events.find((e) => ['result', 'refusal', 'error'].includes(e.event));
         const done = events.find((e) => e.event === 'done');
         if (done?.data?.remaining_usd != null) st.ink = { ...(st.ink || {}), centsLeft: Math.round(done.data.remaining_usd * 100) };
@@ -693,6 +701,8 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
         if (end.data?.valid === false) return desk('invalid');
         const v = validate(kind, end.data.output, payload, { world, date: payload.meta?.date });
         if (!v.ok) {
+          // the end of a turn is asked once: the player has waited for it, and the desk's words are already in place
+          if (kind === 'world_turn') return desk('invalid');
           const key = payload.meta?.requestId || kind;
           st.failures[key] = (st.failures[key] || 0) + 1;
           if (st.failures[key] >= 2 || attempt === 1) return desk('invalid');
@@ -700,7 +710,7 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
         }
         st.online = true;
         st.servedBy = end.data.served_by || null;
-        return { ok: true, result: v.value, warnings: v.warnings, source: 'remote', desk: false, meta: { requestId: end.data.request_id, usage: end.data.usage, servedBy: end.data.served_by, fallbackUsed: !!end.data.fallback_used, costUsd: done?.data?.cost_usd ?? null, judgement: end.data.judgement || null } };
+        return { ok: true, result: v.value, warnings: v.warnings, source: 'remote', desk: false, meta: { requestId: end.data.request_id, usage: end.data.usage, servedBy: end.data.served_by, fallbackUsed: !!end.data.fallback_used, partial: !!end.data.partial, costUsd: done?.data?.cost_usd ?? null, judgement: end.data.judgement || null } };
       }
       return desk('invalid');
     },

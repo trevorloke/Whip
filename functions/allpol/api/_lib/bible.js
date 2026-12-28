@@ -1,4 +1,5 @@
-// L0, the world bible: the ONLY content of the top-level `system` prompt (DESIGN §13.7).
+// L0, the world bible: the ONLY content of the top-level `system` prompt (DESIGN §13.7),
+// for every request kind but `world_turn`, which has a short one of its own (turnbook.js).
 // It must stay byte-identical for every player and every request kind, so one
 // 1-hour cache entry serves the whole site. Never interpolate dates, ids, names,
 // settings or anything per-player or per-request into it: per-turn instructions go

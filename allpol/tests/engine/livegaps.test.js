@@ -1,17 +1,14 @@
 // The 7 Dec gaps in the live scenes: a party leader without a seat directs Question Period from the gallery through a
 // named stand-in and has a real way to a seat (A2); the lines of Question Period and the debates are built from the
-// week's facts out of many patterns, with a no-repeat memory, and the game master writes them when it is online (A3).
+// week's facts out of many patterns, with a no-repeat memory (A3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, getWorld } from './_helpers.js';
 import { newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
-import { createMockGM } from '../../engine/gm.js';
-import { validate } from '../../engine/validate.js';
-import { buildPayload } from '../../engine/gmreq.js';
 import { isSitting } from '../../engine/time.js';
 import { callElection } from '../../engine/continuity.js';
-import { qpSlots, qpPlan } from '../../engine/live.js';
+import { qpPlan } from '../../engine/live.js';
 import { liveRecord } from '../../engine/liverecord.js';
 import { fresh } from '../../engine/lines.js';
 import { makeRng } from '../../engine/rng.js';
@@ -166,47 +163,22 @@ test('Question Period is written from the week (figures, people, ridings, the pl
   assert.equal(new Set(seen).size, 8);
 });
 
-test('online, the game master writes next week\'s Question Period and the debate; the scenes speak its lines', async () => {
+test('Question Period is written by the desk: every exchange but the player\'s own has a question and an answer, and it reads the same twice', async () => {
   const world = await getWorld();
   const lib = world.ridings.find((r) => r.winner1979 === 'LIB' && !r.locked);
   const g = await toSitting(await as({ party: 'LIB', ridingId: lib.id }, 5));
-  while (!isSitting(g.world, g.week + 1)) { await g.endWeek(); g.nextWeek(); await toSitting(g); }
-  const mock = createMockGM({ world: g.world });
-  let sent = null;
-  g.gm = { async call(kind, payload, o) {
-    const res = await mock.call(kind, payload, o);
-    if (kind !== 'world_turn') return res;
-    sent = payload.ctx.sceneSlots;
-    const raw = { ...res.result, scene_lines: [...sent.map((x) => ({ slot_id: x.slot_id, text: `GM-Q ${x.slot_id}: Mr. Speaker, to ${x.to}, on ${x.topic}.`, reply: `GM-A ${x.slot_id}: Mr. Speaker, the answer on ${x.topic}.` })), { slot_id: 'qp-999-0', text: 'never sent', reply: 'x' }] };
-    const v = validate('world_turn', raw, payload);
-    assert.equal(v.ok, true, v.errors.join('; '));
-    assert.equal(v.value.scene_lines.length, sent.length, 'a line for a slot that was never sent is dropped');
-    return { ...res, result: v.value, source: 'remote', desk: false };
-  }, status: () => ({ mode: 'remote' }) };
-  const slots = qpSlots(g.state, g.world, g.week + 1);
-  assert.ok(slots.length >= 5 && slots.every((x) => x.kind === 'qp' && x.speaker && x.to && x.topic && x.note));
-  await g.endWeek(); g.nextWeek();
-  assert.ok(sent && sent.length >= 5, 'the world turn carried the slots');
-  assert.ok(sent.every((x) => !('speaker_id' in x)), 'ids stay at home');
   const sc = g.live('qp');
-  const theirs = sc.exchanges.filter((x) => !x.mine);
-  const written = theirs.filter((x) => /^GM-Q qp-/.test(x.q) && /^GM-A qp-/.test(x.a));
-  assert.ok(written.length >= theirs.length - 2, `${written.length} of ${theirs.length} exchanges are the game master's`);
+  assert.ok(sc.exchanges.length >= 5);
+  for (const x of sc.exchanges.filter((y) => !y.mine)) assert.ok(x.q && x.a, JSON.stringify(x).slice(0, 200));
   assert.ok(sc.exchanges.filter((x) => x.mine === 'ask').every((x) => x.q === null), 'the player\'s own question is still theirs');
-  // a Question Period slot with no answer is not usable
-  const p = buildPayload(g.state, g.world, 'world_turn', { ctx: { weeks: [1], outlets: [], sceneSlots: [{ slot_id: 'qp-2-0', kind: 'qp' }, { slot_id: 'deb-2-0-PC', kind: 'debate' }] } });
-  const v = validate('world_turn', { events: [], headlines: [], npc_moves: [], inbox: [], gossip: [], anchor_narration: [], world_desk: '', commentary: [], doorstep: '', week_summary: '', canon_updates: [], new_npcs: [], broadcasts: [], forum_posts: [], gm_advice: null, scene_lines: [{ slot_id: 'qp-2-0', text: 'A question.', reply: null }, { slot_id: 'deb-2-0-PC', text: 'A line.', reply: 'ignored' }] }, p);
-  assert.deepEqual(v.value.scene_lines, [{ slot_id: 'deb-2-0-PC', text: 'A line.', reply: null }]);
+  assert.deepEqual(g.live('qp').exchanges.map((x) => [x.q, x.a]), sc.exchanges.map((x) => [x.q, x.a]));
 });
 
-test('the leaders\' debate is written from the campaign: its own topics, every leader, the player\'s plan, and the game master\'s lines when sent', async () => {
+test('the leaders\' debate is written from the campaign: its own topics, every leader and the player\'s plan', async () => {
   const g = await game({ seed: 6 });
   g.state.parties.PC.leaderId = g.state.player.id; g.state.government.pm = g.state.player.id;
   callElection(g.state, g.world, { weeks: 5 });
   g.liveAct('campaign', 'plan', 'kitchen');
-  let slots = null;
-  const mock = createMockGM({ world: g.world });
-  g.gm = { async call(kind, payload, o) { const res = await mock.call(kind, payload, o); if (kind === 'world_turn' && payload.ctx.sceneSlots.some((x) => x.kind === 'debate')) { slots = payload.ctx.sceneSlots.filter((x) => x.kind === 'debate'); res.result.scene_lines = [{ slot_id: slots[0].slot_id, text: 'GM-DEBATE the line of the night.', reply: null }]; } return res; }, status: () => ({ mode: 'remote' }) };
   for (let i = 0; i < 3; i++) { await g.holdWeek(); g.nextWeek(); }
   const sc = g.live('campaign');
   assert.equal(sc.debate.state, 'done');
@@ -214,11 +186,8 @@ test('the leaders\' debate is written from the campaign: its own topics, every l
   assert.equal(sc.debate.rounds[2].topic, 'Who should govern');
   const all = sc.debate.rounds.flatMap((r) => r.lines.map((l) => l.text));
   assert.equal(new Set(all).size, all.length, 'no line is said twice in the night');
-  for (const r of sc.debate.rounds) for (const l of r.lines) assert.ok(l.text.includes(l.name) || l.gm, 'each line is about a named leader');
+  for (const r of sc.debate.rounds) for (const l of r.lines) assert.ok(l.text.includes(l.name), 'each line is about a named leader');
   const mine = sc.debate.rounds.flatMap((r) => r.lines).filter((l) => l.player);
   assert.equal(mine.length, 3);
-  assert.ok(slots && slots.length >= 9, 'the world turn offered the debate to the game master');
-  assert.ok(slots.some((x) => /whose plan for the night was: talk past the others/.test(x.note)), 'with the player\'s plan');
-  assert.ok(all.includes('GM-DEBATE the line of the night.'), 'and the scene speaks what it wrote');
   assert.deepEqual(g.live('campaign').debate.rounds.map((r) => r.lines.map((l) => l.text)), sc.debate.rounds.map((r) => r.lines.map((l) => l.text)), 'the night reads the same every time');
 });

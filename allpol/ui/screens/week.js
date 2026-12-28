@@ -1,7 +1,7 @@
 // The week's wrap (Saturday's front page revealed, the ledger counted up, the commentariat, gossip, milestones),
 // fast-forward through a quiet recess, and the end of the slice (the December 1979 confidence vote: the government
 // falls or survives), with the scorecard.
-import { INST_BY_ID } from '../bridge.js';
+import { INST_BY_ID, sentences } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, inWeekOf } from '../core.js';
 import { meterLabel } from '../forum/actions.js';
 import { freezeWeek } from '../forum/boards.js';
@@ -12,9 +12,11 @@ import { openWaiting } from '../kit/waiting.js';
 import { curtain } from '../kit/stage.js';
 import { inView } from '../kit/director.js';
 import { awayReport, instructionsPanel, onAidesAction } from '../kit/away.js';
+import { peoplePanel } from '../kit/people.js';
+import { balanceFrontPages } from '../kit/frontpage.js';
 
 export function render({ sub, args }) {
-  if (sub === 'ff') return ffPage();
+  if (sub === 'ff') return ffPage(args[0] === 'report');
   if (sub === 'end') return ending();
   return wrap(+args[0] || st().week);
 }
@@ -73,8 +75,7 @@ function commentariat(list) {
     const by = v?.bylineNpcId ? (() => { try { return who(v.bylineNpcId); } catch { return null; } })() : null;
     const outlet = (W().outlets || []).find((x) => x.id === v?.outlet)?.name || '';
     const paras = String(c.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
-    const sentences = paras.join(' ').match(/[^.!?]+[.!?]+/g) || [];
-    const pull = sentences.map((x) => x.trim()).filter((x) => x.length >= 40 && x.length <= 140).sort((a, b) => b.length - a.length)[0] || '';
+    const pull = paras.flatMap((t) => sentences(t)).slice(1).filter((x) => x.length >= 40 && x.length <= 140 && !/["\d]/.test(x)).sort((a, b) => b.length - a.length)[0] || '';
     return `<article class="np-col">${by ? art.face(by, { size: 'md', frame: 'news' }) : ''}<h3 class="np-col-by">${esc(by?.name || voiceName(c.voice_id) || 'A columnist')}${outlet ? `<span>${esc(outlet)}</span>` : ''}</h3>${pull ? `<blockquote class="np-pull"><p>${esc(pull)}</p></blockquote>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</article>`;
   }).join('')}</div></section>`;
 }
@@ -96,13 +97,16 @@ function wrap(week) {
   const nums = turnNumbers(w.ledger);
   const need = current ? needsYou(w, d) : null;
   const advice = String(w.advice || '').split(/\n+/).filter(Boolean);
-  const deck = ev ? ev.deck : (w.summary || (w.turnWeeks ? 'A working fortnight on the Hill.' : 'A working week on the Hill.'));
+  // an event turn is named first; what the player did in it follows, as on any other turn
+  const decks = [ev?.deck, w.summary].filter(Boolean);
+  if (!decks.length) decks.push(w.turnWeeks ? 'A working fortnight on the Hill.' : 'A working week on the Hill.');
   const nextKey = current ? `<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'What happens now ›' : 'On to the next turn ›'}</button>` : `<a class="ui-btn" href="#office">Back to the office</a>`;
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}${ev ? ` data-event="${ev.kind}"` : ''}>
   <div class="ui-wrap-first">
-  <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1><p class="ui-wrap-deck">${esc(deck)}</p></header>
+  <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1>${decks.map((t) => `<p class="ui-wrap-deck">${esc(t)}</p>`).join('')}</header>
   ${ev ? `${art.plateBand('ui-wrap-band', ev.plate, { ratio: '4:1', alt: '' })}${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
   ${nums ? `<section class="g-stock stock--bond sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><table class="sb-wrapnums-row"><thead><tr><td></td><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>${nums}</tbody><tfoot><tr><th scope="row" colspan="3">Net movement</th><td>${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</td></tr></tfoot></table></section>` : ''}
+  ${peoplePanel(w.people)}
   ${need ? `<aside class="ui-wrap-need" aria-label="Needs you"><p class="ui-kicker">Needs you</p><p>${esc(need.text)}</p><a href="${esc(need.href)}">${esc(need.label)} ›</a></aside>` : ''}
   ${advice.length ? `<aside class="ui-gm-word ui-wrap-gm" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${advice.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
   <div class="ui-wrap-key">${nextKey}${current && d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}</div>
@@ -117,7 +121,7 @@ function wrap(week) {
   ${w.election ? `<div class="ui-panel ui-election-note"><h2>The country has voted</h2><p><b>${esc(w.election.headline || '')}</b></p>${seatLegend(w.election.seats || {}, { mine: s.player.party })}${seatBar(w.election.seats || {}, { total: 282, majority: 142 })}<p>${w.election.playerWon ? 'You are in the new Parliament.' : 'You are not in the new Parliament; the next campaign starts now.'}</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#night">Watch election night unfold ›</a><a class="ui-btn" href="#results/0">The full results ›</a></div></div>` : ''}
   ${(w.elections || []).filter((e) => e.kind === 'by').map((e) => `<div class="ui-panel ui-election-note"><h2>By-election night</h2><p>${esc(e.headline)}</p><a class="ui-btn" href="#results">The full result ›</a></div>`).join('')}
   ${current ? `<div class="ui-panel">${pollsPanel(g().view('polls'))}</div>` : ''}
-  ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(inWeekOf(w.turnWeeks[1]))}.</p>` : ''}
+  ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks, ${esc(w.turnWeeks.map((x) => inWeekOf(x).replace(/^in /, '')).join(' and '))}.</p>` : ''}
   <div class="ui-wrap-grid">
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
@@ -152,14 +156,19 @@ function ffHint() {
 function voiceName(id) { const v = (W().voices || []).find((x) => x.voice_id === id); if (!v) return ''; const n = v.bylineNpcId ? who(v.bylineNpcId)?.name : null; const o = (W().outlets || []).find((x) => x.id === v.outlet)?.name; return [n, o].filter(Boolean).join(', ') || (v.kind === 'letter' ? 'A reader writes' : ''); }
 
 // ------------------------------------------------------------------------------------------------ fast-forward
+// #ff asks whether to run the weeks; #ff/report tells what they brought. The report has an address of its own, so it is
+// still there when the page is drawn again (a phone is turned) or when the player comes back to it.
 let ffRunning = false;
-function ffPage() {
-  const s = st();
+function ffPage(report) {
+  const s = st(), on = s.phase === 'wrap';
+  if (ffRunning) return '<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1><p>The weeks are going by.</p></header></section>';
   const v = g().view('ff');
+  // nothing to tell (the page was reloaded since): the last turn in review tells it
+  if ((report || !on) && !(v.weeks || []).length) return wrap(on ? s.week : s.lastWrap?.week ?? s.week);
   const I = v.instructions;
   const team = (I?.aides || []).map((a) => `${a.name}, your ${a.title}`);
   const teamLine = team.length > 1 ? `${team.slice(0, -1).join(', ')} and ${team[team.length - 1]}` : team[0] || 'Your aide';
-  if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
+  if (on && !report) {
     // offered once, open, the first time the player comes to the button; afterwards it is a folded line
     if (I && !I.seen) S.ffOffered = true;
     const to = v.until ? `to ${v.until.why} (${weekOfLabel(v.until.week)})` : 'through the recess';
@@ -174,11 +183,13 @@ function ffPage() {
   if (s.phase !== 'wrap' && !v.stopReason && !(v.weeks || []).length && !v.away?.n) return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1></header>
   <div class="ui-panel ui-shortnote"><p>You have not been away. Nothing has been answered in your name, and no week has gone by without you.</p><p>When a turn ends and the weeks ahead are quiet, the turn report offers to run them on; what was done in your name is then set down here.</p>
   <p class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">My Office</a>${s.week > 1 ? `<a class="ui-btn" href="#wrap/${s.week - 1}">The last turn report</a>` : ``}</p></div></section>`;
-  return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1><p>${esc(v.digest || '')}</p></header>
+  const last = v.weeks[v.weeks.length - 1];
+  return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1>${v.digest ? `<p>${esc(v.digest)}</p>` : ''}</header>
   ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
+  ${peoplePanel(v.people)}
   ${awayReport(v.away, { title: 'What was done in your name' })}
-  ${(v.weeks || []).length ? `<h2>The weeks, one by one</h2><ul class="ui-ffweeks">${v.weeks.map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>` : ''}
-  <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ui-btn ui-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
+  <h2>The weeks, one by one</h2><ul class="ui-ffweeks">${v.weeks.map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>
+  <div class="ui-endbar"><a class="ui-btn" href="#wrap/${last}">This week's wrap</a>${on ? '<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">On to next week ›</button>' : '<a class="ui-btn ui-btn--gold" href="#office">My Office ›</a>'}</div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the ending
@@ -213,15 +224,22 @@ function ending() {
 // ------------------------------------------------------------------------------------------------ wiring
 const counted = new Set();
 // a folded paper shows only what is wholly above the fold: any line of type cut by the fold is hidden, so no clipped
-// half-line is left on the sheet (and nothing is read against the fold rule)
-function foldCut(fold) {
+// half-line is left on the sheet (and nothing is read against the fold rule). A picture is cut by the fold, as on any
+// folded paper, and a small head beside a line goes with its frame: neither leaves an empty box. A heading of the side
+// column goes under with the last of its lines.
+export function foldCut(fold) {
   if (!fold) return;
   fold.querySelectorAll('.is-under-fold').forEach((x) => x.classList.remove('is-under-fold'));
   if (!fold.classList.contains('is-folded')) return;
-  const cut = fold.getBoundingClientRect().top + fold.clientHeight - 6;
+  const cut = fold.getBoundingClientRect().top + fold.clientHeight - 6, type = (el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
   for (const el of fold.querySelectorAll('*')) {
-    const own = el instanceof SVGElement ? el.tagName.toLowerCase() === 'svg' : [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || el.tagName === 'IMG';
-    if (own && el.getBoundingClientRect().bottom > cut) el.classList.add('is-under-fold');
+    if (el.closest('.np-pic .pl, .ap-news-photo .ap-face')) continue;
+    const own = el instanceof SVGElement ? el.tagName.toLowerCase() === 'svg' : type(el) || el.tagName === 'IMG';
+    if (own && el.getBoundingClientRect().bottom > cut) (el.closest('.ap-face') || el).classList.add('is-under-fold');
+  }
+  for (const h of fold.querySelectorAll('.ap-fp-side h3, .ap-fp-side h4')) {
+    const lines = [...h.parentElement.querySelectorAll('*')].filter((x) => x !== h && !h.contains(x) && type(x));
+    if (lines.length && lines.every((x) => x.closest('.is-under-fold'))) h.classList.add('is-under-fold');
   }
 }
 let foldResize = false;
@@ -231,8 +249,13 @@ export function mount(root, { sub }) {
   if (wr) bigMoment('The country has voted.', { moment: 'declared', key: `wrap:${wr.dataset.week}`, sub: weekOfLabel(+wr.dataset.week) });
   // the turn in numbers counts up from where each meter stood, once per wrap
   root.querySelectorAll('.sb-wrapnum').forEach((el) => { const n = el.querySelector('.sb-num'); if (!n) return; const key = `${root.querySelector('.ui-wrap')?.dataset.week}:${el.dataset.to}`; if (counted.has(key)) return; counted.add(key); try { art.countUp(n, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
-  foldCut(root.querySelector('.ui-wrap [data-fold]'));
-  if (!foldResize) { foldResize = true; let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => foldCut(document.querySelector('.ui-wrap [data-fold]')), 120); }); }
+  // the two columns of the paper are evened out first (frontpage.js, again when the fonts are in and 150 ms after a
+  // resize); what lies under the fold is told from where the lines stand then
+  const cut = () => foldCut(document.querySelector('.ui-wrap [data-fold]'));
+  if (root.querySelector('.ui-wrap [data-fold]')) balanceFrontPages(root);
+  cut();
+  document.fonts?.ready?.then(cut).catch(() => {});
+  if (!foldResize) { foldResize = true; let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(cut, 200); }); }
   root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
   const st0 = root.querySelector('.ui-ending-stamp[data-stamp-text]');
   if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg, { defeat: st0.dataset.stampTone === 'red' }); } catch { st0.innerHTML = svg; } }
@@ -258,8 +281,9 @@ export async function onAction(act, el) {
     if (s.phase !== 'wrap') { location.hash = '#index'; return true; }
     g().nextWeek();
     touch();
+    const from = location.hash;
     await g().autosave?.();
-    location.hash = '#index';
+    if (location.hash === from) location.hash = '#index'; // saving takes a moment: whoever has gone elsewhere meanwhile stays there
     return true;
   }
   if (act === 'run-ff') {
@@ -277,8 +301,7 @@ export async function onAction(act, el) {
       if (!r?.weeks?.length) { ok = false; wait.close(); toast(`The weeks cannot run on without you: ${esc(String(r?.stopReason?.text || r?.stopReason || 'something next week needs you').replace(/\.$/, ''))}. Deal with it first, then fast-forward.`, { kind: 'warn', ms: 8000 }); S.busy = false; ffRunning = false; S.render(); return true; }
     } catch (e) { ok = false; wait.close(); toast(esc(e.message), { kind: 'error' }); }
     finally { S.busy = false; ffRunning = false; }
-    S.ffDone = true;
-    if (ok) { wait.ready(() => S.render()); return true; }
+    if (ok) { history.replaceState(null, '', '#ff/report'); wait.ready(() => S.render()); return true; }
     S.render();
     return true;
   }

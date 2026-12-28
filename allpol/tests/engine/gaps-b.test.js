@@ -22,6 +22,8 @@ test('B7: titles dropped into a sentence keep the capitals of provinces, regions
   assert.equal(lowerKeep('National unity and Quebec'), 'national unity and Quebec');
   assert.equal(lowerKeep('The Crow Rate'), 'the Crow rate');
   assert.equal(lowerKeep('Petro-Canada and the NDP'), 'Petro-Canada and the NDP');
+  assert.equal(lowerKeep('No pairs Thursday'), 'no pairs Thursday');
+  assert.equal(lowerKeep('A supper at the Legion hall'), 'a supper at the Legion hall');
   assert.equal(properPlace('quebec'), 'Quebec');
   assert.equal(properPlace('bc'), 'BC');
   const g = await game({ seed: 3 });
@@ -99,8 +101,6 @@ test('B6: applause for the player\'s piece is real (capped), and the player\'s o
 
 // ------------------------------------------------------------------------------------------------ the Press Gallery
 import { createMockGM } from '../../engine/gm.js';
-import { buildPayload } from '../../engine/gmreq.js';
-import { workSlots, keepWorkLines } from '../../engine/worktold.js';
 import { regard } from '../../engine/npc.js';
 const story = (extra) => `OTTAWA. The government will not say what its energy policy will cost a family this winter, and 136 Conservative members are being asked to defend it anyway. ${extra} Liberals said the House deserves a figure before the vote on Thursday. The minister's office would not comment. ` + Array.from({ length: 40 }, (_, i) => `The price of oil rose again in week ${i + 1} and Ottawa watched.`).join(' ');
 function spy(g, onNpc = null) {
@@ -181,7 +181,7 @@ test('B3: an invented quotation and a burned background source are caught, cost 
   assert.equal(g.pressInterview(a.id, 'anything').ok, false, 'a burned source stops taking the calls');
 });
 
-test('B4: coverage and position work come back as an account from the game, never twice the same, and the game master may rewrite it', async () => {
+test('B4: coverage and position work come back as an account from the game, never twice the same, and it stands as written', async () => {
   const g = await as('media', {}, { seed: 4 });
   const told = new Set();
   for (let wk = 0; wk < 5; wk++) {
@@ -211,19 +211,13 @@ test('B4: coverage and position work come back as an account from the game, neve
     assert.ok(seen.size >= 6, `${pos}: ${seen.size} accounts`);
     assert.ok(h.office().work.some((w) => w.told), `${pos}: the account stays on the office page`);
   }
-  // the game master's rewrite rides the world turn (no extra call): a slot per piece of work, kept by slot id
+  // the account is the desk's, and the end of the turn leaves it as it was
   const m = await as('mayor', {}, { seed: 2 });
-  const seen = spy(m);
   const first = m.office().work[0];
   assert.equal(m.doWork(first.id).ok, true);
-  const slots = workSlots(m.state);
-  assert.equal(slots.length, 1); assert.equal(slots[0].kind, 'report'); assert.match(slots[0].note, /The desk's account:/);
-  assert.ok(buildPayload && true);
+  const told0 = m.state.player.office.work[0].narration;
   await m.endWeek();
-  const wt = seen.find((x) => x.kind === 'world_turn');
-  assert.ok(wt.payload.ctx.sceneSlots.some((s) => s.slot_id === slots[0].slot_id), 'the slot travels in the world turn');
-  assert.equal(keepWorkLines(m.state, [{ slot_id: slots[0].slot_id, text: 'Council sat late and you carried the by-law, six to three.' }]), 1);
-  assert.equal(m.state.player.office.work[0].gm, true); assert.match(m.state.player.office.work[0].narration, /six to three/);
+  assert.equal(m.state.player.office.work[0].narration, told0);
 });
 
 // ------------------------------------------------------------------------------------------------ candidates are people

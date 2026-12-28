@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORLD_SECTIONS } from '../../../functions/allpol/api/_lib/prompts/world-sections.generated.js';
 import * as P from '../../../functions/allpol/api/_lib/prompts/index.js';
+import { TURN_BOOK } from '../../../functions/allpol/api/_lib/turnbook.js';
 import { loadWorld, newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
 
@@ -180,14 +181,15 @@ test('lead angles: the week\'s papers lead with different stories and never prin
   }
 });
 
-test('the GM is told: real outlets, invented words, a different lead for each outlet', () => {
+test('the GM is told: real outlets and invented words, in the long rule book and in the short one of the turn\'s end', () => {
   const press = WORLD_SECTIONS.press;
   assert.match(press, /Real news organisations/);
   for (const n of ['The Globe and Mail', 'Le Devoir', 'Toronto Sun', 'CBC Television (The National)', 'The Canadian Press', 'O-local-']) assert.ok(press.includes(n), n);
   assert.match(press, /closes 1980-08-27/);
   assert.match(press, /Never write a line, question, column or opinion for a real journalist/);
-  assert.match(P.KIND_INSTRUCTIONS.world_turn({}), /DIFFERENT story/);
   assert.match(WORLD_SECTIONS.newsFeed, /DIFFERENT story/);
+  for (const re of [/Real news organisations/, /Never write a line, question, column or opinion for a real journalist/]) assert.match(TURN_BOOK, re);
+  assert.match(TURN_BOOK, /Two stories in one turn never share an angle/);
   assert.match(P.BIBLE_TEXT, /## 12\. The press \(real 1979 outlets; every story invented\)/);
 });
 

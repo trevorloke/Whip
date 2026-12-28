@@ -11,6 +11,9 @@
 //              model would silently change its calibration.
 // liveText:    forward text deltas to the client (fields shown as they parse).
 // submission:  max characters of player-written text the kind accepts (0 = none).
+// rules:       optional; a rule book of the kind's own in place of BIBLE_TEXT (request.js).
+// parts:       optional; the reply is made of texts that stand by themselves, so one that is
+//              cut off, or that goes wrong in the middle, is used as far as it is whole (gm.js).
 // checkData:   optional; extra checks on the client's data for this kind (throws HttpError).
 // prepare:     optional; returns the data as it will be sent (e.g. the judged-length cut).
 // postprocess: optional; code checks on a schema-valid output (DESIGN §13.5), returned
@@ -21,6 +24,7 @@ import { npc_turn as npcInstructions } from "./prompts/kinds/npc_turn.js";
 import { world_turn as worldInstructions } from "./prompts/kinds/world_turn.js";
 import { compact as compactInstructions } from "./prompts/kinds/compact.js";
 import { gm_answer as answerInstructions } from "./prompts/kinds/gm_answer.js";
+import { TURN_BOOK } from "./turnbook.js";
 import { JUDGE_SCHEMA, QP_SCHEMA, NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, BIO_SCHEMA, GM_ANSWER_SCHEMA } from "./schemas.js";
 
 export const DOC_KINDS = [
@@ -82,14 +86,19 @@ export const KINDS = {
     instructions: (d) => npcInstructions(d),
   },
   world_turn: {
-    // Medium, so the request has the layout of judge and qp_exchange (no effort-only
-    // message). It is also quicker: the player waits for this whole reply.
-    effort: "medium",
-    maxTokens: 32000,
-    minTokens: 6000,
-    fallbacks: true,
+    // The player waits for the whole of this reply. Low effort, sent as npc_turn sends it:
+    // at medium the one live reply thought for two and a half minutes before its first word.
+    effort: "low",
+    // The reply at every word limit, with thinking, is about 5,700 tokens (WORLD_WORDS, 1,829
+    // words). 10,000 are written in about 105 seconds, so nobody waits longer than two minutes.
+    maxTokens: 10000,
+    minTokens: 4500,
+    // No second model: no live request has carried one, and the desk is ready with its own words.
+    fallbacks: false,
     liveText: false,
     submission: 0,
+    rules: TURN_BOOK,
+    parts: true,
     schema: () => WORLD_SCHEMA,
     instructions: (d) => worldInstructions(d),
   },

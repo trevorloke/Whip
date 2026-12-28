@@ -556,25 +556,3 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const text = text1.replace(/\b(the|The) the\b/g, '$1');
   return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, ministerTitle: min?.title || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') || W.id.startsWith('cand_') ? (W.id === 'cand_byhelp' && cand?.by ? cand.by : town) : 'Ottawa' } };
 }
-
-/**
- * The slots the game master may rewrite at the turn's end: this turn's work and coverage, each with the engine's
- * own account and its result. At most `max`, so the world turn's output stays inside its budget.
- */
-export function workSlots(state, { max = 3 } = {}) {
-  const span = Math.max(1, Math.min(4, state.settings?.turnWeeks ?? 2));
-  const done = (state.player.office?.work || []).filter((w) => w.narration && !w.gm && w.week > state.week - span && (w.kind === 'work' || w.kind === 'cover'));
-  return done.slice(-max).map((w) => ({ slot_id: `work:${w.week}:${w.id}`, kind: 'report', speaker: state.player.name, topic: w.label, note: `${w.band === 'strong' ? 'It went very well.' : w.band === 'fine' ? 'It went well enough.' : 'It went badly.'} The desk's account: ${w.narration}`.slice(0, 900) }));
-}
-/** Keep the game master's accounts of the player's work (slot ids from workSlots). */
-export function keepWorkLines(state, lines = []) {
-  const work = state.player.office?.work || [];
-  let n = 0;
-  for (const l of lines) {
-    const m = /^work:(\d+):(.+)$/.exec(String(l.slot_id || ''));
-    if (!m || !String(l.text || '').trim()) continue;
-    const w = work.find((x) => x.week === +m[1] && x.id === m[2]);
-    if (w) { w.desk = w.desk || w.narration; w.narration = String(l.text).trim(); w.gm = true; n++; }
-  }
-  return n;
-}

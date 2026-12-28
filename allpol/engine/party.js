@@ -158,7 +158,7 @@ export function partyTurn(state, world, weeks = null) {
   let rec = [];
   try { rec = liveRecord(state, world, { weeks: state.week - from + 1 }).filter((e) => e.kind === 'party' && e.what); } catch { rec = []; }
   const m = mem(state);
-  const lines = rec.slice(-6).map((e) => liveSentence(state, e, { name: 'You' }).replace(/^You (was|is|has|sits)\b/, (x, v) => `You ${{ was: 'were', is: 'are', has: 'have', sits: 'sit' }[v]}`));
+  const lines = rec.slice(-6).map((e) => liveSentence(state, e, { name: 'You' }));
   if (!lines.length && !m.pending.length) return null;
   return { status: statusOf(state), lines, pending: m.pending.map((x) => ({ text: x.text, href: x.href || '#party' })) };
 }

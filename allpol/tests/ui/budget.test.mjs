@@ -18,7 +18,9 @@ const TODAY = { requests: 245, bytes: 8_039_224 };
 // V0 to V5 may add the files counted in design/realism/progress/V0.md and no more: stage.js, soundpref.js, clock.js,
 // sheets.js, stage.css, material.css, three index files, the title plate and three tiles (at most 14 requests),
 // and 400,000 bytes. From V6, when the drawing code is deleted, both caps come down to under TODAY.
-const ALLOWANCE = { requests: 14, bytes: 400_000 };
+// The small end-of-turn request adds three modules (engine/deeds.js, engine/turnwords.js, ui/kit/people.js) and 90,000
+// bytes, counted on 28 December. Batch G2 opens the title without the engine; then both caps come down for good.
+const ALLOWANCE = { requests: 17, bytes: 490_000 };
 const RASTER_CAP = 150_000;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const num = (n) => n.toLocaleString('en-CA');

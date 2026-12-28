@@ -199,8 +199,8 @@ function speakerPool(state, world, conv, x, side) {
   for (let i = 0; i < 2; i++) { const reg = r.pick(REGIONS); const pp = person(state, world, `${conv.id}-mic-${x.id}-${side}-${i}`, { region: reg, lang: reg === 'Quebec' ? 'fr' : 'en' }); const ridings = (world.ridings || []).filter((z) => z.region === reg); out.push({ name: pp.name, gender: pp.gender, role: `${r.pick(ridings)?.name || reg} ${pp.gender === 'f' && r.chance(0.3) ? 'women\'s association' : r.chance(0.2) ? 'youth association' : 'riding association'}`, region: reg }); }
   return r.shuffle(out);
 }
-/** The debate on one key resolution: the mover, then microphones for and against, the chair and the rows. gm: lines the game master wrote. */
-export function debateLines(state, world, conv, x, { gm = null } = {}) {
+/** The debate on one key resolution: the mover, then microphones for and against, the chair and the rows. */
+export function debateLines(state, world, conv, x) {
   const F = convFacts(state, world, conv);
   const f = fileOf(x.key);
   const r = rngFrom(state.seed, conv.id, 'debate', x.id);
@@ -225,7 +225,7 @@ export function debateLines(state, world, conv, x, { gm = null } = {}) {
   };
   const pros = speakerPool(state, world, conv, x, 'for'), cons = speakerPool(state, world, conv, x, 'against');
   const lines = [];
-  lines.push({ mic: 'mover', side: 'for', name: x.sponsor.name, role: x.sponsor.role, npcId: x.sponsor.npcId || null, text: gm?.mover || `${x.sponsor.wing === 'caucus' ? 'Mr. Chairman, on behalf of the caucus committee' : 'Mr. Chairman'}, I move resolution ${x.no}: that this convention resolve to ${x.clause}. ${because}.` });
+  lines.push({ mic: 'mover', side: 'for', name: x.sponsor.name, role: x.sponsor.role, npcId: x.sponsor.npcId || null, text: `${x.sponsor.wing === 'caucus' ? 'Mr. Chairman, on behalf of the caucus committee' : 'Mr. Chairman'}, I move resolution ${x.no}: that this convention resolve to ${x.clause}. ${because}.` });
   const order = r.chance(0.5) ? ['against', 'for', 'against', 'for'] : ['against', 'for', 'for', 'against'];
   let pi = 0, ci = 0;
   order.forEach((side, i) => {
@@ -234,7 +234,7 @@ export function debateLines(state, world, conv, x, { gm = null } = {}) {
     // the first opponent answers the mover's reason; everyone after argues from where they stand
     const pool = side === 'for' ? (sp.caucus ? PRO_CAUCUS : PRO) : n === 1 ? CON_PRINCIPLE : sp.caucus ? CON_CAUCUS : CON;
     const key = side === 'for' ? (sp.caucus ? 'proC' : 'pro') : n === 1 ? 'conP' : sp.caucus ? 'conC' : 'con';
-    const text = (gm && gm[`${side}${n}`]) || pick(state, conv, key, pool, x.id, i)(ctx(sp));
+    const text = pick(state, conv, key, pool, x.id, i)(ctx(sp));
     lines.push({ mic: (i % 4) + 1, side, name: sp.name, role: sp.role, npcId: sp.npcId || null, caucus: !!sp.caucus, text });
     if (i === 1) lines.push({ stage: true, text: pick(state, conv, 'row', ROW, x.id)({ forRegion: tablesOf(x.sponsor.region), againstRegion: tablesOf(REGIONS.find((g) => g !== x.sponsor.region && g !== (hotReg?.[0])) || 'Ontario') }) });
   });
@@ -331,8 +331,8 @@ const SP_CLOSE = [
   (F) => `You know my faults; you have listed them for three days. You also know what I have done with the job. Judge me on both. Thank you, and God bless Canada.`,
 ];
 const reactionFor = (state, conv, band, mood, i, last) => { const g = ['triumph', 'success'].includes(band) ? (last || i % 2 === 0 ? 'good' : 'mid') : band === 'desk' ? (mood >= 55 ? 'mid' : i % 3 === 0 ? 'bad' : 'mid') : (i % 2 === 0 || last ? 'bad' : 'mid'); return pick(state, conv, `react.${g}`, REACT[g], i); };
-/** An NPC leader's speech, passage by passage with the hall's reaction. gm: passages the game master wrote. */
-export function speechLines(state, world, conv, mood, { gm = null } = {}) {
+/** An NPC leader's speech, passage by passage with the hall's reaction. */
+export function speechLines(state, world, conv, mood) {
   const F = convFacts(state, world, conv), sp = conv.speech || { stance: 'finesse', band: 'desk' };
   const fr = floorRecord(conv);
   const c = { lost: listOf(fr.lost.slice(0, 2).map((x) => x.noun)), won: listOf(fr.won.slice(0, 2).map((x) => x.noun)) };
@@ -343,7 +343,7 @@ export function speechLines(state, world, conv, mood, { gm = null } = {}) {
   files.forEach((x, i) => { const f = fileOf(x.key); pass.push(pick(state, conv, 'sp.file', SP_FILE, i)(F, { noun: x.noun, clause: x.clause.replace(/^stand by the party's position: to /, ''), why: f ? f[`why${(x.pole || 'a').toUpperCase()}`] : 'the members have said so', region: regionName(Object.entries(f?.regionWeights || { Ontario: 1 }).sort((a, b) => b[1] - a[1])[0][0]) })); });
   pass.push(pick(state, conv, 'sp.state', SP_STATE)(F));
   pass.push(pick(state, conv, 'sp.close', SP_CLOSE)(F));
-  return pass.map((text, i) => ({ text: gm?.[i] || text, react: reactionFor(state, conv, sp.band, mood, i, i === pass.length - 1) }));
+  return pass.map((text, i) => ({ text, react: reactionFor(state, conv, sp.band, mood, i, i === pass.length - 1) }));
 }
 /** The player leader's own speech: their paragraphs, with the hall's reaction to each. */
 export function playerSpeechLines(state, world, conv, text, mood) {

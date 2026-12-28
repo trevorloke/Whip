@@ -7,12 +7,13 @@ project; setup is in [`SETUP.md`](SETUP.md) §2–§3.
 Base URL: `https://whip-4wt.pages.dev/allpol/api/v1`
 
 The client sends **only game data**, never a prompt. The rule book ("bible") and
-every per-turn instruction live on the server (`_lib/bible.js`, `_lib/kinds.js`,
-`_lib/judge.js`, `_lib/prompts/`). The bible (`bible@0.3`, about 61 KB: the
-judge's rule book of `bible@0.2`, unchanged, plus the world sections 11–14) and
+every per-turn instruction live on the server (`_lib/bible.js`, `_lib/turnbook.js`,
+`_lib/kinds.js`, `_lib/judge.js`, `_lib/prompts/`). The bible (`bible@0.5`, about 81 KB:
+the judge's rule book, sections 1–10, plus the world sections 11–14) and
 the instructions for `judge`, `qp_exchange`, `npc_turn`, `world_turn` and
 `compact` are real; `narrate` and `bio_check` (not used by the M1a game) keep
-short drafts. Client data is put
+short drafts. `world_turn` is sent with a short rule book of its own
+(`turnbook@1.0`, about 12 KB) in place of the bible. Client data is put
 in user turns inside tags (`<campaign_record>`, `<recent_state>`,
 `<request_data>`, `<player_document source="player">`) as escaped JSON, so it can
 never close its tag or pose as an instruction.
@@ -63,7 +64,7 @@ Kinds (DESIGN §13.2):
 | `judge` | JSON (judge schema) | medium | 6000 | no | never |
 | `qp_exchange` | JSON (QP schema) | medium | 6000 | yes | never |
 | `npc_turn` | JSON (NPC, or NPC group if `group: true`) | low | 3000 | yes | Opus 5* |
-| `world_turn` | JSON (world schema) | medium | 32000 | no | Opus 5* |
+| `world_turn` | JSON (world schema: 20 plain texts) | low | 10000 | no | never |
 | `narrate` | plain text | low | 16000 | yes | Opus 5* |
 | `compact` | JSON (compaction schema) | low | 4000 | no | never |
 | `bio_check` | JSON (`{flags}`) | low | 2000 | no | never |
@@ -120,6 +121,20 @@ its kind's judged length (press release 450 words; DESIGN §13.5 #5) is cut ther
 before it is sent. `request.npcs` (`[{id}]`) lists who may react; with none,
 reactions are dropped.
 
+**The end of a turn** (`world_turn`): the desk has written the whole turn before this
+call is made, and the reply is laid over the desk's words, piece by piece. The reply
+is one flat object of 20 plain texts, in the order of their worth to the player:
+`week_summary`, `person_1` to `person_5`, `gm_advice`, `letter_subject`,
+`letter_body`, `reply_1`, `story_1_headline`, `story_1_deck`, `story_1_body`,
+`column`, `story_2_headline`, `story_2_deck`, `story_2_body`, `story_3_headline`,
+`story_3_body`, `world_desk`. The names are slots: `request` says which person, paper,
+letter or subject each one is for, and the server asks only for the slots it finds
+there; the others come back as `""`. At its word limits (`WORLD_WORDS` in
+`engine/gm-schemas.js`) the reply is 1,829 words. The schema has no list and no
+object inside it, because the live service refuses a schema that is too large
+("The compiled grammar is too large"): `functions-test/schema-guard.mjs` holds the
+sizes it has accepted. Fast-forward (up to 12 weeks) uses the same request.
+
 `campaign_record`, `recent` and `request` are free-form for now (the closed
 schema per kind belongs in the shared `engine/validate.js`, not written yet), but
 bounded: keys must be identifiers (`[A-Za-z0-9_.:#@-]`, at most 64 characters),
@@ -132,9 +147,9 @@ role-like tokens stripped, like the player's document.
 
 The model is `claude-opus-5-5` (setting `MODEL`) with adaptive thinking, effort
 pinned at `medium` at the top level and lowered for the `low` kinds by a
-mid-conversation effort message, the bible and the campaign record behind 1-hour
-cache breakpoints, and structured outputs (`output_config.format`) for the JSON
-kinds.
+mid-conversation effort message, the bible (for `world_turn`, its own rule book) and
+the campaign record behind 1-hour cache breakpoints, and structured outputs
+(`output_config.format`) for the JSON kinds.
 
 **One plain retry.** When Anthropic answers with HTTP 400 before the stream has
 begun, the server sends the request once more in its plainest form. The model, the
@@ -153,9 +168,22 @@ nullable field with `null`, and a missing top-level text, or the deck or body of
 headline, with `""`. The `result` event and the log line carry
 `repaired: {filled, dropped}`: how many fields were filled and how many list items
 were dropped. Nothing is filled in when the reply has none of the schema's keys, or
-when its main text is missing or empty (for `world_turn`, both `world_desk` and
-`week_summary`): an empty turn would hide the desk's fuller one. A reply that still
-fails is `valid: false`, as always.
+when its main text is missing or empty (for `world_turn`, all four of `week_summary`,
+`person_1`, `story_1_body` and `world_desk`): an empty turn would hide the desk's
+fuller one. A reply that still fails is `valid: false`, as always.
+
+**A reply that is cut.** The texts of `world_turn` stand by themselves, so a reply that
+breaks off is used as far as it is whole, in both forms (`readWhole` in
+`_lib/schemas.js`). That is so when it reaches `max_tokens`; when it goes wrong in the
+middle (a quotation mark in a plain reply that was not escaped); and when the service is
+slow and the server's own clock stops it, `REPLY_SECONDS` (115) after the request came,
+so that nobody waits two minutes. A text counts as whole when its end has come and the
+comma or bracket after it; every other text is `""`, and the desk's words stand there.
+The `result` event is then `valid: true` with `partial: true` and `used_fields` (how many
+texts came whole), and its `stop_reason` is `max_tokens`, `end_turn` or `too_slow`. The
+log line keeps what came (`max_tokens`, `invalid_output`, `too_slow`). The call is
+charged at its true cost; only when the clock stopped it is that cost not known, and the
+reservation stands. When nothing is whole, the call ends as it does for the other kinds.
 
 **The response is `200 text/event-stream`.** Events, in order:
 
@@ -166,7 +194,7 @@ fails is `valid: false`, as always.
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
-| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage, repaired?, refused_first?}` |
+| `result` | `{request_id, kind, stop_reason, valid, errors?, output, partial?, used_fields?, judgement?, served_by, fallback_used, usage, repaired?, refused_first?}` |
 | `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message, refused_first?}` |
 | `error` | `{request_id, error, desk_mode: true, message, upstream?, refused_first?, …}` (see below) |
 | `done` | `{request_id, cost_usd, remaining_usd}`, always last |
@@ -200,9 +228,10 @@ server's schema check and the client should treat it like a refusal. On
 (judge, QP) means the document should wait for the next GM window rather than be
 scored at the desk.
 
-Stream `error` codes: `max_tokens` (with `refund_hours: true`),
-`upstream_unavailable`, `upstream_busy` (Anthropic 429/503/529),
-`upstream_error`, `internal`. All carry `desk_mode: true`.
+Stream `error` codes: `max_tokens` (with `refund_hours: true`), `too_slow` (the same,
+from the server's clock, for `world_turn` only), `upstream_unavailable`,
+`upstream_busy` (Anthropic 429/503/529), `upstream_error`, `internal`. All carry
+`desk_mode: true`.
 
 **Why Anthropic refused.** Two fields are for whoever reads the browser's network
 record. The game never shows them. `refused_first` is there only when the first
@@ -353,8 +382,12 @@ being touched.
 server sees that a player has left when their stream closes, which takes a
 heartbeat or two to show. It then stops the call and frees the lock (after 6 to
 10 s in local runs), and the reservation of the lost call stays in the ledger.
-For `world_turn` the game waits as told and asks again, for 90 s in all. Every
+For `world_turn` the game waits as told and asks again, for 45 s in all. Every
 other kind goes to the desk at once.
+
+The game has a clock of its own for `world_turn`: two minutes after it first asked, it
+stops waiting, whatever holds the answer up (the last call, a slow service, a line that
+went dead without a word), and the desk's words stand.
 
 ## Spend accounting
 
@@ -397,8 +430,9 @@ sums over a prefix listing. Consequences:
   (Cloudflare says "usually", not always). A player hitting several locations at
   once (a deliberate attack; KV propagation takes up to about 60 s) could run up
   to *k* requests in parallel, overshooting a cap by at most (*k* − 1) × the
-  largest single reservation (about $0.66 for `world_turn` without a fallback,
-  about $1.90 with one, for a 28k-token bible and 22k of game data) once per cap window.
+  largest single reservation (about $0.27 for `world_turn`, about $0.55 for `npc_turn`
+  with its fallback; at most about $1.45, for `narrate` with its fallback and a full
+  body of data) once per cap window.
 - **Site-wide:** a location sees other locations' spend up to about 60 s late,
   plus up to 10 s of in-memory caching (`GLOBAL_CACHE_SECONDS`). The site-wide
   caps can be overshot by the spend admitted elsewhere in that window. Past days
@@ -413,9 +447,9 @@ sums over a prefix listing. Consequences:
   text; the reservation still covers it in practice, because all variable input is
   reserved at the 1-hour cache-write rate (twice the base rate) and output at the
   full `max_tokens`, and the 64 KB body cap limits the error. A cold bible cache
-  costs one extra cache write (about $0.22 for a 28k-token bible) beyond the
-  reservation. The plain form of a retried request does not share the cache of the
-  first form, so its bible cache is cold more often.
+  costs one extra cache write (about $0.22 for a 28k-token bible, $0.04 for the rule
+  book of `world_turn`) beyond the reservation. The plain form of a retried request
+  does not share the cache of the first form, so its bible cache is cold more often.
 - **Crashes:** a call that dies before settling leaves its reservation in the
   ledger (over-counts, never under-counts); a stale lock blocks that player for
   at most 10 minutes.
@@ -496,10 +530,14 @@ of date.
 
 The mock is strict: it checks every request against the documented rules of the
 Messages API (`functions-test/api-rules.mjs`, each with its source) and answers
-400 when one is broken. Each test file ends by checking that none was, because the
-plain retry would hide it. Marker words in the data make the mock refuse
-(`MOCK_400_SCHEMA`, `MOCK_400_FALLBACKS`, `MOCK_400_ALL` and more; see the top of
-the file).
+400 when one is broken. It also refuses, in the live service's own words, a reply
+schema that is larger than those the live service has accepted
+(`functions-test/schema-guard.mjs`; `schema-guard.test.mjs` checks every kind's schema
+and the time its reply can take, without any call). Each test file ends by checking that
+nothing was refused, because the plain retry would hide it. Marker words in the data make
+the mock refuse (`MOCK_400_SCHEMA`, `MOCK_400_FALLBACKS`, `MOCK_400_ALL` and more) or cut
+its reply (`MOCK_CUT_<n>` after n characters, `MOCK_CUT_IN_<field>` inside a field); see
+the top of the file.
 
 `npm run test:page` drives the unlinked smoke page (`/allpol/smoke/`) in
 Chromium at 390 px against the same mock (port 8794): session, GM ink, one

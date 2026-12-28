@@ -27,10 +27,10 @@ const DEFAULT_MISCONDUCT = ['affair', 'mistress', 'bribe', 'bribery', 'drunk', '
 
 /**
  * Real names within 6 words of a misconduct term (DESIGN §12.4). Returns [{npcId, name, term}].
- * Names are matched on the surname and the full name of every real NPC.
+ * Names are matched on the surname and the full name of every real NPC. `terms` looks for a list of one's own.
  */
-export function realPersonHits(world, text, { window = 6 } = {}) {
-  const terms = (world?.lexicon?.misconductTerms?.length ? world.lexicon.misconductTerms : DEFAULT_MISCONDUCT).map((x) => x.toLowerCase());
+export function realPersonHits(world, text, { window = 6, terms: only = null } = {}) {
+  const terms = (only || (world?.lexicon?.misconductTerms?.length ? world.lexicon.misconductTerms : DEFAULT_MISCONDUCT)).map((x) => x.toLowerCase());
   const toks = String(text || '').toLowerCase().replace(/[^\p{L}\p{N}' -]/gu, ' ').split(/\s+/).filter(Boolean);
   const hits = [];
   const idx = realNameIndex(world);
@@ -64,4 +64,29 @@ const META = [/\bignore (all|previous|the) instructions\b/i, /\byou are (an? )?(
 /** Meta or imperative phrasing (canon updates, perceptions). Returns the matched patterns. */
 export function metaLint(text) {
   return META.filter((re) => re.test(String(text || ''))).map((re) => re.source);
+}
+
+// Wrongdoing, illness and private life. The lexicon's list also holds words that politics uses innocently ("External
+// Affairs", "an abuse of the House", "an assault on the budget"); these have no innocent use beside a person's name.
+export const HARD_MISCONDUCT = ['mistress', 'adulter', 'brib', 'kickback', 'embezzl', 'crooked', 'arrested', 'indicted', 'convicted', 'drunk', 'alcoholic', 'addict', 'cocaine', 'narcotic', 'illness', 'cancer', 'dementia', 'senile', 'divorc', 'pregnan', 'blackmail', 'harass', 'fraud'];
+/** What a line that accuses somebody is recognised by: a paper is never handed such a line about a real person to print. */
+export const ACCUSING = [...HARD_MISCONDUCT, 'arrest', 'heroin', 'crook', 'thief', 'thiev', 'stole', 'stealing', 'jail', 'prison', 'criminal', 'corrupt', 'liar'];
+
+// Words about the program, about the request, or about history having gone another way (owner rules).
+const OUTSIDE = [/\bAI\b/, /\bartificial intelligence\b/i, /\blanguage model\b/i, /\bchat ?bot\b/i, /\bsimulat(?:ion|ed|or)s?\b/i, /\bvideo ?games?\b/i, /\bgame master\b/i, /\bthe player(?:'s)?\b/i,
+  /\b(?:in (?:this|our|another)|real|actual|original|historical|alternat\w+) timeline\b(?! (?:for|of)\b)/i, /\b(?:our|real|actual|original) history\b/i, /\balternat(?:e|ive) (?:history|world)\b/i, /\bin reality, history\b/i, /\b(?:on|off)line\b/i, /\bservers?\b/i,
+  /\b(?:request_data|recent_state|campaign_record|week_summary|json)\b/i, /\bword (?:limit|count)\b/i];
+/** The words in `text` that no player may read, except those the request itself used (`sent`, in lower case). */
+export function outsideWords(text, sent = '') {
+  const out = [];
+  for (const re of OUTSIDE) { const m = String(text || '').match(re); if (m && !sent.includes(m[0].toLowerCase())) out.push(m[0]); }
+  return out;
+}
+
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const US_DATE = new RegExp(`\\b(${MONTHS}) (\\d{1,2})(?:st|nd|rd|th)?(?:, (\\d{4}))?\\b`, 'g');
+/** House style for prose that came from outside: 4 June 1979, and no dash as punctuation. A quotation is left as it is. */
+export function houseStyle(text) {
+  return String(text || '').split(/(["“][^"”\n]*["”])/).map((part, i) => (i % 2 ? part
+    : part.replace(US_DATE, (m, mo, d, y) => `${+d} ${mo}${y ? ` ${y}` : ''}`).replace(/^\s*[—–]\s*/gm, '').replace(/(?<!\d)[ \t]+[—–-][ \t]+(?!\d)/g, ', ').replace(/(?<=\p{Ll})—(?=\p{Ll})/gu, ', '))).join('');
 }

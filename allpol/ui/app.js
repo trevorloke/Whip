@@ -17,7 +17,7 @@ import * as live from './screens/live.js';
 import * as convention from './screens/convention.js';
 import * as settings from './screens/settings.js';
 import * as party from './screens/party.js';
-import { side, deskCount } from './screens/side.js';
+import { side, deskCount, doneKey } from './screens/side.js';
 import { resetStory } from './screens/story.js';
 import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
@@ -292,7 +292,7 @@ function shell(body) {
   const drawer = isNarrow() && !poster;
   const railbar = wide && !drawer;
   const n = deskCount();
-  const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : (cur === 'office' && S.route.args?.[0] === 'end') ? '' : '<a class="ui-btn pr-strip-end k-act" href="#office/end">End the turn</a>';
+  const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? doneKey('pr-strip-end') : (cur === 'office' && S.route.args?.[0] === 'end') ? '' : '<a class="ui-btn pr-strip-end k-act" href="#office/end">End the turn</a>';
   const strip = drawer ? `<div class="pr-strip" role="group" aria-label="This turn">${s.phase === 'open' && !s.ending ? `<a class="pr-strip-hours" href="#office" title="Plan the turn in My Office"><b>${esc(left)}</b> h free</a>` : ''}<button type="button" class="pr-strip-desk" data-action="margin" aria-expanded="false" aria-controls="pr-drawer">${n ? `<b>${n}</b> on your desk` : 'This turn'}<span class="pr-caret" aria-hidden="true">▾</span></button>${end}</div>
   <aside class="ui-side pr-drawer" id="pr-drawer" aria-label="This turn" hidden></aside>` : '';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>${onDesk(`

@@ -21,6 +21,7 @@ const DEFAULTS = {
   REQUESTS_PER_HOUR: "120",
   REQUESTS_PER_DAY: "400",
   HEARTBEAT_SECONDS: "5",
+  REPLY_SECONDS: "115", // the longest wait for a reply that can be used in part (kinds.js, `parts`); then it is stopped
   GLOBAL_CACHE_SECONDS: "10",
   LOCK_VERIFY_MS: "150",
   // Live art (API.md "Live art"). Inert until an image provider key is set; "off" is the kill switch.
@@ -68,6 +69,7 @@ export function readConfig(env) {
     requestsPerHour: num(get("REQUESTS_PER_HOUR"), DEFAULTS.REQUESTS_PER_HOUR),
     requestsPerDay: num(get("REQUESTS_PER_DAY"), DEFAULTS.REQUESTS_PER_DAY),
     heartbeatMs: Math.max(1, num(get("HEARTBEAT_SECONDS"), DEFAULTS.HEARTBEAT_SECONDS)) * 1000,
+    replyMs: num(get("REPLY_SECONDS"), DEFAULTS.REPLY_SECONDS) * 1000,
     globalCacheMs: num(get("GLOBAL_CACHE_SECONDS"), DEFAULTS.GLOBAL_CACHE_SECONDS) * 1000,
     lockVerifyMs: num(get("LOCK_VERIFY_MS"), DEFAULTS.LOCK_VERIFY_MS),
     // Only for local tests against a mock upstream. Never set in wrangler.toml or the dashboard.

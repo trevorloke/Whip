@@ -5,7 +5,7 @@ import { game, text } from './_helpers.js';
 import { buildPayload } from '../../engine/gmreq.js';
 import { createMockGM } from '../../engine/gm.js';
 
-const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint', 'standings', 'playerActs', 'tvGraphics', 'forumSlots', 'coverage', 'adviceDue', 'adviceHints', 'liveScenes', 'institutions', 'sceneSlots', 'playerPosts'];
+const WORLD_KEYS = ['turn', 'you', 'people', 'advice', 'stories'], WORLD_MAYBE = ['letter', 'replies', 'column', 'world'];
 const NPC_KEYS = ['thread', 'npc', 'playerMessageWords', 'menus', 'exchangeNo', 'exchangeCap', 'liveScenes'];
 const THREAD_KEYS = ['id', 'channel', 'privacy', 'topic', 'summary', 'last', 'present'];
 
@@ -17,7 +17,7 @@ test('world_turn ctx keys are the contract keys', async () => {
   for (let i = 0; i < 3; i++) { await g.endWeek(); g.nextWeek(); }
   assert.ok(seen.length >= 3);
   for (const p of seen) {
-    for (const k of Object.keys(p.ctx)) assert.ok(WORLD_KEYS.includes(k), `undocumented world_turn ctx key ${k}`);
+    for (const k of Object.keys(p.ctx)) assert.ok([...WORLD_KEYS, ...WORLD_MAYBE].includes(k), `undocumented world_turn ctx key ${k}`);
     for (const k of WORLD_KEYS) assert.ok(k in p.ctx, `missing world_turn ctx key ${k}`);
   }
 });

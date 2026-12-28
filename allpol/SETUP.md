@@ -36,21 +36,23 @@ Game master** switch between the two at any time.
    site and the server together (§2.7). The server bundle `_worker.js/index.js` is
    committed on the branch and already contains the game master's prompts.
 3. Open `https://whip-4wt.pages.dev/allpol/api/v1/health`. It should say
-   `"ok": true`, `"bible_version": "bible@0.3"` and every `configured` value `true`.
+   `"ok": true`, `"bible_version": "bible@0.5"` and every `configured` value `true`.
 4. Open `https://whip-4wt.pages.dev/allpol/`. The title screen says "The AI
    game master is in." Start a new game (Quick start is one click) and play.
    Saves stay in that browser (Settings → Saves; export a `.allpol` file to move
    one). The header pill shows the GM ink left today.
 
 **What it costs.** Each player is capped by the `[vars]` in §4 (at present
-$10 a day, while the owner is the only player). Expect roughly $0.30–0.75 a
-game week with the AI (one world turn a week, about $0.27, plus about $0.05–0.10
-for each piece of writing judged or call answered), so an evening's play is a
-few dollars. Every week makes one world-turn call, recess weeks included. The
-rule book that every call shares (about 15k tokens) is cached for an hour:
-about $0.10 to write the first time each hour, then about a tenth of that per
-call. The Anthropic workspace limit (§1.4) and `GLOBAL_MONTHLY_USD` stop all
-spending well before the credit runs out. Desk mode costs nothing.
+$10 a day, while the owner is the only player). The end of a turn (two weeks)
+makes one world-turn call, recess weeks included, and a fast-forward of up to
+twelve weeks makes one too: about $0.11 to $0.19 each. That is computed, not yet
+measured on the live site (DESIGN.md §13.8). Each piece of writing judged or call
+answered adds about $0.05–0.10, so an evening's play is a few dollars. The rule
+book (about 30k tokens; the end of a turn has a short one of its own, about 5k)
+is cached for an hour for each kind of call: about $0.24 to write the first time
+each hour ($0.04 for the short one), then about $0.01 a call. The Anthropic
+workspace limit (§1.4) and `GLOBAL_MONTHLY_USD` stop all spending well before
+the credit runs out. Desk mode costs nothing.
 
 **Before re-checking the judge's calibration:** the server's rule book moved
 from `bible@0.2` to `bible@0.3` in this release (the world sections for the

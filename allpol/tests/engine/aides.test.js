@@ -10,7 +10,7 @@ import { memoryStore } from '../../engine/save.js';
 import { fastForward as ffBatch, beginWeek } from '../../engine/turn.js';
 import { POSITIONS } from '../../engine/creation.js';
 import { createMockGM } from '../../engine/gm.js';
-import { clone } from '../../engine/util.js';
+import { clone, surnameOf } from '../../engine/util.js';
 import { CONVERSATION } from '../../engine/rules/balance.js';
 import { closeIdle } from '../../engine/conversations.js';
 import { openOfficeWeek } from '../../engine/office.js';
@@ -66,6 +66,22 @@ test('a fast-forward leaves nobody on read: every call, letter, request and card
   for (const s of g.state.inbox.slips.filter((x) => x.aide?.held && !x.answered)) assert.ok(s.lapseWeek >= g.week + 2, 'a held call waits two full weeks after the return');
   assert.equal(v.needYou, items.filter((x) => x.open).length);
   assert.deepEqual(g.invariants(), []);
+});
+
+test('a surname of two words is a surname of two words, in a reply and in what the player is called', async () => {
+  const names = { 'Diane Van Dusen': 'Van Dusen', 'Roland de Corneille': 'de Corneille', 'Roch La Salle': 'La Salle', 'Peg Hollis': 'Hollis', 'Van Morrison': 'Morrison', 'Marie-Claire St. Pierre': 'St. Pierre', Cher: 'Cher', 'W. O. Mitchell': 'Mitchell' };
+  for (const [name, sur] of Object.entries(names)) assert.equal(surnameOf(name), sur);
+  const g = await as('mp');
+  await atWrap(g);
+  g.state.player.name = 'Anne De Grandpré';
+  const writer = Object.values(g.world.npcs).find((n) => n.name === 'Roland de Corneille');
+  slip(g, { from: writer.id, subject: 'The arena roof', text: 'Please call about the arena roof.' });
+  const r = await ffBatch(g.state, g.world, g.gm, { maxWeeks: 2 });
+  g.state = r.state;
+  const all = JSON.stringify(g.awayReport());
+  assert.match(all, /Mr\. de Corneille/);
+  assert.match(all, /Ms\. De Grandpré/);
+  assert.doesNotMatch(all, /M[rs]s?\. (?:Corneille|Grandpré)/);
 });
 
 test('the record shows the reply in place: the thread carries what was said and what the named aide sent', async () => {
@@ -355,28 +371,21 @@ test('the post fits the position and the game: letters are written from the live
   assert.ok(n >= 4 && n <= 24, `a steady trickle (${n} in twelve weeks)`);
 });
 
-test('the game master may write the aides\' replies: one world turn for the batch, the same words everywhere', async () => {
+test('a batch away makes one request, and what the aides sent stays word for word the same everywhere', async () => {
   const g = await atWrap(await game({ seed: 7 }));
   const mock = createMockGM({ world: g.world });
   const calls = [];
-  let slots = [];
-  g.gm = { async call(kind, payload, o) { calls.push(kind); const res = await mock.call(kind, payload, o); if (kind === 'world_turn') { const mine = (payload.ctx.sceneSlots || []).filter((x) => x.kind === 'aide'); if (mine.length) { slots = mine; res.result.scene_lines = [...(res.result.scene_lines || []), ...mine.map((x, i) => ({ slot_id: x.slot_id, text: `GM-REPLY ${i}: Dear Sir, the member has asked me to write to you at once, and to say that the matter is in hand and will have a proper answer.`, reply: null }))]; } } return res; }, status: () => ({ mode: 'remote' }) };
+  g.gm = { async call(kind, payload, o) { calls.push(kind); return mock.call(kind, payload, o); }, status: () => ({ mode: 'mock' }) };
   const r = await g.fastForward({ maxWeeks: 4 });
   assert.ok(r.weeks.length >= 3);
-  assert.equal(calls.filter((k) => k === 'world_turn').length, 1, 'still one game master call for the batch');
-  assert.ok(slots.length >= 1 && slots.length <= 5, 'a handful of replies ride in the scene slots');
-  for (const s of slots) { assert.match(s.note, /Outcome, already decided/); assert.match(s.note, /The desk's reply: /); assert.ok(!('speaker_id' in s)); }
-  const items = g.awayReport().groups.flatMap((x) => x.items);
-  const gm = items.filter((x) => x.gm);
-  assert.equal(gm.length, slots.length);
-  for (const it of gm) assert.match(it.reply, /^GM-REPLY \d/);
+  assert.equal(calls.filter((k) => k === 'world_turn').length, 1, 'one game master call for the batch');
+  const items = g.awayReport().groups.flatMap((x) => x.items).filter((x) => x.reply);
+  assert.ok(items.length >= 1);
   // the thread and the item show the same words as the report
-  const texts = new Set(gm.map((x) => x.reply));
+  const texts = new Set(items.map((x) => x.reply));
   const inPlace = [...g.state.inbox.slips, ...g.state.inbox.letters, ...g.state.player.office.requests, ...g.state.player.office.lobby.asks].filter((x) => x.aide?.text && texts.has(x.aide.text));
   assert.ok(inPlace.length >= 1);
   for (const x of inPlace.filter((y) => y.aide.threadId)) assert.equal(g.state.threads[x.aide.threadId].exchanges[1].text, x.aide.text);
-  // a line that is not a letter is ignored
-  assert.equal(aides.keepAideLines(g.state, [{ slot_id: slots[0].slot_id, text: 'No.' }]), 0);
 });
 
 test('a fast-forward never sleeps through a week the player has a part in, and another party\'s approach is held', async () => {

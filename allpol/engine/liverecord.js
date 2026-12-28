@@ -44,10 +44,18 @@ export function liveRecord(state, world, { weeks = null, publicOnly = false } = 
   });
 }
 
-/** One entry as a sentence about the player, in the third person. */
+/** One entry's deed as it is said to the player, after "You" ("were sworn in", "lent your name to the candidate"). */
+const TO_YOU = { was: 'were', is: 'are', has: 'have', sits: 'sit', plans: 'plan' };
+export const youDid = (e) => String(e.what).replace(/[.]$/, '').replace(/^(was|is|has|sits|plans)\b/, (w) => TO_YOU[w]).replace(/\band now sits\b/, 'and now sit')
+  .replace(/^(lent|sent) their\b/, '$1 your').replace(/\b(in|of) their own\b/, '$1 your own').replace(/\bspeak for them$/, 'speak for you');
+/** Whether the deed was worth it, in half a sentence; nothing where the deed says so itself ("won the by-election"). */
+const SAYS_SO = /^(?:won|lost|was|left|refused|faced|cast|did not)\b|^backed (?!the .+ bid )|, and (?:it won|was refused)$/;
+export const cameOff = (e) => (e.won == null || SAYS_SO.test(e.what) ? '' : e.won ? ', and it worked' : ', and it did not come off');
+
+/** One entry as a sentence about the player, in the third person (or to them, when `name` is "you"). */
 export function liveSentence(state, e, { name = state.player.name } = {}) {
   const q = e.quote ? `: "${String(e.quote).replace(/"/g, '\'')}"` : '.';
-  return `${name} ${e.what}${q}${e.how ? ` ${e.how}` : ''}`.replace(/\.\./g, '.').trim();
+  return `${name} ${/^you$/i.test(name) ? youDid(e) : e.what}${q}${e.how ? ` ${e.how}` : ''}`.replace(/\.\./g, '.').trim();
 }
 
 /** The record as short fact lines for the game master's context. */

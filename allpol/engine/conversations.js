@@ -496,7 +496,8 @@ const OPENER_TEXT = {
   'wants the canvass numbers': ['The canvass numbers', (c) => [`I need the canvass numbers by Friday: the polls you have done, the signs, and who said they would vote for us. ${c.town} is the one I worry about.`, `We are behind on the doors in the north end. Can you give me two evenings this week?`]],
   'has something for your notebook': ['Something for your notebook', (c) => [`I have something on ${c.issue} that your readers have not seen. Not on this telephone. Call me back and bring a pencil.`, `You have been fair to me in print, so I will be straight: there is movement on ${c.issue} this week. Ring me before the others do.`, `If you are writing about ${c.issue}, you should hear our side before you file. I am in my office until the bells.`]],
 };
-function openerBody(state, world, o, n) {
+/** The desk's letter from a caller: its subject and its words. */
+export function openerBody(state, world, o, n) {
   if (o.kind === 'callback' && o.subject && o.text) return { subject: o.subject, text: o.text, about: o.about || null };
   const T = OPENER_TEXT[o.purpose];
   const name = n?.name || 'Someone';
@@ -524,9 +525,11 @@ export function deliverOpeners(state, world, bodies = {}) {
   for (const o of state.openersNext || []) {
     const n = card(state, world, o.from);
     const B = openerBody(state, world, o, n);
-    const gmB = bodies[o.slotId];
-    const real = o.kind !== 'callback' && gmB && /^[A-Z]/.test(String(gmB.subject || '')) && !String(gmB.body || '').toLowerCase().startsWith(String(o.purpose).toLowerCase()) && String(gmB.body || '').length > 30;
-    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: real ? gmB.subject : B.subject, text: real ? gmB.body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip', purpose: o.purpose || null, about: real ? null : B.about || null });
+    // the letter as it was written for this turn (turnwords.js layTurn), under the subject it came with or the game's own;
+    // a game saved by an older version can hold no more than the caller's purpose here
+    const W = bodies[o.slotId], body = String(W?.body || '');
+    const real = o.kind !== 'callback' && body.length > 30 && !body.toLowerCase().startsWith(String(o.purpose).toLowerCase());
+    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: (real && W.subject) || B.subject, text: real ? body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip', purpose: o.purpose || null, about: real ? null : B.about || null });
   }
   state.openersNext = [];
 }

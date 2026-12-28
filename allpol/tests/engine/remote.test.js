@@ -6,6 +6,7 @@ import { game, text } from './_helpers.js';
 import { createMockGM, createRemoteGM, createGM } from '../../engine/gm.js';
 import { buildPayload, toBody, fitData } from '../../engine/gmreq.js';
 import { validate } from '../../engine/validate.js';
+import { WORLD_WORDS } from '../../engine/gm-schemas.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 const sse = (events) => new Response(events.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
@@ -30,7 +31,7 @@ test('toBody: judge carries doc_kind, submission and request.context; world_turn
   assert.match(c.date, /^19\d\d-\d\d-\d\d$/);
   for (const v of Object.values(c)) assert.ok(typeof v === 'string' && v.length <= 80);
   assert.ok(Array.isArray(b.data.request.npcs));
-  const w = toBody({ kind: 'world_turn', record: {}, recent: {}, ctx: { weeks: [3] }, meta: { requestId: 'r' }, submission: null, docKind: null });
+  const w = toBody({ kind: 'world_turn', record: {}, recent: {}, ctx: { turn: { weeks: [3] } }, meta: { requestId: 'r' }, submission: null, docKind: null });
   assert.ok(!('submission' in w.data) && !('doc_kind' in w.data), 'the server refuses these fields for world_turn');
 });
 
@@ -125,8 +126,8 @@ const BUSY = { error: 'request_in_flight', message: 'Another game-master request
 /** A server that refuses the first `busy` GM calls because the player's last one still runs, then answers them. */
 async function busyServer(kind, busy, refusal = BUSY) {
   const g = await game();
-  const p = kind === 'judge' ? (await judgePayload()).p : buildPayload(g.state, g.world, kind, { ctx: { weeks: [1], outlets: [], sceneSlots: [] } });
-  const { result } = await createMockGM({ world: g.world }).call(kind, p);
+  const p = kind === 'judge' ? (await judgePayload()).p : buildPayload(g.state, g.world, kind, { ctx: { turn: { weeks: [1] }, stories: [] } });
+  const result = kind === 'judge' ? (await createMockGM({ world: g.world }).call(kind, p)).result : { ...Object.fromEntries(Object.keys(WORLD_WORDS).map((k) => [k, ''])), week_summary: 'You spent the fortnight on the doors, and people noticed.' };
   const seen = { calls: 0, waits: [] };
   const fetchImpl = async (url) => {
     if (String(url).endsWith('/session')) return json({ token: 't' }, 201);
@@ -153,9 +154,32 @@ test('world_turn: the wait has an end, and the server\'s number is kept in bound
     assert.equal(r.desk, true);
     assert.equal(r.why, 'request_in_flight');
     assert.ok(seen.waits.every((ms) => ms === each), `${retry}: ${seen.waits}`);
-    assert.equal(sum(seen.waits), 90000, 'a minute and a half, then the desk');
+    assert.equal(sum(seen.waits), 45000, 'three quarters of a minute, then the desk');
     assert.equal(seen.calls, seen.waits.length + 1);
   }
+});
+
+test('world_turn: nobody waits longer than two minutes, whatever holds the answer up', async (t) => {
+  const g = await game();
+  const p = buildPayload(g.state, g.world, 'world_turn', { ctx: { turn: { weeks: [1] }, stories: [] } });
+  const alive = setInterval(() => {}, 1000); // a limit alone does not keep Node running
+  t.after(() => clearInterval(alive));
+  const dead = {
+    'no answer at the door': (signal) => new Promise((_, no) => { signal.addEventListener('abort', () => no(signal.reason)); }),
+    'a line that goes dead in the middle': async (signal) => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('event: heartbeat\ndata: {}\n\n')); signal.addEventListener('abort', () => c.error(signal.reason)); } }), { status: 200, headers: { 'Content-Type': 'text/event-stream' } }),
+  };
+  for (const [what, hang] of Object.entries(dead)) {
+    const gm = createRemoteGM({ fetchImpl: async (url, init) => (String(url).endsWith('/session') ? json({ token: 't' }, 201) : hang(init.signal)), world: g.world, fallback: createMockGM({ world: g.world, desk: true }), turnWaitMs: 40 });
+    const r = await gm.call('world_turn', p);
+    assert.deepEqual([r.desk, r.why], [true, 'too_slow'], what);
+  }
+  // the limit is two minutes from the first request, and it is the end of a turn's alone
+  const asked = [];
+  t.mock.method(AbortSignal, 'timeout', (ms) => { asked.push(ms); return new AbortController().signal; });
+  await busyServer('world_turn', 2);
+  assert.deepEqual(asked, [120000]);
+  await busyServer('judge', 0);
+  assert.deepEqual(asked, [120000]);
 });
 
 test('only the end of a turn waits, and only for a call that is still running', async () => {

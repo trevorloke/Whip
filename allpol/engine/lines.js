@@ -1,8 +1,7 @@
 // What is said in the live scenes (7 Dec gap A3): Question Period questions and answers, and debate lines, built from
 // the turn's actual issues, figures, people, recent headlines and the player's own record, out of many patterns per
 // situation, with a no-repeat memory kept in the save (state.live.said) so a long game does not say the same thing
-// twice. The live game master writes these exchanges itself when it is online (world_turn sceneSlots → scene_lines);
-// this is what the scenes say when it has not.
+// twice.
 //
 // Everything here is deterministic given the state: a scene composes its lines once (the scene caches them for the
 // week) and the memory moves on. No number is invented: figures come from the economy, the polls, the seat count and

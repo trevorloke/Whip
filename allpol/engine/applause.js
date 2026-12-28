@@ -31,6 +31,8 @@ const weekLog = (state, wk = state.week) => (store(state).weeks[wk] ||= { receiv
 /** Trust on an issue moved by applause: {party: points}. Read by the polling brief. */
 export const issueTrust = (state, issueId) => state.polls?.issueTrust?.[issueId] || {};
 
+/** The words an issue goes by: those of its title and of its two short names, without the ones that fit any issue. */
+const wordsOf = (i) => [...new Set([...String(i.title || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.say || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.noun || '').toLowerCase().split(/[^\p{L}]+/u), ...(i.words || [])].filter((w) => w.length > 4 && !GENERIC_WORDS.has(w)))];
 /** The live issue a text is about, by its title words (a thread title, a post). */
 export function issueOfText(state, world, text) {
   const lower = String(text || '').toLowerCase();
@@ -39,15 +41,33 @@ export function issueOfText(state, world, text) {
   // the issue whose own words the text uses most (not merely the first one that shares a word)
   let best = null, bestN = 0;
   for (const i of live) {
-    const ws = [...new Set([...String(i.title || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.say || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.noun || '').toLowerCase().split(/[^\p{L}]+/u), ...(i.words || [])].filter((w) => w.length > 4 && !GENERIC_WORDS.has(w)))];
     let n = lower.includes(String(i.id).replace(/_/g, ' ')) ? 2 : 0;
     for (const ph of [i.noun, i.say]) if (ph && String(ph).length > 5 && lower.includes(String(ph).toLowerCase())) n += 3;
-    for (const w of ws) { let at = lower.indexOf(w); while (at >= 0) { n++; at = lower.indexOf(w, at + w.length); } }
+    for (const w of wordsOf(i)) { let at = lower.indexOf(w); while (at >= 0) { n++; at = lower.indexOf(w, at + w.length); } }
     if (n > bestN) { best = i; bestN = n; }
   }
   return best;
 }
 const GENERIC_WORDS = new Set(['canada', 'canadian', 'federal', 'government', 'credit', 'rates', 'prices', 'policy', 'national', 'issue']);
+// words that turn up in a text about anything ("in the interest of", "I promise") name no matter; of the others that do
+// ("the west end", "the train from Quebec") one alone is not enough
+const NO_SIGN = new Set(['promise', 'pledge', 'interest', 'property', 'industry', 'imports', 'reform', 'energy']);
+const WEAK_SIGN = new Set(['pricing', 'price', 'alberta', 'quebec', 'atlantic', 'western', 'the west', 'freedom', 'information', 'restraint', 'testing', 'cruise', 'extra', 'billing']);
+/**
+ * The live issue a piece is about by its own words, or null. The subject that the aide suggested for the piece says
+ * nothing by itself: people write about what they like.
+ */
+export function issueInWords(state, world, doc) {
+  const title = String(doc?.title || '').toLowerCase(), text = String(doc?.text || '').toLowerCase();
+  const times = (w) => { const re = new RegExp(`(?<!\\p{L})${w.replace(/[^\p{L}\p{N}]+/gu, '[^\\p{L}\\p{N}]+')}(?:e?s)?(?!\\p{L})`, 'gu'); return 3 * (title.match(re) || []).length + (text.match(re) || []).length; };
+  let best = null, bestN = 0;
+  for (const i of liveIssues(state, world)) {
+    const signs = [...new Set([...wordsOf(i), ...[i.noun, i.say, String(i.id).replace(/_/g, ' ')].filter((x) => String(x || '').length > 5).map((x) => x.toLowerCase())])].filter((w) => !NO_SIGN.has(w)).map((w) => [w, times(w)]).filter(([, n]) => n);
+    const n = signs.reduce((a, [, x]) => a + x, 0);
+    if (n > bestN && (signs.length > 1 || signs.some(([w]) => !WEAK_SIGN.has(w)))) { best = i; bestN = n; }
+  }
+  return best;
+}
 /** What a document is about: its title counts most, then its text; the brief's issue only when the words name none. */
 export function issueOfDoc(state, world, doc) {
   return issueOfText(state, world, `${doc.title || ''} ${doc.title || ''} ${doc.title || ''} ${doc.text || ''}`) || (doc.brief?.issue?.id ? (world.issues || []).find((i) => i.id === doc.brief.issue.id) || doc.brief.issue : null);

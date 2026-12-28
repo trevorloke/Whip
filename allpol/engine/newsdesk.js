@@ -469,7 +469,7 @@ export function gossipLine(angle, k = 0) {
   if (!a) return '';
   if (/^(which|who|what|why)\b/i.test(a) || /\?$/.test(a)) return a.endsWith('?') ? a : `${a}?`;
   // a finished item (a fallback written as a whole gossip line) runs as it is
-  if (/[:;]/.test(a) || /[.!?]\s/.test(a)) return `${a}.`.replace(/([.!?])\.$/, '$1');
+  if (/[:;]/.test(a) || /[.!?]\s/.test(a)) return /[.!?]["”]$/.test(a) ? a : `${a}.`.replace(/([.!?])\.$/, '$1');
   return `${pick(GOSSIP_FORMS, k)(a)}.`.replace(/\.\.$/, '.');
 }
 
@@ -571,6 +571,8 @@ const LOCAL_LEADS = [
 ];
 /** True when a headline is one of the desk's own riding leads (its body lives here). */
 export function isLocalLeadHeadline(h) { return LOCAL_LEADS.some((x) => x.h === h); }
+/** The paragraph that belongs to one of the desk's own riding headlines, or null. */
+export function localLeadBody(h) { return LOCAL_LEADS.find((x) => x.h === h)?.b || null; }
 /** The riding paper's local lead for the week: {headline, body}. */
 export function localLead(week, date, avoid = []) {
   const month = Number(String(date || '').slice(5, 7)) || 6;

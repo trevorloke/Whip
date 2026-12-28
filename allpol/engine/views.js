@@ -445,9 +445,11 @@ export function wrapView(state, world, week = state.week) {
   return {
     week, reveal: w.reveal, feed: feedView(state, world, week), ledger: turnLedger(w), commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
     party: safe(() => partyTurn(state, world, w.turnWeeks), null),
-    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: round1((w.net || 0) + (w.firstWeek?.net || 0)), summary: w.firstWeek?.summary && w.firstWeek.summary !== w.summary && !/quiet week/i.test(w.firstWeek.summary) ? `${w.firstWeek.summary} ${w.summary || ''}`.trim() : w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, playerPosts: w.playerPosts || [], sources: w.sources || [], work: w.work || [], institutions: w.institutions || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
+    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: round1((w.net || 0) + (w.firstWeek?.net || 0)), people: turnPeople(state, world, w), summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, playerPosts: w.playerPosts || [], sources: w.sources || [], work: w.work || [], institutions: w.institutions || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }
+/** Who did something about the player in the turn, with a face where one is known (engine/deeds.js). */
+const turnPeople = (state, world, w) => (w?.people || []).map((x) => ({ ...x, face: x.id ? whoOf(state, world, x.id) : null }));
 export function ffView(state, world, last = null, needed = null) {
   const next = state.week + 1;
   const sitsNext = isSittingWeek(world, next);
@@ -455,6 +457,7 @@ export function ffView(state, world, last = null, needed = null) {
   let until = null;
   for (let w = next; w < next + 12; w++) { if (isSittingWeek(world, w)) { until = { week: w, why: w === 19 ? 'the Speech from the Throne' : 'the House sits' }; break; } }
   return { week: state.week, weeks: last?.weeks || [], stopReason: last?.stopReason || null, digest: last?.weeks?.length ? state.wraps[last.weeks[last.weeks.length - 1]]?.digest || null : null,
+    people: last?.weeks?.length && state.lastWrap?.week === last.weeks[last.weeks.length - 1] ? turnPeople(state, world, state.lastWrap) : [],
     until, blocked: sitsNext ? 'The House sits next week.' : needed || aideStop(state, world)?.text || null, lapsed: last?.lapsed || [],
     // what the aides did in the player's name while the weeks ran (aides.js), and the instructions they follow
     away: awayView(state, world), instructions: instructionsView(state, world) };

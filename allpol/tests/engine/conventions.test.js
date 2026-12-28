@@ -366,22 +366,19 @@ test('a player who leads: writes the speech, faces the vote, and chooses for the
   assert.deepEqual(g.invariants(), []);
 });
 
-test('coverage and community: every paper carries the convention, the newscast has the count, the forum has the book, the game master has it all', async () => {
+test('coverage and community: every paper carries the convention, the newscast has the count, the forum has the book, the game master knows of it', async () => {
   const { conventionStories, conventionGraphics, forumThreads, forumFigure } = await import('../../engine/convpress.js');
-  const { convSlots } = await import('../../engine/convscene.js');
   const { liveLines } = await import('../../engine/live.js');
   const g = await game({ seed: 7 });
   const kinds = new Set();
-  let slots = 0, sawEstimate = false;
+  let sawEstimate = false;
   while (g.week < 26) {
     await g.holdWeek(); g.nextWeek();
     for (const s of conventionStories(g.state, g.world, { odef: { id: 'O-test' } })) { kinds.add(s.headline.replace(/[\d.]+/g, '#')); assert.ok(s.body.length >= 2 && s.body.every((p) => p && !/undefined|NaN|\bcv_|\bnull\b/.test(p)), s.headline); }
-    slots = Math.max(slots, convSlots(g.state, g.world).length);
     if (liveLines(g.state, g.world).some((l) => /^Policy convention.*organisers put approval/.test(l))) sawEstimate = true;
   }
   assert.ok(kinds.size >= 10, `the contest, the order paper and the three days all made the papers (${kinds.size} different stories)`);
-  assert.ok(slots >= 3, 'the game master is offered the movers\' speeches for the week before');
-  assert.ok(sawEstimate, 'and is told where the count stands');
+  assert.ok(sawEstimate, 'the game master is told where the count stands');
   const c = g.state.conventions.list.find((x) => x.party === 'NDP');
   assert.equal(c.status, 'held');
   const st = conventionStories(g.state, g.world, { odef: { id: 'O-test' } }).filter((s) => s.must);

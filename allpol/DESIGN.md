@@ -2504,7 +2504,7 @@ The GM knows the role, and the player infers it from behaviour. **Every role can
 5 resolve the player's hours and writing
 6 resolve NPC actions (including those targeting the player)
 7 secrets, Evidence and mortality rolls; vacancies; shuffles; by-elections
-8 narrate (one world_turn call: front page, gossip, slips, inbox)
+8 narrate (the desk writes the whole turn; then one small world_turn call, §13.3)
 ```
 
 **Utility:** U(action) = fit(ambition, action) × opportunity × (1 − risk × caution) × (1 + 0.1·rand(−1,1)). The NPC acts only if U beats the 0.35 value of "keep head down".
@@ -2641,7 +2641,7 @@ Every conversation is a **thread**: `{id, channel, participants[], privacy, open
 
 ### 11A.4 NPCs start conversations, leak them and remember them
 
-- **Openers.** Code opens **1–3 NPC-initiated threads a week** (always at least one, §2.2), chosen from NPC agendas (§11.5), open arcs and the story pipeline: the whip's call, a rival sounding you out, a donor, a constituent, a reporter calling for comment (which means a story about you is at least Corroborated, §9C.3), an invitation into a back room (a plot forming, a leadership team, a cross-party dinner club). The opener is written inside the `world_turn` inbox, so it costs no extra call; replying opens the thread.
+- **Openers.** Code opens **1–3 NPC-initiated threads a week** (always at least one, §2.2), chosen from NPC agendas (§11.5), open arcs and the story pipeline: the whip's call, a rival sounding you out, a donor, a constituent, a reporter calling for comment (which means a story about you is at least Corroborated, §9C.3), an invitation into a back room (a plot forming, a leadership team, a cross-party dinner club). The desk writes the openers, and the `world_turn` call rewrites one of them (its letter, §13.3), so they cost no extra call; replying opens the thread.
 - **Ignoring** an opener lets it lapse after 2 weeks: regard −2, or −5 for a gatekeeper, like an unanswered pink slip. Openers do not count toward the §11.5 cap of 2 NPC actions targeting you unless they are hostile.
 - **Leaks.** After each sitting, code rolls the thread's leak risk (above), adjusted by participants' traits (Gossip: 40% within 1–3 weeks; Leaker), their trust in you, and your own Loose Lips. A leak puts a short excerpt (at most 40 words, your own words or a fair paraphrase, chosen by code) into Gallery Gossip or a front page, and it scores as grey press (§5.3). Anything you said against the leader that leaks costs Leader Loyalty −5 to −20.
 - **Memory.** NPCs remember threads through code-written memory entries (§11.3) and bring them back through the callback rule (§12.6): "In March you told me the Crow Rate was untouchable."
@@ -2800,7 +2800,7 @@ Real names in an alternate history raise personality, privacy and defamation ris
 
 On PolUK, MHOC and Model US Gov, and in the Diplomacy zines, half the fun was other players commenting on your play. AllPol fakes that crowd every week.
 
-- **The Commentariat.** Each `world_turn` returns 3–6 short in-character pieces (at most 60 words each) that react to the player by name and to the week: columnists with fixed partisan voices at the fictional outlets (a Bay Street broadsheet voice at The National Ledger, a populist tabloid voice at The Spur, a nationalist Quebec voice at Le Réveil), a rival MP's statement, a letter to the editor from your riding, and the editorial cartoon's caption. The satire dial (§3) sets how sharp they are. They are flavour: code moves no number from them, and the real-person rules (§12.4) apply to every line.
+- **The Commentariat.** Each turn brings 3–6 in-character pieces, one of them a column of up to 200 words from the `world_turn` call and the others short ones from the desk, that react to the player by name and to the week: columnists with fixed partisan voices at the fictional outlets (a Bay Street broadsheet voice at The National Ledger, a populist tabloid voice at The Spur, a nationalist Quebec voice at Le Réveil), a rival MP's statement, a letter to the editor from your riding, and the editorial cartoon's caption. The satire dial (§3) sets how sharp they are. They are flavour: code moves no number from them, and the real-person rules (§12.4) apply to every line.
 - **Gallery Gossip** (Diplomacy gossip columns; MHOC's virtual bar). 3–6 items a week (the §11.5 cap is 6). Items about you or named NPCs are drawn so that, on average, **two in three are true and one is false or planted**, and the column never says which; the Desk marks them only "rumour" or "confirmed" once something settles them. A rise in your Rumour always surfaces here first.
 - **The bar.** The Social circuit activity (§5.2) at the Parliamentary Restaurant or the Château bar buys one extra Gossip item, with a hint about whether it is true.
 
@@ -2834,7 +2834,7 @@ From owner answer 20. The real calendar (`data/calendar-1979-1990.json`) ends in
 3. **Validation (code).** Schema, enums and IDs; every card must cite at least one trend it follows from, in the direction the ledger allows (a "boom" card during a recession needs a shock cause and a magnitude of major or historic); no contradiction of canon (a closed plant cannot close again; a dead NPC cannot act); the guardrail lints below.
 4. **Pricing (code).** The magnitude band and scope map to numeric effects from a code table: opinion shifts by region, trend nudges, interest-group moves, money, arcs offered. The GM never states a number.
 5. **Scheduling (code).** Each accepted card gets a window inside the card's proposed range, subject to the pacing caps (at most one "earthquake" per 13 weeks outside elections, §11.8), the director mode (§12.6) and the Prominence scaling of event size.
-6. **Firing.** When its window opens, a card joins the week's 3–6 candidates (§13.1); the world turn picks and narrates as usual, and the card's hooks reach the player as arcs (§10.1), world cards (§10B.1), opportunity cards (§2.5) or NPC openers (§11A.4).
+6. **Firing.** When its window opens, a card joins the week's 3–6 candidates (§13.1); code picks and the desk narrates as usual, and the card's hooks reach the player as arcs (§10.1), world cards (§10B.1), opportunity cards (§2.5) or NPC openers (§11A.4).
 7. **Shortfall.** If fewer cards pass than the quota needs, code fills the gap from the §10.3 template pool, so the world never goes quiet.
 
 **Categories and frequencies** [design values]: economic, fiscal, energy, trade, constitutional and national unity, provincial, municipal, social and moral issues (free votes), disasters, public health, technology and media, world, security, Indigenous, and the party system. A typical year has about 1 big national event (magnitude major or historic), 4–6 moderate national or regional ones, and 10–20 minor ones, before elections and scheduled business. Quotas tilt with the trends: a recession raises economic cards; a high Cold War tension raises world and security cards.
@@ -2866,11 +2866,11 @@ From owner answer 20. The real calendar (`data/calendar-1979-1990.json`) ends in
 | Writing quality | Converting scores into effects (§13.4) | Rubric scores 0–4 with evidence quotes and flags |
 | NPCs | Stats, regard, trust, favours, actions, mortality; factual memory entries | Voice; choosing an intent from a menu; one short perception note (stored as what the NPC believes); impressions |
 | Votes and elections | Every division; all seat models; delegate maths | Narration; may name a "persuadable" NPC from the list it was sent |
-| Events | Anchors, preconditions, 3–6 weighted candidates a week; the trends ledger; validating, pricing and scheduling generated event cards (§12.9) | Picks from the candidates; sets parameters inside the ranges given; writes headlines and text; proposes event cards each quarter, with no numbers |
+| Events | Anchors, preconditions, 3–6 weighted candidates a week, the pick and its parameters; the trends ledger; validating, pricing and scheduling generated event cards (§12.9) | Writes the stories about the turn's biggest events, from the facts it is sent; proposes event cards each quarter, with no numbers |
 | Parties, polls and the map | The party list and lifecycle, pressure meters, the opinion state, every poll, the polling average, census figures, seat formulas, boundaries and notional results (§9.6, §9D, §9E) | Narration; proposes names for generated ridings and movements from code's lists |
 | Promotions | Gates, slates, Merit and lotteries | The PM's phone call; the confidant's feedback line |
-| Canon | Divergence log, fact pack, the rollup to 40 facts | Up to 5 `canon_updates` a week, at most 30 words each; kept only if they cite an event ID that happened and pass a lint against imperative or meta phrasing |
-| Fictional people | Name generator, open slots (at most 2 new named NPCs a week) | Fills in details for an open slot; code validates and deduplicates |
+| Canon | Divergence log, fact pack, the facts of what happened (code writes them), the rollup to 40 facts | None (`canon_updates` went with the large `world_turn`, §13.3) |
+| Fictional people | Name generator, and who they are | Their voice |
 
 ### 13.2 Request types
 
@@ -2881,7 +2881,7 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 | `judge` | Any player document: press release, speech, caucus remark, letter, op-ed, memo, story, column, convention speech, eulogy, trial defence | `medium` (`low` if lever b passes evals) | Streamed upstream; the player sees an in-world wait card | `JudgeResult` |
 | `qp_exchange` | A QP slot, scrum or all-candidates exchange | `medium` | `minister_reply` comes first in the schema and is shown as it parses; the score follows | `QPResult` |
 | `npc_turn` | One exchange in a one-to-one thread (phone call, note, meeting, letter, cabinet scene or deal), or one round of a group thread (§11A) | `low` | Yes: `reply` comes first in the schema and is parsed incrementally | `NpcReply` |
-| `world_turn` | End of week (quiet weeks bundled 2–4 per call) | `medium` | A progress line, then the result | `WorldTurn` |
+| `world_turn` | End of the turn, once, after the desk has written it (a two-week turn; a fast-forward of up to 12 weeks is one call too) | `low` | A progress line, then the result; a reply that is cut off is used as far as it is whole | `WorldTurn` |
 | `narrate` | Election night, convention ballots, budget night, the 13 Dec vote, a referendum night (the outcome is already computed) | `low` | Yes, plain text | Text with `[[RIDING:id]]` markers |
 | `compact` | Every 13 weeks, or on memory overflow | `low` | No | `Compaction` |
 | `bio_check` | Once, at creation | `low` | No | Flags only |
@@ -2892,9 +2892,9 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 - Thinking cannot be disabled on Opus 5.5; effort is the dial (default `medium`). **Effort is pinned at `medium` at the top level for every kind**, because a top-level effort change always invalidates the messages cache and, on some models, the system cache too. Kinds that need another level (`low` today; `high` for `forecast` when it is built) set it with an effort-only mid-conversation system message (`content: []` with `output_config: {effort}`; beta `mid-conversation-output-config-2026-07-01`, supported on Opus 5.5 with thinking on), placed after the cached prefix.
 - Forced `tool_choice` returns a 400 on Opus 5.5. All structured results use **structured outputs** (`output_config.format` with a JSON schema), and every result is validated again in code.
 - Per-turn GM instructions (week, the NPCs present, menus) go in a **mid-conversation `role: "system"` message**. It is an operator channel the player cannot forge, and it keeps the cached prefix intact.
-- Always check `stop_reason`. For `npc_turn`, `world_turn` and `narrate`, enable the server-side refusal fallback (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) and record which model answered. **The judge never falls back**: another model would silently change its calibration (§13.8), and would start with a cold cache. A judge refusal goes to the desk-mode heuristic plus "Hold for GM", and is logged.
-- **Streaming.** The Worker always streams upstream, including for `judge`, and sends an SSE heartbeat every 5 seconds so long thinking pauses don't drop the connection. Text shown live (`reply`, `minister_reply`) comes first in its schema and is parsed incrementally on the client. If final validation fails after the text was shown, the text stays as flavour and has no mechanical effect.
-- On `max_tokens`, or two schema failures in a row, run the code fallback (§14.6) and refund the hours.
+- Always check `stop_reason`. For `npc_turn` and `narrate`, enable the server-side refusal fallback (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) and record which model answered. **The judge never falls back**: another model would silently change its calibration (§13.8), and would start with a cold cache. A judge refusal goes to the desk-mode heuristic plus "Hold for GM", and is logged. `world_turn` does not fall back either: the desk's turn is already written, and a second model would make the player wait twice.
+- **Streaming.** The Worker always streams upstream, including for `judge`, and sends an SSE heartbeat every 5 seconds so long thinking pauses don't drop the connection and a player who leaves is noticed. Text shown live (`reply`, `minister_reply`) comes first in its schema and is parsed incrementally on the client. If final validation fails after the text was shown, the text stays as flavour and has no mechanical effect.
+- On `max_tokens`, or two schema failures in a row, run the code fallback (§14.6) and refund the hours. A `world_turn` that reaches `max_tokens` is used first as far as it is whole, and is asked only once.
 
 ### 13.3 Output schemas
 
@@ -2978,23 +2978,24 @@ The deal and ask menus are built by code for each NPC and situation, and are **p
 
 A commitment goes into the code's favours ledger. Whether the NPC honours it when it comes due is a code roll on loyalty, regard and self-interest.
 
-**WorldTurn:**
+**WorldTurn** (since 28 December one flat object of 20 plain texts, in the order of their worth to the player):
 
 ```json
-{ "events": [{"candidate_id": "EV-T12#3", "params": {"severity": "minor"}, "text": "≤120 words"}],
-  "headlines": [{"outlet_id": "...", "text": "≤14 words", "topic": "..."}],
-  "npc_moves": [{"npc_id": "...", "action": "<from that NPC's menu>", "target": null, "public_text": "≤40 words"}],
-  "inbox": [{"from_npc_id": "...", "subject": "...", "body": "≤120 words", "reply_options": ["menu ids"]}],
-  "anchor_narration": [{"anchor_id": "H-1979-12-13", "text": "..."}],
-  "world_desk": "≤80 words",
-  "commentary": [{"voice_id": "<from the sent list>", "kind": "column|mp_statement|letter|cartoon", "text": "≤60 words"}],
-  "week_summary": "≤150 words",
-  "canon_updates": [{"fact": "≤30 words", "source_event": "id"}],
-  "new_npcs": [{"slot_id": "...", "name": "...", "hook": "≤30 words"}],
-  "articles": [{"outlet_id": "...", "story_event": "id", "byline_npc_id": "...", "headline": "≤14 words", "body": "≤250 words"}] }
+{ "week_summary": "≤80 words: what the player did that counted, what it moved, who is waiting",
+  "person_1": "≤60 words: what this person did about it, and why", "…": "person_2 to person_5 the same",
+  "gm_advice": "≤120 words: a private word to the player",
+  "letter_subject": "≤8 words", "letter_body": "≤80 words",
+  "reply_1": "≤50 words: an answer to the player's own post on a board",
+  "story_1_headline": "≤12 words", "story_1_deck": "≤25 words", "story_1_body": "≤400 words: the player's own act, when a paper leads on it",
+  "column": "≤200 words",
+  "story_2_headline": "≤12 words", "story_2_deck": "≤25 words", "story_2_body": "≤280 words: the turn's biggest event",
+  "story_3_headline": "≤12 words", "story_3_body": "≤180 words: a decision elsewhere",
+  "world_desk": "≤45 words" }
 ```
 
-Limits: events come only from the candidates and number at most `max_events`; 5–8 headlines; at most 12 NPC moves; 3 inbox items (code adds templated slips); 3–6 commentary pieces (§12.8; about 500 output tokens, roughly $0.01 a week, within the rounding of the §13.8 estimates); at most 5 canon updates; at most 2 new NPCs; at most 3 articles (the Newsstand's lead stories, §15.5; about 1k output tokens, roughly $0.02 a week, counted in the §13.8 `world_turn` row). Gossip items are chosen by code (truth flag included) and only worded by the GM.
+Limits: 1,829 words in all. The names are slots: code picks the people, the papers, the letter, the subjects and every fact, sends them in the request, and asks only for the slots it has filled; the others come back empty. The desk has written the whole turn before the call (GM-CONTRACT §5.4), so an empty, missing or cut text leaves the desk's words in place.
+
+Why so small: the service compiles a reply schema into a grammar and refuses one that is too large. It refused the earlier `WorldTurn` (events, headlines, NPC moves, inbox, commentary, canon, articles: 59 properties, 15 lists, five levels deep) every time, and in a plain form that reply ran past 32,000 tokens and five minutes. What the player reads first is the summary, what people did about it and why, and two or three real stories; the rest of the turn (the other headlines and stories, broadcasts, gossip, the boards, letters to the editor, the live scenes' lines) is the desk's.
 
 **Compaction:** `{chronicle ≤400 words, npc_impressions[{npc_id, impression ≤200 chars}], dropped_note_ids[]}`.
 
@@ -3091,7 +3092,7 @@ Q contributes at most 55 points and the attribute at most 25, so writing is stil
 
 | Layer | Contents | Size | Changes | Cache |
 |---|---|---|---|---|
-| **L0 World bible** | GM role, rules digest, tone and real-people guide, rubric and anchors, 1979 fact pack (only [firm], [verified] and [single-source] items as fact; [?] items phrased vaguely), platforms, about 60 core NPC voice cards, the event catalogue, schemas | about 28k tokens | Per release (versioned, e.g. `bible@1.3`) | The **only** content in `system`. Byte-identical for every player, so one 1-hour entry serves the whole site |
+| **L0 World bible** | GM role, rules digest, tone and real-people guide, rubric and anchors, 1979 fact pack (only [firm], [verified] and [single-source] items as fact; [?] items phrased vaguely), platforms, about 60 core NPC voice cards, the event catalogue, schemas | about 28k tokens | Per release (versioned, e.g. `bible@1.3`) | The **only** content in `system`. Byte-identical for every player, so one 1-hour entry serves the whole site. `world_turn` has a short rule book of its own instead (about 4,500 tokens: its data hold every fact it may use), byte-identical too |
 | **L1 Campaign record** | The player's structured bio and 60-word GM note, the divergence log, accepted canon (top 40 facts by salience), fictional NPCs created, yearly and quarterly chronicles | 3–6k | Weekly | First `user` turn, as `<campaign_record source="player+model">` data, with its own breakpoint (messages are cacheable). 1-hour TTL, per player |
 | **L2 Recent** | The last 4 week summaries, this week's headlines, a state digest, the last 8 front-page headlines | 1.5–3k | Per request | none |
 | **L3 Request** | NPC cards within the per-kind budget, menus, the issue list, the submission or transcript | 1–6k | Per request | Automatic caching of the conversation tail during NPC scenes |
@@ -3099,7 +3100,7 @@ Q contributes at most 55 points and the attribute at most 25, so writing is stil
 Order in the request: `system` (L0) → first user turn (L1, breakpoint) → L2 and L3 → the mid-conversation system message with this turn's instructions.
 
 - **Numbers are never in prose memory.** Code inserts them fresh as a fact line, for example: "Regard +18; owes player 1 favour (D-07, wk 31); player broke a promise wk 22."
-- **Per-kind card budgets**, chosen by code: `judge` at most 8 short cards (about 60 tokens each); `npc_turn` only the scene's NPCs in full; `world_turn` 40 short cards. A CI test using the token-counting endpoint fails the build if any kind exceeds its costed size.
+- **Per-kind card budgets**, chosen by code: `judge` at most 8 short cards (about 60 tokens each); `npc_turn` only the scene's NPCs in full; `world_turn` only the people in its slots (at most five, the letter's writer and one answer on a board), one line each. A CI test using the token-counting endpoint fails the build if any kind exceeds its costed size.
 - **Canon rollup.** Canon keeps the top 40 facts by salience; older facts fold into the yearly chronicle, so L1 stays near 5k tokens however long the career runs.
 - **Chronicles.** Weekly summaries roll up into quarterly ones, which roll up into a yearly one of at most 400 words. Server-side compaction is not used; requests are rebuilt each time.
 - **Determinism.** Every AI result's effects and hash are stored in the save with the model ID, bible version and token usage; full text is kept only for what the player pins (§14.5). Loading a save never calls the AI.
@@ -3113,7 +3114,7 @@ Order in the request: `system` (L0) → first user turn (L1, breakpoint) → L2 
 - **L0**, the 28k-token bible, is byte-identical for every player and is the only `system` content. One 1-hour entry costs about $0.22 to write and serves the whole site, so it is a cost per site-hour, not per player.
 - **L1**, the player's 5k-token campaign record, is a per-player 1-hour entry: about $0.04 per write, roughly once per play session.
 - Effort is pinned at the top level and varied by a mid-conversation message (§13.2), so the kinds share one cache.
-- Whether `output_config.format` splits the system cache is **not documented**. Measure it in the beta with the API's cache `diagnostics`. If it does, use one discriminated-union schema for every kind.
+- Whether `output_config.format` splits the system cache is **not documented**. Measure it in the beta with the API's cache `diagnostics`. If it does, use one discriminated-union schema for every kind. (The live calls of 28 December show that it does: each kind wrote the bible once for itself. One union schema is out of reach, because the service refuses a schema that is too large. So `world_turn` loses nothing by its own short rule book.)
 
 **Per request** (estimates from assumed token counts):
 
@@ -3124,11 +3125,13 @@ Order in the request: `system` (L0) → first user turn (L1, breakpoint) → L2 
 | npc_turn (one exchange) | $0.007 | 4k → $0.016 | 0.8k → $0.016 | about $0.04 (a 4-exchange meeting about $0.16) |
 | npc_turn (one group round, up to 4 voices) | $0.007 | 5k → $0.020 | 1.5k → $0.030 | about $0.06 |
 | thread summary (compact, effort `low`) | $0.007 | 1.5k → $0.006 | 0.3k → $0.006 | about $0.02 |
-| world_turn | $0.007 | 16k → $0.064 | 10k → $0.200 (about 1k of it the Newsstand `articles`) | about $0.27 |
+| world_turn | its own 5k → $0.001 | 6k → $0.024, and the record written, 1k → $0.007 | 3.7k to 5.6k → $0.074 to $0.112 | about $0.11 to $0.15 (first in an hour $0.15 to $0.19; at most $0.28 at `max_tokens`) |
 | narrate | $0.007 | 20k → $0.080 | 10k → $0.200 | about $0.29 |
 | compact | $0.007 | 6k → $0.024 | 1.5k → $0.030 | about $0.06 (half that through Batch) |
 | forecast (once a quarter, §12.9) | $0.007 | 10k → $0.040 | 6k → $0.120 | about $0.17, about $0.70 a year |
 | L1 cache write, per session | — | — | — | about $0.04 |
+
+(The weekly and career figures below were made with the world turn at $0.27, so they are on the high side.)
 
 **Per week.** These assume the §1 time targets (10–15 minutes for a normal week, 20–30 for a set piece) and add **15% overhead** for regenerations, schema retries and anachronism regenerations:
 
@@ -3165,7 +3168,7 @@ Order in the request: `system` (L0) → first user turn (L1, breakpoint) → L2 
 |---|---|---|---|
 | (a) One shared bible cache; effort pinned and varied by message; format effect measured | Probably the largest: per-player cache writes fall from about $0.26 to about $0.04 an hour | None | **Applied in this design** |
 | (b) Judge at effort `low` | About $0.025 per judgement | Adopt only if the §13.9 pass bars hold at `low` | Proposed; the eval decides |
-| (c) Trim outputs: `quotable` and `headline_if_picked_up` only when picked up; 1–2 reactions; world-turn inbox 3 items and output capped at 6k | About $0.10 a heavy week | Slightly thinner weeks | Proposed |
+| (c) Trim outputs: `quotable` and `headline_if_picked_up` only when picked up; 1–2 reactions; world-turn inbox 3 items and output capped at 6k | About $0.10 a heavy week | Slightly thinner weeks | Proposed; the world turn's part is done (§13.3) |
 | (d) Code-only recess weeks with one AI digest per 4 weeks | About $0.12 per recess week | Recesses read more templated | Proposed; the weekly table assumes it |
 | (e) Batch API (50% off) for `compact` and for recess digests requested ahead | Small | Results arrive later; template text fills in meanwhile | Proposed |
 | (f) `claude-haiku-5-5` ($0.10 / $0.50 per MTok for prompts up to 100K tokens) for non-spotlight NPC chatter, impressions and compaction | About 40× cheaper per token on those calls; about $10 a heavy career | Weaker voice; a separate cache (caches are per model); no server-side refusal fallback. Spotlight NPCs and the judge stay on Opus | **Owner's decision**, flagged |
@@ -3296,7 +3299,7 @@ Limits are kept in a Durable Object per player, so the counters are exact.
 - **Per IP:** 60 unauthenticated requests an hour; 5 new sessions a day.
 - **New anonymous sessions** start at $0.30 a day until they have 3 days of history or verify an email magic link.
 - **Global ceilings in two pools**, established players and new sessions. With a $10 per-player cap, the established pool must be sized to the expected number of daily players (for example about $3 × expected daily actives, since most players spend $1–5 a day), and the new pool kept small (for example $10 a day); the owner sets both (§17, Q8). The new pool trips first and alone, so abusers rotating sessions cannot force every player into desk mode. When a pool is exhausted its players get desk mode and the owner gets an alert.
-- **`max_tokens` per kind:** judge 6k, QP 6k, NPC 3k, world 32k (at effort `medium`), narrate 16k, compact 4k, forecast 12k. All calls are streamed upstream.
+- **`max_tokens` per kind:** judge 6k, QP 6k, NPC 3k, world 10k (at effort `low`), narrate 16k, compact 4k, forecast 12k. All calls are streamed upstream. The player waits for the whole of a world turn, so its ceiling is also a limit of time: 10k tokens take about 113 seconds at the measured speed, and the server's own clock stops a slower reply at 115.
 - **Hosting:** Workers Paid ($5 a month). The free plan's CPU limits are too tight for SSE parsing and validation of long outputs.
 
 ### 14.4 Request shape (illustrative; verify against the SDK when implementing)
@@ -3309,8 +3312,8 @@ client.beta.messages.stream({                       // always streamed upstream
   output_config: { effort: "medium",                  // pinned for every kind
                    format: { type: "json_schema", schema: JUDGE_SCHEMA } },
   betas: ["mid-conversation-output-config-2026-07-01"],
-  // npc_turn, world_turn and narrate only: add "server-side-fallback-2026-07-01" and fallbacks: "default"
-  system: [{ type: "text", text: BIBLE, cache_control: { type: "ephemeral", ttl: "1h" } }],     // L0 only
+  // npc_turn and narrate only: add "server-side-fallback-2026-07-01" and fallbacks: "default"
+  system: [{ type: "text", text: BIBLE, cache_control: { type: "ephemeral", ttl: "1h" } }],     // L0 only (world_turn: its short one)
   messages: [
     { role: "user", content: [{ type: "text", text: campaignRecord(save),                        // L1 as data
                                 cache_control: { type: "ephemeral", ttl: "1h" } }] },
@@ -3448,7 +3451,7 @@ Journalists add **Your newsroom** (assignments, sources, the story pipeline, §9
 - **A thread** is a run of posts. Each post has an author sidebar: caricature, name, role ("Minister of Finance", "PC backbench · Calgary North"), party emblem and tag, riding or province, and for NPCs the player's regard band (§4.5). The body is a speech, a statement, a release, an article or a message. Actions: Reply, Quote, "Hear, hear!", Heckle (in the House), Send privately, Report to the whip, and Rise on a point of order (in the House).
 - **Procedure-aware threads.** In the House the Speaker's posts have their own style (rulings, "Order!"); a bill thread shows its stage; a division appears as a **division post** with an animated tally (a band during the week, exact for whips, §8.3) and then the full list of names; a QP thread shows who has the floor.
 - **GM narration** posts have their own style: scene setting, outcomes, and a small results box with the grade, `weakest_point` or `strongest_point`, and the stat changes with their reasons.
-- **NPCs post everywhere, all the time.** Ministers announce, critics attack, backbenchers grumble in caucus, reporters file, premiers fire back. Cost control: NPC posts come from the week's `world_turn` output (headlines, NPC moves, commentary, inbox, articles, §13.3), from voiced conversation turns, and from templates for Tier B and C NPCs; no post costs its own AI call.
+- **NPCs post everywhere, all the time.** Ministers announce, critics attack, backbenchers grumble in caucus, reporters file, premiers fire back. Cost control: NPC posts come from the desk, from the week's `world_turn` output (the column, the stories and one answer to the player's own post, §13.3) and from voiced conversation turns; no post costs its own AI call.
 
 ### 15.4 The composer, hours and the week
 
@@ -3485,7 +3488,7 @@ Public posts appear at once as text; their effects resolve with the week, judged
 Each riding's fictional local weekly (§11.2) is on the Newsstand too, under Your riding. Bylines come from the §11.2 Press Gallery roster. The paper list is data: outlets a player buys or founds (§9C.4) join the Newsstand, and folded papers (*The Capital Journal*, if it folds) leave it.
 
 - **Each issue** (a small one most days, a big Saturday edition) has a front page with a lead story, secondary stories and photographs; **full articles** with datelines, bylines with the reporter's face, and quotations from NPCs and from the player's own words (sometimes unflatteringly); an **editorial**; **columns** with fixed voices (§12.8); **letters to the editor**; an **editorial cartoon** in pen and ink; a **poll box** from the paper's client pollster (§9.6); regional and business pages; and obituaries when NPCs die.
-- **Cost.** Up to 3 lead articles a week (≤ 250 words each) are written in the `world_turn` output (`articles`, §13.3); the rest of each issue is assembled by code from the week's events, headlines, commentary, gossip and templates.
+- **Cost.** Up to 3 lead stories a turn (≤ 400, 280 and 180 words) and one column are written in the `world_turn` output (`story_1` to `story_3`, `column`, §13.3); the rest of each issue is assembled by code from the week's events, headlines, commentary, gossip and templates.
 - **Every article links** to the threads it is based on, and offers Discuss (opens a thread), Respond (a press-release composer), Call the reporter (a phone thread, §11A.2) and Write a letter.
 - **Radio and TV** bulletins carry headlines and a short script; open-line shows are threads where NPC callers phone in.
 

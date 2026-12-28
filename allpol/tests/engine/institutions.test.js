@@ -194,19 +194,23 @@ test('every position has somewhere abroad to go across a year, and reporters get
   }
 });
 
-test('the game master is told: the world turn carries the institutions, and the forums get posts on their boards', async () => {
+test('the institutions make news: the game master is told what they did, and the desk writes the posts on their boards', async () => {
   const g = await game({ seed: 2 });
   const seen = [];
   g.gm = { async call(kind, payload, o) { if (kind === 'world_turn') seen.push(payload); return createMockGM({ world: g.world }).call(kind, payload, o); }, status: () => ({ mode: 'mock' }) };
-  for (let i = 0; i < 3; i++) { await g.endWeek(); g.nextWeek(); }
-  const ctx = seen.slice(-1)[0].ctx;
-  assert.ok(ctx.institutions.some((l) => /^Bank of Canada: Bank Rate/.test(l)));
-  assert.ok(ctx.institutions.every((l) => l.length <= 260));
-  const slots = ctx.forumSlots.filter((f) => /-i\d+$/.test(f.slot_id));
-  assert.ok(slots.length >= 1 && slots.every((f) => f.fact && INSTITUTIONS.some((b) => b.id === f.board)));
-  assert.ok(ctx.forumSlots.length <= 36, 'within the limit on forum posts');
-  const posts = Object.values(g.state.press.forum).flat().filter((x) => x.board === 'bank');
-  assert.ok(posts.length >= 1 && posts.every((x) => x.text && x.text.length > 60 && /Bank Rate/.test(x.text)), 'the desk writes them when the game master is away');
+  let told = 0;
+  for (let i = 0; i < 5; i++) {
+    await g.endWeek();
+    const facts = seen.slice(-1)[0].ctx.world?.facts || [];
+    assert.ok(facts.length <= 4 && facts.every((l) => l.length <= 400));
+    const news = (g.state.lastWrap.institutions || []).map((x) => x.text);
+    if (news.length) { assert.ok(news.slice(-4).some((t) => facts.some((f) => t.startsWith(f.slice(0, 80)))), 'what they did this turn'); told++; }
+    g.nextWeek();
+  }
+  assert.ok(told >= 1);
+  const posts = [1, 2, 3].flatMap((w) => g.state.press.forum[w] || []).filter((x) => x.board === 'bank');
+  assert.ok(posts.length >= 1 && posts.every((x) => x.text && x.text.length > 60) && posts.some((x) => /Bank Rate/.test(x.text)), 'the desk writes them');
+  assert.ok(Object.values(g.state.press.forum).flat().some((x) => INSTITUTIONS.some((b) => b.id === x.board)));
   assert.ok(institutionTopics(g.state, g.world).length >= 1);
 });
 

@@ -70,6 +70,8 @@ const usRate = (state) => { const S = state.economy?.series; const v = S?.[S.len
 /** The monthly payment on a mortgage of $50,000 over 25 years at a point above prime. */
 export const mortgagePayment = (prime, principal = 50000) => { const r = (prime + 1) / 1200; return Math.round((principal * r) / (1 - Math.pow(1 + r, -300))); };
 
+/** The Bank Rate as it was last announced, for whoever prints it: the economy's own figure moves between Thursdays. */
+export const announcedRate = (state) => state.inst?.bank?.hist?.at(-1)?.rate ?? state.economy?.weekly?.bankRate ?? null;
 /** Thursday's announcement for the week now open (once a week; the game's own figures, in quarter points). */
 export function openBank(state, world) {
   const b = B(state);

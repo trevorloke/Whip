@@ -15,7 +15,10 @@
 //
 // Owner after Stage 1: ENGINE. Any change bumps SCHEMA_VERSION and must be mirrored in GM-CONTRACT.md.
 
-export const SCHEMA_VERSION = 'allpol-gm-schemas@1.3.0';
+export const SCHEMA_VERSION = 'allpol-gm-schemas@1.4.0';
+// 1.4.0 (28 Dec, the end of the turn): `world_turn` is a much smaller reply, one flat object of plain text fields with
+//        word limits (WORLD_WORDS); the live service had refused the old shape every time. The desk's own whole turn
+//        keeps its shape as `desk_turn`, which never leaves the game.
 // 1.3.0 (7 Dec gaps): `scene_lines` in the world turn (the game master writes the live scenes' exchanges: next
 //        week's Question Period and the night's leaders' debate, in code-chosen slots); the `gm_answer` kind
 //        (Ask the GM, live).
@@ -38,7 +41,6 @@ export const MOODS = ['friendly', 'neutral', 'guarded', 'hostile'];
 export const EDGE = ['player', 'even', 'minister'];
 export const SPEAKER = ['none', 'order', 'withdraw'];
 export const COMMENTARY_KINDS = ['column', 'mp_statement', 'letter', 'cartoon', 'callin'];
-export const SEGMENT_KINDS = ['open', 'report', 'graphic', 'interview', 'panel', 'close'];
 export const LANGS = ['en', 'fr'];
 
 const str = { type: 'string' };
@@ -105,28 +107,55 @@ export const NPC_GROUP_SCHEMA = obj({
 });
 
 // ---------------------------------------------------------------- world_turn
-// params are a flat list of key/value strings (no free-form objects allowed by structured outputs);
-// code checks every key against the candidate's declared param ranges.
+// The end of a turn (two weeks, or a fast-forward of up to twelve), as the game master writes it: one flat object of
+// plain text fields. No lists: the live service refuses a large grammar, and it refused the old shape (lists inside
+// lists) every time. The code picks the people, the letter, the papers and their subjects, and says in the request which
+// slot is whose; a slot the request does not carry comes back as "". The fields stand in the order of their worth to the
+// player, because a reply that is cut off is used as far as it is whole. The number is the most words a field may hold.
+// Everything else the player reads at the end of a turn is the desk's (desk_turn below).
+export const WORLD_WORDS = {
+  week_summary: 80,
+  person_1: 60, person_2: 60, person_3: 60, person_4: 60, person_5: 60,
+  gm_advice: 120,
+  letter_subject: 8, letter_body: 80,
+  reply_1: 50,
+  story_1_headline: 12, story_1_deck: 25, story_1_body: 400,
+  column: 200,
+  story_2_headline: 12, story_2_deck: 25, story_2_body: 280,
+  story_3_headline: 12, story_3_body: 180,
+  world_desk: 45,
+};
+export const WORLD_SCHEMA = obj(Object.fromEntries(Object.keys(WORLD_WORDS).map((k) => [k, str])));
+/**
+ * The fields a request asks for, read from the slots it carries (turnwords.js puts them there). Both sides use it: the
+ * server names them in the instructions, and the game takes no field that was not asked for.
+ */
+export function worldFields(request) {
+  const r = request && typeof request === 'object' ? request : {};
+  const slots = (x) => (Array.isArray(x) ? x : []).map((y) => (typeof y?.slot === 'string' ? y.slot : ''));
+  const people = slots(r.people), replies = slots(r.replies), stories = slots(r.stories);
+  const titled = slots((Array.isArray(r.stories) ? r.stories : []).filter((y) => y && typeof y.headline === 'string' && y.headline)); // these have a headline already
+  const asked = (k) => k === 'week_summary' || people.includes(k) || replies.includes(k)
+    || (k === 'gm_advice' && r.advice?.due === true)
+    || (k.startsWith('letter_') && !!r.letter?.from)
+    || (k.startsWith('story_') && stories.includes(k.replace(/_[a-z]+$/, '')) && !titled.includes(k.replace(/_headline$/, '')))
+    || (k === 'column' && !!r.column?.by)
+    || (k === 'world_desk' && !!r.world?.facts?.length);
+  return Object.keys(WORLD_WORDS).filter(asked);
+}
+
+// ---------------------------------------------------------------- desk_turn
+// The whole end of a turn as the desk writes it (gm.js deskTurn). It never leaves the game: no request carries this
+// schema. The game master's words (world_turn) are laid over the finished turn (engine/turnwords.js).
 const kv = obj({ key: str, value: str });
-export const WORLD_SCHEMA = obj({
+export const DESK_TURN_SCHEMA = obj({
   events: arr(obj({ candidate_id: str, params: arr(kv), text: str })),
-  headlines: arr(obj({ outlet_id: str, text: str, topic: str, deck: str, body: str })),
-  npc_moves: arr(obj({ npc_id: str, action: str, target: nullable(str), public_text: str })),
-  inbox: arr(obj({ slot_id: str, from_npc_id: str, subject: str, body: str, reply_options: arr(str) })),
+  headlines: arr(obj({ outlet_id: str, text: str, topic: str })),
   gossip: arr(obj({ gossip_id: str, text: str })),
-  anchor_narration: arr(obj({ anchor_id: str, text: str })),
   world_desk: str,
   commentary: arr(obj({ voice_id: str, kind: { type: 'string', enum: COMMENTARY_KINDS }, text: str })),
   doorstep: str,
   week_summary: str,
-  canon_updates: arr(obj({ fact: str, source_event: str })),
-  new_npcs: arr(obj({ slot_id: str, name: str, hook: str })),
-  broadcasts: arr(obj({ outlet_id: str, segments: arr(obj({ kind: { type: 'string', enum: SEGMENT_KINDS }, title: str, speaker: str, text: str, graphic_id: nullable(str) })) })),
-  forum_posts: arr(obj({ slot_id: str, text: str })),
-  gm_advice: nullable(str),
-  // the live scenes, written: for a Question Period slot `text` is the question and `reply` the minister's answer;
-  // for a debate slot `text` is what that leader said and did in the round and `reply` is null
-  scene_lines: arr(obj({ slot_id: str, text: str, reply: nullable(str) })),
 });
 
 // ---------------------------------------------------------------- compact
@@ -150,6 +179,7 @@ export const OUTPUT_SCHEMAS = {
   npc_turn: NPC_SCHEMA,
   npc_group: NPC_GROUP_SCHEMA,
   world_turn: WORLD_SCHEMA,
+  desk_turn: DESK_TURN_SCHEMA,
   compact: COMPACT_SCHEMA,
 };
 
@@ -164,13 +194,12 @@ export const LIMITS = {
   qp_exchange: { ministerReplyWords: 170 },
   npc_turn: { replyWords: 260, perceptionChars: 140, termsWords: 40, noteReplyWords: 60 },
   npc_group: { replies: 5, replyWords: 140, perceptionChars: 140 },
-  world_turn: {
-    eventTextWords: 160, headlines: [6, 16], headlineWords: 14, deckWords: 30, bodyWords: 420, npcMoves: 12, npcMoveWords: 60,
-    inbox: 3, inboxBodyWords: 170, gossip: 6, gossipWords: 80, worldDeskWords: 220,
-    commentary: [4, 9], commentaryWords: 240, captionWords: 20, doorstepWords: 40, weekSummaryWords: 220,
-    canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 320,
-    broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 36, forumPostWords: 110, adviceWords: 180,
-    sceneLines: 20, sceneTextWords: 110, sceneReplyWords: 130,
+  // the end of the turn: each field's own limit (WORLD_WORDS above)
+  world_turn: { words: WORLD_WORDS },
+  // the desk's whole turn, inside the game
+  desk_turn: {
+    eventTextWords: 160, headlines: [6, 16], headlineWords: 14, gossip: 6, gossipWords: 80,
+    worldDeskWords: 220, commentary: [4, 9], commentaryWords: 240, captionWords: 20, doorstepWords: 40, weekSummaryWords: 220,
   },
   compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },
   // Ask the GM: the question is at most questionChars; perWeek live answers a week (the desk answers after that)
@@ -186,7 +215,8 @@ export const KIND_SETTINGS = {
   judge: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: null, path: 'gm/judge' },
   qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: 'minister_reply', path: 'gm/qp_exchange' },
   npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'reply', path: 'gm/npc_turn' },
-  world_turn: { effort: 'medium', maxTokens: 32000, fallback: true, liveField: null, path: 'gm/world_turn' },
+  // the player waits for the whole of this reply: low effort, and a ceiling that keeps the longest wait under two minutes
+  world_turn: { effort: 'low', maxTokens: 10000, fallback: false, liveField: null, path: 'gm/world_turn' },
   compact: { effort: 'low', maxTokens: 4000, fallback: false, liveField: null, path: 'gm/compact' },
   gm_answer: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'answer', path: 'gm/gm_answer' },
 };

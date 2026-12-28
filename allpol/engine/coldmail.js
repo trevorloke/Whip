@@ -83,9 +83,9 @@ export function settleCold(state, world) {
     } else if (t && rng.chance(COLD.holding * Math.min(1, reach + 0.3))) {
       out.held++;
       t.exchanges.push({ who: m.npcId, text: HOLDING[rng.int(0, HOLDING.length - 1)](c), week: state.week, staff: true });
-      t.coldAnswer = { week: state.week, reply: false, held: true };
+      t.coldAnswer = { week: state.week, reply: false, held: true, why: rel.why };
       t.summary = 'Message delivered. Their office sent a holding note.';
-    } else if (t) t.coldAnswer = { week: state.week, reply: false };
+    } else if (t) t.coldAnswer = { week: state.week, reply: false, why: rel.why };
   }
   // anything not rolled this turn (over the cap) waits, up to a few weeks
   for (const m of q.slice(COLD.perTurn)) if (state.week - m.week < COLD.keepWeeks) keep.push(m);

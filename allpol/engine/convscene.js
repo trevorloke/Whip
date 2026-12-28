@@ -58,7 +58,6 @@ function attendOptions(state, world, conv, role) {
 const scene = (conv) => (conv.scene ||= { beats: {}, attend: null, allies: 0, intel: false });
 const BEAT_TITLE = { arrive: 'The opening', workshops: 'The policy workshops', suites: 'The hospitality suites', night: 'The count rooms', lastvotes: 'The last votes', speech: 'The leader\'s speech', ballot: 'The vote on the leader', after: 'The morning after' };
 const beatTitle = (conv, b) => { if (/^plenary/.test(b)) { const x = keyResolutions(conv)[+b.slice(7)]; return x ? `${x.no}: ${x.title}` : 'The plenary'; } return BEAT_TITLE[b] || b; };
-const gmLine = (state, id) => state.live?.gmLines?.[id]?.text || null;
 /** What the player sees of a beat that has been run (composed once, then kept with the convention). */
 function tell(state, world, conv, beat, role) {
   const S = scene(conv), B = S.beats[beat];
@@ -80,7 +79,7 @@ function tell(state, world, conv, beat, role) {
   } else if (/^plenary/.test(beat)) {
     const x = conv.resolutions.find((y) => y.id === B.res);
     if (x) {
-      T.lines = scene(conv).pre?.[beat] || debateLines(state, world, conv, x, { gm: gmDebate(state, conv, x) });
+      T.lines = scene(conv).pre?.[beat] || debateLines(state, world, conv, x);
       T.you = own ? plenaryYou(state, conv, B, x) : null;
       T.paras = voteText(state, world, conv, x);
       T.result = { no: x.no, title: x.title, pct: x.result.pct, yes: x.result.yes, nay: x.result.no, carried: x.result.carried, members: x.result.members, caucus: x.result.caucus, atOdds: x.result.atOdds, need: x.result.need, byRegion: x.result.byRegion.map((g) => ({ region: regionName(g.region).replace(/^the /, ''), yes: g.yes, no: g.no })) };
@@ -97,7 +96,7 @@ function tell(state, world, conv, beat, role) {
     const F = convFacts(state, world, conv);
     if (sp.unheard) { T.paras = [`The chairman called the leader, and the leader was not in ${F.hall}. After four minutes of a band playing to an empty lectern, the convention moved to the ballot without hearing the person it was voting on.`]; T.summary = 'The leader did not speak.'; }
     else {
-      T.lines = sp.player ? playerSpeechLines(state, world, conv, S.speechText || '', mood) : speechLines(state, world, conv, mood, { gm: gmSpeech(state, conv) });
+      T.lines = sp.player ? playerSpeechLines(state, world, conv, S.speechText || '', mood) : speechLines(state, world, conv, mood);
       if (sp.player && !T.lines.length) T.lines = speechLines(state, world, conv, mood);
       T.paras = [speechVerdict(sp.band), { embrace: 'The leader took the floor\'s verdicts as the party\'s own.', finesse: 'The leader thanked the floor for its advice and promised nothing.', defy: 'The leader told the floor where it was wrong.' }[sp.stance]];
       T.summary = `${F.leaderSur}: ${{ triumph: 'a triumph', success: 'a strong speech', desk: 'a sound speech', muddle: 'a weak speech', flop: 'a speech that fell flat', backfire: 'a speech that fell flat' }[sp.band]}.`;
@@ -111,14 +110,6 @@ function tell(state, world, conv, beat, role) {
   return T;
 }
 stages.afterClose = (state, world, conv) => { const role = convRole(state, world, conv); for (const b of beatsOf(conv)) tell(state, world, conv, b, role); };
-/** Lines the game master wrote for this convention's debates and speech (scene slots), if any. */
-function gmDebate(state, conv, x) {
-  const g = {};
-  let any = false;
-  for (const k of ['mover', 'for1', 'for2', 'against1', 'against2']) { const t = gmLine(state, `cv-${conv.id}-${x.id}-${k}`); if (t) { g[k] = t; any = true; } }
-  return any ? g : null;
-}
-function gmSpeech(state, conv) { const out = []; let any = false; for (let i = 0; i < 8; i++) { const t = gmLine(state, `cv-${conv.id}-speech-${i}`); out.push(t); if (t) any = true; } return any ? out : null; }
 /** What is in front of the player at a beat that has not been run: the scene so far and the choices. */
 function ahead(state, world, conv, beat, role) {
   const S = scene(conv);
@@ -154,7 +145,7 @@ function ahead(state, world, conv, beat, role) {
     const x = keyResolutions(conv)[+beat.slice(7)];
     if (!x) { out.paras = ['The workshops left nothing for this hour of the plenary.']; return out; }
     S.pre ||= {};
-    out.lines = (S.pre[beat] ||= debateLines(state, world, conv, x, { gm: gmDebate(state, conv, x) }));
+    out.lines = (S.pre[beat] ||= debateLines(state, world, conv, x));
     out.res = resView(state, conv, x);
     const n = keyResolutions(conv).length;
     out.paras = [`Resolution ${+beat.slice(7) + 1} of ${n}. ${x.sponsor.name} is at the mover's microphone.`];
@@ -624,19 +615,3 @@ export function conventionStatus(state, world) {
   return out.slice(0, 2);
 }
 export { attendOptions, resDraft, speechDraft, pitchDraft };
-
-/**
- * Scene slots for the game master (world_turn sceneSlots): the movers' speeches for a convention that sits next
- * week, one per leading resolution, so the live game master writes the floor in its own words. Desk mode writes them
- * itself (convlines.js).
- */
-export function convSlots(state, world, week = state.week + 1) {
-  const out = [];
-  for (const c of state.conventions?.list || []) {
-    if (c.week !== week || !c.host || ['held', 'cancelled'].includes(c.status)) continue;
-    const pn = partyName(state, c.party);
-    for (const x of paperOf(c).filter((y) => !y.player).slice(0, 4)) out.push({ slot_id: `cv-${c.id}-${x.id}-mover`, kind: 'convention', speaker: x.sponsor.name, speaker_id: x.sponsor.npcId || null, party: c.party, role: `${x.sponsor.role}, moving a resolution at the ${pn} policy convention in ${c.host.name}`, to: null, topic: x.short, topic_id: x.issueId || null,
-      note: `a mover's speech from a floor microphone, addressed to Mr. Chairman and the delegates; the resolution: that the party ${x.clause}; the leader's office is ${x.leaderSide > 0 ? 'for it' : x.leaderSide < 0 ? 'against it' : 'neutral'}; the membership ${x.memberLean >= 0.3 ? 'likes it' : x.memberLean <= -0.3 ? 'is cool to it' : 'is split'}` });
-  }
-  return out.slice(0, 4);
-}

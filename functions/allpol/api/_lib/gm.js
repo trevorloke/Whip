@@ -5,7 +5,7 @@ import { readConfig, configStatus, microsToUsd } from "./config.js";
 import { errorJson, readJson, json } from "./http.js";
 import { authenticate } from "./auth.js";
 import { parseGmBody, buildRequest, plainForm, setMaxTokens, kindOf, sanitizePlayerText } from "./request.js";
-import { validate, readPlain } from "./schemas.js";
+import { validate, readPlain, readWhole } from "./schemas.js";
 import { secretValues, upstreamDiagnostic } from "./upstream.js";
 import { estimateTokens, reservationMicros, maxTokensWithin, messageCostMicros, usageSummary } from "./pricing.js";
 import { acquireLock, releaseLock, playerState, globalSpent, reserve, settle, startOfNextDayIso } from "./ledger.js";
@@ -158,6 +158,12 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       ac.abort();
     });
 
+    // Nobody waits longer than this for the end of a turn. max_tokens sets that limit only while the service writes at
+    // its usual speed; when it is slow, this clock stops the reply, and what is whole of it is used.
+    let late = false;
+    let heard = ""; // the text of the reply so far
+    const clock = k.parts ? setTimeout(() => { late = true; ac.abort(); }, Math.max(0, cfg.replyMs - (Date.now() - now))) : null;
+
     let started = false;
     let charge = reserved; // unless we learn the real cost, the reservation stands
     let outcome = "error";
@@ -185,6 +191,7 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       });
       const attempt = async (params) => {
         sent = params;
+        heard = "";
         const stream = client.beta.messages.stream(params, { signal: ac.signal });
         let phase = null;
         for await (const event of stream) {
@@ -201,8 +208,9 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
               phase = "writing";
               await send("progress", { phase });
             }
-          } else if (event.type === "content_block_delta" && event.delta.type === "text_delta" && k.liveText) {
-            await send("delta", { text: event.delta.text });
+          } else if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+            heard += event.delta.text;
+            if (k.liveText) await send("delta", { text: event.delta.text });
           }
         }
         return stream.finalMessage();
@@ -228,6 +236,10 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       const fallbackUsed = iterations.some((i) => i.type === "fallback_message");
       const text = final.content.filter((b) => b.type === "text").map((b) => b.text).join("");
       const servedBy = final.model;
+      const cutOff = final.stop_reason === "max_tokens";
+      // What is whole in a reply that broke off, for the kinds that can use it.
+      const whole = () => (k.parts && built.schema ? readWhole(built.schema, text) : null);
+      const partial = cutOff ? whole() : null;
 
       if (final.stop_reason === "refusal") {
         outcome = "refusal";
@@ -242,18 +254,19 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           message: "The game master declined this one. Your aide will handle it at the desk.",
           ...refusedNote(),
         });
-      } else if (final.stop_reason === "max_tokens") {
+      } else if (cutOff && !partial) {
         outcome = "max_tokens";
         await send("error", { request_id: rid, error: "max_tokens", desk_mode: true, refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk.", ...refusedNote() });
       } else {
-        let output = text;
+        let output = partial ? partial.output : text;
+        let used = partial ? partial.used : null; // how many texts came whole, when not all did
         let valid = true;
         let errors = [];
         // A plain reply can be repaired. How much was filled in or dropped is kept, because a
         // thin answer that counts as "ok" would otherwise look like a good one.
-        const repaired = refusedFirst && built.schema ? { filled: 0, dropped: 0 } : undefined;
+        const repaired = refusedFirst && built.schema && !partial ? { filled: 0, dropped: 0 } : undefined;
         if (repaired) logExtra.repaired = repaired;
-        if (built.schema) {
+        if (built.schema && !partial) {
           try {
             output = repaired ? readPlain(built.schema, text, repaired) : JSON.parse(text);
             errors = validate(built.schema, output);
@@ -264,7 +277,16 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
             errors = ["$: not valid JSON"];
           }
         }
-        outcome = valid ? "ok" : "invalid_output";
+        outcome = cutOff ? "max_tokens" : valid ? "ok" : "invalid_output"; // what came, whatever is used of it
+        if (!valid) {
+          const rest = whole();
+          if (rest) {
+            output = rest.output;
+            used = rest.used;
+            valid = true;
+          }
+        }
+        if (used !== null) logExtra.used_fields = used;
         // Code checks on a schema-valid output (DESIGN §13.5): what the game would use.
         let checked;
         if (valid && k.postprocess) {
@@ -291,6 +313,8 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           valid,
           errors: valid ? undefined : errors.slice(0, 10),
           output,
+          // Only a part of the reply came whole: the other texts are "", and the desk writes them.
+          ...(used !== null ? { partial: true, used_fields: used } : {}),
           ...(checked ? { judgement: checked } : {}),
           served_by: servedBy,
           fallback_used: fallbackUsed,
@@ -300,7 +324,15 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         });
       }
     } catch (err) {
-      if (err instanceof Anthropic.APIUserAbortError || clientGone) {
+      if (late && !clientGone) {
+        // Our own clock. What the service charges for a reply that was stopped is not known: the reservation stands.
+        outcome = "too_slow";
+        const rest = built.schema ? readWhole(built.schema, heard) : null;
+        if (rest) logExtra.used_fields = rest.used;
+        await (rest
+          ? send("result", { request_id: rid, kind, stop_reason: "too_slow", valid: true, output: rest.output, partial: true, used_fields: rest.used, served_by: sent.model, fallback_used: false, usage: usageSummary(null), ...refusedNote() })
+          : send("error", { request_id: rid, error: "too_slow", desk_mode: true, refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk.", ...refusedNote() }));
+      } else if (err instanceof Anthropic.APIUserAbortError || clientGone) {
         outcome = "client_gone";
       } else if (err instanceof Anthropic.APIConnectionError) {
         outcome = "upstream_connection";
@@ -330,6 +362,7 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       }
     } finally {
       clearInterval(heartbeat);
+      clearTimeout(clock);
       let settled = charge;
       try {
         settled = await settle(kv, handle, charge);

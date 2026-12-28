@@ -126,7 +126,7 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 // The fields that are the reply itself, over all kinds. The other fields go with them. A
 // reply whose main fields are all missing or empty is no reply: filling the gaps would give
 // the player an empty fortnight, where the desk can write a full one.
-const MAIN_FIELDS = ["world_desk", "week_summary", "reply", "replies", "minister_reply", "answer", "chronicle"];
+const MAIN_FIELDS = ["world_desk", "week_summary", "person_1", "story_1_body", "reply", "replies", "minister_reply", "answer", "chronicle"];
 const isEmpty = (v) => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
 
 /**
@@ -209,4 +209,113 @@ export function readPlain(schema, text, repairs) {
     return Object.fromEntries(Object.entries(value).filter(([k]) => !main.includes(k)));
   }
   return conform(schema, value, repairs);
+}
+
+// ------------------------------------------------------------------ replies that are cut
+// A reply can end in the middle (stop_reason "max_tokens"), and a plain one can go wrong in the middle: one quotation
+// mark that was not escaped is enough. It has been written and paid for, so for a kind whose fields stand by themselves
+// (kinds.js, `parts`) every field that is whole is used.
+
+const LITERAL = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)$/;
+const MAX_DEPTH = 8;
+
+/**
+ * The whole parts of a JSON text that may end, or go wrong, in the middle: { value, cut }, or null when nothing is whole.
+ * `cut` is false when the text was complete.
+ *
+ * It never builds a value itself. It finds how far the text is good JSON, goes back to the last point where a part was
+ * whole, closes the open brackets, and lets JSON.parse read the result. A part is whole when it is a field of the reply
+ * with its value, or an item of a list of the reply, and the comma or bracket after it has come. That mark must be there
+ * because a number can go on (12 of 1234), and because a quotation mark that was not escaped ends a text too early; what
+ * follows it is then no comma. An item that is cut anywhere is left out altogether.
+ */
+export function wholeParts(text) {
+  const s = String(text);
+  const start = /\{\s*"/.exec(s); // a plain reply may put words, even with a brace, before the object
+  const from = start ? start.index : s.indexOf("{");
+  if (from < 0) return null;
+  const stack = []; // "{" or "[" of every open container
+  let i = from;
+  let best = null;  // the last whole point: { end, open } (open: the containers to close)
+  const parse = (t) => { try { return JSON.parse(t); } catch { return undefined; } };
+  const string = () => { // from an opening quotation mark to the one that ends it; false when there is none, or it is no JSON
+    const at = i;
+    for (i++; i < s.length; i++) {
+      if (s[i] === "\\") i++;
+      else if (s[i] === '"') { i++; return parse(s.slice(at, i)) !== undefined; }
+    }
+    return false;
+  };
+  // Only the reply's own fields and lists may be cut short, never something inside an item of a list.
+  const mark = (end) => {
+    const list = stack.indexOf("[");
+    if (list < 0 || list === stack.length - 1) best = { end, open: stack.slice() };
+  };
+  let want = "value"; // what may come next
+  for (;;) {
+    while (i < s.length && /[\s\uFEFF]/.test(s[i])) i++;
+    if (i >= s.length) break;
+    const c = s[i];
+    const top = stack[stack.length - 1];
+    if (want.startsWith("value")) {
+      if (c === "]" && want === "value-or-end") { stack.pop(); i++; want = "after"; continue; }
+      if (c === "{" || c === "[") {
+        if (stack.length >= MAX_DEPTH) break;
+        stack.push(c);
+        i++;
+        want = c === "{" ? "key-or-end" : "value-or-end";
+        mark(i);
+        continue;
+      }
+      if (c === '"') { if (!string()) break; want = "after"; continue; }
+      const at = i;
+      while (i < s.length && /[-+.\w]/.test(s[i])) i++;
+      if (i >= s.length || !LITERAL.test(s.slice(at, i))) break;
+      want = "after";
+    } else if (want.startsWith("key")) {
+      if (c === "}" && want === "key-or-end") {
+        stack.pop();
+        i++;
+        if (!stack.length) { want = "done"; break; }
+        want = "after";
+        continue;
+      }
+      if (c !== '"' || !string()) break;
+      while (i < s.length && /\s/.test(s[i])) i++;
+      if (s[i] !== ":") break;
+      i++;
+      want = "value";
+    } else if (c === ",") {
+      mark(i);
+      i++;
+      want = top === "{" ? "key" : "value";
+    } else if (c === (top === "{" ? "}" : "]")) {
+      mark(i);
+      stack.pop();
+      i++;
+      if (!stack.length) { want = "done"; break; }
+    } else break; // the text went wrong here; what was whole before it still counts
+  }
+  if (want === "done") {
+    const value = parse(s.slice(from, i));
+    if (value !== undefined) return { value, cut: false };
+  }
+  if (!best) return null;
+  const value = parse(s.slice(from, best.end) + best.open.reverse().map((c) => (c === "{" ? "}" : "]")).join(""));
+  return value === undefined ? null : { value, cut: true };
+}
+
+/**
+ * What can be used of a reply made of plain text fields: { output, used }, where `output` fits the schema and holds every
+ * text that came whole, "" for the others, and `used` counts them. Null when no text is whole.
+ */
+export function readWhole(schema, text) {
+  let value = wholeParts(text)?.value;
+  const known = (v) => isObject(v) && Object.keys(v).some((k) => Object.hasOwn(schema.properties, k));
+  if (isObject(value) && !known(value)) value = Object.values(value).find(known); // the reply inside one more object
+  if (!isObject(value)) return null;
+  const whole = (k) => (Object.hasOwn(value, k) && typeof value[k] === "string" && value[k].trim() ? value[k] : "");
+  const output = Object.fromEntries(Object.keys(schema.properties).map((k) => [k, whole(k)]));
+  const used = Object.values(output).filter(Boolean).length;
+  return used ? { output, used } : null;
 }

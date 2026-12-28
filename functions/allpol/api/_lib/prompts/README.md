@@ -4,7 +4,8 @@ The AllPol game master's per-turn instructions for the M1a request kinds, and th
 
 ## What the server sends the model
 
-- **System prompt (L0):** `../bible.js` `BIBLE_TEXT`, version `bible@0.5` (7 Dec writing-quality pass: three standing orders in section 1 (specific to what the player wrote, grounded in the state of play, English only), concrete feedback with `advice` in section 8.7, and the long-form newsroom rules in the tone part). It is the judge's rule book (sections 1–10) followed by four world sections that `allpol/tools/build-bible.mjs` generates from the bible parts here and `allpol/data/` (11. the newsroom, 12. the press, 13. the voices, 14. the cartoons; `world-sections.generated.js`). One string for every player and every kind, so one 1-hour cache entry serves the whole site.
+- **System prompt (L0):** `../bible.js` `BIBLE_TEXT`, version `bible@0.5` (7 Dec writing-quality pass: three standing orders in section 1 (specific to what the player wrote, grounded in the state of play, English only), concrete feedback with `advice` in section 8.7, and the long-form newsroom rules in the tone part). It is the judge's rule book (sections 1–10) followed by four world sections that `allpol/tools/build-bible.mjs` generates from the bible parts here and `allpol/data/` (11. the newsroom, 12. the press, 13. the voices, 14. the cartoons; `world-sections.generated.js`). One string for every player and every kind but `world_turn`, so its 1-hour cache entries serve the whole site.
+- **The rule book of the end of a turn:** `../turnbook.js` `TURN_BOOK`, version `turnbook@1.0`, for `world_turn` only: about 12 KB, and one string for every player too. It takes the rules that must never differ (real people, period and tone, the real newspapers) from `BIBLE_TEXT` as they stand there, and adds how a finished turn is written. It holds no fact pack: every fact that call may use is in its data.
 - **Per-turn instruction:** a mid-conversation system message from `../kinds.js`. `judge` uses `../judge.js` `judgeInstructions`; `qp_exchange`, `npc_turn`, `world_turn` and `compact` use `kinds/*.js` here (re-exported as `KIND_INSTRUCTIONS` from `index.js`). `narrate` and `bio_check` are not used by M1a and keep short drafts in `../kinds.js`.
 - **Output schemas:** `../schemas.js`. The judge's and Question Period's are the server's own (`QP_SCHEMA` is the judge's fields plus the exchange); the others are re-exported from `allpol/engine/gm-schemas.js`, the source the client validator also uses.
 
@@ -26,7 +27,7 @@ node allpol/tools/build-bible.mjs
 npm ci && npm run build:worker && npm test
 ```
 
-Bump `BIBLE_VERSION` in `../bible.js` whenever the server bible's text changes, and re-run the judge evals (owner approval; costs money) on any change to the bible, rubric, effort or model.
+Bump `BIBLE_VERSION` in `../bible.js` whenever the server bible's text changes (and `TURN_BOOK_VERSION` in `../turnbook.js` when the short one's does), and re-run the judge evals (owner approval; costs money) on any change to the bible, rubric, effort or model.
 
 ## Rules for editing
 

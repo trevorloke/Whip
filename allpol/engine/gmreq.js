@@ -73,13 +73,14 @@ export function membershipWord(state) {
 }
 /** The player's backstory for the campaign record: the description, the record, its people, the press-kit biography. */
 function backstoryOf(state, world) { try { const b = recordBrief(state, world); for (const k of Object.keys(b)) b[k] = Array.isArray(b[k]) ? b[k].map((x) => stripTags(String(x)).slice(0, 300)) : stripTags(String(b[k])).slice(0, 900); return b; } catch { return {}; } }
-/** L2: recent state. */
-export function recent(state, world) {
+/** L2: recent state. `before`: only the summaries and front pages of earlier weeks (the end of a turn is told what came before it). */
+export function recent(state, world, { before = Infinity } = {}) {
   const latest = state.polls.published.slice(-1)[0];
   const e = state.economy?.weekly;
+  const past = (o) => Object.entries(o).filter(([w]) => +w < before).sort((a, b) => b[0] - a[0]);
   return {
-    weekSummaries: Object.entries(state.wraps).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([w, x]) => `wk ${w}: ${truncWords(x.summary || '', 40)}`),
-    headlines: Object.entries(state.press.frontPages).sort((a, b) => b[0] - a[0]).flatMap(([, pgs]) => pgs.map((x) => x.headline)).slice(0, 8),
+    weekSummaries: past(state.wraps).slice(0, 4).map(([w, x]) => `wk ${w}: ${truncWords(x.summary || '', 40)}`),
+    headlines: past(state.press.frontPages).flatMap(([, pgs]) => pgs.map((x) => x.headline)).slice(0, 8),
     stateDigest: { sitting: !!state.house.sitting, gallup: latest ? { ...latest.national, week: latest.week } : null, issues: (world.issues || []).filter((i) => issueLive(state, i)).slice(0, 4).map((i) => i.id), economy: e ? { cpi: e.cpi, unemployment: e.unemployment, prime: e.prime } : null, houseBusiness: state.house.pendingVotes.map((v) => v.motion).slice(0, 3) },
   };
 }
@@ -149,7 +150,7 @@ export function payloadHash(kind, week, text) {
 /**
  * Build the payload for a kind. args by kind:
  *  judge: {doc}; qp_exchange: {doc, stage, previous}; npc_turn: {thread, text, menus, exchangeNo, cap};
- *  world_turn: {ctx}; compact: {thread}; gm_answer: {text, desk} (the question, and the desk's own answer lines)
+ *  world_turn: {ctx} (turnwords.js askTurn); compact: {thread}; gm_answer: {text, desk} (the question, and the desk's own answer lines)
  * @returns {{kind, record, recent, ctx, submission, docKind, lang, group, meta}}
  */
 export function buildPayload(state, world, kind, args = {}) {
@@ -210,7 +211,9 @@ export function buildPayload(state, world, kind, args = {}) {
     ctx = answerCtx(state, world, text, args.desk || []);
     Object.assign(base, { submission: text, deskAnswer: args.desk || [] });
   } else if (kind === 'world_turn') {
+    // the finished turn, as turnwords.js askTurn puts it: its own headlines and summary are not its past
     ctx = args.ctx;
+    base.recent = recent(state, world, { before: ctx?.turn?.weeks?.[0] ?? Infinity });
   } else if (kind === 'compact') {
     const t = args.thread;
     ctx = { mode: 'thread', thread: { id: t.id, channel: t.channel, participants: t.participants.filter((x) => x !== state.player.id), transcript: t.exchanges.map((e) => ({ who: e.who === state.player.id ? 'player' : e.who, text: stripTags(e.text) })) } };

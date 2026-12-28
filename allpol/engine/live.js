@@ -170,43 +170,9 @@ export function qpPlan(state, world, week = state.week) {
   return { week, ex, opp, gov, pm, pmStandFor, topics, ridingOf, seatless: Object.fromEntries(opp.map((k) => [k, seatless(k)])) };
 }
 
-/** The slots the game master can write for next week's Question Period (the exchanges nobody but NPCs are in). */
-export function qpSlots(state, world, week = state.week + 1) {
-  if (state.flags?.campaign || !isSitting(world, week) || state.ending) return [];
-  let P;
-  try { P = qpPlan(state, world, week); } catch { return []; }
-  const nm = (id) => nameOf(state, world, id);
-  return P.ex.filter((x) => x.askerId !== state.player.id && x.ministerId !== state.player.id).slice(0, 8).map((x) => ({
-    slot_id: `qp-${week}-${x.n}`, kind: 'qp', speaker: nm(x.askerId), speaker_id: x.askerId, party: x.party, role: x.askerTitle, to: `${nm(x.ministerId)}, ${x.ministerTitle}`, to_id: x.ministerId, topic: x.topic.title, topic_id: x.topic.id,
-    note: `${x.supp ? 'a supplementary to the question before it' : x.friendly ? 'a friendly question from the government side' : x.lead ? 'a leader\'s round question' : 'a backbench question'}${x.standFor ? `; asked for ${nm(x.standFor)}, the party leader, who has no seat in the House` : ''}${x.minStandFor ? `; answered for ${nm(x.minStandFor)}, the Prime Minister, who has no seat in the House` : ''}`,
-  }));
-}
-/** The slots for a leaders' debate held this week: one per leader per round, with how that leader did in it. */
-export function debateSlots(state, world) {
-  const dEv = (state.campaign?.events || []).find((e) => e.id === 'debate');
-  if (!dEv || dEv.week !== state.week || !state.flags?.campaign || !state.electionDue) return [];
-  let sc = null;
-  try { sc = campaignScene(state, world); } catch { sc = null; }
-  const rounds = sc?.debate?.rounds || [];
-  return rounds.flatMap((R, ri) => R.lines.map((l, i) => ({ slot_id: `deb-${dEv.week}-${ri}-${l.party}`, kind: 'debate', speaker: l.name, party: l.party, role: `${pname(state, l.party)} leader`, to: null, topic: R.topic,
-    note: `round ${ri + 1} of the televised leaders' debate; ${i === 0 ? 'the best of this round' : i === R.lines.length - 1 && R.lines.length > 2 ? 'had the worst of this round' : 'held their own in this round'}${l.player && dEv.playerStyle ? `; this is the player, whose plan for the night was: ${{ attack: 'put the Prime Minister on trial', statesman: 'look like a Prime Minister', kitchen: 'talk past the others to the kitchen table' }[dEv.playerStyle] || dEv.playerStyle}` : ''}` }))).slice(0, 12);
-}
-/**
- * Keep what the game master wrote for a scene (turn.js, after the world turn): lines by slot id, with who the slot
- * was for, so a line is only ever spoken by the member it was written for.
- */
-export function keepSceneLines(state, lines, slots = []) {
-  const L = live(state);
-  const by = (L.gmLines ||= {});
-  const S = Object.fromEntries(slots.map((x) => [x.slot_id, x]));
-  for (const l of lines || []) if (l?.slot_id && l.text && S[l.slot_id]) by[l.slot_id] = { week: state.week, text: String(l.text), reply: l.reply ? String(l.reply) : null, askerId: S[l.slot_id].speaker_id || null, ministerId: S[l.slot_id].to_id || null, topic: S[l.slot_id].topic_id || null };
-  for (const k of Object.keys(by)) if (state.week - by[k].week > 12) delete by[k];
-}
-
 /**
  * The scripted Question Period for this week, in words, with the player's turn. Composed once and kept for the week
- * (state.live.qpScripts, by week): the lines come from the game master where it wrote them and from the line composer
- * (lines.js) otherwise, whose no-repeat memory moves on as it writes.
+ * (state.live.qpScripts, by week) by the line composer (lines.js), whose no-repeat memory moves on as it writes.
  */
 function qpScript(state, world, week = state.week) {
   const p = state.player, L = live(state);
@@ -241,16 +207,12 @@ function qpScript(state, world, week = state.week) {
   // the words
   const F = sceneFacts(state, world);
   const rng = rngFrom(state.seed, week, 'qp-words');
-  const gm = L.gmLines || {};
   const Rn = (x) => world.ridingById[x.askerRid] || null;
   let prevA = null;
   for (const x of ex) {
     const R = Rn(x);
     const ctx = { party: x.party, lead: x.lead, supp: x.supp, friendly: x.friendly, topic: x.topic, askerRiding: R?.name || null, R, min: `the ${x.ministerTitle}`.replace(/^the the /, 'the '), prevAnswer: prevA, seatless: !!P.seatless[x.party] };
-    const g0 = gm[`qp-${week}-${x.n}`];
-    const g = g0 && g0.askerId === x.askerId && g0.ministerId === x.ministerId && g0.topic === x.topic.id ? g0 : null;
     if (x.mine === 'ask' || x.mine === 'direct') { x.q = null; x.a = null; }
-    else if (g && g.reply && !x.mine) { x.q = g.text; x.a = g.reply; x.gm = true; }
     else { const c = composeExchange(state, rng, ctx, F); x.q = c.q; x.a = x.mine === 'answer' || x.mine === 'defend' ? null : c.a; }
     prevA = x.a;
     x.topic = { id: x.topic.id, file: x.topic.file, title: x.topic.title, lines: x === mine ? x.topic.lines || null : undefined, q: x === mine ? x.topic.q : undefined, a: x === mine ? x.topic.a : undefined };
@@ -712,14 +674,12 @@ export function campaignScene(state, world) {
   if (dEv) {
     const order = Object.entries(dEv.effects).sort((a, b) => b[1] - a[1]).map(([k]) => k);
     // the rounds are written once, from the campaign's own issues and figures, and kept with the campaign
-    //   (the game master's own lines for the night are used where it wrote them: turn.js keepSceneLines)
     const C0 = state.campaign;
     if (C0 && (!C0.debateScript || C0.debateScript.week !== dEv.week)) {
       const issues = (world.issues || []).filter((i2) => (i2.liveWeek || 1) <= dEv.week && (!i2.untilWeek || i2.untilWeek >= dEv.week)).map((i2) => i2.id);
       C0.debateScript = { week: dEv.week, rounds: composeDebate(state, world, rngFrom(state.seed, 'debate-words', dEv.week), { leaders: leaders.map((l) => ({ party: l.party, name: l.name, player: l.player })), effects: dEv.effects, issues, style: dEv.playerStyle || null, partyAdj: (k) => ({ PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' }[k] || pname(state, k)) }) };
     }
-    const gmL = live(state).gmLines || {};
-    const rounds = (C0?.debateScript?.rounds || []).map((R, ri) => ({ topic: R.topic, lines: R.lines.map((x) => { const l = leaders.find((y) => y.party === x.party) || {}; const g = gmL[`deb-${dEv.week}-${ri}-${x.party}`]; return { party: x.party, name: l.name, who: l.who, player: !!l.player, text: g?.text || x.text, best: x.best, gm: !!g }; }) }));
+    const rounds = (C0?.debateScript?.rounds || []).map((R) => ({ topic: R.topic, lines: R.lines.map((x) => { const l = leaders.find((y) => y.party === x.party) || {}; return { party: x.party, name: l.name, who: l.who, player: !!l.player, text: x.text, best: x.best }; }) }));
     debate = { ...debate, week: dEv.week, rounds, order, winner: leaders.find((l) => l.party === order[0]) || null, effects: Object.fromEntries(Object.entries(dEv.effects).map(([k, v]) => [k, round(v * 0.5, 1)])), verdict: dEv.text, style: dEv.playerStyle || null };
   }
   const mine = { role: pos === 'media' ? 'press' : iLead ? 'leader' : 'party', spun: !!C.spun };
@@ -1147,7 +1107,7 @@ export function liveNow(state, world, { runsOn = true } = {}) {
   // a senator's chamber: the bills at third reading, the government leader's questions, the committee, the letters
   try {
     const sv = senateScene(state, world);
-    if (sv) { const open = sv.bills.filter((b) => !b.mine).length; out.push({ id: 'senate', href: '#senate', label: 'The Red Chamber', note: `${sv.sitting ? 'The Senate sits.' : 'The Senate stands adjourned.'} ${open ? `${open} bill${open === 1 ? '' : 's'} at third reading; ` : ''}the committee on ${sv.committee.name} is on ${sv.committee.study}.`, urgent: sv.sitting && (!sv.qp.asked || open > 0) }); }
+    if (sv) { const open = sv.bills.filter((b) => !b.mine).length; out.push({ id: 'senate', href: '#senate', label: 'The Red Chamber', note: `${sv.sitting ? 'The Senate sits.' : 'The Senate stands adjourned.'} ${open ? `${open} bill${open === 1 ? '' : 's'} at third reading; t` : 'T'}he committee on ${sv.committee.name} is on ${sv.committee.study}.`, urgent: sv.sitting && (!sv.qp.asked || open > 0) }); }
   } catch { /* no Senate this week */ }
   // a mayor's or provincial member's own election: the campaign weeks and the night after
   try {

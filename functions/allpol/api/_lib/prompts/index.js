@@ -2,7 +2,7 @@
 // functions/ into the API and never serves it as files.
 //
 // BIBLE_TEXT is the L0 system prompt (_lib/bible.js, bible@0.3): byte-stable, identical for every player and
-// request kind. KIND_INSTRUCTIONS[kind](d) is the per-turn system message; it may interpolate only closed-list
+// request kind but `world_turn`, which has a short one of its own (_lib/turnbook.js). KIND_INSTRUCTIONS[kind](d) is the per-turn system message; it may interpolate only closed-list
 // values and integers from d (the request body's `data`). The judge's instruction is the server's own
 // (_lib/judge.js, the calibrated smoke-slice judge); the others are written here.
 export { BIBLE_VERSION, BIBLE_TEXT } from '../bible.js';

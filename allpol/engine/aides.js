@@ -14,7 +14,7 @@
 // constituency secretary, an associate, an executive assistant, a secretary.
 import { applyDelta, labelFor } from './effects.js';
 import { rngFor } from './rng.js';
-import { clamp, round, lowerKeep, cap1, poss, truncWords } from './util.js';
+import { clamp, round, lowerKeep, cap1, poss, surnameOf, truncWords } from './util.js';
 import { card, queueRegard, isActive } from './npc.js';
 import { weekStart, isSitting } from './time.js';
 import { fresh } from './lines.js';
@@ -147,7 +147,7 @@ const EQUIV = F({
 });
 function princOf(state) {
   const p = state.player, pos = posOf(state);
-  const last = String(p.name || '').trim().split(/\s+/).slice(-1)[0] || p.name;
+  const last = surnameOf(p.name) || p.name;
   const g = p.gender === 'm' || p.gender === 'f' ? p.gender : null;
   const P = pos === 'senator' ? `Senator ${last}` : pos === 'mayor' ? `Mayor ${last}` : g === 'm' ? `Mr. ${last}` : g === 'f' ? `Ms. ${last}` : p.name;
   return g === 'm' ? { P, pn: 'he', obj: 'him', pos: 'his', self: 'himself' } : g === 'f' ? { P, pn: 'she', obj: 'her', pos: 'her', self: 'herself' } : { P, pn: P, obj: P, pos: poss(P), self: 'in person' };
@@ -194,7 +194,7 @@ const AWAY = F({
   media: () => 'is out of the bureau on assignment', staffer: () => 'is away from the office', organiser: () => 'is on the road in the region', mayor: () => 'is away from the mayor\'s office',
   lobbyist: () => 'is travelling for a client', union: () => 'is out among the locals', business: () => 'is travelling for the company',
 });
-const honor = (x) => { const n = String(x?.name || '').trim(); const last = n.split(/\s+/).slice(-1)[0]; return !n ? 'Sir or Madam' : x.gender === 'm' ? `Mr. ${last}` : x.gender === 'f' ? `Ms. ${last}` : n; };
+const honor = (x) => { const n = String(x?.name || '').trim(), last = surnameOf(n); return !n ? 'Sir or Madam' : x.gender === 'm' ? `Mr. ${last}` : x.gender === 'f' ? `Ms. ${last}` : n; };
 /** The facts and words a reply is built from. */
 function replyCtx(X, { to, about, aide, facts = {} }) {
   const { state } = X;
@@ -939,7 +939,7 @@ export function awayView(state, world) {
   const R = o?.away;
   if (!R) return null;
   const words = CLASS_WORDS[posOf(state)] || CLASS_WORDS.mp;
-  const item = (r) => ({ key: r.id, kind: r.kind, cls: words[r.cls] || 'Others', from: r.from?.name || '', role: r.from?.role || null, subject: r.subject || '', asked: r.asked || '', how: r.how, note: r.note || '', reply: r.reply || null, gm: !!r.gm, by: r.by, week: r.week, effects: (r.effects || []).filter((e) => Math.abs(e.amount) >= 0.05), mishap: r.mishap || null, goodwill: r.goodwill || null, open: stillOpen(state, r) ? r.open : null });
+  const item = (r) => ({ key: r.id, kind: r.kind, cls: words[r.cls] || 'Others', from: r.from?.name || '', role: r.from?.role || null, subject: r.subject || '', asked: r.asked || '', how: r.how, note: r.note || '', reply: r.reply || null, by: r.by, week: r.week, effects: (r.effects || []).filter((e) => Math.abs(e.amount) >= 0.05), mishap: r.mishap || null, goodwill: r.goodwill || null, open: stillOpen(state, r) ? r.open : null });
   const groups = GROUPS.map(([id, title]) => { const items = R.records.filter((r) => r.group === id).map(item); return { id, title, n: items.length, items }; }).filter((g) => g.n);
   const tot = new Map();
   for (const r of R.records) for (const e of r.effects || []) { const k = /: regard$/.test(e.label) ? 'Regard, person by person' : e.label; tot.set(k, (tot.get(k) || 0) + e.amount); }
@@ -960,6 +960,14 @@ export function personalCallback(state, world, slip) {
   const amt = AIDE_WORTH.slipPersonal * (slip.gatekeeper ? 1.5 : 1);
   queueRegard(state, from, amt, slip.aide?.held ? 'you called back yourself, as your office said you would' : 'you returned the call yourself', { source: 'code', salience: 1, tags: ['callback'] });
   return amt;
+}
+/** The player has talked with somebody of their own accord: a call which that person had left is returned by it, wherever it was made from. */
+export function returnCalls(state, world, npcId) {
+  for (const s of state.inbox?.slips || []) {
+    if (s.answered || idOf(s.from) !== npcId || !['opener', 'bar_warning', 'quoted'].includes(s.kind)) continue;
+    s.answered = 'R-call'; s.answeredWeek = state.week;
+    personalCallback(state, world, s);
+  }
 }
 /** When the player picks up a held call, the new conversation opens with what was said and the holding reply. */
 export function seedThread(state, slip, threadId) {
@@ -1017,34 +1025,4 @@ export function lapsePost(state, world) {
   return out;
 }
 
-// ------------------------------------------------------------------------------------------------ the game master's pen
-/** Replies the game master may rewrite (the outcome is decided; one call per batch, in the world turn's scene slots). */
-export function aideSlots(state, { max = 5 } = {}) {
-  const R = state.player.office?.away;
-  if (!R || R.mode !== 'ff') return [];
-  return R.records.filter((r) => r.reply && !r.gm && ['slip', 'letter', 'lobby', 'request'].includes(r.kind)).sort((a, b) => (b.group === 'held') - (a.group === 'held') || b.week - a.week).slice(0, max)
-    .map((r) => ({ slot_id: `aide:${r.id}`, kind: 'aide', speaker: r.by?.name || 'An aide', topic: truncWords(r.subject || '', 12), note: `A reply sent in ${state.player.name}'s name by ${r.by?.name}, ${r.by?.title}, to ${r.from?.name}${r.from?.role ? ` (${r.from.role})` : ''}. Outcome, already decided: ${r.group === 'held' ? 'a holding reply; the matter waits for the principal' : r.group === 'declined' ? 'declined politely, with a reason' : r.group === 'accepted' ? 'accepted; the aide goes in the principal\'s place' : r.how === 'warm' ? 'answered in full' : 'answered briefly'}. They had written: "${truncWords(r.asked || r.subject || '', 60)}" The desk's reply: ${r.reply}`.slice(0, 1100) }));
-}
-/** Keep the game master's versions: the report, the message thread and the item itself all show the same words. */
-export function keepAideLines(state, lines = []) {
-  const o = state.player.office;
-  const R = o?.away;
-  if (!R) return 0;
-  let n = 0;
-  for (const l of lines) {
-    const m = /^aide:(.+)$/.exec(String(l.slot_id || ''));
-    const text = String(l.text || '').trim();
-    if (!m || text.split(/\s+/).length < 12) continue;
-    const r = R.records.find((x) => x.id === m[1]);
-    if (!r || !r.reply) continue;
-    r.desk = r.desk || r.reply; r.reply = text; r.gm = true; n++;
-    const fix = (h) => { if (h?.aide?.rec === r.id) h.aide.text = text; };
-    for (const s of state.inbox.slips || []) fix(s);
-    for (const x of state.inbox.letters || []) fix(x);
-    for (const q of o.requests || []) fix(q);
-    for (const a of o.lobby?.asks || []) fix(a);
-    for (const t of Object.values(state.threads || {})) for (const e of t.exchanges || []) if (e.aide?.rec === r.id) e.text = text;
-  }
-  return n;
-}
 void isActive;

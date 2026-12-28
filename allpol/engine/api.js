@@ -5,7 +5,8 @@ import { seekAccord as seekAccordC } from './confidence.js';
 import { institutionView, institutionAct, instShown } from './institutions.js';
 import { loadWorld } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN, settleLocalPeople } from './creation.js';
-import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines, playerNeeded } from './turn.js';
+import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, playerNeeded } from './turn.js';
+import { tellTurn } from './turnwords.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
@@ -319,6 +320,7 @@ export class Game {
     const res = await this.gm.call('npc_turn', payload, { onDelta });
     const reply = res?.ok ? res.result : { reply: 'Let me get back to you on that.', mood: 'neutral', intent: 'no_change' };
     const out = applyReply(s, w, threadId, prep.text, reply, { exchangeNo: prep.exchangeNo, hours: prep.hours, desk: !!res?.desk || !res?.ok });
+    if (t.channel !== 'scrum') aides.returnCalls(s, w, t.npcId); // a call they had left is returned by this one
     // an interview: what was just said goes into the reporter's notebook, on the record or on background
     const noted = gallery.noteQuote(s, w, threadId);
     if (noted) out.noted = { text: noted.text, background: noted.background };
@@ -551,8 +553,8 @@ export class Game {
   /** Commit and resolve the week. @returns {Promise<WrapView>} */
   async endWeek(opts = {}) {
     this.requireOpen();
-    // A turn may wait minutes for the game master. What was done at the desk is saved first, and nothing is saved again
-    // until the turn is whole, so a page closed in the middle comes back to the desk as it stood.
+    // What was done at the desk is saved first, and nothing is saved again until the desk has the turn whole: a page closed
+    // before that comes back to the desk as it stood, and one closed while the game master writes, to the finished turn.
     await this.flushAutosave();
     this.midTurn = true;
     try { await this._writeTurn(opts); } finally { this.midTurn = false; }
@@ -564,7 +566,7 @@ export class Game {
     // owner feedback 7 Dec: a turn covers two weeks. The plan stands for both; the second week runs on its own
     // unless something next week needs the player (a stop: a set piece, a confidence vote, a deadline, the leader).
     const pair = this.pairsNext({ hold });
-    const r = await resolveWeek(this.state, this.world, this.gm, { hold, onProgress, noAI: pair || undefined });
+    const r = await resolveWeek(this.state, this.world, { hold, onProgress });
     this.state = r.state;
     let first = null;
     if (pair && !this.state.ending && !r.resolve.menaces.surfaced.length) {
@@ -575,20 +577,22 @@ export class Game {
       beginWeek(this.state, this.world);
       if (!p.hours.plan.length) p.hours.plan = plan.filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(this.state, this.world, [a]).ok);
       p.acceptBlocks = accept; p.skipBlocks = skip;
-      // the one world turn of a two-week turn covers both weeks: the first week's digest rides in its context
-      const r2 = await resolveWeek(this.state, this.world, this.gm, { onProgress, bundle: { weeks: [first.week], lines: bundleLines(first.week, r.resolve.ctx) } });
+      const r2 = await resolveWeek(this.state, this.world, { onProgress, bundle: [first.week] });
       this.state = r2.state;
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];
       for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats', 'institutions', 'playerPosts']) w[k] = [...(first[k] || []), ...(w[k] || [])];
       if (first.applause || w.applause) w.applause = { week: w.week, received: [...(first.applause?.received || []), ...(w.applause?.received || [])], given: [...(first.applause?.given || []), ...(w.applause?.given || [])], side: [...(first.applause?.side || []), ...(w.applause?.side || [])], lines: [...(first.applause?.lines || []), ...(w.applause?.lines || [])] };
       w.sources = [...(first.sources || []), ...(w.sources || [])];
-      { const told = Object.fromEntries((this.state.player.office?.work || []).map((x) => [`${x.week}:${x.id}`, x])); w.work = [...(first.work || []), ...(w.work || [])].map((x) => ({ ...x, narration: told[`${x.week}:${x.id}`]?.narration || x.narration, gm: !!told[`${x.week}:${x.id}`]?.gm })); }
+      w.work = [...(first.work || []), ...(w.work || [])];
       w.election = w.election || first.election;
       w.debrief = w.debrief || first.debrief;
       w.chapter = w.chapter || first.chapter;
       w.firstWeek = { week: first.week, summary: first.summary, net: first.net, ledger: first.ledger };
     }
+    // the turn is finished and written up, and saved so; now the game master is asked about it, once, for the pieces
+    // that count most. Whoever closes the page while that is being written comes back to the finished turn.
+    await tellTurn(this.state, this.world, this.gm, { wraps: first ? [first, this.state.lastWrap] : [this.state.lastWrap], onProgress, onDesk: () => { this.midTurn = false; return this.autosave(); } });
     for (const m of this.state.lastWrap.milestones || []) this.emit('milestone', m);
     for (const x of this.state.lastWrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
     for (const x of this.state.lastWrap.institutions || []) if (x.urgent) this.emit('wire', { text: x.text, urgent: false });
@@ -616,7 +620,7 @@ export class Game {
   /** From a wrap, fast-forward a recess batch. @returns {Promise<{weeks, stopReason, wrap}>} */
   async fastForward({ onProgress = null, maxWeeks = 12 } = {}) {
     if (this.state.phase !== 'wrap') throw new Error('Fast-forward starts from a wrap.');
-    const r = await ffBatch(this.state, this.world, this.gm, { maxWeeks, onProgress });
+    const r = await ffBatch(this.state, this.world, this.gm, { maxWeeks, onProgress, onDesk: (s) => { this.state = s; return this.autosave(); } });
     this.state = r.state;
     this.lastFF = { weeks: r.weeks, stopReason: r.stopReason, lapsed: r.lapsed || [] };
     await this.autosave();

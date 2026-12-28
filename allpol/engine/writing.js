@@ -11,9 +11,10 @@ import { WRITING } from './rules/balance.js';
 import { applyDelta, DAMPENERS } from './effects.js';
 import { rngFor, hashSeed } from './rng.js';
 import { anachronisms } from './lint.js';
-import { wordCount, clamp, round, truncWords } from './util.js';
+import { wordCount, clamp, round, truncWords, lowerOpen, stripLead } from './util.js';
 import { objCounters } from './activities.js';
 import { queueRegard } from './npc.js';
+import { issueInWords } from './applause.js';
 
 export { DOC_KINDS, RUBRIC };
 
@@ -200,6 +201,17 @@ function channelFor(doc, res, rng) {
   return order[clamp(i, 0, 3)];
 }
 
+/**
+ * What a paper calls a piece of the player's when nobody has given it a headline: by the matter that its own words name
+ * (not the one the aide suggested), else by its own title.
+ */
+export function pieceHeadline(state, world, doc) {
+  const p = state.player, r = p.ridingDeferred ? null : world.ridingById[p.ridingId] || null, issue = issueInWords(state, world, doc)?.title;
+  if (!issue && doc.title) return doc.title;
+  // one speaks out on a matter, and speaks up for a place
+  const [verbs, about] = issue || !r ? [['speaks out on', 'presses Ottawa on', 'takes on'], issue ? lowerOpen(issue) : 'the business of the week'] : [['speaks up for', 'makes the case for', 'stands up for'], r.name];
+  return `${p.name.split(' ').slice(-1)[0]} ${verbs[hashSeed(doc.id) % 3]} ${about}`;
+}
 /** The player's story for the front page: outlet by channel, headline, quote, the player's face. */
 export function pickupStory(state, world, doc, channel) {
   const p = state.player;
@@ -214,8 +226,8 @@ export function pickupStory(state, world, doc, channel) {
   // interviewed actually said (a faithful, on-the-record quotation from the notebook)
   const own = media && world.outletById?.[p.outlet] ? world.outletById[p.outlet] : null;
   const src = media ? (doc.quotes || []).find((q) => q.how === 'faithful' && !q.background) : null;
-  const headline = res.headline || (media && doc.title ? doc.title : `${p.name.split(' ').slice(-1)[0]} ${['speaks up for', 'presses Ottawa on', 'takes on'][hashSeed(doc.id) % 3]} ${doc.brief.issue?.title || (!r ? 'the week in Ottawa' : r.name)}`);
-  const story = { docId: doc.id, outletId: (own || outlet)?.id || null, channel, headline: truncWords(headline, 12), quote: src ? truncWords(src.text, 30) : res.quotable ? truncWords(res.quotable, 25) : null, quoteBy: src ? src.name : null, week: state.week, kind: doc.kind };
+  const headline = res.headline || (media && doc.title ? doc.title : pieceHeadline(state, world, doc));
+  const story = { docId: doc.id, outletId: (own || outlet)?.id || null, channel, headline: truncWords(headline, 12), quote: src ? truncWords(src.text, 30) : res.quotable ? truncWords(stripLead(res.quotable), 25) : null, quoteBy: src ? src.name : null, week: state.week, kind: doc.kind };
   (state.press.playerStories[state.week] ||= []).push(story);
   return story;
 }

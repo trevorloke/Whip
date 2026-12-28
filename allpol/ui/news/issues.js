@@ -4,7 +4,7 @@
 // anchors' documented outcomes (firm or fairly sure), the fact pack (firm items only), the party lines on the live
 // issues, and the player's own words. Presentation only; every number shown comes from the engine.
 import { st, W, rng, who, extra, isoOf } from '../core.js';
-import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate } from '../bridge.js';
+import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate, quotesOf, govParty } from '../bridge.js';
 import { partyNames, partyLeaders } from '../kit/board.js';
 import { SCENES } from '../../art/cartoons.js';
 import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, officers, callers, issueLabel, lowerLead } from '../forum/chatter.js';
@@ -131,16 +131,16 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
   const full = x.long || body.length >= 4; // the copy desk already wrote the story in full: add nothing generic to it
   const player = st().player;
   const mine = x.tag === 'player';
-  if (mine) {
-    const doc = latestPlayerDoc(week);
-    if (doc?.text) {
-      const sents = String(doc.text).split(/(?<=[.!?])\s+/).filter((t) => t.length > 20);
-      if (sents[1]) body.push(`${player.name} went on: "${sents[1].slice(0, 220)}"`);
-      if (sents[2] && r.chance(0.6)) body.push(`${fr ? 'Puis' : 'And'}: "${sents[2].slice(0, 200)}"`);
-    }
-    const opp = r.pick(['LIB', 'NDP']);
-    body.push(fr ? `L'opposition n'a pas tardé à réagir. « Des mots », a lancé un député ${opp === 'LIB' ? 'libéral' : 'néo-démocrate'}.` : `The opposition was not impressed. "Words," said a ${opp === 'LIB' ? 'Liberal' : 'New Democrat'} member who asked not to be named. "We will see what the minister actually signs."`);
-    body.push(fr ? `Le bureau du député dit recevoir des appels de partout dans la circonscription.` : `${player.name}'s constituency office said the phones had been busy all week.`);
+  if (mine && x.long) {
+    // a story written in full, the desk's or one written for this turn, stands as it is: nothing is added behind it
+  } else if (mine) {
+    const doc = player.docs?.[x.docId], printed = body.join(' ');
+    const more = doc ? quotesOf(st(), W(), doc).filter((q) => !printed.includes(q.slice(0, 40))) : [];
+    if (more[0]) body.push(`${player.name} went on: "${more[0]}"`);
+    if (more[1] && r.chance(0.6)) body.push(`And: "${more[1]}"`);
+    const opp = r.pick(['LIB', 'NDP'].filter((k) => k !== player.party));
+    if (doc && player.party === govParty(st())) body.push(`The opposition was not impressed. "Words," said a ${opp === 'LIB' ? 'Liberal' : 'New Democrat'} member who asked not to be named. "We will see what the minister actually signs."`);
+    if ((player.position || 'mp') === 'mp') body.push(`${player.name}'s constituency office said the phones had been busy all week.`);
   } else if (top && !fr && !full) {
     // the parties' lines are English: a French paper paraphrases (its own lead paragraph comes from the engine)
     const ln = partyLine(top, 'PC');
@@ -161,12 +161,18 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
   return {
     id, section: lead ? (fr ? 'À la une' : 'Front page') : null, headline: x.headline, deck: x.deck || null, kicker: x.kicker || null, byline: x.byline || reporterOf(o.id), dateline,
     date: fp.date, body: body.length ? body : [fr ? 'Rien de neuf sur la Colline.' : 'Nothing new on the Hill.'], photo: x.photo || null, photoCaption: null, // the art adds "Name — role" itself
-    quotes, pullQuote: mine && x.deck ? { text: x.deck.replace(/^"|"$/g, ''), who: who(player.id) } : null, threads: threadLinks(week, mine), tags: mine ? ['player'] : [],
+    quotes, pullQuote: mine ? ownWords(x, body, week, player) : null, threads: threadLinks(week, mine), tags: mine ? ['player'] : [],
   };
 }
-function latestPlayerDoc(week) {
-  const docs = Object.values(st().player.docs || {}).filter((d) => d.week === week && d.text);
-  return docs.sort((a, b) => (b.result?.score ?? 0) - (a.result?.score ?? 0))[0] || null;
+/** The player's own words, pulled out of a story about them: the desk's deck when it is a quotation, else a line the story quotes from what they wrote. */
+function ownWords(x, body, week, player) {
+  const own = (text) => ({ text, who: who(player.id) });
+  if (/^["“].*["”]$/.test(String(x.deck || '').trim())) return own(x.deck.trim().slice(1, -1));
+  const plain = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const said = Object.values(player.docs || {}).filter((d) => d.week <= week && d.week > week - 13 && d.text).map((d) => ` ${plain(d.text)} `).join('|');
+  const lines = [...body.join('\n').matchAll(/["“]([^"”\n]{30,170})["”]/g)].map((m) => m[1].replace(/,$/, '.')).filter((t) => said.includes(` ${plain(t)} `));
+  const best = lines.sort((a, b) => b.length - a.length)[0];
+  return best ? own(best) : null;
 }
 function threadLinks(week, mine) {
   const out = [];

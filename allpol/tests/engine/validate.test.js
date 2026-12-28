@@ -6,7 +6,7 @@ import { game, text } from './_helpers.js';
 import { validate } from '../../engine/validate.js';
 import { buildPayload, toBody } from '../../engine/gmreq.js';
 import { createMockGM } from '../../engine/gm.js';
-import { RUBRIC_DIMS } from '../../engine/gm-schemas.js';
+import { WORLD_WORDS } from '../../engine/gm-schemas.js';
 import { clone } from '../../engine/util.js';
 
 async function judgeCase() {
@@ -78,41 +78,125 @@ test('npc_turn: will_leak for a real NPC is rejected', async () => {
   assert.equal(validate('npc_turn', a, payload).ok, false);
 });
 
-async function worldCase() {
+// ---- the desk's whole turn (desk_turn): the game's own writer, held to the same lists as ever
+async function deskCase() {
   const g = await game();
   const ctx = {
-    weeks: [1], ledgerDigest: [], candidates: [{ id: 'EV-x#1-0', title: 'A thing', params: [{ key: 'tone', allowed: ['warm', 'cold'] }] }], maxEvents: 2, anchorsDue: [], npcMoves: [], gossip: [], inboxSlots: [],
-    commentaryVoices: [], cartoon: null, outlets: [{ outlet_id: 'O-a', name: 'A', kind: 'broadsheet' }, { outlet_id: 'O-b', name: 'B', kind: 'weekly' }], playerStory: { picked_up: false, outlet_id: null, headline_hint: null, quotable: null }, newNpcSlots: [], headlineBand: [5, 8], doorstepHint: 'Quiet',
+    weeks: [1], candidates: [{ id: 'EV-x#1-0', title: 'A thing', params: [{ key: 'tone', allowed: ['warm', 'cold'] }] }], maxEvents: 2, anchorsDue: [], gossip: [], inboxSlots: [],
+    commentaryVoices: [], cartoon: null, outlets: [{ outlet_id: 'O-a', name: 'A', kind: 'broadsheet' }, { outlet_id: 'O-b', name: 'B', kind: 'weekly' }], playerStory: { picked_up: false, outlet_id: null, headline_hint: null, quotable: null }, doorstepHint: '',
   };
-  const payload = buildPayload(g.state, g.world, 'world_turn', { ctx });
-  const res = await createMockGM({ world: g.world }).call('world_turn', payload);
+  const payload = { ctx, record: { player: {} }, meta: { date: '1979-06-04' } };
+  const res = await createMockGM({ world: g.world }).call('desk_turn', payload);
+  assert.ok(res.ok, res.errors?.join(';'));
   return { payload, good: res.result };
 }
-test('world_turn: an event not in the candidates is dropped; too many headlines are truncated with a warning', async () => {
-  const { payload, good } = await worldCase();
+test('desk_turn: the desk writes the whole turn; an event not in the candidates is dropped and the headlines are held to their number', async () => {
+  const { payload, good } = await deskCase();
+  assert.equal(good.events[0].candidate_id, 'EV-x#1-0');
+  assert.ok(good.headlines.length >= 6 && good.week_summary && good.world_desk && good.doorstep);
   const a = clone(good);
   a.events = [{ candidate_id: 'EV-not-sent', params: [], text: 'x' }];
   a.headlines = Array.from({ length: 24 }, (_, i) => ({ outlet_id: i % 2 ? 'O-a' : 'O-b', text: `Headline ${i}`, topic: 'politics' }));
-  const v = validate('world_turn', a, payload);
+  const v = validate('desk_turn', a, payload);
   assert.ok(v.ok, v.errors.join(';'));
   assert.equal(v.value.events.length, 0);
   assert.ok(v.value.headlines.length <= 16);
-  assert.ok(v.value.headlines.every((h) => typeof h.body === 'string' && typeof h.deck === 'string'), 'older outputs get empty long-form fields');
-  assert.deepEqual(v.value.broadcasts, []); assert.equal(v.value.gm_advice, null);
   assert.ok(v.warnings.some((w) => /headlines/.test(w)));
 });
-test('world_turn: the server placeholder shapes are normalized (params name → key, gossip/doorstep filled, inbox slot by order)', async () => {
-  const { payload, good } = await worldCase();
-  const a = clone(good);
-  a.events = [{ candidate_id: 'EV-x#1-0', params: [{ name: 'tone', value: 'warm' }], text: 'x' }];
-  delete a.gossip; delete a.doorstep;
-  const v = validate('world_turn', a, payload);
+
+// ---- the end of the turn as the game master writes it (world_turn): twenty plain text fields
+const FIELDS = Object.keys(WORLD_WORDS);
+const FULL = {
+  people: [1, 2, 3, 4, 5].map((n) => ({ slot: `person_${n}`, name: `Person ${n}` })), advice: { due: true }, letter: { from: 'Ann Bell' }, replies: [{ slot: 'reply_1' }],
+  stories: [{ slot: 'story_1' }, { slot: 'story_2' }, { slot: 'story_3' }], column: { by: 'C. Gibson' }, world: { facts: ['x'] },
+};
+const reply = (over = {}) => ({ ...Object.fromEntries(FIELDS.map((k) => [k, `The ${k.replace(/_/g, ' ')} stands here in one sentence${/headline|subject/.test(k) ? '' : '.'}`])), ...over });
+const check = async (over, ctx = FULL) => { const g = await game(); return validate('world_turn', reply(over), { ctx }, { world: g.world, date: g.state.date }); };
+
+test('world_turn: a whole reply passes as it stands', async () => {
+  const v = await check({});
   assert.ok(v.ok, v.errors.join(';'));
-  assert.equal(v.value.events[0].params[0].key, 'tone');
-  assert.deepEqual(v.value.gossip, []); assert.equal(typeof v.value.doorstep, 'string');
+  assert.deepEqual(v.value, reply());
+  assert.deepEqual(v.warnings, []);
 });
-test('a malformed JSON string is rejected', async () => {
-  const { payload } = await worldCase();
-  assert.equal(validate('world_turn', '{"events": [', payload).ok, false);
+test('world_turn: a field that is missing, or is not text, counts as not written; an extra one is ignored', async () => {
+  const g = await game();
+  const r = reply({ gm_advice: null, column: ['a', 'b'], surprise: 'x' });
+  delete r.person_2;
+  const v = validate('world_turn', r, { ctx: FULL }, { world: g.world });
+  assert.ok(v.ok, v.errors.join(';'));
+  assert.deepEqual([v.value.gm_advice, v.value.column, v.value.person_2], ['', '', '']);
+  assert.deepEqual(Object.keys(v.value).sort(), [...FIELDS].sort());
 });
-void RUBRIC_DIMS;
+test('world_turn: a field the request had no slot for is not taken', async () => {
+  const v = await check({}, { people: [{ slot: 'person_1', name: 'Ann Bell' }] });
+  assert.deepEqual(FIELDS.filter((k) => v.value[k]), ['week_summary', 'person_1']);
+  assert.ok(v.warnings.some((w) => /not asked for/.test(w)));
+});
+test('world_turn: too long a text is cut at the end of a sentence, never inside one, and keeps its paragraphs', async () => {
+  const one = 'Mr. Clark went home to Peterborough and said nothing at all to anybody there. ';
+  const v = await check({ week_summary: one.repeat(20), story_1_body: Array.from({ length: 30 }, () => one.repeat(2).trim()).join('\n') });
+  const n = (t) => t.split(/\s+/).length;
+  assert.ok(n(v.value.week_summary) <= 96 && n(v.value.week_summary) >= 60, String(n(v.value.week_summary)));
+  assert.match(v.value.week_summary, /anybody there\.$/);
+  assert.ok(n(v.value.story_1_body) <= 480 && n(v.value.story_1_body) >= 360);
+  assert.ok(v.value.story_1_body.split('\n').length >= 12);
+  assert.match(v.value.story_1_body, /anybody there\.$/);
+  assert.ok(v.clamped.includes('week_summary'));
+});
+test('world_turn: a headline without its story goes; a story without a headline stays', async () => {
+  const v = await check({ story_1_body: '', story_2_headline: '' });
+  assert.deepEqual([v.value.story_1_headline, v.value.story_1_deck], ['', '']);
+  assert.ok(v.value.story_2_body);
+  const long = await check({ story_1_headline: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen' });
+  assert.equal(long.value.story_1_headline, '', 'a headline is never cut in the middle');
+  assert.ok(long.value.story_1_body);
+});
+test('world_turn: a subject without its letter goes; a letter without a subject stays', async () => {
+  const gone = await check({ letter_body: '  ' });
+  assert.deepEqual([gone.value.letter_subject, gone.value.letter_body], ['', '']);
+  const kept = await check({ letter_subject: 'one two three four five six seven eight nine ten eleven twelve' });
+  assert.equal(kept.value.letter_subject, '', 'a subject is never cut in the middle');
+  assert.ok(kept.value.letter_body);
+});
+test('world_turn: a text about the program, or about history having gone another way, never reaches the player', async () => {
+  for (const bad of ['The player made one speech.', 'In this simulation the vote was lost.', 'As an AI I cannot say.', 'In our timeline the government fell.', 'In reality, history went otherwise.', 'The server was slow.', 'See request_data for the facts.']) {
+    const v = await check({ person_1: `Ann Bell rang twice. ${bad}` });
+    assert.equal(v.value.person_1, '', bad);
+    assert.ok(v.value.person_2);
+  }
+  // the same words with nothing behind them stay: a story is not lost to a phrase
+  for (const good of ['The minister offered no timeline.', 'The original timeline for the repairs was nine years.']) assert.ok((await check({ person_1: `Ann Bell rang twice. ${good}` })).value.person_1, good);
+  // a word the request itself used is the game's own fact, not a slip
+  const v = await check({ person_1: 'Ann Bell watched the simulation at North Bay.' }, { ...FULL, world: { facts: ['A simulation at North Bay set off an alarm.'] } });
+  assert.ok(v.value.person_1);
+});
+test('world_turn: no wrongdoing is invented next to a real name', async () => {
+  const g = await game();
+  const real = Object.values(g.world.npcs).find((n) => n.real && n.name.split(' ').pop().length > 5);
+  const v = await check({ column: `Nobody asked whether ${real.name} was arrested in Ottawa.`, story_2_body: `The minister of External Affairs, ${real.name}, spoke for an hour.` });
+  assert.equal(v.value.column, '');
+  assert.ok(v.value.story_2_body, 'External Affairs is a department');
+  for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`]) assert.ok((await check({ column: good })).value.column, good);
+});
+test('world_turn: dates are Canadian and a dash is not punctuation', async () => {
+  const v = await check({ week_summary: 'The House rises June 28, 1979, and sits again on October 9. The member for Gander—Twillingate spoke — briefly — on the bill. "We said July 1," said Mr. Clark.' });
+  assert.equal(v.value.week_summary, 'The House rises 28 June 1979, and sits again on 9 October. The member for Gander—Twillingate spoke, briefly, on the bill. "We said July 1," said Mr. Clark.');
+  const tight = await check({ week_summary: 'The repairs—nine years late—cost Gander—Twillingate a season.' });
+  assert.equal(tight.value.week_summary, 'The repairs, nine years late, cost Gander—Twillingate a season.');
+});
+test('world_turn: characters that cannot be seen are taken out', async () => {
+  const v = await check({ world_desk: '\u200b\u202eThe dollar closed\u0007 at 85.4 U.S. cents.\ufeff', week_summary: '\u200b\u2060' });
+  assert.ok(v.ok, v.errors.join(';'));
+  assert.equal(v.value.world_desk, 'The dollar closed at 85.4 U.S. cents.');
+  assert.equal(v.value.week_summary, '', 'nothing to be seen is nothing written');
+});
+
+test('world_turn: a reply with nothing in it is no reply', async () => {
+  const g = await game();
+  const v = validate('world_turn', Object.fromEntries(FIELDS.map((k) => [k, ''])), { ctx: FULL }, { world: g.world });
+  assert.equal(v.ok, false);
+});
+test('a malformed JSON string is rejected', () => {
+  assert.equal(validate('world_turn', '{"week_summary": "x', { ctx: FULL }).ok, false);
+});

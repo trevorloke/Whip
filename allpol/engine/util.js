@@ -7,6 +7,13 @@ export const sum = (arr, f = (x) => x) => arr.reduce((s, x) => s + f(x), 0);
 export const words = (t) => String(t || '').trim().split(/\s+/).filter(Boolean);
 export const wordCount = (t) => words(t).length;
 export const truncWords = (t, n) => { const w = words(t); return w.length <= n ? String(t || '').trim() : w.slice(0, n).join(' ') + '…'; };
+/** The surname in a full name, with the small words that belong to it: Hollis, Van Dusen, de Corneille, La Salle. */
+export function surnameOf(name) {
+  const w = String(name || '').trim().split(/\s+/);
+  let i = w.length - 1;
+  while (i > 1 && /^(?:van|von|vander|der|den|ter|de|du|des|di|da|del|della|la|le|st\.?|ste\.?|saint|sainte)$/i.test(w[i - 1])) i--;
+  return w.slice(i).join(' ');
+}
 export const cap1 = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 export const fill = (tpl, vars = {}) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
 
@@ -50,8 +57,9 @@ const PROPER_NOUNS = ['British Columbia', 'Nova Scotia', 'New Brunswick', 'Princ
   'Winnipeg', 'Halifax', 'Regina', 'Saskatoon', 'St. John\'s', 'Jerusalem', 'Israel', 'Iran', 'Tehran', 'Afghanistan', 'United States', 'American', 'Americans', 'Washington', 'British', 'Britain', 'French', 'English', 'Indian', 'Inuit', 'Métis', 'Indochinese', 'Vietnamese',
   'Petro-Canada', 'Crow', 'Bank Act', 'Bank of Canada', 'Commons', 'Senate', 'Parliament', 'Treasury Board', 'Privy Council', 'Gallup',
   'Progressive Conservative', 'Progressive Conservatives', 'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'New Democratic', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
-  'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Christmas', 'Easter'];
-const PROPER_ACR = new Set(['NDP', 'PC', 'PQ', 'CBC', 'CTV', 'OPEC', 'RCMP', 'UIC', 'CMHC', 'NATO', 'PMO', 'PCO', 'MP', 'MPs', 'CN', 'CP', 'VIA', 'FIRA', 'NEP', 'U.S.', 'GNP', 'CPP', 'MLA', 'CRTC']);
+  'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Christmas', 'Easter',
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Legion', 'Knights of Columbus', 'Rotary'];
+const PROPER_ACR = new Set(['NDP', 'PC', 'PQ', 'CBC', 'CTV', 'OPEC', 'RCMP', 'UIC', 'CMHC', 'NATO', 'PMO', 'PCO', 'MP', 'MPs', 'CN', 'CP', 'VIA', 'FIRA', 'NEP', 'U.S.', 'GNP', 'CPP', 'MLA', 'CRTC', 'UI']);
 const PROPER_KEEP_RE = new RegExp(`(^|[^\\p{L}])(${PROPER_NOUNS.slice().sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
 const PROPER_BY_LOWER = new Map(PROPER_NOUNS.map((w) => [w.toLowerCase(), w]));
 /**
@@ -74,6 +82,13 @@ export function lowerKeep(t) {
     return linked ? hold(w) : w;
   });
   return named.toLowerCase().replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
+}
+/** A line written as a sentence, for the middle of another one: only the word that opens it is lowered, and not when that is a name ("The DeBoer family's sponsorship" → "the DeBoer family's sponsorship"). */
+export function lowerOpen(t) {
+  const s = String(t ?? '').trim(), [w = '', next = ''] = s.split(/\s+/);
+  const name = !/^\p{Lu}[\p{Ll}-]*[,:;]?$/u.test(w) || w === 'I' || PROPER_BY_LOWER.has(w.toLowerCase().replace(/[,:;]$/, ''))
+    || (/^\p{Lu}/u.test(next) && !/^(?:The|An?|No|On|In|At|For|From|Of|To|With|Every|All|Any|Some|Our|Your|This|That)$/.test(w));
+  return name ? s : s.charAt(0).toLowerCase() + s.slice(1);
 }
 /** The province or region as it is written: "quebec" → "Quebec", "bc" → "BC", "prairies" → "Prairies". */
 export function properPlace(t) {
@@ -103,8 +118,15 @@ const ABBR = new Set(['mr', 'mrs', 'ms', 'dr', 'st', 'ste', 'mt', 'ft', 'pt', 'h
   'ont', 'que', 'nfld', 'man', 'sask', 'alta', 'nwt', 'co', 'corp', 'inc', 'ltd', 'bros', 'no', 'nos', 'vs', 'cf', 'approx', 'dept', 'univ', 'ave', 'blvd', 'rd', 'jan', 'feb', 'mar', 'apr', 'aug', 'sept', 'sep', 'oct', 'nov', 'dec', 'e.g', 'i.e', 'p.m', 'a.m']);
 const OPENQ = '"“‘«', CLOSEQ = '"”’»';
 const isUpper = (ch) => !!ch && ch !== ch.toLowerCase() && ch === ch.toUpperCase();
-/** True when the text is an all-caps dateline lead ("OTTAWA", "SAULT STE. MARIE, Ont. —"). */
-const isDatelineLead = (t) => { const x = String(t).replace(/,\s*[A-Z][a-z]{1,5}\.?\s*[—–-]*\s*$/, '').replace(/[\s.,—–()-]+$/g, ''); return /^[A-Z][A-Z .'’()-]{1,40}$/.test(x) && /[A-Z]{3,}/.test(x); };
+// the date a dateline may carry after the place: "4 June 1979", "June 4, 1979", "June 1979"
+const DATED = String.raw`[,\s(]+(?:\d{1,2}(?:st|nd|rd|th)?\s+)?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?(?:\s+\d{1,2}(?:st|nd|rd|th)?)?(?:,?\s+(?:19|20)\d\d)?\)?`;
+const DATE_TAIL = new RegExp(`${DATED}[\\s.,:—–-]*$`);
+const PLACE = /^(?!(?:On|In|By|At|As|Since|Until|From|After|Before|The|This|Last|Next|Early|Late|\w+day)\b)[A-Z][\w.'’-]*(?:[ -][A-Z][\w.'’-]*){0,3}(?:,\s*[A-Z][\w.'’ -]*)?$/;
+/** True when the text is a dateline lead: a place in capitals ("OTTAWA", "SAULT STE. MARIE, Ont. —"), or a place and a date ("Peterborough, Ont., 4 June 1979"). */
+const isDatelineLead = (t) => {
+  const s = String(t), bare = s.replace(DATE_TAIL, ''), x = bare.replace(/,\s*[A-Z][a-z]{1,5}\.?\s*[—–-]*\s*$/, '').replace(/[\s.,—–()-]+$/g, '');
+  return (/^[A-Z][A-Z .'’()-]{1,40}$/.test(x) && /[A-Z]{3,}/.test(x)) || (bare !== s && PLACE.test(x));
+};
 /** Split prose into whole sentences, safely. Whitespace is normalized; empty pieces are dropped. */
 export function sentences(text) {
   const s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -139,14 +161,37 @@ export function sentences(text) {
 }
 /** The first whole sentence of a text. */
 export const firstSentence = (t) => sentences(t)[0] || '';
-/** A sentence without its all-caps dateline lead ("SAULT STE. MARIE, Ont. — The mill…" → "The mill…"). */
+const LEADS = [
+  /^([A-Z][A-Z .'’()-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,6})?)\s*(?:\(CP\)\s*)?(?:[—–]|-{1,2}|\.)\s+/,
+  new RegExp(String.raw`^([A-Z][\w .'’-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,16})?${DATED})\s*(?:\(CP\)\s*)?(?:[—–:]|-{1,2}|\.)\s+`),
+];
+/** A sentence without its dateline lead ("SAULT STE. MARIE, Ont. — The mill…" → "The mill…"). */
 export function stripLead(t) {
   const s = String(t || '').trim();
-  const m = s.match(/^([A-Z][A-Z .'’()-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,6})?)\s*(?:\(CP\)\s*)?(?:[—–]|-{1,2}|\.)\s+/);
-  return m && isDatelineLead(m[1]) ? s.slice(m[0].length) : s;
+  for (const re of LEADS) { const m = s.match(re); if (m && isDatelineLead(m[1])) return s.slice(m[0].length); }
+  return s;
 }
-/** The sentences of a piece fit to quote: dateline leads off, "Mr. Speaker," off, at least `min` words. */
-export const quotableSentences = (t, min = 6) => sentences(t).map((x) => stripLead(x).replace(/^(Mr\.|Madam|Monsieur le|Madame la)\s+(Speaker|Président|Présidente)\s*[,:.!]?\s*/i, '')).filter((x) => words(x).length >= min);
+// what stands around a piece and is no part of what it says
+const FRAME = /^(?:for immediate release|(?:news|press) release|-\s?30\s?-|#+|\[.*\]|contact:.*)$/i;
+const CLOSING = /^(?:yours|sincerely|respectfully|regards|cordially)\b/i;
+/** What a piece says, in one line of text: without a headline above it, "FOR IMMEDIATE RELEASE", a salutation, "-30-" or the signature. */
+export function proseOf(text) {
+  const all = String(text || '').split('\n').map((l) => l.trim());
+  const end = all.findIndex((l, i) => i > 0 && (/^-\s?30\s?-$/.test(l) || (CLOSING.test(l) && words(l).length <= 5)));
+  const lines = end > 0 ? all.slice(0, end) : all, longest = Math.max(0, ...lines.map((l) => l.length));
+  const says = (l, i) => {
+    if (!l || FRAME.test(l)) return false;
+    if (/[.!?…]["”’»)]*$/.test(l) || words(l).length > 14) return true;
+    if (l === l.toUpperCase() && /[A-Z]/.test(l)) return false;
+    // a short line with no stop is a headline or a salutation when it stands alone, or on top of longer lines
+    const next = lines[i + 1];
+    return !!lines[i - 1] || !!(next && !(l.length < longest * 0.6 && /^["“'(]?[A-Z\d]/.test(next)));
+  };
+  const kept = lines.filter(says);
+  return (kept.length ? kept : lines).join(' ').replace(/\s+/g, ' ').trim();
+}
+/** The sentences of a piece fit to quote: what stands around it off, dateline leads off, "Mr. Speaker," off, at least `min` words. */
+export const quotableSentences = (t, min = 6) => sentences(proseOf(t)).map((x) => stripLead(x).replace(/^(Mr\.|Madam|Monsieur le|Madame la)\s+(Speaker|Président|Présidente)\s*[,:.!]?\s*/i, '')).filter((x) => words(x).length >= min);
 /** "a" or "an" before a word, by sound ("an hour", "a union", "an MP"). */
 export const aOrAn = (w) => { const x = String(w || '').trim(); return (/^(?:[aeio]|u(?!ni|s[eu]|ra|ro|ti|ku|ga))/i.test(x) && !/^(?:one|once|eu|ewe)/i.test(x)) || /^(?:hour|honest|honou?r|heir)/i.test(x) || /^[FHLMNRSX](?:[A-Z]|$)/.test(x) ? 'an' : 'a'; };
 

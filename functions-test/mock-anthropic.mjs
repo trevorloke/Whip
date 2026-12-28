@@ -8,6 +8,10 @@
 //   MOCK_COST_<n>    report <n> output tokens (to drive spend up)
 //   MOCK_SLOW_<ms>   wait <ms> before finishing the stream (or before refusing)
 //   MOCK_MAXTOKENS   stop_reason "max_tokens"
+//   MOCK_CUT_<n>     the reply ends after n characters, with stop_reason "max_tokens"
+//   MOCK_CUT_IN_<f>  the same, twenty characters into the text of field f
+//   MOCK_LONG        an end-of-turn reply with every field at its word limit
+//   MOCK_OVERLONG    the same, every field at one and a half times its limit
 //   MOCK_BADJSON     text that is not valid JSON
 //   MOCK_INVALID     valid JSON that fails the schema (a judge result without scores)
 //   MOCK_JUNKQUOTES  a judge result with 4s everywhere backed by junk quotations ("e ... o")
@@ -16,7 +20,8 @@
 //                    a quotation that is not in the document, an unknown reactor
 //   MOCK_401_ECHO    a 401 whose error message echoes the credentials it received
 // Refusals, as the documentation describes them (refusalFor below):
-//   MOCK_400_SCHEMA     refuse any request that carries output_config.format
+//   MOCK_400_SCHEMA     refuse any request that carries output_config.format, with the
+//                       message the live service gave on 28 December
 //   MOCK_400_FALLBACKS  refuse any request that carries a fallbacks list
 //   MOCK_400_ALL        refuse every request
 //   MOCK_400_ECHO       refuse every request, quoting the key, the rule book, the
@@ -27,7 +32,10 @@
 // Replies to a request without output_config.format (the plain form, whose instructions
 // end with the schema). By default the mock answers with the object it would have sent:
 //   MOCK_PLAIN_MESSY    a code fence and words around it, one list missing, one unknown
-//                       key, one item that does not fit its list
+//                       key, one item that does not fit its list (a reply without lists:
+//                       its last field missing, and one unknown key)
+//   MOCK_PLAIN_QUOTE    a quotation mark in the last long field that was not escaped, so
+//                       the text is no longer JSON from there on
 //   MOCK_PLAIN_PROSE    words, not JSON
 //   MOCK_PLAIN_EMPTY    a JSON object that holds nothing the schema knows
 //   MOCK_PLAIN_WRAPPED  the reply inside one more object
@@ -36,12 +44,17 @@
 // (api-rules.mjs). One that breaks a rule gets a 400 and is kept in `violations`. A test
 // file must also check that `violations` is empty at its end: the server sends a refused
 // request again in its plain form, so a fault in the first form would not show otherwise.
+// It also refuses a reply schema that is larger than the live service has ever accepted
+// (schema-guard.mjs), with the live service's own message, and keeps that in `violations` too.
+// And it stops at max_tokens, as the service does: a reply that would need more is cut there.
 // Where a test cannot put a marker in the data (the game in a browser writes its own),
 // it sets `markers` on the running mock, and they count for every request from then on.
 // It also stands in for Turnstile's siteverify (POST /turnstile/v0/siteverify):
 // the token "good-token" passes, anything else fails.
 import http from "node:http";
 import { brokenRules } from "./api-rules.mjs";
+import { outside, REAL_REFUSAL } from "./schema-guard.mjs";
+import { WORLD_WORDS } from "../allpol/engine/gm-schemas.js";
 
 const FIXTURES = {
   judge: {
@@ -78,22 +91,23 @@ const FIXTURES = {
     mood: "guarded",
   },
   world: {
-    events: [{ candidate_id: "EV-T12#3", params: [{ key: "severity", value: "minor" }], text: "A minor scandal." }],
-    headlines: [{ outlet_id: "globe", text: "Clark government steadies", topic: "government", deck: "", body: "" }],
-    npc_moves: [],
-    inbox: [],
-    gossip: [],
-    anchor_narration: [],
+    week_summary: "A quiet turn on the Hill.",
+    person_1: "Bill Kempling left a pink slip on your desk, because you missed the vote on Tuesday.",
+    person_2: "", person_3: "", person_4: "", person_5: "",
+    gm_advice: "You asked for the lift lock in one line, and that is why it was read.\nCall the deputy whip before Wednesday.",
+    letter_subject: "A word before Wednesday",
+    letter_body: "I have counted twice and I am one short. Will you call me before noon?",
+    reply_1: "",
+    story_1_headline: "Member asks minister to fund lift lock",
+    story_1_deck: "A gate failure closed it for nine days last month",
+    story_1_body: "The member for Peterborough has asked the minister to pay for the lift lock.\nThe marina operators lost a week of trade.",
+    column: "A government that counts heads has less time to count anything else.",
+    story_2_headline: "Clark government steadies",
+    story_2_deck: "",
+    story_2_body: "The government won its vote.\nThe opposition will try again on Thursday.",
+    story_3_headline: "",
+    story_3_body: "",
     world_desk: "Quiet week.",
-    commentary: [],
-    doorstep: "The furnace oil bill is what people talk about.",
-    week_summary: "A quiet week on the Hill.",
-    canon_updates: [],
-    new_npcs: [],
-    broadcasts: [],
-    forum_posts: [],
-    gm_advice: null,
-    scene_lines: [],
   },
   compact: { chronicle: "The summer passed.", npc_impressions: [], dropped_note_ids: ["n1"] },
   bio: { flags: [] },
@@ -116,7 +130,7 @@ function fixtureFor(params) {
   if (p.scores) return FIXTURES.judge;
   if (p.replies) return { replies: [{ npc_id: "npc_a", reply: "Hm.", intent: "no_change", mood: "neutral" }], deal: null, asks: null, perceptions: [] };
   if (p.reply) return FIXTURES.npc;
-  if (p.events) return FIXTURES.world;
+  if (p.week_summary && p.story_1_body) return FIXTURES.world;
   if (p.chronicle) return FIXTURES.compact;
   if (p.answer && p.next_steps) return FIXTURES.answer;
   if (p.flags) return FIXTURES.bio;
@@ -142,6 +156,41 @@ function quoteOf(doc, from = 0, n = 6) {
   if (w.length < 3) return "none";
   const start = Math.min(from, Math.max(0, w.length - n));
   return w.slice(start, start + n).join(" ").replace(/[.,;:!?]+$/, "");
+}
+/** The end of a turn, from the slots the game sent and nothing else. A slot that was not sent stays empty. */
+function worldReply(req) {
+  const say = (t) => { const x = String(t || "").trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?"]$/.test(x) ? "" : ".") : ""; };
+  const low = (t) => { const x = String(t || "").trim().replace(/[.]$/, ""); return /^([A-Z][a-z]* [a-z]|(The|A|An) )/.test(x) && !/^(I|Mr|Mrs|Ms)\b/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; };
+  const out = Object.fromEntries(Object.keys(WORLD_WORDS).map((k) => [k, ""]));
+  const you = req.you || {};
+  const piece = (you.wrote || [])[0];
+  out.week_summary = [say((you.turning_point || [])[0]), piece ? `You put your name to one thing that counted: "${piece.title || piece.what}". It landed ${String(piece.landed || "quietly").replace(/[.]$/, "")}.` : `You gave the turn to ${(you.hours_went_to || []).slice(0, 3).join(", ") || "the work at the office"}.`, say((you.moved || [])[0]), (req.people || []).length ? `${req.people[0].name} is the one to call first.` : ""].filter(Boolean).join(" ");
+  const end = (t) => (/[.!?]["']?$/.test(t) ? t : `${t}.`), first = (t) => String(t || "").split(/(?<=[.!?])\s/)[0];
+  for (const p of req.people || []) out[p.slot] = `${p.name} ${low(p.did)}. Ask why, and the answer is short: ${end(low((p.because || [])[0]))} ${say((p.because || [])[1])}`.trim();
+  if (req.advice?.due) out.gm_advice = `${piece?.quotes?.[0] ? `"${piece.quotes[0]}" That line did the work; put it first next time.` : "You chose where to spend the hours, and people saw where."}\n${((all) => (all.length > 1 ? `Next turn, two things: ${low(first(all[0]))}; and ${low(first(all[1]))}, while it still counts.` : `Next turn: ${low(first(all[0]) || "write it down")}, while it still counts.`))([...(req.advice.still_open || []).slice(0, 1).map((x) => x.replace(/ \((?:he|she)\)/, "")), ...(req.advice.can_do || [])])}`;
+  if (req.letter?.from) { out.letter_subject = "A word before the week"; out.letter_body = `${you.called || "Friend"}, I ${low(req.letter.purpose).replace(/^wants\b/, "want").replace(/^is\b/, "am").replace(/^has\b/, "have")}. ${say(String((req.letter.facts || [])[0] || "").replace(/^what (?:he|she|they) means? to say: /i, ""))} Will you telephone me before Wednesday?`; }
+  for (const r of req.replies || []) out[r.slot] = `${you.called || "Friend"}, I read what you wrote twice. Who pays for it, and when?`;
+  for (const t of req.stories || []) {
+    const count = (x) => String(x).split(/\s+/).filter(Boolean).length;
+    const facts = (t.facts || []).filter((x) => count(x) >= 6);
+    const title = (/"([^"]{10,90})"/.exec(t.subject) || [])[1] || ((t.quotes || [])[0] && `${String(t.subject).split(",")[0].split(" ").at(-1)}: ${t.quotes[0]}`) || String(t.subject);
+    if (!t.headline) out[`${t.slot}_headline`] = title.split(/[,;.]\s/)[0].split(" ").slice(0, 12).join(" ").replace(/[.,;:"]+$/, "");
+    if (`${t.slot}_deck` in out) out[`${t.slot}_deck`] = say(facts.flatMap((x) => x.split(/[.;:]\s/)).find((x) => count(x) >= 6 && count(x) <= 25) || "").replace(/[.]$/, "");
+    out[`${t.slot}_body`] = [say(t.subject), ...(t.quotes || []).slice(0, 1).map((q) => `"${q}"`), ...facts.map(say), "Mary Doyle of George Street said she would believe it when she saw it."].join("\n");
+  }
+  if (req.column?.by) out.column = `${say(req.column.subject)} ${say((req.column.facts || [])[0])}\nIt is easy to say what this means and harder to say who will pay for it. My guess is the reader.`;
+  if (req.world?.facts?.length) out.world_desk = req.world.facts.slice(0, 2).map(say).join(" ");
+  return out;
+}
+/** Every field that is not empty, filled up to its word limit times `k`. */
+function filled(reply, k) {
+  const more = "The clerk at the corner store had an opinion, and so did the man behind her in the line.".split(" ");
+  return Object.fromEntries(Object.entries(reply).map(([key, v]) => {
+    const w = v.split(" "), n = Math.floor((WORLD_WORDS[key] || 0) * k);
+    if (!v) return [key, v];
+    for (let i = 0; w.join(" ").split(/\s+/).length < n; i++) w.push(more[i % more.length] + (i % 90 === 89 ? "\nIn" : ""));
+    return [key, w.join(" ")];
+  }));
 }
 function smartFixture(params, fixture) {
   const req = tagged(params, "request_data");
@@ -175,35 +224,7 @@ function smartFixture(params, fixture) {
     const intent = ["warmer", "no_change"].find((i) => req.menus.intents.includes(i)) || req.menus.intents[0] || "no_change";
     return { reply: "Leave it with me. I will see what can be done before the House rises.", intent, deal: null, asks: null, perception: "Keen, and means it.", mood: "friendly" };
   }
-  if (p.events && (Array.isArray(req.outlets) || Array.isArray(req.candidates))) {
-    const outlets = Array.isArray(req.outlets) ? req.outlets : [];
-    const cand = (req.candidates || []).find((c) => c && typeof c === "object");
-    const headlines = outlets.map((o, i) => ({ outlet_id: o.outlet_id, text: ["Clark minority braces for a long autumn", "Ottawa counts heads", "Local member makes the rounds"][i % 3], topic: "politics", deck: "", body: "" }));
-    while (headlines.length < 5 && outlets.length) headlines.push({ outlet_id: outlets[headlines.length % outlets.length].outlet_id, text: "The Hill waits on the numbers", topic: "politics", deck: "", body: "" });
-    return {
-      events: cand ? [{ candidate_id: cand.id, params: (cand.params || []).filter((x) => x && x.allowed && x.allowed.length).map((x) => ({ key: x.key, value: x.allowed[0] })), text: "It happened much as the wire said it would." }] : [],
-      headlines: headlines.slice(0, 16),
-      npc_moves: (req.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: "Seen working the phones on the Hill." })),
-      inbox: (req.inboxSlots || []).map((s) => ({ slot_id: s.slot_id, from_npc_id: s.from_npc_id, subject: "A word, when you have one", body: "Can you call back this week? It will not take long.", reply_options: s.reply_options || [] })),
-      gossip: (req.gossip || []).map((g) => ({ gossip_id: g.gossip_id, text: "Which backbencher was seen lingering by the whip's door this week?" })),
-      anchor_narration: (req.anchorsDue || []).map((a) => ({ anchor_id: a.id, text: "It went as the record says it went." })),
-      world_desk: "Ottawa: a working week. The government counts heads; the opposition counts days.",
-      commentary: (req.commentaryVoices || []).slice(0, 6).map((v) => ({ voice_id: v.voice_id, kind: v.kind, text: v.kind === "callin" ? "Caller from Lakefield: they should fix the roads first." : "The government has a minority and a majority's habits." })),
-      doorstep: "People ask about the price of furnace oil.",
-      week_summary: "You put in the hours, in Ottawa and at home.",
-      canon_updates: [],
-      new_npcs: [],
-    broadcasts: [],
-    forum_posts: [],
-    gm_advice: null,
-      broadcasts: [],
-      forum_posts: (req.forumSlots || []).slice(0, 4).map((f) => ({ slot_id: f.slot_id, text: "I read the member's statement twice. The second paragraph is the one the minister will have to answer." })),
-      gm_advice: null,
-      scene_lines: (req.sceneSlots || []).map((x) => (x.kind === "qp"
-        ? { slot_id: x.slot_id, text: `Mr. Speaker, my question is for ${String(x.to || "the minister").split(",")[0]}. On ${x.topic}, what has the government done this week that it could not have done last week?`, reply: `Mr. Speaker, on ${x.topic} the honourable member has the government's answer, and it has not changed since Tuesday.` }
-        : { slot_id: x.slot_id, text: `${x.speaker} takes the round on ${x.topic} at a walk: "I will tell you what it costs, and who pays."`, reply: null })),
-    };
-  }
+  if (p.week_summary && p.story_1_body && req.turn) return worldReply(req);
   if (p.chronicle && req.thread) return { chronicle: "They spoke, and agreed to speak again.", npc_impressions: [], dropped_note_ids: [] };
   // Ask the GM: an answer built from the game's own data, so the game's smoke test can tell it from the desk's
   if (p.answer && p.next_steps && req.position) {
@@ -233,8 +254,9 @@ const blockText = (content) => (Array.isArray(content) ? content.map((c) => c.te
 /** The refusal a marker asks for, as [status, type, message, details], or null. */
 function refusalFor(raw, params, headers) {
   const bad = (message) => [400, "invalid_request_error", message];
-  // structured-outputs/schema-rules: "a 400 error with the message `Schema is too complex for compilation.`"
-  if (raw.includes("MOCK_400_SCHEMA") && params.output_config?.format) return bad("Schema is too complex for compilation.");
+  // The live service's own words, on 28 December, about the old end-of-turn schema. (The documentation's words for a
+  // schema over its limits are others: "Schema is too complex for compilation.")
+  if (raw.includes("MOCK_400_SCHEMA") && params.output_config?.format) return bad(REAL_REFUSAL);
   // server-side-fallback/troubleshooting, "Model isn't a permitted fallback"
   if (raw.includes("MOCK_400_FALLBACKS") && params.fallbacks) {
     return bad(`'${params.fallbacks[0].model}' is not a valid fallback target for '${params.model}'. See this model's \`allowed_fallback_models\` on GET /v1/models/${params.model}.`);
@@ -265,6 +287,10 @@ function refusalFor(raw, params, headers) {
 /** A plain reply as a careless writer might send it. */
 function messyReply(fixture, schema) {
   const lists = Object.keys(schema.properties).filter((k) => schema.properties[k].type === "array");
+  if (!lists.length) {
+    const kept = Object.entries(fixture).slice(0, -1);
+    return "Here is the reply you asked for:\n```json\n" + JSON.stringify({ ...Object.fromEntries(kept), not_in_the_schema: "x" }, null, 1) + "\n```\nThat is all.";
+  }
   const full = lists.find((k) => fixture[k].length > 0);
   const { [lists.find((k) => k !== full)]: missing, ...rest } = fixture;
   const messy = { ...rest, not_in_the_schema: "x", [full]: [{ ...fixture[full][0], also_unknown: 1 }, { nothing: "that fits" }] };
@@ -308,6 +334,14 @@ export function startMockAnthropic() {
       refuseWith(400, "invalid_request_error", broken[0]);
       return;
     }
+    // A schema larger than any the live service has taken: refused, as it was on 28 December.
+    const format = params.output_config?.format;
+    const why = format ? outside(format.schema) : [];
+    if (why.length > 0) {
+      violations.push(`the reply schema is larger than the live service has ever accepted: ${why.join("; ")}`);
+      refuseWith(400, "invalid_request_error", REAL_REFUSAL);
+      return;
+    }
     const slow = /MOCK_SLOW_(\d+)/.exec(raw);
     const refusal = refusalFor(raw, params, req.headers);
     if (refusal) {
@@ -329,7 +363,8 @@ export function startMockAnthropic() {
     const maxTok = raw.includes("MOCK_MAXTOKENS");
     const badJson = raw.includes("MOCK_BADJSON");
 
-    const fixture = smartFixture(params, fixtureFor(params));
+    let fixture = smartFixture(params, fixtureFor(params));
+    if (fixture && "story_1_body" in fixture && /MOCK_(OVER)?LONG/.test(raw)) fixture = filled(fixture, raw.includes("MOCK_OVERLONG") ? 1.5 : 1);
     let text = fixture ? JSON.stringify(fixture) : "On election night the returns came in from [[RIDING:ON-047]] first.";
     if (badJson) text = '{"reply": "unterminated';
     if (raw.includes("MOCK_INVALID") && fixture) text = JSON.stringify({ ...fixture, scores: undefined, extra_field: true });
@@ -365,9 +400,15 @@ export function startMockAnthropic() {
       if (raw.includes("MOCK_PLAIN_MESSY")) text = messyReply(fixture, schemaOf(params));
       if (raw.includes("MOCK_PLAIN_EMPTY")) text = '{"error": "I cannot write this turn."}';
       if (raw.includes("MOCK_PLAIN_WRAPPED")) text = JSON.stringify({ reply_object: fixture });
+      if (raw.includes("MOCK_PLAIN_QUOTE")) { const last = Object.keys(fixture).filter((k) => typeof fixture[k] === "string" && fixture[k].length > 40).at(-1); text = JSON.stringify(fixture).replace(JSON.stringify(fixture[last]), JSON.stringify(`He said "no" and left. ${fixture[last]}`).replace(/\\"no\\"/, '"no"')); }
       if (raw.includes("MOCK_PLAIN_PROSE")) text = "I am sorry, I would rather tell you about it in my own words {as it were}.";
     }
-    const outputTokens = costMatch ? Number(costMatch[1]) : 800;
+    // Where the reply is cut: at the marker's place, or at max_tokens (about three characters a token, as measured).
+    const inField = /MOCK_CUT_IN_(\w+)/.exec(raw)?.[1], field = inField ? `"${inField}":"` : null;
+    const cutAt = field && text.includes(field) ? text.indexOf(field) + field.length + 20 : Number(/MOCK_CUT_(\d+)/.exec(raw)?.[1] ?? params.max_tokens * 3);
+    const isCut = text.length > cutAt;
+    if (isCut) text = text.slice(0, cutAt);
+    const outputTokens = costMatch ? Number(costMatch[1]) : /MOCK_CUT_/.test(raw) || !isCut ? 800 : params.max_tokens;
     const baseUsage = {
       input_tokens: 1200,
       cache_creation_input_tokens: 900,
@@ -419,7 +460,7 @@ export function startMockAnthropic() {
         ev("content_block_delta", { index, delta: { type: "text_delta", text: text.slice(i, i + 24) } });
       }
       ev("content_block_stop", { index });
-      if (maxTok) stopReason = "max_tokens";
+      if (maxTok || isCut) stopReason = "max_tokens";
     }
     ev("message_delta", {
       delta: { stop_reason: stopReason, stop_sequence: null, stop_details: stopDetails },

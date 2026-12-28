@@ -182,7 +182,8 @@ function plainEndingFor(schema) {
 
 /**
  * Build the Messages API request (DESIGN §13.7 order):
- *   system  = L0 bible only (1-hour cache breakpoint; byte-identical for all players)
+ *   system  = L0 rule book only (1-hour cache breakpoint; byte-identical for all players):
+ *             BIBLE_TEXT, or the kind's own (kinds.js, `rules`)
  *   user    = L1 campaign record as data (1-hour breakpoint; per player)
  *   system  = effort-only message, when the kind's effort is not the pinned "medium"
  *   user    = L2 recent state + L3 request data + the player's document, as data
@@ -190,6 +191,7 @@ function plainEndingFor(schema) {
  */
 export function buildRequest(kind, data, { model, tier }) {
   const k = kindOf(kind);
+  const rules = k.rules || BIBLE_TEXT;
   const schema = k.schema(data);
   const lang = data.lang === "fr" ? "fr" : "en";
   const instructions = k.instructions(data) + " " + languageLine(kind, lang);
@@ -213,7 +215,7 @@ export function buildRequest(kind, data, { model, tier }) {
     max_tokens: k.maxTokens,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium", ...(schema ? { format: { type: "json_schema", schema } } : {}) },
-    system: [{ type: "text", text: BIBLE_TEXT, cache_control: { type: "ephemeral", ttl: "1h" } }],
+    system: [{ type: "text", text: rules, cache_control: { type: "ephemeral", ttl: "1h" } }],
     messages,
     betas,
   };
@@ -229,7 +231,7 @@ export function buildRequest(kind, data, { model, tier }) {
   // whole schema and a few more words, so it is never shorter than the enforced form.
   const plainEnding = schema ? plainEndingFor(schema) : "";
   const variableText = l1 + parts.join("\n") + instructions + plainEnding;
-  return { params, schema, fallback, effort: k.effort, plainEnding, stableText: BIBLE_TEXT, variableText };
+  return { params, schema, fallback, effort: k.effort, plainEnding, stableText: rules, variableText };
 }
 
 /**
