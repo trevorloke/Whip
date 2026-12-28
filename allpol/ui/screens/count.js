@@ -7,11 +7,12 @@
 //
 //   useCount({ game, id, avoid, onDone })   whose count it is; the router's render() and mount() then do the rest
 //   workAt(root, source)                     the same without a router: draws into root and returns { redraw, leave }
+//   leave()                                 a router calls it when it goes to another page, before it sends that page's scene
 //
 // onDone(record): the vote is over and the player goes on. avoid: the id of the player's own photograph.
 import { esc, stagePicture, PARTY_COLORS } from '../../art/index.js';
 import { deskTop, deskThing, deskVars } from '../kit/deskset.js';
-import { moment, hold, release } from '../kit/stage.js';
+import { moment, hold, release, current } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
 import { sheet } from '../kit/sheets.js';
 import { face, loadFaces, lostFace } from '../desk/faces.js';
@@ -24,6 +25,7 @@ let SOURCE = null, here = null;
 export function useCount(source) { SOURCE = source; }
 export function render() { return '<div class="ct"></div>'; }
 export async function mount(root) { if (SOURCE?.game) await workAt(root, SOURCE); }
+export function leave() { here?.leave(); }
 export async function workAt(root, source) {
   await Promise.all([loadPlates(), loadFaces(), sheet('bench')]);
   here?.leave();
@@ -42,6 +44,11 @@ function print(p, sizes, avoid) {
   return f ? `<span class="ct-print"><img src="${esc(f.src)}" srcset="${esc(f.srcset)}" sizes="${sizes}" width="512" height="640" alt="" data-face="${esc(f.id)}" decoding="async"></span>` : '';
 }
 const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+/** The second press of a double click falls on whatever has taken the place of the first thing: it is not an answer.
+ *  A mouse counts its own clicks; two taps of a finger are told by the time and the place. */
+const pressed = { x: 0, y: 0, at: -1e9 };
+const twice = (e) => { const same = e.detail > 1 || (e.detail > 0 && e.pointerType !== 'mouse' && e.timeStamp - pressed.at < 400 && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 24); Object.assign(pressed, { x: e.clientX, y: e.clientY, at: e.timeStamp }); return same; };
+const SPENDS = ['move', 'night', 'pick', 'refuse', 'take', 'house'];   // what costs something or cannot be taken back
 const NIGHTS = ['The first evening. Find out where they stand.', 'The second evening. See what it takes.', 'The last evening. After tonight there are only the bells.'];
 const YOURS = { side: 'With your side', away: 'In the corridor', against: 'Against' };
 
@@ -235,9 +242,11 @@ function attach(root, src) {
     move: (el) => move(el.dataset.k, el.dataset.kind), vote: (el) => vote(el.dataset.how, true), night, house: goDown,
     pick: () => { U.picked = true; moment('call-pickup'); draw(); q('#ct-call-h')?.focus({ preventScroll: true }); }, refuse: () => answer('no'), take: () => answer('home'),
   };
-  const onClick = (e) => { if (house) return; const el = e.target.closest?.('[data-do]'); if (el && root.contains(el)) acts[el.dataset.do]?.(el); };
+  const onClick = (e) => { if (house) return; const el = e.target.closest?.('[data-do]'), again = twice(e); if (el && root.contains(el) && !(again && SPENDS.includes(el.dataset.do))) acts[el.dataset.do]?.(el); };
   function onKey(e) {
+    if (!root.isConnected) { leave(); return; }
     if (house || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (e.repeat && (/^[1-9n]$/i.test(e.key) || (e.key === 'Enter' && SPENDS.includes(e.target.closest?.('[data-do]')?.dataset.do)))) { e.preventDefault(); return; }
     const t = e.target, radio = t.closest?.('[role="radio"]'), name = t.closest?.('.ct-name[data-who]');
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (radio && step) { const all = v.you.may, i = all.indexOf(radio.dataset.how); e.preventDefault(); vote(all[(i + step + all.length) % all.length], true); return; }
@@ -251,13 +260,16 @@ function attach(root, src) {
   }
   const onError = (e) => { const f = e.target?.dataset?.face; if (f) { lostFace(f); e.target.closest('.ct-print')?.remove(); } };
   let frame = 0, wasStage = isStage();
-  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (gone) return; if (isStage() !== wasStage) { wasStage = isStage(); if (wasStage && !U.open && v.phase === 'evening') U.open = first(); drawn.clear(); draw(); } else lay(); }); };
+  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (gone) return; if (!root.isConnected) { leave(); return; } if (isStage() !== wasStage) { wasStage = isStage(); if (wasStage && !U.open && v.phase === 'evening') U.open = first(); drawn.clear(); draw(); } else lay(); }); };
   root.addEventListener('click', onClick); document.addEventListener('keydown', onKey); root.addEventListener('error', onError, true); addEventListener('resize', onSize);
   document.fonts?.ready?.then(() => { if (!gone) lay(); });
+  // another page has taken this one's place and nobody said so: no key, no sound and no count goes on behind it
+  const watch = new MutationObserver(() => { if (!root.isConnected) leave(); });
+  if (root.parentNode) watch.observe(root.parentNode, { childList: true });
 
   function leave() {
     if (gone) return;
-    gone = true; timers.forEach(clearTimeout); house?.leave(); house = null; release(); cancelAnimationFrame(frame);
+    gone = true; watch.disconnect(); timers.forEach(clearTimeout); house?.leave(); house = null; if (['office', 'division'].includes(current()?.name)) release(); cancelAnimationFrame(frame);
     root.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); root.removeEventListener('error', onError, true); removeEventListener('resize', onSize);
     if (here === api) here = null;
   }
@@ -325,6 +337,7 @@ function chamber(root, b, { avoid, onDone }) {
   const onClick = (e) => { const el = e.target.closest?.('[data-go]'); if (el) go[el.dataset.go]?.(); };
   function onKey(e) {
     if (e.altKey || e.ctrlKey || e.metaKey || over) return;
+    if (e.repeat) { if (/^(ArrowRight|Enter|p|P| )$/.test(e.key)) e.preventDefault(); return; }   // a held key does not run through the names
     if (e.key === 'ArrowRight') { e.preventDefault(); go.next(); } else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); pause(); } else if (e.key === 'Escape') { e.preventDefault(); skip(); }
     else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); pause(); }
   }

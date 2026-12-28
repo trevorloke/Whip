@@ -394,3 +394,36 @@ test('Skip goes to the three lines from the first moment, and what the House dec
 });
 
 // ------------------------------------------------------------------------------------------------ found when the batch was checked
+test('a double click and a held key are one press: they spend nothing twice', { timeout: 120000 }, async () => {
+  const t = await stand({ width: 1280 }), { page } = t, log = () => page.evaluate(() => stand.night.log.map((e) => e[0] + (e[2] || '')).join(' '));
+  try {
+    await page.locator('.ct-move.k-key').dblclick(); assert.equal(await log(), 'msound', 'the promise that took its place was not pressed');
+    await page.waitForTimeout(450); await page.locator('[data-do=night]').dblclick(); assert.equal(await log(), 'msound n', 'one evening, not two');
+    const hold = async (k) => { for (let i = 0; i < 12; i++) await page.keyboard.down(k); await page.keyboard.up(k); };
+    await hold('1'); assert.equal((await log()).split(' ').length, 3, await log()); await page.locator('.ct-moves button').first().focus(); await hold('Enter'); assert.equal((await log()).split(' ').length, 4, await log());
+    await hold('n'); assert.equal((await log()).split(' ').filter((x) => x === 'n').length, 2);
+    await page.keyboard.press('n'); if (await page.locator('.ct-call').count()) { await page.locator('[data-do=pick]').click(); await page.locator('[data-do=refuse]').click(); }
+    await page.locator('[data-do=house]').focus(); await hold('Enter'); assert.equal(await page.locator('.ct-house').getAttribute('data-k'), 'ring', 'and nobody runs through the names');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+  // two taps of a finger, at the same place
+  const f = await stand({ width: 390, touch: true });
+  try {
+    const b = await f.page.locator('[data-do=night]').boundingBox(), tap = () => f.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await tap(); await tap(); assert.deepEqual(await f.page.evaluate(() => stand.night.log), [['n']], 'one evening, not two');
+    await f.page.waitForTimeout(450); await f.page.locator('[data-do=night]').tap(); assert.equal(await f.page.evaluate(() => stand.night.log.length), 2, 'a second tap that is meant is heard');
+  } finally { await f.close(); }
+});
+
+test('a player who has gone to another page has left the count: no key, no sound and no scene is held behind it', { timeout: 120000 }, async () => {
+  const t = await stand({ width: 1280, reduced: false }), { page } = t;
+  const elsewhere = () => page.evaluate(async () => { const { staged } = await import('/allpol/ui/kit/stage.js'); document.getElementById('ui-root').innerHTML = '<textarea></textarea>'; stand.seen.length = 0; document.querySelector('textarea').focus(); await null; return staged(); });
+  try {
+    assert.equal(await elsewhere(), false, 'the next page has its own light and sound');
+    await page.keyboard.type('no, not 1 or 2'); assert.equal(await page.inputValue('textarea'), 'no, not 1 or 2'); assert.equal(await page.evaluate(() => stand.night.log.length), 0, 'no evening is gone');
+    await page.goto(`${t.url}tests/ui/stand/count.html?to=house`); await page.waitForSelector('html[data-ready="count"]'); await page.locator('[data-do=house]').click(); await page.waitForSelector('.ct-house');
+    assert.equal(await elsewhere(), false); await page.waitForTimeout(4500); assert.deepEqual(await t.moments(), [], 'the count does not go on out of sight');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
