@@ -43,3 +43,14 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   frames); avoid the smooth symmetrical stock-headshot look.
 - The full reply is at `/home/user/realism-work/art/sheets/A5-review2-part1.LEAD-REPLY.md`. Replies to later sheets
   are written beside the sheet under the same naming.
+
+## The second listening page (28 December, 06:15 UTC)
+
+- The owner asked for a link to the new music, so the lead published `allpol/design/realism/listen2.html` with 20 pieces
+  in `listen2/` before the music round's producer had started. The labels (1A to 4B) and titles on it are what the owner
+  will answer with: do not renumber or rename them. Pieces are added at the end of a section; a piece is taken away only
+  for a rights reason or a broken file, and its label is not used again.
+- Left off on purpose: "Manouche 2" (composer not established), the 1926 Quebec disc (not provably free yet), the 1923
+  disc, a third piece by the same French trio and a third rock recording.
+- The audition files are for choosing by ear, not for the game. The lead removes the ones not chosen before anything
+  goes to main.
