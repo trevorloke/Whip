@@ -7,8 +7,8 @@ import { whoOf, weekStart, isoLongDate, ministersNow, mainPortfolio, clipRole } 
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
 const PREF_KEY = 'allpol.ui.prefs';
-// Themes: 'poster' (the Day edition: ink on warm paper; the default) or 'night' (the Night desk: the same sheet at a night
-// sitting). Faces are always drawn (owner rule 26: drawings, never photos), so there is no faces preference.
+// Themes: 'poster' (Daylight: paper on green leather; the default) or 'night' (Lamplight: the same desk under its
+// lamp). Faces are always drawn (owner rule 26: drawings, never photos), so there is no faces preference.
 const DEFAULT_PREFS = { motion: 'system', theme: 'poster', gm: 'auto', gmChosen: false, collapsed: {}, lastSlot: null, seenIntro: false, look: 2 };
 function readPrefs() {
   try {
@@ -27,10 +27,22 @@ export function setPref(k, v) {
   try { globalThis.localStorage?.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* private mode: keep in memory */ }
   applyPrefs();
 }
+/** Engraved brass is an enhancement; the flat plate is the design. The lighting filter is switched on only where an
+ *  SVG lighting filter can be applied to HTML, the page carries it, the engine is not iOS WebKit (where it was never
+ *  run, and filters are drawn on the processor), and the device scale is 2 to 3: looked at in Chromium, the recess
+ *  eats 14px letters at scale 1 and 1.5 and reads as cut metal at 2 and 3. */
+export function canEngrave() {
+  try {
+    const dpr = globalThis.devicePixelRatio || 1;
+    return typeof globalThis.SVGFESpecularLightingElement === 'function' && !!document.getElementById('engrave')
+      && CSS.supports('filter', 'url(#engrave)') && !CSS.supports('-webkit-touch-callout', 'none') && dpr >= 2 && dpr <= 3;
+  } catch { return false; }
+}
 export function applyPrefs() {
   const root = document.documentElement;
   root.dataset.theme = prefs.theme === 'night' ? 'night' : 'day'; // art.css: 'day' = paper tokens for ART's inserts
   root.dataset.look = prefs.theme === 'night' ? 'night' : 'poster';
+  root.classList.toggle('can-engrave', canEngrave());
   A.setMotion(prefs.motion === 'reduce' ? 'reduce' : prefs.motion === 'full' ? 'full' : 'system');
   root.classList.toggle('is-reduced', A.reduced());
 }
