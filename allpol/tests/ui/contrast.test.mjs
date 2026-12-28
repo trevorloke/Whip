@@ -2,6 +2,10 @@
 // game is walked through every main screen at phone width (390) and desktop width (1280), in the day look and the
 // night look, and every visible piece of text must reach WCAG AA contrast against what is painted behind it
 // (tests/ui/_contrast.mjs). No page may scroll sideways, and no text may be set outside the four font families. Run alone: node --test tests/ui/contrast.test.mjs
+// After every change of look the page must say it is in the look asked for, so a screen is never measured twice in
+// one look and passed for both; the walk reports that both looks were audited at every stop. The realism checks
+// (tests/ui/_realism.mjs: drawn art outside the ratchet, the stage nodes, native-looking controls) ride on this walk,
+// one visit a screen, and the walk fails on a page error or a request to the game's own files that fails.
 // CONTRAST_DUMP=<file> writes every finding as JSON (for looking at, never read by the test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,6 +13,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { serve } from './serve.mjs';
 import { audit } from './_contrast.mjs';
+import { survey, tally } from './_realism.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -22,17 +27,29 @@ const FAMILIES = ['Archivo', 'Newsreader', 'Courier Prime', 'UnifrakturMaguntia'
 test('every screen reads at AA contrast at 390 and 1280, day and night, and none scrolls sideways', { timeout: 900000 }, async () => {
   const srv = await serve(0);
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  // a scene, a moment or a detail key that is not in the vocabulary is a page error on this walk, not a silence
+  await context.addInitScript(() => { globalThis.__allpolStrict = true; });
+  const page = await context.newPage();
   page.setDefaultTimeout(20000);
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  // a file of the game that does not arrive (the API is not served here: its 404 is what puts the game in desk mode)
+  const own = (u) => u.startsWith(srv.url) && !u.startsWith(`${srv.url}api/`);
+  page.on('requestfailed', (r) => { if (own(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) problems.push(`request failed: ${r.url().slice(srv.url.length)} (${r.failure()?.errorText})`); });
+  page.on('response', (r) => { if (own(r.url()) && r.status() >= 400) problems.push(`request answered ${r.status()}: ${r.url().slice(srv.url.length)}`); });
   const findings = [];
   let checked = 0, sampled = 0;
   const stops = [];
+  /** route → the looks audited at each width ("390 poster", ...): every stop must end with all four */
+  const audited = [];
+  const real = tally();
   try {
     await page.goto(`${srv.url}?gm=desk&seed=31`);
     await page.waitForSelector('.ui-title');
-    const setLook = (look) => page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', lk); const S = globalThis.__ALLPOL__; S.keepScroll = true; await S.render(); }, look);
+    const putLook = (look) => page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', lk); const S = globalThis.__ALLPOL__; S.keepScroll = true; await S.render(); return document.documentElement.dataset.look; }, look);
+    /** Switch the look and make sure the page is in it: a look that did not take would be measured as the other one. */
+    const setLook = async (look, where = '') => { const got = await putLook(look); assert.equal(got, look, `${where}: asked for the ${look} look and the page is in ${got}`); return got; };
     /** Audit the screen that is up now, at both widths and in both looks. */
     const look = async (route) => {
       stops.push(route);
@@ -46,12 +63,17 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
       // one level-one heading per page, so a screen reader lands on the page's own title
       const h1s = await page.evaluate(() => { const m = document.querySelector('#ui-main') || document.getElementById('ui-root'); return [...m.querySelectorAll('h1, [role="heading"][aria-level="1"]')].filter((h) => !(h.tagName === 'H1' && h.getAttribute('aria-level') && h.getAttribute('aria-level') !== '1')).length; });
       if (h1s !== 1) findings.push({ route, look: '-', width: 0, path: 'headings', text: `${h1s} level-one headings (wants exactly one)`, ratio: 0, need: 0 });
+      // what is drawn on this screen, and whether the stage is still the same two nodes (one visit a screen)
+      real.add(route, await survey(page));
+      const seen = [];
+      audited.push({ route, seen });
       for (const [w, h] of WIDTHS) {
         await page.setViewportSize({ width: w, height: h });
         for (const lk of LOOKS) {
-          await setLook(lk);
+          await setLook(lk, `${route} @${w}`);
           await page.waitForTimeout(120);
           const r = await audit(page, { families: FAMILIES });
+          seen.push(`${w} ${await page.evaluate(() => document.documentElement.dataset.look)}`);
           checked += r.checked; sampled += r.sampled;
           const where = { route, look: lk, width: w };
           const all = [...r.failures, ...r.fonts.map((f) => ({ path: f.path, text: `"${f.text}" is set in ${f.family}, not one of the four families`, ratio: 0, need: 0 })), ...(r.overflow ? [{ path: 'overflow', text: `the page is ${r.overflow.scrollWidth}px wide in a ${r.overflow.innerWidth}px window`, ratio: 0, need: 0 }] : [])];
@@ -59,7 +81,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
         }
       }
       await page.setViewportSize({ width: 390, height: 844 });
-      await setLook('poster');
+      await setLook('poster', route);
       if (process.env.CONTRAST_TIMES) console.log(`  ${route}: ${Date.now() - t0} ms`);
     };
     const go = async (hash, sel, name) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); await page.waitForTimeout(200); await look(name || hash.slice(1)); };
@@ -81,7 +103,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     for (const [w, h] of WIDTHS) {
       await page.setViewportSize({ width: w, height: h });
       for (const lk of LOOKS) {
-        await setLook(lk);
+        await setLook(lk, `burst @${w}`);
         for (const tone of ['blue', 'red', 'green', 'gold']) {
           await page.evaluate(async (tn) => {
             document.getElementById('t-no-overlays')?.remove();
@@ -101,7 +123,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    await setLook('poster');
+    await setLook('poster', 'after the burst');
     await go('#index', '.ui-main', 'index');
     await go('#board/commons', '.ui-main', 'board/commons');
     await go('#board/bank', '.ui-main', 'board/bank');
@@ -171,8 +193,16 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     await srv.close().catch(() => {});
   }
   if (process.env.CONTRAST_DUMP) writeFileSync(process.env.CONTRAST_DUMP, JSON.stringify(findings, null, 1));
+  if (process.env.REALISM_DUMP) writeFileSync(process.env.REALISM_DUMP, JSON.stringify({ all: real.all(), drawn: real.drawn(), unseen: real.unseen(), problems: real.problems() }, null, 1));
+  // every stop was measured in both looks at both widths, and the page said so itself each time
+  const want = WIDTHS.flatMap(([w]) => LOOKS.map((lk) => `${w} ${lk}`));
+  const short = audited.filter((a) => want.some((x) => !a.seen.includes(x)) || a.seen.length !== want.length).map((a) => `${a.route}: ${a.seen.join(', ') || 'nothing'}`);
   const line = (f) => `${f.route} @${f.width} ${f.look}: ${f.path}${f.need ? ` | "${f.text}" ${f.fg} on ${f.bg} = ${f.ratio} (needs ${f.need}, ${f.size}px, ${f.how})` : ` | ${f.text}`}`;
-  console.log(`contrast: ${stops.length} screens x ${WIDTHS.length} widths x ${LOOKS.length} looks; ${checked} pieces of text checked (${sampled} against sampled pixels)`);
+  console.log(`contrast: ${stops.length} screens x ${WIDTHS.length} widths x ${LOOKS.length} looks; ${short.length ? `${short.length} stops NOT audited in both looks` : `both looks audited at every stop (${audited.length} of ${stops.length})`}; ${checked} pieces of text checked (${sampled} against sampled pixels)`);
+  console.log(real.line());
   assert.deepEqual(problems, []);
+  assert.equal(audited.length, stops.length, 'every stop was audited');
+  assert.deepEqual(short, [], 'every stop is audited in both looks at both widths');
+  assert.deepEqual(real.problems(), [], 'realism: drawn art outside the ratchet, a native-looking control, or the stage disturbed');
   assert.equal(findings.length, 0, `${findings.length} contrast or overflow findings:\n${[...new Set(findings.map(line))].slice(0, 80).join('\n')}`);
 });

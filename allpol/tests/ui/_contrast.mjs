@@ -10,6 +10,8 @@
 // all text made transparent and judges the colour against what is really painted under the glyph box (the result is
 // the ratio that 85 per cent of the sampled pixels reach). Text needs 4.5:1; text of 24px and up, or 18.66px and up
 // in bold, needs 3:1. Disabled controls are exempt, as in WCAG.
+// Before it measures, audit() calls window.__allpolFreeze() (ui/kit/stage.js) so that nothing on the stage moves and
+// the shot keeps its height while the window is resized; it lets the stage go again when it is done.
 import { inflateSync } from 'node:zlib';
 
 // ------------------------------------------------------------------------------------------------ colour maths
@@ -158,6 +160,9 @@ const NO_TEXT = '*, *::before, *::after { transition: none !important; color: tr
  */
 export async function audit(page, { maxHeight = 15000, families = null } = {}) {
   const vp = page.viewportSize();
+  // the stage is held still and the shot keeps its height while the window is made tall and its pixels are sampled
+  // (a page without the hook, like the art gallery, has no stage to hold)
+  await page.evaluate(() => { globalThis.__allpolFreeze?.(); });
   const first = await page.evaluate(walk);
   const overflow = first.overflow;
   let res = first;
@@ -171,9 +176,12 @@ export async function audit(page, { maxHeight = 15000, families = null } = {}) {
     res = await page.evaluate(walk);
     const tag = await page.addStyleTag({ content: NO_TEXT });
     png = decodePng(await page.screenshot({ type: 'png', caret: 'hide' }));
-    await tag.evaluate((el) => el.remove());
+    // the colours come back while transitions are still off: a control with a colour transition would otherwise be
+    // left fading in from transparent, and the next reading of the same page would catch it half-way
+    await tag.evaluate((el) => { el.textContent = '*, *::before, *::after { transition: none !important; }'; void document.documentElement.offsetHeight; el.remove(); });
     await page.setViewportSize(vp);
   }
+  await page.evaluate(() => { globalThis.__allpolFreeze?.(false); });
   const failures = [];
   const fonts = [];
   let sampled = 0;
