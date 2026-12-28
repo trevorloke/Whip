@@ -234,6 +234,8 @@ test('a game\'s first screens are drawn once each, and a print the library holds
     page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
     page.on('response', (r) => { if (r.status() >= 400 && !/\/api\//.test(r.url())) problems.push(`${r.status()} ${r.url().split('/allpol/')[1]}`); });
+    // the print index is slow to come, so the player has moved on to the index while the first screen still waits for it
+    await page.route('**/assets/portraits/index.json', async (r) => { await new Promise((ok) => setTimeout(ok, 500)); await r.continue(); });
     await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); });
     await page.goto(`${srv.url}?gm=desk&seed=11`);
     await page.waitForSelector('.ui-title');

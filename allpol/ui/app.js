@@ -97,6 +97,9 @@ export async function render() {
     // the two print indexes are read once, before the first screen of a game is drawn (never at first load), so no
     // screen is ever drawn a second time under the player's hands; a slow or failed read does not hold the game up
     if (S.game && !peopleAsked) { peopleAsked = loadPeople().catch(() => false); await Promise.race([peopleAsked, new Promise((r) => setTimeout(r, 1200))]); S.route = parse(); }
+    // whatever was asked for while this one waited (the player moved on to another page) is what is drawn now, once:
+    // the address and the state are read from here on, so a second draw would only close what the first one opened
+    again = false;
     // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
     let newPage = false;
     if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); }
