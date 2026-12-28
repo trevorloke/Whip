@@ -1,6 +1,6 @@
 // What lies on the player's desk, one function to a thing: each takes the shape `sheet` (GAME-DIRECTION.md, Appendix 3)
 // and gives the HTML of one object. Pure string functions with no state, safe in Node. They know nothing of the
-// engine, and nothing of the page: ui/screens/desk.js lays them out, listens, and redraws a thing when its string
+// game's state, and nothing of the page: ui/screens/desk.js lays them out, listens, and redraws a thing when its string
 // has changed. Every word that is not in the shape is written here.
 //
 // Every paper takes its ground from the light at the place where it lies (class dk-sheet; ui/desk/lay.js sets --x and
