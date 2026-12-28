@@ -202,6 +202,24 @@ test('silent until the first key; then one running context and the title cue; a 
   } finally { await t.close(); }
 });
 
+test('at 48 kHz, the rate of most phones, the cross-fade from the title cue to the builder\'s still fits under 60 MB', { timeout: 90000 }, async () => {
+  const t = await open({ init: () => { const R = globalThis.AudioContext; globalThis.AudioContext = class extends R { constructor() { super({ sampleRate: 48000 }); } }; } });
+  try {
+    const { page, errors, until, go } = t;
+    await page.keyboard.press('Shift');
+    let p = await until((q) => q.cue === 'hill-1979' && q.trackGain === 1, 'the title cue');
+    assert.equal(p.rate, 48000);
+    const one = p.bytes;
+    await go('#new', '.ui-life');
+    await page.fill('input[data-field="name"]', 'Morag Sinclair'); await page.press('input[data-field="name"]', 'Tab');
+    const mid = await until((q) => q.cue === 'wellington-street' && tunes(q.held).length === 2, 'both cues held in the cross-fade');
+    p = await until((q) => q.cue === 'wellington-street' && q.trackGain === 1 && tunes(q.held).length === 1, 'then one');
+    console.log(`at 48 kHz: the title cue ${mb(one)} MB, both cues in the cross-fade ${mb(mid.bytes)} MB, peak ${mb(p.peak)} MB of ${mb(CAP)}`);
+    assert.ok(p.peak <= CAP, `peak ${mb(p.peak)} MB`);
+    assert.deepEqual(errors, []);
+  } finally { await t.close(); }
+});
+
 test('volume and the two switches are kept over a reload; music off fetches no music; both off holds no context; on again, the next gesture brings sound back', { timeout: 120000 }, async () => {
   const t = await open();
   try {

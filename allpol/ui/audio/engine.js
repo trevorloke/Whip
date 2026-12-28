@@ -91,7 +91,7 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
           const rec = { file, buf, bytes, use: 0, at: now(), loose };
           held.set(file, rec); st.bytes += bytes; st.peak = Math.max(st.peak, st.bytes);
           return rec;
-        }, () => { if (ctx === c0) reserved -= need; st.errors++; return null; })
+        }, (err) => { if (ctx === c0) reserved -= need; if (err?.name !== 'AbortError') st.errors++; return null; }) // a load called off is no failure
         .finally(() => loading.delete(file));
       loading.set(file, p);
     }
@@ -148,11 +148,11 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
       if (gone()) { hs.forEach(free); return; }
       if (!h) { hs.forEach(free); hs.length = 0; break; }
     }
-    asked = null; rest = null;
-    end(track); track = null;
+    rest = null; end(track); track = null;
     const lead = p.lead && !back ? await shot(g.sting, p.lead, { late: 0 }) : 0; // the sting that states itself first
+    if (gone()) { hs.forEach(free); return; }
+    asked = null;
     if (!hs.length) return; // no such cue yet, or it could not be had: the room carries the scene
-    if (gone() || track) { hs.forEach(free); return; }
     st.cues++;
     track = begin(g.music, id, hs, e.loop_s || 0, { passes: p.passes, delay: Math.max(0, lead - 1), lvl: plan?.level });
   }
