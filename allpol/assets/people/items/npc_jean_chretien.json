@@ -22,16 +22,19 @@
   "in_period": false,
   "living": true,
   "identity": "named as this person by Wikipedia or Wikidata",
-  "group": "no sign of a crop or a group",
-  "cut_from": null,
-  "basis": "the page text was not read",
+  "group": "a crop of a picture of several people (by its title or source)",
+  "cut_from": "APEC Summit 1993 - Jean Chrétien and Bill Clinton chatting.jpg",
+  "basis": "a work of the United States government",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "Extracted from",
+      "PD-USGov-POTUS"
+    ],
     "permission": "",
-    "source": "",
+    "source": "William J. Clinton Presidential Library",
     "credit": "William J. Clinton Presidential Library"
   },
   "personality_rights_notice": false,

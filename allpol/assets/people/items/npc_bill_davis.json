@@ -24,14 +24,18 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
-  "basis_check": "basis to be checked",
+  "basis": "a licence at the source (Flickr), as reviewed on Commons",
+  "basis_check": "as stated",
   "basis_stated": {
     "licence": "CC BY 2.0",
     "usage_terms": "Creative Commons Attribution 2.0",
-    "templates": [],
+    "templates": [
+      "Image extracted",
+      "cc-by-2.0",
+      "FlickreviewR"
+    ],
     "permission": "",
-    "source": "",
+    "source": "https://www.flickr.com/photos/alexguibord/15557626599/",
     "credit": "https://www.flickr.com/photos/alexguibord/15557626599/"
   },
   "personality_rights_notice": false,

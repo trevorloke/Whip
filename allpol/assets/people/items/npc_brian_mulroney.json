@@ -22,16 +22,20 @@
   "in_period": true,
   "living": false,
   "identity": "named as this person by Wikipedia or Wikidata",
-  "group": "no sign of a crop or a group",
-  "cut_from": null,
-  "basis": "the page text was not read",
+  "group": "a crop; what it was cut from is not stated as a group",
+  "cut_from": "Brian & Mila Mulroney 1984 (DF-SC-85-12406).jpg",
+  "basis": "a work of the United States government",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "Extracted from",
+      "Image extracted",
+      "PD-USGov-Military"
+    ],
     "permission": "",
-    "source": "",
+    "source": "http://www.dodmedia.osd.mil/ {{Transferred from|en| User:Stupid Corn | CommonsHelper (http://tools.wikimedia.de/~magnus/commonshelper.php)}}",
     "credit": "http://www.dodmedia.osd.mil/ Transferred from en.wikipedia to Commons by User:Stupid Corn using CommonsHelper."
   },
   "personality_rights_notice": false,

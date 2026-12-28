@@ -24,14 +24,18 @@
   "identity": "in the person's Commons category, and named in the file title",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
-  "basis_check": "basis to be checked",
+  "basis": "a licence at the source (Flickr), as reviewed on Commons",
+  "basis_check": "as stated",
   "basis_stated": {
     "licence": "CC BY 2.0",
     "usage_terms": "Creative Commons Attribution 2.0",
-    "templates": [],
+    "templates": [
+      "extracted image",
+      "cc-by-2.0",
+      "flickrreview"
+    ],
     "permission": "",
-    "source": "",
+    "source": "Jeanne Sauv� 1984 Ottawa Canada (https://www.flickr.com/photos/43312810@N04/4460251743/) * Uploaded by Skeezix1000",
     "credit": "[https://www.flickr.com/photos/43312810@N04/4460251743/ Jeanne Sauv� 1984 Ottawa Canada] Uploaded by Skeezix1000"
   },
   "personality_rights_notice": false,

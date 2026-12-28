@@ -24,14 +24,18 @@
   "identity": "in the person's Commons category, and named in the file title",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "an archive's or a collection's terms",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "CC0",
     "usage_terms": "Creative Commons Zero, Public Domain Dedication",
-    "templates": [],
+    "templates": [
+      "Image extracted",
+      "cc-zero",
+      "FlickreviewR"
+    ],
     "permission": "",
-    "source": "",
+    "source": "https://www.flickr.com/photos/cabhc/39572624434/",
     "credit": "https://www.flickr.com/photos/cabhc/39572624434/"
   },
   "personality_rights_notice": false,

@@ -24,14 +24,16 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "Canadian Crown copyright",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "PD-Canada-Crown"
+    ],
     "permission": "",
-    "source": "",
+    "source": "https://legcat.gov.ns.ca/record=b1058546~S5",
     "credit": "https://legcat.gov.ns.ca/record=b1058546~S5"
   },
   "personality_rights_notice": false,

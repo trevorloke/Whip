@@ -24,13 +24,15 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
-  "basis_check": "basis to be checked",
+  "basis": "a licence at the source (Flickr), as reviewed on Commons",
+  "basis_check": "as stated",
   "basis_stated": {
     "licence": "CC BY 2.0",
     "usage_terms": "Creative Commons Attribution 2.0",
-    "templates": [],
-    "permission": "",
+    "templates": [
+      "Cc-by-2.0"
+    ],
+    "permission": "''\"These portraits of former MLAs are from the historical records of the New Democratic Party of British Columbia. Permission has been granted for these images to be used under the terms of the CC BY 2.0 license with attribution to the BC NDP.\"'' (https://www.flickr.com/photos/200636833@N02/albums/72177720317861160)",
     "source": "",
     "credit": "Flickr"
   },

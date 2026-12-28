@@ -24,12 +24,14 @@
   "identity": "in the person's Commons category, and named in the file title",
   "group": "not marked as a crop; the title names more than one person or an occasion",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "a work of the United States government",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "PD-USGov"
+    ],
     "permission": "",
     "source": "",
     "credit": "File URL Catalog record"

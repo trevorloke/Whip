@@ -24,14 +24,19 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "the Canadian term of protection",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "LAC",
+      "Image extracted",
+      "PD-Canada-creator",
+      "PD-old-auto"
+    ],
     "permission": "",
-    "source": "",
+    "source": "{{LAC|PA-047414|3218830}}",
     "credit": "Library and Archives Canada does not allow free use of its copyrighted works. See Category:Images from Library and Archives Canada."
   },
   "personality_rights_notice": false,

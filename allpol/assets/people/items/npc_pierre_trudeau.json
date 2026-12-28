@@ -23,13 +23,16 @@
   "living": false,
   "identity": "in the person's Commons category, and named in the file title",
   "group": "a crop of a picture of several people (by its title or source)",
-  "cut_from": null,
-  "basis": "the page text was not read",
+  "cut_from": "Prime Minister Pierre Trudeau of Cananda, Jimmy Carter, Margaret Trudeau and Rosalynn Carter at State Visit arrival... - NARA - 173758.jpg",
+  "basis": "a work of the United States government",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "Extracted from",
+      "PD-USGov"
+    ],
     "permission": "",
     "source": "",
     "credit": "U.S. National Archives and Records Administration"

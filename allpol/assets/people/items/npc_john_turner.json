@@ -23,15 +23,18 @@
   "living": false,
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "a crop; what it was cut from is not stated as a group",
-  "cut_from": null,
-  "basis": "the page text was not read",
+  "cut_from": "John Turner (39436619124).jpg",
+  "basis": "a government body's terms",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "CC BY-SA 2.0",
     "usage_terms": "Creative Commons Attribution-Share Alike 2.0",
-    "templates": [],
+    "templates": [
+      "Extracted from",
+      "cc-by-sa-2.0"
+    ],
     "permission": "",
-    "source": "",
+    "source": "John Turner (https://www.flickr.com/photos/gageskidmore/39436619124/)",
     "credit": "John Turner"
   },
   "personality_rights_notice": false,

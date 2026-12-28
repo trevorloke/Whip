@@ -24,14 +24,18 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "Canadian Crown copyright",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
-    "permission": "",
-    "source": "",
+    "templates": [
+      "LAC",
+      "Image extracted",
+      "PD-Canada-Crown"
+    ],
+    "permission": "Copyright: Expired (http://central.bac-lac.gc.ca/.redirect?app=fonandcol&id=3214917&lang=eng)",
+    "source": "via Library and Archives Canada (http://central.bac-lac.gc.ca/.redirect?app=fonandcol&id=3214917&lang=eng) • High Quality Copy (https://www.mutualart.com/Artwork/Signed-Presentation-Photograph-of-Prime-/38EE4D2BAC26E5C2E96363508DC90C56)",
     "credit": "via Library and Archives Canada • High Quality Copy"
   },
   "personality_rights_notice": false,

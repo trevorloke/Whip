@@ -71,7 +71,7 @@ COMMONS = 'https://commons.wikimedia.org/w/api.php'
 WIKIPEDIA = 'https://en.wikipedia.org/w/api.php'
 WIKIDATA = 'https://www.wikidata.org/w/api.php'
 ACCEPTED = ['public domain', 'CC0', 'CC BY', 'CC BY-SA']
-MIN_SHORT_SIDE = 500          # a file whose shorter side is under this is "very small" and is left out of "best"
+MIN_SHORT_SIDE = 512          # a file prints at 512 across and is never enlarged: a shorter side under this is "very small", left out of "best"
 PERIOD = (1968, 1985)         # the years a picture of the period falls in
 TO_CHECK = 'basis to be checked'
 AS_STATED = 'as stated'
@@ -580,7 +580,8 @@ def judge(p, found, how, marks_by_title):
             out.append({'title': t, 'reason': why, 'licence_stated': f.get('licence_stated'), 'size': '%sx%s' % (f.get('width'), f.get('height')), 'year': f.get('year'), 'source_page': f.get('source_page')})
         else:
             usable.append((score(f, how[t], dy, p), t))
-    usable.sort(key=lambda x: (-x[0], x[1]))
+    # whatever is tied to the person comes before whatever a person must still confirm
+    usable.sort(key=lambda x: (identity(how[x[1]], title_names(x[1], p)).endswith('to be confirmed by a person'), -x[0], x[1]))
     return usable, out
 
 

@@ -24,14 +24,16 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "the Canadian term of protection",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "PD-Canada-anon"
+    ],
     "permission": "",
-    "source": "",
+    "source": "Bibliothèque et Archives nationales du Québec",
     "credit": "Bibliothèque et Archives nationales du Québec"
   },
   "personality_rights_notice": false,

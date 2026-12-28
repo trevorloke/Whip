@@ -24,14 +24,17 @@
   "identity": "in the person's Commons category, and named in the file title",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "an archive's or a collection's terms",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "CC0",
     "usage_terms": "Creative Commons Zero, Public Domain Dedication",
-    "templates": [],
+    "templates": [
+      "cc-zero",
+      "FlickreviewR"
+    ],
     "permission": "",
-    "source": "",
+    "source": "https://www.flickr.com/photos/cabhc/54264556593/ {{CABHC-media}}",
     "credit": "This media is available from the Community Archives of Belleville and Hastings County. In instances where copyright restrictions do not apply, photographs are shared on Flickr. The copyright for these images has either expired or is held by the Archives. This tag does not indicate the copyright stat"
   },
   "personality_rights_notice": false,

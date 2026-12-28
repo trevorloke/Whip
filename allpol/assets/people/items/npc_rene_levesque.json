@@ -24,14 +24,17 @@
   "identity": "named as this person by Wikipedia or Wikidata",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "the Canadian term of protection",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "BANQ",
+      "PD-Canada"
+    ],
     "permission": "",
-    "source": "",
+    "source": "{{BANQ|4338973}}",
     "credit": "This image is available from Bibliothèque et Archives nationales du Québec under the reference number 4338973"
   },
   "personality_rights_notice": false,

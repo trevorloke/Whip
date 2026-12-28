@@ -24,14 +24,17 @@
   "identity": "in the person's Commons category, and named in the file title",
   "group": "no sign of a crop or a group",
   "cut_from": null,
-  "basis": "the page text was not read",
+  "basis": "the Canadian term of protection",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
+    "templates": [
+      "LAC",
+      "PD-Canada"
+    ],
     "permission": "",
-    "source": "",
+    "source": "{{LAC |1=PA-047549 |2=3219466 }} {{Institution:Library and Archives Canada}} Arthur Roy fonds, 1958-026 NPC",
     "credit": "Library and Archives Canada"
   },
   "personality_rights_notice": false,

@@ -22,16 +22,21 @@
   "in_period": true,
   "living": false,
   "identity": "named as this person by Wikipedia or Wikidata",
-  "group": "no sign of a crop or a group",
-  "cut_from": null,
-  "basis": "the page text was not read",
+  "group": "a crop; what it was cut from is not stated as a group",
+  "cut_from": "Jean-Luc Pepin portrait 1968.jpg",
+  "basis": "Canadian Crown copyright",
   "basis_check": "basis to be checked",
   "basis_stated": {
     "licence": "Public domain",
     "usage_terms": "Public domain",
-    "templates": [],
-    "permission": "",
-    "source": "",
+    "templates": [
+      "LAC",
+      "Extracted from",
+      "retouched",
+      "PD-Canada-Crown"
+    ],
+    "permission": "Expired Crown material over 50 years",
+    "source": "via Library and Archives Canada (http://central.bac-lac.gc.ca/.redirect?app=fonandcol&id=3225013&lang=eng)",
     "credit": "via Library and Archives Canada"
   },
   "personality_rights_notice": false,
