@@ -323,6 +323,27 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-dossier-plate .pl { border: 1px solid var(--p-ink); }
 .pr-owed { font: 400 14px/20px var(--f-sans); }
 .pr-dossier-none { margin: 16px 0; font: 400 16px/24px var(--f-read); color: var(--p-ink2); }
+/* what lies in the file: the Guide's entry, the riding, the seat, the clippings */
+.pr-file { display: grid; gap: 16px; margin: 16px 0 24px; }
+.pr-file > * { margin: 0; min-width: 0; }
+.pr-file-guide, .pr-file-map, .pr-file-seat { padding: 14px 16px; background: var(--stock); color: var(--a-ink); box-shadow: var(--sh-1); }
+.pr-file h2 { margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); border: 0; padding: 0; }
+.pr-file-guide p { margin: 0; font: 400 15px/22px var(--f-read); text-align: justify; hyphens: manual; }
+.pr-file-guide b { letter-spacing: .02em; }
+.pr-file figcaption { margin: 8px 0 0; font: 400 14px/20px var(--f-typed); color: var(--a-ink); }
+.pr-file-mapbox { aspect-ratio: 3 / 2; } .pr-file-mapbox svg { display: block; width: 100%; height: 100%; }
+.pr-file-seat .ap-ch-lab { display: none !important; }
+.pr-file-clips { display: grid; gap: 12px; align-items: start; } .pr-file-clips > h2 { margin: 0; }
+.pr-file-clip { padding: 12px 14px; background: var(--stock); color: var(--a-ink); box-shadow: var(--sh-1); }
+.pr-file-clip-k { margin: 0; font: 400 13px/18px var(--f-read); font-style: italic; color: var(--a-ink2); }
+.pr-file-clip h3 { margin: 4px 0; font: 700 19px/23px var(--f-read); } .pr-file-clip h3 a { color: inherit; text-decoration: none; display: block; padding: 6px 0; } .pr-file-clip h3 a:hover { text-decoration: underline; }
+.pr-file-clip p:last-child { margin: 0; font: 400 15px/21px var(--f-read); }
+@media (min-width: 760px) {
+  .pr-file { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pr-file-guide, .pr-file-clips { grid-column: 1 / -1; }
+  .pr-file-clips { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } .pr-file-clips > h2 { grid-column: 1 / -1; }
+  .pr-file-clip:nth-of-type(2n) { transform: rotate(.6deg); } .pr-file-clip:nth-of-type(2n + 1) { transform: rotate(-.5deg); }
+}
 .pr-contact { margin: 20px 0; }
 .pr-contact-h { margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
 .pr-contact-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
@@ -334,9 +355,9 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-patrons { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .pr-patron { padding: 12px 14px; border-radius: 2px; box-shadow: var(--lift-1); }
 .pr-patron h3 { margin: 8px 0 4px; }
-.pr-doorbar { display: flex; gap: 3px; height: 12px; margin: 4px 0 12px; }
-.pr-doorbar span { flex: 1; border: 1.5px solid var(--p-ink); background: transparent; overflow: hidden; }
-.pr-doorbar i { display: block; height: 100%; background: var(--p-ink); }
+.pr-doorbar { display: flex; gap: 8px; height: 9px; margin: 4px 0 12px; }
+.pr-doorbar span { flex: 1; display: flex; align-items: flex-end; border-bottom: 1px solid var(--p-ink2); background: repeating-linear-gradient(90deg, var(--p-rule) 0 1px, transparent 1px calc(10% - .1px)) 0 100% / calc(100% + 1px) 5px no-repeat; }
+.pr-doorbar i { display: block; height: 4px; border-radius: 0 2px 2px 0; background: color-mix(in srgb, var(--p-ink) 66%, var(--p-bond)); }
 .ui-panel.pr-scrap { background: var(--stock); color: var(--p-ink); border-radius: 2px; box-shadow: var(--lift-1); padding: 16px; }
 .ui-career-grid { align-items: start; }
 .ui-career-grid > .ui-poster { align-self: start; height: auto; }
@@ -386,44 +407,40 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-pers-row { position: relative; }
 .pr-pips-n { font: 700 13px/16px var(--f-sans); color: var(--p-ink); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
 
-/* ---------------------------------------------------------------- the waiting screen (style bible: chrome ground)
-   The plate band, the stages as a strip, the tower clock as the timer, the whip's count as a tally card that never
-   moves, and the Wire in a fixed-height typed window with the newest line at its foot. The sticky footer's height is
-   reserved so it never covers an answer. */
-.ui-waiting { background: var(--p-paper); background-image: none; color: var(--p-ink); scroll-padding-bottom: 104px; }
-.ui-waiting-in { padding-bottom: 0; gap: 16px; }
-.ui-waiting-head { border-bottom: 3px solid var(--p-ink); align-items: flex-end; flex-wrap: nowrap; }
-.ui-waiting-head h1 { font: 800 clamp(24px, 5vw, 40px)/1.1 var(--f-sans, var(--u-sans)); color: var(--p-ink); }
-.ui-waiting-sub, .ui-waiting .ui-kicker { color: var(--p-ink2); }
-.pr-towerclock { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
-.pr-towerclock svg { width: 96px; height: 127px; }
-@media (min-width: 761px) { .pr-towerclock svg { width: 120px; height: 158px; } }
-.pr-towerclock .pr-tower-stone { fill: var(--p-sunk); stroke: var(--p-ink); stroke-width: 1.5; }
-.pr-towerclock .pr-tower-face { fill: var(--p-bond); stroke: var(--p-ink); stroke-width: 2.5; }
-.pr-towerclock .pr-tower-win { fill: none; stroke: var(--p-ink); stroke-width: 1.5; }
-.pr-towerclock svg line { stroke: var(--p-ink); stroke-width: 2; stroke-linecap: square; }
-.pr-towerclock svg .ui-waiting-hh { stroke-width: 4; } .pr-towerclock svg .ui-waiting-mh { stroke: var(--p-red); stroke-width: 2.5; }
-.pr-towerclock svg .ui-waiting-pin { fill: var(--p-ink); stroke: none; }
-.pr-towerclock p { margin: 0; display: grid; justify-items: center; text-align: center; }
-.pr-towerclock p b { font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); }
-.pr-towerclock p span { font: 800 28px/1 var(--f-sans, var(--u-sans)); font-variant-numeric: tabular-nums lining-nums; min-width: 4ch; color: var(--p-ink); }
-
-.ui-waiting .ui-waiting-stages, .ui-waiting .ui-waiting-game, .ui-waiting-wirebox { background: transparent; border: 0; box-shadow: none; padding: 0; min-width: 0; color: var(--p-ink); }
-.ui-waiting h2 { font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .1em; color: var(--p-ink); border-top: 3px solid var(--p-ink); padding-top: 8px; }
-.pr-stagestrip ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.pr-stagestrip ol li { display: block; opacity: 1; border-top: 6px solid var(--p-rule); padding-top: 6px; min-width: 0; }
-.pr-stagestrip ol li::before { content: none; }
-.pr-stagestrip ol li b { display: block; font: 700 12px/16px var(--f-sans, var(--u-sans)); color: var(--p-ink2); overflow-wrap: anywhere; }
-.pr-stagestrip ol li.is-done { border-top-color: var(--p-ink); } .pr-stagestrip ol li.is-done b { color: var(--p-ink); }
-.pr-stagestrip ol li.is-now { border-top-color: var(--p-red); } .pr-stagestrip ol li.is-now b { color: var(--p-ink); }
-.pr-stagestrip ol li.is-now::before { content: none; animation: none; }
-.pr-stagestrip-now { margin: 8px 0 0; font: 400 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink); min-height: 40px; }
-@media (max-width: 760px) { .pr-stagestrip ol li b { display: none; } .pr-stagestrip ol li { border-top-width: 8px; } }
-
-/* the Wire: a typed window of fixed height, newest line at the foot */
-.pr-wirewin { list-style: none; margin: 0; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 216px; min-height: 0; overflow: hidden; background: #F1E6A8; color: #1B1A17; border: 1px solid #1B1A17; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
-.pr-wirewin li { flex: none; font: 400 14px/20px var(--f-typed, 'Courier Prime', monospace); color: #1B1A17; border-left: 0; padding-left: 0; animation: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pr-wirewin li i { font: 700 12px/16px var(--f-typed, 'Courier Prime', monospace); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: #8F1712; margin-right: 6px; }
+/* ---------------------------------------------------------------- the waiting screen (style bible 2, sections 3 and 4)
+   The lamp is on and the window looks out on the Hill at night: the photograph has the whole window (#stage), the page
+   under it is put away, and three pieces of paper lie on the desk: the telex roll that types what is being written, the
+   whip's tally, and the Wire. The roll and the Wire keep one height, so nothing moves under a finger. */
+html.is-waiting #ui-root { opacity: 0; }
+html.is-waiting { background-image: linear-gradient(rgba(13, 10, 7, .72), rgba(13, 10, 7, .86)), var(--m-leather); }
+.ui-waiting .ui-waiting-in { background: none; display: grid; gap: 14px; max-width: 620px; margin: 0 auto; padding: 38vh 10px 28px; box-sizing: border-box; min-height: 100%; align-content: start; }
+.ui-waiting-window { position: absolute; inset: 0 0 auto; height: 46vh; pointer-events: none; }
+@media (min-width: 600px) { .ui-waiting-window { height: 100%; } }
+.pr-telex, .ui-waiting-game, .ui-waiting-wirebox, .ui-waiting-foot { position: relative; box-sizing: border-box; min-width: 0; padding: 16px 18px; background-color: var(--p-paper); background-image: var(--m-paper); background-size: 512px 512px; background-blend-mode: multiply; color: var(--p-ink); border-radius: 1px; box-shadow: var(--m-edge), var(--sh-2); }
+/* telex paper: the sprocket holes down both edges of the roll */
+.pr-telex, .ui-waiting-wirebox { padding-inline: 34px; }
+.pr-telex::before, .pr-telex::after, .ui-waiting-wirebox::before, .ui-waiting-wirebox::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22px; background: radial-gradient(circle at 50% 50%, rgba(24, 17, 9, .74) 0 3.6px, rgba(24, 17, 9, .2) 4px 4.6px, transparent 5px) 0 0 / 22px 22px; }
+.pr-telex::before, .ui-waiting-wirebox::before { left: 0; border-right: 1px dashed var(--p-rule); } .pr-telex::after, .ui-waiting-wirebox::after { right: 0; border-left: 1px dashed var(--p-rule); }
+.ui-waiting-head { padding-bottom: 10px; border-bottom: 1px solid var(--p-ink); }
+.ui-waiting-head h1 { margin: 2px 0 4px; font: 700 21px/26px var(--f-typed); color: var(--p-ink); }
+.ui-waiting-head .ui-kicker { margin: 0; font: 400 14px/20px var(--f-typed); letter-spacing: 0; text-transform: none; color: var(--p-ink2); }
+.ui-waiting-sub { margin: 0; font: 400 14px/20px var(--f-typed); color: var(--p-ink2); }
+.pr-telex-time { margin: 8px 0 0; display: flex; align-items: baseline; justify-content: space-between; font: 400 14px/20px var(--f-typed); color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.pr-telex-time b { font-weight: 400; } .pr-telex-time span { font-weight: 700; }
+.pr-telex ol { list-style: none; margin: 0; padding: 10px 0 0; }
+.pr-telex ol li { display: flex; align-items: baseline; gap: 6px; min-height: 26px; font: 400 15px/26px var(--f-typed); color: var(--p-ink2); }
+.pr-telex ol li b { font-weight: 400; white-space: nowrap; } .pr-telex ol li::after { content: attr(data-word); order: 3; flex: none; min-width: 7ch; text-align: right; }
+.pr-telex ol li i { flex: 1 1 auto; min-width: 12px; height: 1px; border-bottom: 1.5px dotted var(--p-ink2); }
+.pr-telex ol li:is(.is-done, .is-now) { color: var(--p-ink); } .pr-telex ol li.is-now b { font-weight: 700; }
+.pr-telex-now { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--p-rule); min-height: 40px; font: 400 14px/20px var(--f-typed); color: var(--p-ink); }
+.ui-waiting h2 { margin: 0 0 8px; font: 700 13px/18px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--p-ink); }
+.ui-waiting-game p { margin: 0 0 8px; }
+/* the Wire: a typed window of one height, the newest line at its foot */
+.pr-wirewin { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 156px; overflow: hidden; }
+.pr-wirewin li { flex: none; font: 400 14px/20px var(--f-typed); color: var(--p-ink); overflow-wrap: anywhere; }
+.pr-wirewin li i { font-style: normal; font-weight: 700; color: var(--p-red); margin-right: 6px; }
+.pr-wirewin li.is-quiet { color: var(--p-ink2); }
+.pr-wirewin .is-ahead { visibility: hidden; }
 
 /* the whip's count: a tally card of fixed size */
 .ui-waiting-hud { display: flex; gap: 16px; font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); margin: 0 0 8px; }
@@ -451,19 +468,15 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .ui-waiting-say { min-height: 20px; margin: 8px 0 0; font: 700 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink); }
 .ui-waiting-score b { font: 800 34px/1 var(--f-sans, var(--u-sans)); font-variant-numeric: tabular-nums; color: var(--p-ink); }
 
-/* the footer: fixed height, sticky, its height reserved below the content */
-.ui-waiting-foot { position: sticky; bottom: 0; min-height: 72px; box-sizing: border-box; margin-top: 8px; padding: 12px 0; background: var(--p-paper); color: var(--p-ink); border-top: 1px solid var(--p-rule); }
-.ui-waiting-foot .ui-dim { color: var(--p-ink2); }
-.ui-waiting-in::after { content: ''; display: block; height: 24px; }
-@media (max-width: 760px) {
-  .ui-waiting-grid { display: flex; flex-direction: column; gap: 16px; }
-  .pr-wirewin { height: 168px; }
-  .ui-waiting-head { gap: 12px; }
+.ui-waiting-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; }
+.ui-waiting-foot p { margin: 0; font-size: 15px; line-height: 22px; color: var(--p-ink); }
+.ui-waiting-left { display: contents; } .ui-waiting-foot { order: 4; } .ui-waiting-wirebox { order: 3; }
+/* a wide window keeps the lamp and the tower in sight: the roll and the Wire hang at the right, the tally lies at the left */
+@media (min-width: 1000px) {
+  .ui-waiting .ui-waiting-in { max-width: none; grid-template-columns: minmax(0, 460px) minmax(0, 540px); grid-template-rows: 1fr auto; justify-content: space-between; align-content: end; gap: 0 40px; padding: 28px 40px 32px; }
+  .pr-telex { grid-area: 1 / 2; align-self: end; box-shadow: var(--m-edge), var(--sh-3); } .ui-waiting-wirebox { grid-area: 2 / 2; border-top: 1px dashed var(--p-rule); align-self: end; }
+  .ui-waiting-left { grid-area: 1 / 1 / 3 / 2; align-self: end; display: grid; gap: 12px; }
 }
-/* repair: the note at the foot of the waiting screen sits in the flow, so it never covers the whip's count or the lobby */
-.ui-waiting-foot { position: static; }
-.ui-waiting { scroll-padding-bottom: 0; }
-.ui-waiting-wire li.is-quiet { color: var(--a-ink2, #4A453D); font-style: italic; }
 
 /* repair: the preview frame is the size of the poster in it, and lifts softly instead of a hard offset shadow */
 .ui-life-poster { max-width: none; width: fit-content; margin: 0 auto; border: 0; box-shadow: none; background: transparent; }

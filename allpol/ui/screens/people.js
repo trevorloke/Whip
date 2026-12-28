@@ -1,14 +1,16 @@
 // People: the Rolodex (cards with faces, party emblems and regard as a word), a person's page (their public file,
 // what they remember of you, what is owed, promises, conversations, and ways to get in touch), and your Career
 // (the campaign poster, the five bars, merit, objectives, the next door, milestones and the scrapbook).
-import { S, g, st, W, art, esc, PARTY, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
+import { S, g, st, W, art, esc, PARTY, toast, touch, who, weekOfLabel, inWeekOf, longIso } from '../core.js';
 import { CHANNELS, partyLong } from '../bridge.js';
 import { partyPanel } from './party.js';
 import { regionPlateId } from '../forum/places.js';
+import { loadMapKit } from '../kit/ridingmap.js';
 import { storyPanels, mount as storyMount, onAction as storyAction } from './story.js';
 
 export function mount(root) {
   storyMount(root);
+  fillFileMap(root);
   const qi = root.querySelector('[data-rolo-q]');
   qi?.addEventListener('input', () => { rq = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render(); }, 250); });
   root.querySelector('[data-poster-slogan]')?.addEventListener('change', (ev) => { const r = g().setSlogan(ev.target.value); if (r?.ok) toast('The printer has the new slogan.'); });
@@ -47,7 +49,7 @@ function person(id) {
   if (!w) return `<section class="ui-panel"><p>Nobody by that name is on file.</p><a href="#rolodex">The Rolodex</a></section>`;
   const raw = W().npcs[id] || s.generated?.[id] || {};
   const sitting = g().view('desk').sitting;
-  const facts = [raw.riding ? `Member for ${raw.riding}${raw.prov ? `, ${raw.prov}` : ''}` : null, raw.firstElected ? `First elected ${raw.firstElected}` : null, raw.born && raw.real ? `Born ${raw.born}` : null, raw.kind === 'reporter' || raw.kind === 'media' ? (raw.outlet ? `Writes for ${raw.outlet}` : 'Press Gallery') : null,
+  const facts = [raw.riding ? `Member for ${raw.riding}${raw.prov ? `, ${raw.prov}` : ''}` : null, raw.kind === 'reporter' || raw.kind === 'media' ? (raw.outlet ? `Writes for ${raw.outlet}` : 'Press Gallery') : null,
     // a candidate's record: where they stood, and how each run went
     raw.candidate ? `${raw.kind === 'mp' ? 'Elected' : 'Stood'} in ${W().ridingById[raw.candidate.rid]?.name || 'a riding'} for the ${partyLong(raw.candidate.party)}s` : null,
     raw.lastRun ? `Last run: ${raw.lastRun.kind === 'n' ? `the nomination, ${raw.lastRun.won ? 'won' : 'lost'}` : `${raw.lastRun.kind === 'b' ? 'by-election' : 'general election'}, ${raw.lastRun.pct}%, ${raw.lastRun.won ? 'won' : 'lost'}`} (${weekOfLabel(raw.lastRun.week)})` : null,
@@ -65,8 +67,89 @@ function person(id) {
   const print = art.printOf(w, { size: 'xl', credit: true });
   return `<section class="ui-person pr-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
   <div class="ui-person-head pr-dossier${print ? '' : ' pr-dossier--plain'} g-stock stock--manila">${print ? `<span class="pr-portrait">${print}</span>` : ''}<div class="pr-dossier-text"><p class="pr-dossier-k">File</p><h1 class="pr-nameplate"><span class="m-brass"><span class="m-brass-cut">${esc(w.name)}</span></span></h1>${w.party ? `<p class="pr-dossier-party">${art.partyChip(w.party, { long: true })}</p>` : ''}<p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="pr-dossier-facts">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}</div>` : ''}${owed}</div>${plateId ? art.plateBand('pr-dossier-plate', plateId, { ratio: '3:2', sizes: '200px' }) : ''}</div>
+  ${fileEntry(id, w, raw)}
   ${chans.length ? `<div class="pr-contact"><h2 class="pr-contact-h">Get in touch</h2><div class="pr-contact-row">${chans.map(([k, c]) => `<button type="button" class="pr-contact-obj pr-contact-obj--${esc(k)}" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}"><span>${esc(c.label)}</span></button>`).join('')}</div></div>` : ''}
   ${memory || promises || convos ? `<div class="ui-person-grid">${memory}${promises}${convos}</div>` : none}</section>`;
+}
+
+// What a file holds besides the name on it (style bible 2, 7.5): the Guide's entry in small print, the riding on a
+// printed map, the seat ringed on the Clerk's plan, and what the papers have said, dated. Each is there when the
+// record has it; nothing marks one that is not.
+const PROV_WORD = { NL: 'Newfoundland', NF: 'Newfoundland', PE: 'Prince Edward Island', NS: 'Nova Scotia', NB: 'New Brunswick', QC: 'Quebec', ON: 'Ontario', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' };
+const firm = (raw, k) => !raw.real || ['firm', 'fairly_sure'].includes(raw.conf?.[k]);
+/** The biographical entry: { name, lines } from the record alone; '' when the record holds too little for one. */
+function guideText(id, w, raw, r) {
+  const bio = raw.bio && typeof raw.bio === 'object' ? raw.bio : {};
+  const home = String(bio.hometown || raw.hometown || '').replace(/, Canada$/, '');
+  const born = firm(raw, 'born') ? (raw.bornDate ? longIso(raw.bornDate).replace(/^[A-Z][a-z]+day /, '') : raw.born || bio.born) : null;
+  const out = [];
+  if (r) out.push(`Member for ${r.name} (${PROV_WORD[r.prov] || r.prov}).`);
+  if (w.party) out.push(`${partyLong(w.party)}.`);
+  if (born) out.push(`Born ${raw.bornDate ? '' : 'in '}${born}${home ? ` at ${home}` : ''}.`); else if (home) out.push(`Of ${home}.`);
+  if (bio.career) out.push(`${String(bio.career).replace(/\.$/, '')}.`);
+  const all = (raw.firstElectedAll || [raw.firstElected]).filter(Boolean);
+  if (all.length) out.push(`First elected to the House of Commons in ${all[0]}${all.length > 1 ? `; returned to it in ${all.slice(1).join(', ')}` : ''}.`);
+  if (r?.votes1979 && r.mpNpcId === id && r.winner1979 === raw.party) {
+    const v = Object.entries(r.votes1979).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    if (v.length > 1) out.push(`At the general election of 22 May 1979: ${v.map(([p, n]) => `${p === 'OTH' ? 'others' : partyLong(p)} ${n.toLocaleString('en-CA')}`).join('; ')}. Majority ${(v[0][1] - v[1][1]).toLocaleString('en-CA')}.`);
+  }
+  return out.length > 1 ? out.join(' ') : '';
+}
+/** Up to three pieces of the papers of this game that name the person, the newest first. */
+function clippings(name) {
+  const feed = st().press?.feed || {}, out = [], had = new Set(), used = new Set();
+  for (const wk of Object.keys(feed).map(Number).sort((a, b) => b - a)) {
+    for (const p of feed[wk]?.pages || []) {
+      for (const x of [p.lead, ...(p.stories || [])]) {
+        if (!x?.headline || had.has(x.headline)) continue;
+        const text = [x.deck, ...(Array.isArray(x.body) ? x.body : [x.body])].filter((t) => typeof t === 'string');
+        const lines = text.flatMap((t) => t.match(/[^.!?]+[.!?]+["”]?/g) || [t]).map((t) => t.trim()).filter((t) => t.includes(name));
+        const line = lines.find((t) => !used.has(t)) || '';
+        // the same words in a second paper are not a second clipping
+        if (!line && !(x.headline.includes(name) && !lines.length)) continue;
+        had.add(x.headline); used.add(line);
+        out.push({ wk, outlet: p.outlet, when: p.dateLine, headline: x.headline, line: line.slice(0, 240) });
+        break;
+      }
+      if (out.length === 3) return out;
+    }
+  }
+  return out;
+}
+function fileEntry(id, w, raw) {
+  let view = null;
+  try { view = g().view('chamber'); } catch { view = null; }
+  const place = view && w.name !== view.speaker?.name ? art.seatWords(view, id) : '';
+  const sits = !!place || (view && view.speaker?.id === id);
+  const byName = w.ridingName && Object.values(W().ridingById).find((x) => x.name === w.ridingName);
+  const r = sits ? byName || W().ridingById[raw.ridingId] || null : null;
+  const text = guideText(id, w, raw, r);
+  const clips = clippings(w.name);
+  if (!text && !r && !clips.length) return '';
+  return `<div class="pr-file">${text ? `<div class="pr-file-guide g-stock stock--bond"><h2>From the Parliamentary Guide</h2><p><b>${esc(w.name)}.</b> ${esc(text)}</p></div>` : ''}
+  ${r ? `<figure class="pr-file-map g-stock stock--bond"><div class="pr-file-mapbox" data-file-map="${esc(r.id)}" role="img" aria-label="${esc(`Map: the riding of ${r.name}, ${PROV_WORD[r.prov] || r.prov}`)}"></div><figcaption><b>${esc(r.name)}</b>, ${esc(PROV_WORD[r.prov] || r.prov)}</figcaption></figure>` : ''}
+  ${place ? `<figure class="pr-file-seat g-stock stock--bond">${art.chamber({ ...view, division: null, seats: view.seats.map((x) => (x.isPlayer ? { ...x, isPlayer: false } : x)) }, { highlight: id, key: false, title: `The seating plan of the House: ${w.name}, ${place}` })}<figcaption><b>In the House:</b> ${esc(place)}</figcaption></figure>` : ''}
+  ${clips.length ? `<div class="pr-file-clips"><h2>In the papers</h2>${clips.map((c) => `<article class="pr-file-clip g-stock stock--newsprint"><p class="pr-file-clip-k">${esc(c.outlet?.name || '')}, ${esc(c.when || '')}</p><h3><a href="#news/paper/${c.wk}/${esc(c.outlet?.id || '')}">${esc(c.headline)}</a></h3>${c.line ? `<p>${esc(c.line)}</p>` : ''}</article>`).join('')}</div>` : ''}</div>`;
+}
+/** The riding and its neighbours, cut from the game's 1976 map: ink lines, the riding itself hatched. */
+async function fillFileMap(root) {
+  const box = root.querySelector('[data-file-map]');
+  if (!box) return;
+  const rid = box.dataset.fileMap;
+  try {
+    const { geo } = await loadMapKit();
+    if (!box.isConnected) return;
+    // a city riding is not on the national sheet: it is on the inset of its city
+    const frames = Object.keys(geo.features).sort((a, b) => (b === 'national') - (a === 'national'));
+    const list = geo.features[frames.find((f) => geo.features[f].some((x) => x.id === rid))] || [];
+    const me = list.find((x) => x.id === rid);
+    if (!me) { box.closest('figure').remove(); return; }
+    const [x0, y0, x1, y1] = me.bbox, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const h = Math.max((x1 - x0) / 1.5, y1 - y0) * 1.9, w = h * 1.5, vb = [cx - w / 2, cy - h / 2, w, h];
+    const near = list.filter((x) => x.bbox[2] > vb[0] && x.bbox[0] < vb[0] + w && x.bbox[3] > vb[1] && x.bbox[1] < vb[1] + h);
+    const k = h / 200;
+    box.innerHTML = `<svg class="ap-map" viewBox="${vb.map((x) => x.toFixed(1)).join(' ')}" aria-hidden="true"><defs><pattern id="pr-hatch" width="${5 * k}" height="${5 * k}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V${5 * k}" stroke="#1B1A17" stroke-width="${1.6 * k}"/></pattern></defs>${near.map((x) => `<path d="${x.d}" fill="${x === me ? 'url(#pr-hatch)' : 'none'}" stroke="#1B1A17" stroke-width="${(x === me ? 1.9 : 0.7) * k}" stroke-linejoin="round" fill-rule="evenodd"/>`).join('')}</svg>`;
+  } catch { box.closest('figure')?.remove(); }
 }
 
 // ------------------------------------------------------------------------------------------------ career
