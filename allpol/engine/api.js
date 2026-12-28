@@ -7,7 +7,7 @@ import { loadWorld, loadGameData } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { startGame, beginWeek, resolveWeek, judgeDocument, playerNeeded } from './turn.js';
 import { fastForward as ffBatch, canFastForward } from './forward.js';
-import { newWeek, begin as beginRules, ensureAll, firstDay, keeperOf, pauseFor, endOfFortnight } from './steps.js';
+import { newWeek, begin as beginRules, startOver, ensureAll, firstDay, keeperOf, pauseFor, endOfFortnight } from './steps.js';
 import { tellTurn } from './turnwords.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
@@ -865,10 +865,13 @@ export class Game {
   endCharacter(mode = 'retire') { const e = obit.endCharacter(this.state, this.world, mode === 'death' ? 'death' : 'retire', { chosen: true }); this.changed(); return e; }
   cancelEnding() { const r = obit.cancelEnding(this.state); this.changed(); return r; }
   async succeed(choices, { mode = 'retire' } = {}) {
+    const anew = newWeek(this.state);
     withGameYear(yearOf(this.state), () => retireC(this.state, this.world, choices, { mode }));
+    if (anew) startOver(this.state, this.world);
     this.lastFF = null;
     // the hand-over takes a full turn: with two-week turns the new character starts where a turn starts
     if ((this.state.settings.turnWeeks ?? 2) >= 2 && this.state.week % 2 === 0 && !this.state.ending) { await this.holdWeek(); if (!this.state.ending) this.nextWeek(); }
+    if (anew) firstDay(this.state, this.world);
     // the arrival is dated the week the new character actually starts (after any turn alignment above)
     const arr = this.state.arrivals?.[this.state.arrivals.length - 1];
     if (arr && arr.id === this.state.player.id && arr.successor) { arr.week = this.state.week; arr.date = this.state.date || arr.date; }

@@ -22,6 +22,7 @@ import { WORD } from '../../engine/rules/asks.js';
 import { level } from '../../engine/rules/level.js';
 import { rulesFor, POSITIONS } from '../../engine/positions/index.js';
 import { datesLine } from '../../engine/views.js';
+import { blankLife } from '../../engine/life.js';
 import { turnId } from '../../engine/morning.js';
 
 const world = await getWorld();
@@ -142,6 +143,21 @@ test('a bar that is set, not moved, says why in the ledger of a new game, and no
     assert.equal(s.player.association.health, 30);
     const line = (s.ledger[s.week] || []).flatMap((x) => x.reasons).find((r) => r.rule === 'setback');
     if (rules === 'new') assert.ok(line, 'the ledger names it'); else assert.equal((s.ledger[s.week] || []).length, n);
+  }
+});
+
+test('whoever takes up the story after the player plays by the rules of that game, on a desk of his own', async () => {
+  const heir = { name: 'Colette Arsenault', position: 'organiser', party: 'LIB', ridingDeferred: true, life: { ...blankLife(9), styled: 'mrs', born: 1940, homeProv: 'NB' } };
+  for (const rules of ['old', 'new']) {
+    const g = await game({ seed: 12, rules, ...TWO });
+    const who = Object.keys(g.state.generated)[0];
+    if (rules === 'new') { await fortnights(g, 1); act(g.state, who, { k: 'yes' }); g.state.count.word = 20; } else { g.useSuggestion(); await g.endWeek(); g.nextWeek(); }
+    await g.succeed(heir);
+    assert.equal(g.state.player.name, heir.name);
+    assert.equal(newWeek(g.state), rules === 'new', rules);
+    assert.deepEqual([g.state.acts, g.state.count.word], [{}, 50], 'what was done, and what a word was worth, was the other one\'s');
+    assert.deepEqual(g.invariants(), []);
+    if (rules === 'new') { assert.equal(g.state.desk.opened, g.week); await fortnights(g, 2); assert.deepEqual(g.invariants(), []); }
   }
 });
 

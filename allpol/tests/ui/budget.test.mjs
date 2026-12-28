@@ -19,8 +19,12 @@ const TODAY = { requests: 245, bytes: 8_039_224 };
 // sheets.js, stage.css, material.css, three index files, the title plate and three tiles (at most 14 requests),
 // and 400,000 bytes. From V6, when the drawing code is deleted, both caps come down to under TODAY.
 // The small end-of-turn request adds three modules (engine/deeds.js, engine/turnwords.js, ui/kit/people.js) and 90,000
-// bytes, counted on 28 December. Batch G2 opens the title without the engine; then both caps come down for good.
-const ALLOWANCE = { requests: 17, bytes: 490_000 };
+// bytes, counted on 28 December. G1a adds the 28 modules of the new rules, 75,000 bytes, as files that the engine names:
+// steps, acts, word, forward, claims, claimsmodel, count, backbench, twelve, asks, contests, question, rivals, calendar,
+// next, morning, opening, argue, cause, hardone, habits, closing, positions/index and mp, and rules/claims, asks, contests
+// and level; one more is left for rules/count, which G4 reads. Batch G2 opens the title without the engine; then both
+// caps come down for good.
+const ALLOWANCE = { requests: 17 + 29, bytes: 490_000 + 75_000 };
 const RASTER_CAP = 150_000;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const num = (n) => n.toLocaleString('en-CA');

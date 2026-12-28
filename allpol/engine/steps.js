@@ -46,6 +46,11 @@ export function ensureAll(state, world) { if (!state?.player) return state; for 
 /** Turn the new rules on in a game that has none yet: before its first day, or in a test. */
 export function begin(state, world) { claims.begin(state, world); return ensureAll(state, world); }
 
+/**
+ * A new character takes up the story in the same world (api.js succeed): what the new rules kept was about the one before,
+ * and goes with that life. A game with the old rules stays with them.
+ */
+export function startOver(state, world) { for (const k of ['count', 'desk', 'contests', 'acts']) delete state[k]; begin(state, world); }
 /** The desk of the first fortnight: the twelve, what is counted first, and who comes (api.js newGame). */
 export function firstDay(state, world) { if (!newWeek(state)) return; const week = state.week; twelve.make(state, world); calendar.due(state, world, { week }); asks.deal(state, world, { week }); }
 
