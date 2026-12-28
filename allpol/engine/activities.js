@@ -10,6 +10,7 @@ import { isSitting, sitsIn } from './time.js';
 import { clamp, round } from './util.js';
 import { campaignPush } from './elections.js';
 import { sitsOutside } from './parties.js';
+import { newWeek } from './rules/claims.js';
 
 export { ACTIVITIES, PRESETS };
 
@@ -28,7 +29,9 @@ export function hoursBudget(state) {
   let h = HOURS.base;
   if (p.traits?.includes('workhorse')) h += HOURS.workhorse;
   if (p.traits?.includes('homebody')) h += HOURS.homebody;
-  const st = p.meters.stress;
+  // a tired player's hours are cut here under the old rules only; under the new ones being tired is a warning and one
+  // bad fortnight (claims.js)
+  const st = newWeek(state) ? 0 : p.meters.stress;
   if (st > 85) h *= HOURS.stress85; else if (st > 70) h *= HOURS.stress70;
   if (p.house?.suspendedWeek === state.week) h = Math.max(h, 0);
   return Math.round(h * 2) / 2;
@@ -130,7 +133,7 @@ export function availableActivities(state, world) {
 /** Repeat factor for an activity from its uses in the previous 3 weeks (rolling 4-week window, §5). */
 export function repeatFactor(state, id) {
   const a = ACTIVITIES[id];
-  if (!a || a.exempt) return 1;
+  if (!a || a.exempt || newWeek(state)) return 1;   // no hidden penalty for repeating under the new rules
   const uses = (state.player.repeatWindow[id] || []).filter((w) => w < state.week && state.week - w < REPEAT.windowWeeks).length;
   return REPEAT.factors[Math.min(uses, REPEAT.factors.length - 1)];
 }

@@ -7,7 +7,7 @@
 // chamber plan and the divisions already read that), so everything that reads player.party follows at once; the
 // record keeps what 'OTH' cannot say: which party was left and how, the dated history, and the way back.
 import { rngFor } from './rng.js';
-import { applyDelta } from './effects.js';
+import { applyDelta, setBar } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
 import { card, dyn, regard, addMemory, isActive, generateNpc, pickRivals } from './npc.js';
 import { leaderNow, partyWhip, officersNow } from './ministry.js';
@@ -380,7 +380,7 @@ export function becomeIndependent(state, world, { how = 'left', reason = 'quiet'
     followed = Math.round((p.association.members || 0) * share);
     m.association = { party: from, membersBefore: p.association.members, healthBefore: p.association.health, followed };
     p.association.members = followed;
-    p.association.health = clamp(28 + q * 24 + (local - 50) / 4, 10, 70);
+    setBar(state, 'association', clamp(28 + q * 24 + (local - 50) / 4, 10, 70), 'The people who came with you, and a new association');
     p.association.independent = true;
     // the association's president stays with the party; the people who came with the member choose a chair of their own
     const oldPres = p.association.presidentNpcId || p.people.president || null;
@@ -547,7 +547,7 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
   else m.nominationVote = null;
   if (terms.debts && p.money) { applyDelta(state, { path: 'money.personal', amount: 6000, reason: 'The party retires your campaign debt', kind: 'event' }); got.push('six thousand dollars toward your campaign debts'); }
   if (p.association && hasHome) {
-    p.association.members = Math.max(p.association.members || 0, 300 + rng.int(0, 200)); p.association.health = clamp(42 + (terms.nomination ? 8 : 0), 0, 100);
+    p.association.members = Math.max(p.association.members || 0, 300 + rng.int(0, 200)); setBar(state, 'association', clamp(42 + (terms.nomination ? 8 : 0), 0, 100), 'A new party\'s association in the riding');
     // the new party's association in the riding has a president of its own (or, on a return, the one who stayed)
     const back = returning && m.association?.party === to && m.association.oldPresident && isActive(state, world, m.association.oldPresident) ? m.association.oldPresident : null;
     const r0 = world.ridingById[p.ridingId];

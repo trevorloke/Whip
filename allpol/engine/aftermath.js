@@ -3,7 +3,7 @@
 // lobby, the riding meeting that night, the first caucus in a new room. Each is a moment with a choice, taken once,
 // with named people and consequences that last. membership.js opens the record (m.aftermath) when the move is made.
 import { rngFor } from './rng.js';
-import { applyDelta } from './effects.js';
+import { applyDelta, setBar } from './effects.js';
 import { addMemory, card as npcCard } from './npc.js';
 import { leaderNow } from './ministry.js';
 import { logLive } from './liverecord.js';
@@ -116,14 +116,14 @@ export function aftermathAct(state, world, id, choice, text = '', freeHours = nu
       const read = readStatement(state, world, text, { about: old || a.to, wants: 'reason' });
       const amt = (read.q - 0.38) * 14;
       d('local', amt, amt >= 0 ? 'Spoke to the riding meeting and carried the hall' : 'Spoke to the riding meeting and lost the hall');
-      if (p.association) { p.association.members = Math.round(followedBefore * (1 + clamp((read.q - 0.35) * 0.9, -0.25, 0.5))); p.association.health = clamp((p.association.health || 40) + (read.q - 0.4) * 20, 5, 100); }
+      if (p.association) { p.association.members = Math.round(followedBefore * (1 + clamp((read.q - 0.35) * 0.9, -0.25, 0.5))); setBar(state, 'association', clamp((p.association.health || 40) + (read.q - 0.4) * 20, 5, 100), 'Spoke to the riding meeting', 'live'); }
       d('stress', 2, 'The riding meeting');
       out = `${read.words ? `You drive home and speak for ten minutes without the party's banner behind you. ${read.q >= 0.6 ? `When you finish there is a silence, and then the back of the hall starts to clap, and it comes forward row by row.` : read.q >= 0.42 ? 'They hear you out. Some nod. Nobody walks out, and tonight that is a result.' : 'It does not carry. A man at the back asks who you think sent you to Ottawa, and gets the bigger hand.'}` : 'You stand up and find you have nothing prepared. The hall waits, and then stops waiting.'} ${read.notes.slice(0, 2).join(' ')}`;
       a.quote = read.words >= 8 ? String(text).replace(/\s+/g, ' ').trim().slice(0, 300) : null;
     } else if (choice === 'questions') {
       d('local', 3.5, 'Took every question at the riding meeting');
       d('stress', 4, 'Three hours of questions at the riding meeting');
-      if (p.association) { p.association.members = Math.round(followedBefore * 1.18) + 12; p.association.health = clamp((p.association.health || 40) + 6, 5, 100); }
+      if (p.association) { p.association.members = Math.round(followedBefore * 1.18) + 12; setBar(state, 'association', clamp((p.association.health || 40) + 6, 5, 100), 'Took every question at the riding meeting', 'live'); }
       out = `You take the first question at eight and the last at eleven-twenty. ${r ? `A woman who has canvassed ${r.name.split(/[—–-]/)[0].trim()} for the party since Diefenbaker` : 'A woman who has canvassed for the party for twenty years'} tells you exactly what she thinks of you and then asks what time she should come in on Saturday. The caretaker turns the lights off around you.`;
     } else {
       d('local', -2.5, 'Sent a letter to the riding meeting instead of coming');
@@ -143,7 +143,7 @@ export function aftermathAct(state, world, id, choice, text = '', freeHours = nu
     } else {
       d('partyBase', 6, 'Handed your canvass lists to the new party');
       d('local', -1.5, 'Old supporters found their names on another party\'s list');
-      if (p.association) p.association.health = clamp((p.association.health || 40) + 8, 5, 100);
+      if (p.association) setBar(state, 'association', clamp((p.association.health || 40) + 8, 5, 100), 'Handed your canvass lists to the new party', 'live');
       if (nl) addMemory(state, world, nl, { what: 'was handed your riding lists on the first day', effect: 5, salience: 3, tags: ['party'] }, { spread: false });
       out = 'Four shoeboxes of index cards go across the table to the party\'s national organiser, who handles them like banknotes. By the weekend some of the people on those cards have had a telephone call they did not expect, from a party they did not vote for.';
     }

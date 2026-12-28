@@ -10,6 +10,7 @@ import { playerAsChoices, openQuestions } from './backstory.js';
 import { card, regard, isActive } from './npc.js';
 import { rngFor } from './rng.js';
 import { truncWords } from './util.js';
+import { setBar } from './effects.js';
 
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const heavy = (p) => (p.record || []).filter((e) => OFFICES[e.kind]).slice().sort((a, b) => officeWeight(b) - officeWeight(a));
@@ -197,7 +198,7 @@ export function homecoming(state, world) {
   const p = state.player;
   if (!(p?.record || []).length || p.ridingDeferred) return 0;
   const gain = recordEffects(world, playerAsChoices(p)).fx.local || 0;
-  if (gain > 0) p.meters.local = Math.min(100, (p.meters.local || 0) + gain);
+  if (gain > 0) setBar(state, 'local', Math.min(100, (p.meters.local || 0) + gain), 'A town that already knows you', 'event');
   return gain;
 }
 /** How a sitting mayor's council, or a provincial member's side of the House, leans a piece of that position's work. */

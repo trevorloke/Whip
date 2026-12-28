@@ -12,7 +12,7 @@ import { clamp, round } from './util.js';
 import { weekStart, addDays, longDate } from './time.js';
 import { partyIds, partyOf } from './parties.js';
 import { regionalOpinion } from './polls.js';
-import { applyDelta, PROV_NAMES } from './effects.js';
+import { applyDelta, setBar, PROV_NAMES } from './effects.js';
 import { logLive } from './liverecord.js';
 import { isActive, gameYear, bornNow, nameDecade } from './npc.js';
 import { freeHours } from './conversations.js';
@@ -443,7 +443,7 @@ function bidWon(state, world, conv, b) {
     if (own && !p.ridingDeferred) give('local', lead ? 6 : 3, `${c.name} won the ${partyName(state, conv.party)} convention`);
     if (p.party === conv.party) give('partyBase', lead ? 5 : 2.5, `Brought the convention to ${c.name}`);
     give('profile', lead ? 3 : 1, `The ${c.name} bid`);
-    if (p.party === conv.party && p.association && own) p.association.health = clamp((p.association.health || 50) + (lead ? 8 : 4), 0, 100);
+    if (p.party === conv.party && p.association && own) setBar(state, 'association', clamp((p.association.health || 50) + (lead ? 8 : 4), 0, 100), `${c.name} won the ${partyName(state, conv.party)} convention`, 'live');
     if (posOf(state) === 'mayor') give('groups.business', 1.5, `Two thousand delegates and their hotel bills are coming to ${c.name}`);
   } else if (role === 'client') { give('money.personal', b.player.fee || 1500, `Success fee: ${c.hotel.replace(/^the /, '')} lands the ${partyName(state, conv.party)} convention`); give('profile', 1, 'Landed a convention for a client'); }
   else if (role === 'back') give('partyBase', 1, `Backed the winning city, ${c.name}`);

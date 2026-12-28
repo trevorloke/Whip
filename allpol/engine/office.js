@@ -7,7 +7,7 @@ import { weekOf, START_ISO, isSitting } from './time.js';
 import { fixedBlocks, invitationIds, objCounters, availableActivities } from './activities.js';
 import { OBJECTIVES, movePatron } from './careers.js';
 import { prepPts } from './seats.js';
-import { applyDelta, accruesLocally } from './effects.js';
+import { applyDelta, accruesLocally, setBar } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { DOC_KINDS, SPOKEN } from './rules/writing.js';
@@ -1573,7 +1573,7 @@ export function chooseRiding(state, world, ridingId) {
   if (!p.hometown || p.hometown === 'Ottawa') p.hometown = String(r.name).split('—')[0];
   p.provincialStanding ||= {}; if (p.provincialStanding[r.prov] == null) p.provincialStanding[r.prov] = 20;
   // a newcomer: known to nobody at home yet, an association that has only just met them
-  p.meters.local = Math.min(p.meters.local, 30); p.association.health = Math.min(p.association.health, 50); p.caseQueue.length = 0;
+  setBar(state, 'local', Math.min(p.meters.local, 30), 'A riding that does not know you yet'); setBar(state, 'association', Math.min(p.association.health, 50), 'An association that has only just met you'); p.caseQueue.length = 0;
   p.chosenRidingWeek = state.week;
   try { homecoming(state, world); } catch { /* no record */ }   // unless the town is one that already knows them
   if (!p.people?.president) settleLocalPeople(state, world, r);

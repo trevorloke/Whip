@@ -5,7 +5,7 @@
 // ask for. Parties also approach the player with invitations; NPC members move between parties by the same process
 // (applied, welcomed, refused, in the news), and a player who leads a party decides on NPC applicants personally.
 import { rngFor } from './rng.js';
-import { applyDelta } from './effects.js';
+import { applyDelta, setBar } from './effects.js';
 import { partyOf, partyIds } from './parties.js';
 import { card, dyn, regard, addMemory, isActive } from './npc.js';
 import { leaderNow } from './ministry.js';
@@ -507,8 +507,8 @@ export function tickDefection(state, world) {
     const won = mine > theirs;
     nv.result = { week: state.week, won, mine, theirs, rival };
     const ln = nameOf(state, world, leaderNow(state, nv.party)) || 'the leader';
-    if (won) { applyDelta(state, { path: 'local', amount: 2, reason: 'Chosen by the new party\'s members at home', kind: 'event' }); if (p.association) p.association.health = clamp((p.association.health || 40) + 10, 0, 100); }
-    else { if (p.association) p.association.health = clamp((p.association.health || 40) - 15, 0, 100); applyDelta(state, { path: 'caucus', amount: -3, reason: 'The leader overrode the riding to keep you', kind: 'event' }); applyDelta(state, { path: 'leader.loyalty', amount: -4, reason: 'Needed the leader\'s signature', kind: 'event' }); }
+    if (won) { applyDelta(state, { path: 'local', amount: 2, reason: 'Chosen by the new party\'s members at home', kind: 'event' }); if (p.association) setBar(state, 'association', clamp((p.association.health || 40) + 10, 0, 100), 'Chosen by the new party\'s members at home', 'event'); }
+    else { if (p.association) setBar(state, 'association', clamp((p.association.health || 40) - 15, 0, 100), 'The leader overrode the riding to keep you', 'event'); applyDelta(state, { path: 'caucus', amount: -3, reason: 'The leader overrode the riding to keep you', kind: 'event' }); applyDelta(state, { path: 'leader.loyalty', amount: -4, reason: 'Needed the leader\'s signature', kind: 'event' }); }
     tell(state, { id: 'party-nomination', title: won ? `${p.name} wins the ${partyAdj(state, nv.party)} nomination in ${r.name}` : `${r.name} ${partyNick(state, nv.party)} vote against ${p.name}; the leader signs anyway`, outcome: won ? `${p.name} was chosen as the ${partyAdj(state, nv.party)} candidate in ${r.name}, ${mine} votes to ${theirs}` : `The ${partyAdj(state, nv.party)} association in ${r.name} voted ${theirs} to ${mine} for ${rival} over ${p.name}; ${ln} will sign the member's papers regardless`, paras: [
       won ? `The members of the ${partyAdj(state, nv.party)} association in ${r.name} met this week to decide whether the member who crossed the floor to them would carry their colours at the next election. ${p.name} won, ${mine} votes to ${theirs}, over ${rival}.` : `The ${partyAdj(state, nv.party)} association in ${r.name} was asked to nominate the member who crossed the floor to it, and declined: ${theirs} votes for ${rival}, ${mine} for ${p.name}.`,
       won ? 'The newcomer is now the party\'s candidate by the members\' choice and not only the leader\'s, which in a riding association is the only kind that counts.' : `${ln} let it be known that the leader's signature goes on the nomination papers, and that it will go on ${p.name}'s. The association's executive is said to be considering its position; the caucus noticed who needed rescuing.`,

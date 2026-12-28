@@ -12,6 +12,7 @@ import { normalize, round, clamp, lowerKeep, partyTag, seatsWord } from './util.
 import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
 import { candName, candidatesView, meetCandidate } from './candidates.js';
+import { setBar } from './effects.js';
 
 // creation.settleLocalPeople, registered by office.js (importing creation.js here would close an import cycle)
 let settleLocalPeople = null;
@@ -223,8 +224,8 @@ export function contestByElection(state, world, ridingId, { confirm = false } = 
   if (p.ridingId !== ridingId || p.ridingDeferred) {
     // a new riding: the place, its people and standing that starts from nothing
     p.ridingId = ridingId; p.ridingDeferred = false; p.chosenRidingWeek = state.week;
-    p.meters.local = Math.min(p.meters.local ?? 30, 30);
-    if (p.association) { p.association.health = Math.min(p.association.health ?? 50, 50); p.association.presidentNpcId = null; }
+    setBar(state, 'local', Math.min(p.meters.local ?? 30, 30), 'A riding that does not know you yet');
+    if (p.association) { setBar(state, 'association', Math.min(p.association.health ?? 50, 50), 'An association that has only just met you'); p.association.presidentNpcId = null; }
     if (p.caseQueue) p.caseQueue.length = 0;
     p.people = {};
     try { settleLocalPeople?.(state, world, R); } catch { /* the riding's people come with the first visit */ }

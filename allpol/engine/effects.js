@@ -5,6 +5,7 @@ import { STAT_CURVE_EXP } from './rules/balance.js';
 import { WEEKLY_WRITING_CAP } from './rules/writing.js';
 import { BIO_CAP } from './rules/creation.js';
 import { getPath, setPath } from './state.js';
+import { newWeek, isClaimBar, retired, ruleOf, OBJECTIVES_LEFT } from './rules/claims.js';
 
 export const DAMPENERS = Object.freeze({
   statCurve: 'Stat curve',
@@ -68,7 +69,9 @@ export const accruesLocally = (state, path) => !(state?.player?.ridingDeferred &
  * Apply one delta.
  * @param {object} state
  * @param {{path: string, amount: number, reason: string, source?: string, kind?: 'hours'|'ai'|'event'|'bio'|'system'|'card',
- *          mult?: number, multLabel?: string, noCurve?: boolean}} d
+ *          mult?: number, multLabel?: string, noCurve?: boolean, rule?: string}} d
+ *   rule: the name of the rule behind the change (rules/claims.js RULES). In a game with the new rules every line of the
+ *   ledger carries it, and a change that belongs to a retired rule moves nothing.
  * @returns {number} the amount actually applied
  */
 export function applyDelta(state, d) {
@@ -76,6 +79,11 @@ export function applyDelta(state, d) {
   if (!accruesLocally(state, d.path)) return 0;
   // only a member of a party room in Parliament answers to a whip (batch 7): nothing moves it for anyone else
   if (d.path === 'whip' && !answersToWhip(state)) return 0;
+  const anew = newWeek(state), rule = anew ? ruleOf(d) : null;
+  if (anew) {
+    if (retired(d)) return 0;
+    if (rule === 'objectives') d = { ...d, amount: d.amount * OBJECTIVES_LEFT };
+  }
   const { full, range, meter } = locate(d.path);
   const before = Number(getPath(state, full) ?? 0);
   const e = ledgerEntry(state, d.path, round(before));
@@ -104,8 +112,21 @@ export function applyDelta(state, d) {
   const applied = after - before;
   setPath(state, full, after);
   e.after = round(after);
-  if (applied !== 0 || d.amount !== 0) e.reasons.push({ label: d.reason || 'unspecified', amount: round(applied), source: d.source || null });
+  if (applied !== 0 || d.amount !== 0) e.reasons.push({ label: d.reason || 'unspecified', amount: round(applied), source: d.source || null, ...(anew && isClaimBar(d.path) ? { rule } : {}) });
   return applied;
+}
+
+/**
+ * Put a bar at a value of its own: a new riding that knows nobody, an association that has only just met the player.
+ * In a game with the new rules the step is written in the ledger, like every other, with its reason and its rule.
+ */
+export function setBar(state, path, value, reason, rule = 'setback') {
+  const { full, range } = locate(path);
+  if (newWeek(state)) {
+    const before = Number(getPath(state, full) ?? 0), after = clamp(value, range[0], range[1]);
+    if (after !== before) { const e = ledgerEntry(state, path, round(before)); e.after = round(after); e.reasons.push({ label: reason, amount: round(after - before), source: null, rule }); }
+  }
+  setPath(state, full, value);
 }
 
 /** Apply a flat map of effects {local: 2, 'leader.loyalty': -3, groups: {labour: 1}} with one reason. */
