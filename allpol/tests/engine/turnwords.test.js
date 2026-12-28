@@ -14,6 +14,7 @@ import { columnSubjects } from '../../engine/press.js';
 import { youDid, cameOff } from '../../engine/liverecord.js';
 import { wordCount } from '../../engine/util.js';
 import { card } from '../../engine/npc.js';
+import { applyDelta } from '../../engine/effects.js';
 import { ffView, wrapView } from '../../engine/views.js';
 
 const RELEASE = `PETERBOROUGH, June 1979. The member for Peterborough has asked the Minister of Employment to meet the workers of the Park Street plant.
@@ -314,6 +315,40 @@ test('the desk\'s own summary says what the player did, what moved and who is wa
       assert.equal(wrapView(g.state, g.world).summary, t, 'nothing stands in front of it');
       g.nextWeek();
     }
+  }
+});
+
+test('the summary says of a piece what the ledger under it says', async () => {
+  const weak = 'It is time for action. We must do better. The people want change and they want it now. We will never stop. '.repeat(2);
+  const BADLY = /did you no good|landed badly|did not come off/, WELL = /did you good/;
+  const rows = (g) => g.view(`wrap:${g.state.week}`).ledger.flatMap((l) => l.reasons).filter((r) => /^Press release/.test(r.label));
+  // a poor piece that no more than the desk has read still brings half of what a good one does
+  const g = await twoWeeks({ seed: 7 }), calls = gmWith(g, () => null);
+  for (let turn = 1; turn <= 4; turn++) {
+    const id = g.newDocument('press_release', {});
+    await g.submitDocument(id, { text: weak, title: 'Time for action' });
+    await g.endWeek();
+    assert.ok(rows(g).length && rows(g).every((r) => r.amount > 0), JSON.stringify(rows(g)));
+    assert.match(g.state.lastWrap.summary, /Time for action/);
+    assert.doesNotMatch(g.state.lastWrap.summary, BADLY, `turn ${turn}`);
+    // nor is it called a failure to whoever writes the story about it
+    const story = turnCalls(calls).at(-1).payload.ctx.stories.find((x) => /Time for action/.test(x.subject));
+    if (story) assert.ok(!story.facts.includes('it went badly'), story.facts.join(' | '));
+    if (turn < 4) g.nextWeek();
+  }
+  // a piece that the ledger marks down did land badly; and one that cost more than it brought is not said to have done the player good
+  const told = async (band, reasons, week = 1) => {
+    const x = await twoWeeks({ seed: 7 + week });
+    x.state.player.docs.d1 = { id: 'd1', kind: 'press_release', week: 1, status: 'applied', title: 'The Park Street plant', text: RELEASE, brief: { issue: { id: 'unemployment' } }, result: { band, Q: band === 'flop' ? 0.2 : 0.8 } };
+    x.state.press.playerStories[1] = [{ docId: 'd1', outletId: 'O-globe', headline: 'Hollis asks for a meeting', quote: null, channel: 'national', week: 1, kind: 'press_release' }];
+    for (const [path, amount, reason] of reasons) applyDelta(x.state, { path, amount, reason, noCurve: true });
+    await x.endWeek();
+    return x.state.lastWrap.summary;
+  };
+  for (const k of [0, 1, 2]) {
+    assert.match(await told('flop', [['local', -1, 'Press release (Flop)'], ['press', -0.5, 'Press release (Flop)']], k), BADLY);
+    assert.match(await told('success', [['local', 2, 'Press release (Success)']], k), /Park Street plant/);
+    assert.doesNotMatch(await told('success', [['local', 2, 'Press release (Success)'], ['whip', -6, 'Press release: off the party line']], k), WELL);
   }
 });
 

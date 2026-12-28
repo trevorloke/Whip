@@ -15,6 +15,7 @@ import { buildPayload } from './gmreq.js';
 import { situation, storyFacts, landed, playerTag, deskAdvice, printable, quotesOf, ministerNamed, isDeath, PRIVATE_KINDS } from './copydesk.js';
 import { issueInWords } from './applause.js';
 import { leadNotes, columnSubjects } from './press.js';
+import { ledgerName } from './writing.js';
 import { openerBody } from './conversations.js';
 import { ACTIVITIES, availableActivities } from './activities.js';
 import { DOC_KINDS } from './rules/writing.js';
@@ -128,6 +129,12 @@ export function turningPoints(state, world, weeks) {
   return out.sort((a, b) => a.rank - b.rank).slice(0, 2).map(({ rank, ...x }) => x);
 }
 
+/** What a piece did for the player, as the ledger has it: the lines under its own name, all together. */
+const broughtBy = (wraps, d) => {
+  const name = DOC_KINDS[d.kind]?.label, own = name && ledgerName(d);
+  return !name ? 0 : wraps.flatMap((w) => (w.ledger || []).flatMap((l) => l.reasons || [])).filter((r) => r.label === own || String(r.label).startsWith(`${name}: `)).reduce((t, r) => t + (r.amount || 0), 0);
+};
+
 /** The finished turn as this file reads it. */
 function readTurn(state, world, wraps, away) {
   const p = state.player, weeks = wraps.map((w) => w.week), at = new Set(weeks);
@@ -137,10 +144,11 @@ function readTurn(state, world, wraps, away) {
   const open = new Set(S.docs.map((d) => d.id)); // what the papers can know: a private piece only when it leaked
   const docs = Object.values(p.docs || {}).filter((d) => at.has(d.week) && d.text && !d.aide && ['judged', 'applied'].includes(d.status)).map((d) => {
     const papers = [...new Set(printed.filter((x) => x.docId === d.id).map((x) => world.outletById?.[x.outletId]?.name).filter(Boolean))];
-    const band = landed(d), q = d.result?.Q ?? 0;
+    // a poor piece that no more than the desk has read brings a little all the same: the words agree with the ledger
+    const brought = broughtBy(wraps, d), band = landed(d) === 'bad' && brought > 0 ? 'mid' : landed(d), q = d.result?.Q ?? 0;
     // picked up by nobody, it is still the riding paper's lead (press.js homeStory)
     const home = !papers.length && led?.lead.docId === d.id ? led.outlet.name : null;
-    return { d, papers, home, band, hidden: PRIVATE_KINDS.has(d.kind) && !open.has(d.id), weight: (papers.length ? 3 : 0) + (band === 'good' ? 2 : band === 'bad' ? 1.5 : 0) + q };
+    return { d, papers, home, band, brought, hidden: PRIVATE_KINDS.has(d.kind) && !open.has(d.id), weight: (papers.length ? 3 : 0) + (band === 'good' ? 2 : band === 'bad' ? 1.5 : 0) + q };
   }).sort((a, b) => b.weight - a.weight);
   const live = (S.live || []).filter((e) => at.has(e.week) && !/^(watched|sat|thumped)/.test(e.what));
   const planned = new Map((p.hours?.plan || []).map((a) => [a.activityId, a.hours || 0]));
@@ -173,7 +181,7 @@ export function deskSummary(state, world, T) {
     const piece = `your ${label(top.d)}${name}`, paper = (top.papers[0] || top.home) && thePaper(top.papers[0] || top.home), ran = top.papers[0] ? 'printed' : 'led with';
     const silent = top.hidden || media;
     parts.push({
-      good: paper ? say([`${cap1(piece)} landed well, and ${paper} ${ran} it.`, `What counted was ${piece.replace(/,$/, '')}: it landed well, and ${paper} ${ran} it.`, `${cap1(paper)} ${ran} ${piece.replace(/,$/, '')}, and it did you good.`])
+      good: paper ? say([`${cap1(piece)} landed well, and ${paper} ${ran} it.`, `What counted was ${piece.replace(/,$/, '')}: it landed well, and ${paper} ${ran} it.`, ...(top.brought < 0 ? [] : [`${cap1(paper)} ${ran} ${piece.replace(/,$/, '')}, and it did you good.`])])
         : say([`${cap1(piece)} landed well.`, `The best thing in ${it} was ${piece.replace(/,$/, '')}, which landed well.`, `${cap1(piece)} did what it was meant to do.`]),
       bad: paper ? say([`${cap1(piece)} landed badly, and ${paper} ${ran} it all the same.`, `${cap1(paper)} ${ran} ${piece.replace(/,$/, '')}, and it did you no good.`]) : say([`${cap1(piece)} landed badly${silent ? '' : ', and no paper picked it up'}.`, `${cap1(piece)} did not come off${silent ? '' : ', and the papers let it pass'}.`]),
       mid: paper ? say([`${cap1(piece)} made no great stir, though ${paper} ${ran} it.`, `${cap1(paper)} ${ran} ${piece.replace(/,$/, '')}, and few people talked about it.`]) : say([`${cap1(piece)} made no great stir.`, `${cap1(piece)} went out, and few people noticed.`]),

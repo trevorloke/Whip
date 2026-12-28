@@ -113,6 +113,8 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
 const ISSUE_FILE = { embassy: 'external', boat_people: 'external', petro_can: 'energy', mortgage_deductibility: 'finance', oil_pricing: 'energy', referendum: 'constitution', budget: 'finance', excise: 'finance', fisheries: 'fisheries', agriculture: 'agriculture', unemployment: 'labour', inflation: 'finance', transport: 'transport', crow_rate: 'transport' };
 export const fileForIssue = (id) => ISSUE_FILE[id] || im(id)?.mastery || null;
 
+/** The name of a piece in the ledger: "Press release (Success)". */
+export const ledgerName = (doc) => { const band = doc.result?.band; return `${DOC_KINDS[doc.kind].label}${band === 'desk' ? ' (aide/desk ×0.5)' : band ? ` (${cap(band)})` : ''}`; };
 /**
  * Apply a judged (or aide/desk) document's effects at Resolve (step 6). Returns {deltas, pickup, triumph}.
  */
@@ -122,7 +124,7 @@ export function applyDocument(state, world, doc) {
   const k = DOC_KINDS[doc.kind];
   const res = doc.result || {};
   const mult = res.mult ?? DESK_MULT;
-  const label = `${k.label}${res.band && res.band !== 'desk' ? ` (${cap(res.band)})` : res.band === 'desk' ? ' (aide/desk ×0.5)' : ''}`;
+  const label = ledgerName(doc);
   const out = { pickup: null, triumph: false };
   const ctr = objCounters(state);
   ctr.docs[doc.kind] = (ctr.docs[doc.kind] || 0) + 1;
