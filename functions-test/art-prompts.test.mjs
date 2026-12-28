@@ -1,5 +1,6 @@
-// Live art prompts (plain node, no server): every combination of every kind is prefix + table text + suffix, names
-// nobody real, carries nothing that identifies the project, and anything outside the enums is refused.
+// Live art prompts (plain node, no server): every combination of every kind is prefix + table text + suffix, asks for
+// a photograph, names nobody real and no real building, carries nothing that identifies the project, and anything
+// outside the enums is refused.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,6 +8,8 @@ import { validate, composePrompt, cacheKey, isCacheKey } from "../functions/allp
 import { KINDS, combinations } from "../functions/allpol/api/_lib/art/vocab.js";
 import { FAMILY_BLOCKS, STYLE_VERSION } from "../functions/allpol/api/_lib/art/style.js";
 import { realHit } from "../allpol/tools/real-names.mjs";
+import { buildingHit } from "../allpol/tools/art/real-buildings.mjs";
+import { TRIP_PLACES } from "../allpol/engine/artslots.js";
 
 const ROOT = new URL("..", import.meta.url);
 // Real people of the period, from the game's own source data: every leader, minister and member by surname.
@@ -46,6 +49,38 @@ test("every combination of every kind is prefix + table text + suffix, and names
   assert.ok(n > 1000 && n < 1700, `${n} combinations`);
 });
 
+test("the style is version two: photographs, with the people line and the exclusions in every live picture", () => {
+  assert.equal(STYLE_VERSION, 2);
+  for (const kind of Object.keys(KINDS)) {
+    const first = combinations(kind).next().value;
+    const p = composePrompt(kind, first);
+    assert.match(p, /^(Colour|Black and white) press photograph, 35mm film, available light, grain, /, kind);
+    assert.match(p, /Any people are small, anonymous and incidental/, kind);
+    assert.match(p, /No real person\. No real, recognisable building or landmark\.$/, kind);
+    assert.doesNotMatch(p, /gouache|poster|flat unshaded/i, kind);
+    // the exclusions speak of "the year given", so every sentence gives one
+    for (const slots of combinations(kind)) assert.match(KINDS[kind].sentence(slots), /The year is (1979|1985|1993|2003)\./);
+  }
+});
+
+test("no live picture names or describes a real, recognisable building: that is only ever a real photograph", () => {
+  const cities = [...TRIP_PLACES, "Ottawa", "Montreal", "Montr\u00e9al", "Toronto", "Vancouver", "Winnipeg", "Halifax", "Calgary", "Edmonton", "Quebec City"].map((c) => c.split(",")[0]);
+  assert.ok(cities.length > 60);
+  for (const kind of Object.keys(KINDS)) {
+    for (const slots of combinations(kind)) {
+      const s = KINDS[kind].sentence(slots);
+      assert.equal(buildingHit(s), null, `${kind} ${JSON.stringify(slots)}: ${s}`);
+      // a city's name brings its landmarks with it, so none is sent
+      for (const c of cities) assert.ok(!new RegExp(`(?<![\\p{L}])${c}(?![\\p{L}])`, "iu").test(s), `${kind}: ${c} in ${s}`);
+    }
+  }
+  // the scenes that were real places are gone from the published list, so a request for one is refused
+  for (const scene of ["hill_centre_block", "hill_lawn", "commons_empty", "senate_empty", "committee_room", "cabinet_room", "supreme_court", "central_bank", "governor_residence"]) {
+    assert.ok(!KINDS.wire_scene.slots.scene.includes(scene), scene);
+    assert.throws(() => validate("wire_scene", { scene, season: "summer", decade: "1970s" }), (e) => e.status === 400);
+  }
+});
+
 test("no real person's name appears in any table sentence", () => {
   const all = [];
   for (const kind of Object.keys(KINDS)) for (const slots of combinations(kind)) all.push(KINDS[kind].sentence(slots));
@@ -59,7 +94,7 @@ test("the sentences keep people and lettering out of live pictures", () => {
   for (const kind of Object.keys(KINDS)) {
     for (const slots of combinations(kind)) {
       const s = KINDS[kind].sentence(slots);
-      assert.ok(!/\b(face|faces|portrait|crowd|politician|candidate|leader|minister|prime minister|premier|mayor|slogan|headline|logo|placard|poster|billboard|signboard|newspaper)\b/i.test(s), `${kind}: ${s}`);
+      assert.ok(!/\b(face|faces|portrait|crowd|politician|candidate|leader|minister|prime minister|premier|mayor|slogan|headline|logo|sign|banner|placard|poster|billboard|signboard|newspaper)\b/i.test(s), `${kind}: ${s}`);
     }
   }
 });
@@ -87,7 +122,7 @@ test("validate normalises and refuses anything outside the enums", () => {
   refuse("riding_plate", { ...good, variant: 1.5 });
   refuse("riding_plate", { ...good, setting: "toString" });
   refuse("trip_postcard", { destination: "washington, and a portrait of the prime minister", season: "summer" });
-  refuse("wire_scene", { scene: "hill_lawn", season: "summer", decade: 1980 });
+  refuse("wire_scene", { scene: "pumpjacks", season: "summer", decade: 1980 });
   refuse("x".repeat(5000), good);
 });
 

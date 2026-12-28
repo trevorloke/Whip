@@ -1,17 +1,28 @@
-// The fixed prompt blocks of the AllPol picture style (style bible 10). The single source for the build-time tools
-// (allpol/tools/art/) and the server's live art: every prompt is PREFIX + subject + SUFFIX, verbatim. Pure module, no
-// imports. Changing any block changes STYLE_VERSION, which changes every cache key.
+// The fixed prompt blocks of the AllPol picture style, version two (design/STYLE-2.md): photographs, not posters. The
+// single source for the build-time tools (allpol/tools/art/) and the server's live art: every prompt is
+// PREFIX + subject + SUFFIX, verbatim. The look, the people line and the exclusions are the short lines that batch A3
+// chose by measurement for the local model (allpol/tools/art/prompts.local.json, "scene"), put as sentences because
+// none of the providers' requests has a field for a negative prompt. The year stands in the subject, not here.
+// Pure module, no imports. Changing any block changes STYLE_VERSION, which changes every cache key.
 
-export const STYLE_VERSION = 1;
+export const STYLE_VERSION = 2;
 
-export const PLATE_PREFIX = 'Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: ';
-export const PLATE_SUFFIX = ' The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark.';
+/** The look: what the picture is, how it was taken, and nothing about what is in it. */
+export const LOOK = 'press photograph, 35mm film, available light, grain';
+/** Who may be in a picture of a place. */
+export const PEOPLE_LINE = 'Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera.';
+/** What must not be in it. A real place is only ever a real photograph, so a generated one is never a known building. */
+export const EXCLUDE_LINE = 'Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark.';
 
-export const WIRE_PREFIX = 'Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: ';
-export const WIRE_SUFFIX = ' Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark.';
+export const PLATE_PREFIX = `Colour ${LOOK}, muted colour, eye level, plain documentary framing. Subject: `;
+export const PLATE_SUFFIX = ` ${PEOPLE_LINE} ${EXCLUDE_LINE}`;
 
-export const INK_PREFIX = 'Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: ';
-export const INK_SUFFIX = ' No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border.';
+export const WIRE_PREFIX = `Black and white ${LOOK}, deep blacks, no colour, eye level, plain documentary framing. Subject: `;
+export const WIRE_SUFFIX = ` ${PEOPLE_LINE} ${EXCLUDE_LINE}`;
+
+// The one drawn thing left: an ink cartoon printed in a newspaper. Objects only.
+export const INK_PREFIX = 'Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: ';
+export const INK_SUFFIX = ' Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building.';
 
 /** The prefix and suffix of each picture family. */
 export const FAMILY_BLOCKS = {

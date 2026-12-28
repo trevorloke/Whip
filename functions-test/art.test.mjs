@@ -18,6 +18,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startMockArtProviders, JPEG, WEBP } from "./mock-art-providers.mjs";
 import { composePrompt, cacheKey } from "../functions/allpol/api/_lib/art/prompts.js";
+import { KINDS } from "../functions/allpol/api/_lib/art/vocab.js";
+import { LOOK, PEOPLE_LINE, EXCLUDE_LINE } from "../functions/allpol/api/_lib/art/style.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://whip-4wt.pages.dev";
@@ -86,7 +88,7 @@ const promptOf = (r) => (r.provider === "gemini" ? r.body.contents[0].parts[0].t
 
 // Distinct pictures, so each test starts uncached.
 let sceneN = 0;
-const SCENES = ["hill_lawn", "commons_empty", "senate_empty", "committee_room", "cabinet_room", "supreme_court", "central_bank", "governor_residence", "press_room", "oil_refinery", "pumpjacks", "oil_rig", "gas_pumps", "car_plant", "steel_mill", "factory_gate", "housing_street", "apartment_towers", "grain_elevators", "grain_ship", "wheat_field", "farm_yard", "fishing_wharf", "pacific_harbour", "pulp_mill", "lake_acid", "hospital", "church_basement", "school_gym", "ballot_boxes"];
+const SCENES = KINDS.wire_scene.slots.scene;
 const freshWire = () => ({ scene: SCENES[sceneN++ % SCENES.length], season: ["spring", "summer", "autumn", "winter"][Math.floor(sceneN / SCENES.length) % 4], decade: "1980s" });
 let rideN = 0;
 const REGIONS = ["atlantic", "quebec", "ontario", "toronto", "prairie", "alberta", "bc", "north"];
@@ -165,6 +167,7 @@ test("a picture is made once: the prompt is the composed one, the headers are ge
   assert.equal(up.length, 1);
   assert.equal(up[0].provider, "openai", "wire scenes go to OpenAI first");
   assert.equal(promptOf(up[0]), composePrompt("wire_scene", slots));
+  assert.ok(promptOf(up[0]).startsWith(`Black and white ${LOOK}`), "the photographic style line");
   const h = up[0].headers;
   assert.equal(h["user-agent"], "image-client/1.0");
   assert.equal(h.authorization, `Bearer ${KEYS.OPENAI_API_KEY}`);
@@ -315,7 +318,7 @@ test("no secret value in any response, header or log line", () => {
   for (const srv of Object.values(servers)) {
     const log = srv.log();
     for (const v of SECRET_VALUES) assert.ok(!log.includes(v), `a secret leaked into the ${srv.name} log`);
-    assert.ok(!log.includes("Flat gouache") && !log.includes("wire photograph"), "no prompt in the log");
+    for (const line of [LOOK, PEOPLE_LINE, EXCLUDE_LINE, "press photograph"]) assert.ok(!log.includes(line), "no prompt in the log");
   }
   const lines = servers.main.log().split("\n").filter((l) => l.includes('"evt":"allpol_art"'));
   assert.ok(lines.length >= 3);

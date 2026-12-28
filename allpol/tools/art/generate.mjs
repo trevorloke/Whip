@@ -1,9 +1,17 @@
-// Build-time picture generator (style bible 10). Reads tools/art/prompts.json and asks one image provider for each
-// chosen slot, saving <id>.png|jpg|webp (by the bytes' real type) in a folder OUTSIDE the repository. Nothing it
+// Build-time picture generator, for the day a provider key exists (design/REALISM-PLAN.md, section 7). Nothing waits for
+// it: the pictures in the game are real photographs, renders and prints made on our own machine. Reads
+// tools/art/prompts.json and asks one image provider for each chosen slot, saving <id>.png|jpg|webp (by the bytes' real type) in a folder OUTSIDE the repository. Nothing it
 // makes is committed directly: a person reviews every file at full size, then tools/art/import.mjs crops, sizes and
-// lists it in the manifest with reviewed:false until the review is recorded.
+// lists it in the index with reviewed:false until the review is recorded.
+//
+// prompts.json holds only the slots a generated picture may fill. A slot that shows a real place has no prompt, because
+// a real building is only ever a real photograph; a prompt that names or describes one is refused here as well. The
+// portraits have their own prompts and their own reviews (tools/art/prompts.local.json) and are not made by this tool.
 //
 //   node tools/art/generate.mjs --out /some/folder [--ids a,b] [--family plate|wire|ink] [--provider gemini|openai|xai] [--dry-run]
+//
+// --dry-run prints every prompt whole with its sha256 and stops there: no key is needed, no request is made, nothing
+// is written and nothing is spent.
 //
 // The provider is the one named, else the first of gemini, openai, xai whose key (GEMINI_API_KEY, OPENAI_API_KEY,
 // XAI_API_KEY) is in the environment. Keys are read from the environment only, never from a file, and never printed.
@@ -12,6 +20,8 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROVIDERS, available, generateImage, buildRequest } from './providers.mjs';
+import { buildingHit } from './real-buildings.mjs';
+import { FAMILY_BLOCKS } from '../../../functions/allpol/api/_lib/art/style.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../..');
@@ -30,6 +40,11 @@ export function parseArgs(argv) {
   return o;
 }
 
+/** The subject of a job: its prompt without the family's fixed blocks (null when the blocks are not the ones in style.js). */
+export function subjectOf({ family, prompt }) {
+  const b = FAMILY_BLOCKS[family];
+  return b && prompt.startsWith(b.prefix) && prompt.endsWith(b.suffix) ? prompt.slice(b.prefix.length, prompt.length - b.suffix.length) : null;
+}
 const promptHash = (p) => createHash('sha256').update(p).digest('hex');
 const real = (p) => { try { return realpathSync(p); } catch { return path.resolve(p); } };
 /** True when `dir` is inside the repository checkout (generated files never land there directly). */
@@ -39,8 +54,14 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
   const o = parseArgs(argv);
   const all = JSON.parse(readFileSync(path.join(HERE, 'prompts.json'), 'utf8'));
   let jobs = all;
-  if (o.ids) { const want = new Set(o.ids); jobs = jobs.filter((p) => want.has(p.id)); for (const id of want) if (!all.some((p) => p.id === id)) throw new Error(`no prompt for ${id}`); }
+  if (o.ids) { const want = new Set(o.ids); jobs = jobs.filter((p) => want.has(p.id)); for (const id of want) if (!all.some((p) => p.id === id)) throw new Error(`no prompt for ${id}: a slot without one shows a real place, which is only ever a real photograph, or does not exist`); }
   if (o.family) jobs = jobs.filter((p) => p.family === o.family);
+  for (const p of jobs) {
+    const subject = subjectOf(p);
+    if (subject === null) throw new Error(`${p.id}: the prompt is not in the style of functions/allpol/api/_lib/art/style.js`);
+    const hit = buildingHit(subject);
+    if (hit) throw new Error(`${p.id}: the prompt asks for a real building (${hit})`);
+  }
   if (o.provider && !PROVIDERS[o.provider]) throw new Error(`unknown provider: ${o.provider} (gemini, openai or xai)`);
   const have = available(env);
   const provider = o.provider || have[0] || null;
@@ -52,11 +73,10 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
   log(`${jobs.length} picture${jobs.length === 1 ? '' : 's'}, provider ${provider || 'none'}${o.dryRun ? ' (dry run)' : ''}`);
   const done = [];
   for (const job of jobs) {
-    const h = promptHash(job.prompt).slice(0, 12);
     if (o.dryRun) {
       // what would be sent, without the key
       const req = provider ? buildRequest(provider, job, { key: '<key>', base: env[PROVIDERS[provider].baseVar] }) : null;
-      log(`${job.id}  ${job.family} ${job.aspect}  prompt ${h}${req ? `  → ${new URL(req.url).host}` : ''}`);
+      log(`${job.id}  ${job.family} ${job.aspect}  sha256 ${promptHash(job.prompt)}${req ? `  → ${new URL(req.url).host}` : ''}\n  ${job.prompt}`);
       continue;
     }
     try {

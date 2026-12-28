@@ -1,560 +1,284 @@
 [
  {
-  "id": "title-hill-dusk",
-  "family": "plate",
-  "aspect": "1:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The Centre Block of Parliament Hill in Ottawa seen from across the Ottawa River at dusk, the tall Gothic Revival Peace Tower with its copper roof rising in the middle, a plain flag shape at its top, the cliff and trees below, a calm wide river in the foreground, a low warm sun behind the hill. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "title-hill-dusk-tall",
-  "family": "plate",
-  "aspect": "4:5",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A tall view of the Peace Tower and the Centre Block of Parliament Hill in Ottawa at dusk, seen from below the cliff across the Ottawa River, the copper roof catching the last light, a plain flag shape at the top, deep evening sky above. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "hill-summer",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The Centre Block and the Peace Tower of Parliament Hill in Ottawa on a bright summer afternoon, a wide green lawn in front, full trees on either side, a clear blue sky, a few tiny distant visitors on the walk seen from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "hill-autumn",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The Centre Block and the Peace Tower of Parliament Hill in Ottawa on a crisp autumn morning, red and ochre maple trees along the lawn, fallen leaves on the walk, a pale clear sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "hill-winter",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The Centre Block and the Peace Tower of Parliament Hill in Ottawa in deep winter, snow on the lawn and on the copper roofs, bare trees, a low grey-blue sky, smoke from a chimney. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "hill-night",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The Centre Block and the Peace Tower of Parliament Hill in Ottawa at night, the tower and the long front lit warm from below, a dark blue sky with a few stars, the lawn in shadow. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-centre-block",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The front of the Centre Block on Parliament Hill seen from the centre walk, the arched main entrance under the Peace Tower, stone steps, a couple of tiny distant figures seen from behind walking up the steps. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-commons",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The empty green chamber of the House of Commons in Ottawa seen from the gallery: rows of green benches and wooden desks facing each other across a wide aisle, the raised Speaker's chair at the far end under a carved canopy, tall stained-glass windows, a dark wooden ceiling. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-senate",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The empty red chamber of the Senate in Ottawa: red benches and desks on both sides, a gilded ceiling, the canopied throne at the far end, large dark paintings shown as plain dark rectangles on the walls. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-caucus-door",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A tall closed oak door with carved Gothic panels at the end of a stone corridor in the Centre Block, a warm light in the gap under it, a plain wooden bench beside it, a hat on a hook. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-langevin",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A long sandstone government office building of the 1880s in Ottawa with a steep mansard roof of green copper, tall rows of windows, dormers, a heavy arched door, across a quiet street from the Hill on a grey afternoon. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-wellington",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: Wellington Street in Ottawa on an autumn afternoon: a broad avenue with stone government buildings and copper roofs on both sides, a few late-1970s cars, a city bus in the distance, lamp posts. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
   "id": "place-hot-room",
   "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The press gallery newsroom in the Centre Block: rows of cluttered wooden desks with typewriters, telephones and stacks of plain paper, hanging green-shaded lamps, coats on chairs, a high Gothic window, one reporter seen from behind typing. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "place-sparks-street",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: Sparks Street in Ottawa at early evening, a pedestrian mall of low stone and brick shop buildings, old iron lamp posts, planters, plain blank awnings, a few tiny figures walking away from the viewer. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A crowded newsroom in the evening, Canada, 1979: rows of steel and wooden desks with electric typewriters, black telephones, wire baskets and stacks of paper, hooded lamps, coats on chair backs, one reporter far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "place-backroom-booth",
   "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A dim back corner of an old Ottawa restaurant: a high-backed red leather booth, a small table with a white cloth, two coffee cups and an ashtray, a low brass lamp, dark wood panelling. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-bank",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A severe classical stone central bank building in Ottawa with tall columns, a wide flight of steps and heavy bronze doors, on a cold clear morning. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-court",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A grand Art Deco stone courthouse on a bluff in Ottawa with a steep green copper chateau roof, tall windows and a broad stair, two plain flagpoles with blank flags, a clear sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-uplands",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A low modernist airport terminal of the 1960s with long glass walls, a jet airliner with a plain tail parked on the apron, a control tower, a wide pale sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-rideau-hall",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: Ornate black iron gates on stone pillars at the entrance to a vice-regal residence in Ottawa, a long curving drive through lawns and old trees to a pale stone house in the distance, a lone guard seen far off from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An empty restaurant booth late at night, Canada, 1979: oxblood leather banquette, white tablecloth, two coffee cups, an ashtray, one shaded wall lamp, dark panelling, shallow focus on the table edge. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "inst-elections",
   "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A long trestle table in a plain hall with rows of plain cardboard ballot boxes and folded blank ballots, wooden voting screens standing against the wall, high windows. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: Black metal ballot boxes in a row on a trestle table in a plain hall, Canada, 1979: folded ballots, a pencil on a string, cardboard voting screens against the wall, gymnasium floor out of focus. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "inst-press-club",
   "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A wood-panelled private club bar in Ottawa: a long polished counter, a row of bar stools, glasses and bottles with plain blank labels on shelves, low lamps, leather armchairs by a window, smoke in the air. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-conference-centre",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The vast hall of a former railway station in Ottawa turned into a conference centre: tall stone columns, a coffered vaulted ceiling, high arched windows, a long table with chairs set in the middle. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "inst-library",
-  "family": "plate",
-  "aspect": "4:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The round Gothic Revival hall of a parliamentary library: carved white pine galleries of books rising in rings, a high domed ceiling with a lantern, a white statue shape in the centre, long study tables. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "room-mp-office",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A small office in a Gothic stone parliament building: a heavy wooden desk with a green banker's lamp, a telephone, manila files and a typewriter, a tall narrow window looking out on stone towers, a coat stand. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: The bar of a private club at night, Canada, 1979: a long dark wood counter, a brass rail, a row of stools, bottles out of focus, a black telephone, low lamps, cigarette haze. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-constituency-office",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A small storefront constituency office on the main street of a Canadian town: a plate-glass window with a plain blank banner, a door with a bell, folding chairs and a desk inside, a parked late-1970s car in front. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A small storefront office on the main street of a Canadian town, 1979: a steel desk, a rotary telephone, folding chairs along the wall, venetian blind light, a parked car beyond the glass. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-campaign-office",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A busy rented campaign office: long folding tables crowded with telephones, coffee cups and stacks of blank leaflets, cardboard boxes on the floor, a wall map with pins, a few volunteers seen from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A rented campaign office at night, Canada, 1979: trestle tables, a bank of telephones, stacked cardboard boxes, coffee cups, a coffee urn, fluorescent tubes, two volunteers far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-senate-office",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A quiet panelled office in a Gothic stone building: a carved fireplace with a low fire, a deep leather armchair, a writing desk, tall leaded windows, a rug. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A quiet panelled office, Canada, 1979: a stone fireplace with a low fire, a deep leather armchair, a writing desk with an oxblood blotter, tall windows, a worn rug. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-backroom",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A cluttered back-room strategy office at night: a desk with an electric typewriter, an overflowing ashtray, stacks of files, a telephone with a long cord, a cork board pinned with plain blank cards, venetian blinds. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A back-room office late at night, Canada, 1979: a desk under one lamp, an electric typewriter, a full ashtray, stacked manila files, a telephone with a long cord, venetian blinds, the room falling to black. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-organiser",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A quiet residential street in a Canadian town in autumn, three blank lawn signs on wooden stakes in front of modest houses, a clipboard with blank sheets resting on a porch rail in the foreground. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A residential street in a Canadian town in autumn, 1979: modest brick houses, wet leaves, a station wagon, and in the foreground a clipboard and a pencil left on a porch rail. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-lobby-lunch",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A corner table for two in a quiet wood-panelled Ottawa restaurant at lunchtime, white tablecloth, two plates, two water glasses, two empty chairs drawn back, a hanging lamp above, a tall window with winter light. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A hotel dining room at lunch, Canada, 1979: one table in focus set for two, white cloth, heavy cutlery, water glasses, a hanging lamp, tall windows with winter light, other diners soft in the distance. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-council-chamber",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A small-city council chamber: a horseshoe of wooden desks with microphones, a raised chair for the mayor, rows of public seats, panelled walls and a plain flag on a stand. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "room-legislature",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A provincial legislature building in Canada: a grand stone facade with a central dome, a broad lawn and a curving drive, a few tiny figures far away. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An empty council chamber in a small Canadian city, 1979: a horseshoe of wooden desks with microphones, a raised chair, rows of public seats, a furled flag in the corner, fluorescent light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-union-hall",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A plain union hall: rows of metal folding chairs facing a low stage with a lectern, a coffee urn on a side table, fluorescent lights, a plain blank banner hung above the stage. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An empty union hall, Canada, 1979: stacking chairs in rows, a low stage with a table and a lectern, a coffee urn on a side table, linoleum floor, fluorescent tubes. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "room-boardroom",
   "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A corporate boardroom high in a Toronto office tower: a long dark table with leather chairs, water jugs and glasses, floor-to-ceiling windows onto city towers. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-atlantic",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A fishing outport on the Atlantic coast: a weathered wooden wharf with lobster traps and small fishing boats, brightly painted wooden houses on the rocky hill behind, a white church, the grey-blue sea. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-quebec",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A Quebec village on the St. Lawrence River: a stone church with a tall silver spire, steep-roofed houses with dormers, a long farm field running down to the wide river. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-ontario-town",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The main street of a small Ontario town: red-brick shop fronts, a brick town hall with a tower whose clock face is a plain blank disc, maple trees, a late-1970s car parked at the curb. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-toronto",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A red and cream streetcar on a busy Toronto street, Victorian shop fronts with blank awnings, the tall concrete telecommunications tower and office towers on the skyline behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-prairie",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A row of wooden grain elevators beside a railway line on the open Saskatchewan prairie, golden wheat fields to the horizon, a huge pale sky with a few flat clouds. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-alberta",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: Oil pumpjacks in a yellow canola field in Alberta, the Rocky Mountains far away on the horizon, a wide blue sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-bc",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A British Columbia harbour: freighters and tugboats on calm water, log booms, dark green forested mountains with snowy tops behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "region-north",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A small float plane moored at a wooden dock on a northern lake, black spruce on the shore, low rounded hills, a pale sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An empty corporate boardroom high in an office building, Canada, 1979: a long dark table, leather chairs, a water jug and glasses, city windows out of focus at dusk. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-election-night",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A television studio on election night: a large blank results board of plain coloured panels, cameras on tripods, a curved desk under bright lights, cables on the floor, crew seen from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A wood-cabinet colour television on a stand in a dark committee room, Canada, 1979: the tube a plain grey glow, empty chairs, paper cups and an ashtray in the foreground. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-convention-hall",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A hockey arena turned into a party convention hall: a stage at one end under bright lights, delegates in the stands and on the floor as a crowd of tiny figures seen from behind, plain blank placards and balloons, plain banners hanging from the rafters. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A hockey arena made ready for a party convention, Canada, 1979: a lectern and a cluster of microphones on a stage under hard lights, delegates in the far stands as a dark mass seen from behind, cigarette haze. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-hq-victory",
   "family": "plate",
-  "aspect": "3:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A hotel ballroom on a victory night: a stage with a lectern, balloons falling, streamers, a crowd of tiny figures seen from behind with raised arms, plain blank banners, chandeliers. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A hotel ballroom on a winning election night, Canada, 1979: a lit lectern on a low stage, streamers and balloons on the floor, a crowd far off seen from behind with arms raised, warm tungsten light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-hq-concession",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: An emptying hotel function room late on a losing election night: chairs out of place, a deflated balloon on the floor, a lectern alone on a low stage, paper cups on tables, one figure far away seen from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An emptying hotel function room late on a losing election night, Canada, 1979: chairs out of place, a deflated balloon, a lectern alone on a low stage, paper cups on tables, cold fluorescent light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-budget",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A ministerial table on budget night: a worn leather briefcase, a thick bound document with a plain cover, a glass of water and a pair of spectacles, under warm lamplight. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "event-campaign-bus",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A chartered campaign bus with plain blank side panels driving along a two-lane highway through farmland, a press car following, telephone poles along the road. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A desk on budget night, Canada, 1979: a worn leather briefcase, a thick bound document with a plain cover, a glass of water and spectacles on green leather, one warm lamp. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-debate-studio",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A television debate studio: three plain lecterns in a row on a raised floor, a moderator's desk facing them, bright lights, studio cameras, a dark backdrop. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "event-division-lobby",
-  "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A stone corridor outside the Commons chamber during the division bells: a closed oak door, a brass bell on the wall, members far down the corridor as tiny figures seen from behind hurrying toward the door. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: An empty television debate studio, Canada, 1979: three plain lecterns on a dark floor, one key light on each, a studio camera in silhouette at the edge of the frame, cables. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "event-press-hall",
   "family": "plate",
-  "aspect": "2:1",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A newspaper press room at night: a great rotary press, huge rolls of blank newsprint, bundles of folded papers on a conveyor, overhead lamps, one pressman far away seen from behind. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "set-national",
-  "family": "plate",
   "aspect": "16:9",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A national evening newscast studio set of the late 1970s, empty: a broad curved anchor desk, a deep blue backdrop with a plain map shape of Canada in lighter blue, soft studio lights. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "set-private",
-  "family": "plate",
-  "aspect": "16:9",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A private network national newscast studio set of the late 1970s, empty: a long angular anchor desk, a backdrop of warm red and gold horizontal bands, a plain globe shape, bright studio lights. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "set-telejournal",
-  "family": "plate",
-  "aspect": "16:9",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A French-language network evening newscast studio set of the late 1970s, empty: a round modern anchor desk, a backdrop of green and grey geometric panels, a plain blank monitor shape on the wall. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "trip-washington",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A white neoclassical capitol dome in Washington seen down a long lawn with trees in spring, a clear sky. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "trip-abroad",
-  "family": "plate",
-  "aspect": "3:2",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: The view from an airliner window: a swept silver wing over a sea of white clouds, a deep blue sky, the sun low on the horizon. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "cover-energy",
-  "family": "plate",
-  "aspect": "4:5",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A single 1970s gasoline pump with a blank dial face standing alone on an empty station forecourt, its hose hanging, under a dramatic dark sky, a long shadow. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
- },
- {
-  "id": "cover-unity",
-  "family": "plate",
-  "aspect": "4:5",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A map of Canada made of large flat jigsaw puzzle pieces in cream, red and blue on a plain ground, the piece for Quebec lifted slightly out of place and casting a shadow. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A newspaper printing hall at night, Canada, 1979: a great rotary press, huge rolls of bare newsprint, bundles on a conveyor, overhead lamps, one pressman far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "cover-election",
   "family": "plate",
-  "aspect": "4:5",
-  "prompt": "Flat gouache poster illustration in the manner of a late-1970s Canadian travel poster and newsmagazine cover: bold simplified hard-edged shapes, flat unshaded colour, dry-brush edges, no outlines, no gradients, no photographic detail, light paper grain. Limited palette: cream, warm near-black, brick red, deep blue, forest green, ochre gold. Scene: A line of tiny voters seen from behind waiting outside a brick school used as a polling station in autumn, a plain blank sign shape by the door, maple leaves on the ground. The year is 1979. Any people are tiny anonymous figures seen from behind or far away, with no visible faces. No text anywhere: no letters, numbers, logos or emblems; every sign, placard, banner, flag, clock face and screen is a plain blank shape. Main subject in the middle third of the height, calm plain areas above and below. No border, no watermark."
+  "aspect": "3:4",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A black metal ballot box on a trestle table, Canada, 1979: one hard light from above, a folded ballot half in the slot, the hall behind falling to black, tall frame. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-gas-queue",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A long line of late-1970s cars waiting at a gas station, the pumps at the front, the drivers inside the cars unseen. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-pumpjacks",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: Several oil pumpjacks working in a flat field in Alberta, a storage tank in the distance, a wide grey sky. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-housing-street",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A street of new suburban split-level houses with young trees and driveways, a station wagon in one driveway, an overcast day. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-bank-front",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The columns and broad stone steps of a classical bank building, seen from across the street, a man far away walking up the steps seen from behind. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Cars queueing at a filling station in a Canadian suburb in winter, 1979, seen from across the road, exhaust in the cold air, the pumps turned away. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-factory-gate",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The closed chain-link gate of a large factory, the parking lot beyond almost empty, smokestacks without smoke, a grey winter sky. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: The gate of a brick factory at the end of a shift, Canada, 1979: chain-link fence, smokestacks without smoke, workers in parkas walking away from the camera, a grey winter sky. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-assembly-line",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: Car bodies moving along an assembly line in a large auto plant, overhead conveyors and welding sparks, workers far away seen from behind. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: An automobile assembly line, Canada, 1979: car bodies on a moving line under fluorescent tubes, overhead conveyors, workers far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-picket",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A line of strikers in winter coats seen from behind walking a picket line outside a plant gate, their placards turned away from the camera, a burning barrel for warmth. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-wharf",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: Small fishing boats tied up at a weathered wooden wharf in a Nova Scotia harbour, stacked lobster traps, a fisherman far off seen from behind mending nets. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-grain-train",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A long train of grain hopper cars beside a row of grain elevators on the prairie, the land flat to the horizon. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Strikers in parkas outside a plant gate in winter, Canada, 1979, seen from behind, standing around an oil-drum fire, breath in the cold air. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-farm-auction",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A farm auction on the prairie: tractors and machinery standing in rows in a field, a small crowd far away seen from behind, a barn and a silo. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: A farm auction on the open prairie, Canada, 1979: tractors and machinery in rows on stubble, a small crowd in caps seen from behind, a pickup truck, a barn. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-church-basement",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A church basement hall set with folding tables and chairs, a coffee urn and cups, a few people seen from behind arranging chairs, low windows at the top of the walls. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-dead-lake",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A still, clear and lifeless lake among granite rocks and bare dead trees in northern Ontario, an empty canoe pulled up on the shore. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: A church basement before a meeting, Canada, 1979: folding tables and stacking chairs, a coffee urn and cups, low windows at the top of the walls, two people far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-hospital",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The entrance of a large city hospital of the 1960s, an ambulance parked under the canopy, a nurse far off seen from behind. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: The entrance of a plain concrete city hospital, Canada, 1979: an ambulance parked under the canopy, wet pavement, a nurse far off seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-pensioners",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: An elderly couple seen from behind sitting at a kitchen table by a window, an open purse and a few household bills on the oilcloth, a kettle on the stove. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: An elderly couple seen from behind at a kitchen table by a window, Canada, 1979: an open purse on the oilcloth, two teacups, a kettle on the stove, winter light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-rally-hall",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A packed rally in a big hall seen from the back of the crowd, a stage under lights far away, raised arms and plain blank flags, every face turned away. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: A political rally in a packed gymnasium, Canada, 1979, seen from the back of the crowd: dark heads and raised arms against a lit stage with a lectern far off. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-conference-table",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A long conference table set for a federal-provincial meeting, water glasses and closed folders at every place, empty chairs, tall windows, a plain flag on a stand. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-airfield",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A military aircraft parked on a wide empty airfield in snow, a hangar in the distance, a low winter sky. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: A long conference table set for a government meeting, Canada, 1979: water glasses and closed folders at every place, microphones, empty leather chairs, tall windows. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-embassy-gate",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The closed iron gate of a foreign embassy behind a high fence, a guard post, bare trees, the building beyond in shadow. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-hill-snow",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The Peace Tower and the Centre Block of Parliament Hill in falling snow, the lawn white, a few tiny figures walking away along the centre walk. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-hill-lawn",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The Peace Tower and the Centre Block of Parliament Hill on a hot summer afternoon, the lawn green and the trees in full leaf, a few tiny figures walking away along the centre walk. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: The closed iron gate of a walled compound at dusk, 1979: railings, a guard box, a bare flagpole, wet pavement, bare trees, a house in shadow behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-scrum",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A crowd of reporters seen from behind pressing forward in a stone corridor of the Centre Block, microphones and tape recorders held high, a television camera on a shoulder. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Reporters seen from behind pressing forward in a plain corridor, Canada, 1979: microphones and tape recorders held high, a television camera on a shoulder, one hard camera light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-podium",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: An empty lectern with a cluster of microphones in a small press theatre, rows of reporters' chairs, television lights on stands, a plain flag behind. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: An empty lectern with a cluster of microphones in a small press theatre, Canada, 1979: rows of empty chairs, television lights on stands, a plain dark curtain. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-polling-queue",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: Voters in coats seen from behind waiting in a line outside a church hall used as a polling station, a plain blank sign shape by the door. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Voters in coats seen from behind, waiting in a line outside the door of a brick school on a spring evening, Canada, 1979, long shadows on the pavement. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-ballot-count",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: Ballot boxes opened on a long table in a school gymnasium, folded ballots in piles, hands sorting them, the counters seen from behind. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Metal ballot boxes opened on a long table in a school gymnasium at night, Canada, 1979: folded ballots in piles, rubber bands, a desk lamp, the counters seen from behind. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "wire-convention-floor",
   "family": "wire",
   "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A party convention floor seen from high in the stands of an arena, a crowd of tiny delegates, plain blank placards, a stage far away under lights. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-campaign-bus",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: A campaign bus stopped on the main street of a small town, a small crowd gathered at its door seen from behind, the bus side plain and blank. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
- },
- {
-  "id": "wire-half-mast",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The Peace Tower of Parliament Hill with a plain flag at half-mast against a grey sky, bare trees in the foreground. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: A party convention floor seen from high in the stands of an arena, Canada, 1979: a sea of hats and folding chairs, a lit stage far off, cigarette haze in the lights. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
   "id": "toon-hill-lawn",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: The lawn in front of the Centre Block and the Peace Tower of Parliament Hill, a wide empty stretch of grass in the foreground, a few trees, the tower drawn with exaggerated height. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A beaver in a top hat asleep on a vast empty lawn, a big pocket watch open beside it, its hands almost at midnight and its dial bare. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-commons-floor",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: The floor of the House of Commons chamber drawn from the gallery, the two sides of benches and desks receding to the Speaker's canopied chair, a wide empty aisle in the middle. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: Two rows of empty wooden benches facing each other across a bare floor, a single enormous feather duster propped upright between them. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-open-sea",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: A wide open sea with rolling waves under a wide empty sky, a low rocky shore with a lighthouse far away on one side. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A small rowing boat with one oar in a heavy swell under a storm cloud, gulls circling, a low rocky shore far off. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-big-top",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: The inside of a circus big top: two tall poles, a high wire strung between platforms, rows of empty benches, a ring of sawdust below. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A circus tent with its flap open, a high wire strung inside, a unicycle and a row of juggling clubs lying abandoned in the sawdust. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-gas-station",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: A small country gas station of the 1970s with two pumps with blank dial faces, a low garage with an open bay, an empty road and telephone poles. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A country gasoline pump wearing a crown, its hose coiled like a snake, a tiny car bowing before it on an empty road. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-prairie-road",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: A straight empty prairie road running to the horizon, a lone grain elevator and telephone poles beside it, a huge empty sky. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A straight road running to the horizon across flat prairie, one grain elevator far off, a finger post with bare arms pointing every way. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
  },
  {
   "id": "toon-snowbank",
   "family": "ink",
   "aspect": "3:2",
-  "prompt": "Editorial cartoon background drawn with dip pen and brush in black India ink on white paper, in the manner of a 1970s newspaper cartoonist: loose confident outlines, cross-hatched shadows, generous empty white space in the lower centre where figures will be added later. Scene: An Ottawa street buried in deep snowbanks, a bus shelter half under snow, bare trees, the Peace Tower far away in the background. No people or animals. No lettering, numbers, signs, labels or signature. Black ink on pure white only, no grey wash, no colour, no border."
+  "prompt": "Pen-and-ink editorial drawing for a 1979 broadsheet: black India ink on white paper, confident brush line, cross-hatching for tone, no colour, no grey wash. Subject: A car buried to its roof in a deep snowbank on an empty street, only the aerial and a hat on the roof showing. Objects, animals and weather only. No people, no faces, no caricature, no lettering, no numerals, no labels, no signature, no border. No real, recognisable building."
+ },
+ {
+  "id": "desk-intray",
+  "family": "plate",
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A two-tier oak in-tray on a walnut desk, Canada, 1979: manila files with bare tabs, a paper-clipped sheet on top, window light from the left, shallow focus. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
+ },
+ {
+  "id": "desk-rolodex",
+  "family": "plate",
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A rotary card file on a walnut desk, Canada, 1979: bare cream cards, a closed manila dossier beside it, a fountain pen, lamplight from the left, shallow focus. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
+ },
+ {
+  "id": "oath-register",
+  "family": "plate",
+  "aspect": "16:9",
+  "prompt": "Colour press photograph, 35mm film, available light, grain, muted colour, eye level, plain documentary framing. Subject: A large open register with bare ruled pages on a polished table, Canada, 1979: a fountain pen in the fold, a closed black book beside it, tall window light, shallow focus. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  }
 ]

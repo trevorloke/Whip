@@ -57,7 +57,7 @@ test('each provider gets the prompt and the size only, with the generic User-Age
       const out = mkdtempSync(path.join(tmpdir(), 'artgen-'));
       const base = { GEMINI_BASE_URL: mock.url, OPENAI_BASE_URL: mock.url, XAI_BASE_URL: mock.url };
       const n0 = mock.seen.length;
-      const r = await run(GEN, ['--ids', 'place-commons,wire-scrum', '--provider', provider, '--out', out], { ...base, [keyVar]: KEYS[keyVar] });
+      const r = await run(GEN, ['--ids', 'room-council-chamber,wire-scrum', '--provider', provider, '--out', out], { ...base, [keyVar]: KEYS[keyVar] });
       assert.equal(r.code, 0, r.err);
       for (const k of Object.values(KEYS)) { assert.ok(!r.out.includes(k) && !r.err.includes(k), `${provider}: no key in the output`); }
       const reqs = mock.seen.slice(n0);
@@ -77,7 +77,7 @@ test('each provider gets the prompt and the size only, with the generic User-Age
         else assert.equal(q.headers.authorization, `Bearer ${KEYS[keyVar]}`);
       }
       const files = readdirSync(out).sort();
-      assert.deepEqual(files, ['generated.json', 'place-commons.png', 'wire-scrum.png'], `${provider}: saved by sniffed type`);
+      assert.deepEqual(files, ['generated.json', 'room-council-chamber.png', 'wire-scrum.png'], `${provider}: saved by sniffed type`);
       const meta = JSON.parse(readFileSync(path.join(out, 'generated.json'), 'utf8'));
       assert.ok(!JSON.stringify(meta).includes(KEYS[keyVar]));
     }
@@ -90,9 +90,9 @@ test('each provider gets the prompt and the size only, with the generic User-Age
 });
 
 test('the generator refuses to write into the repository, needs a key, and a dry run sends nothing', async () => {
-  const r1 = await run(GEN, ['--ids', 'place-commons', '--out', path.join(ALLPOL, 'assets/gen')], { OPENAI_API_KEY: KEYS.OPENAI_API_KEY, OPENAI_BASE_URL: 'http://127.0.0.1:9' });
+  const r1 = await run(GEN, ['--ids', 'room-council-chamber', '--out', path.join(ALLPOL, 'assets/gen')], { OPENAI_API_KEY: KEYS.OPENAI_API_KEY, OPENAI_BASE_URL: 'http://127.0.0.1:9' });
   assert.notEqual(r1.code, 0); assert.match(r1.err, /outside the repository/);
-  const r2 = await run(GEN, ['--ids', 'place-commons', '--out', mkdtempSync(path.join(tmpdir(), 'artgen-'))], {});
+  const r2 = await run(GEN, ['--ids', 'room-council-chamber', '--out', mkdtempSync(path.join(tmpdir(), 'artgen-'))], {});
   assert.notEqual(r2.code, 0); assert.match(r2.err, /no key/);
   const r3 = await run(GEN, ['--family', 'ink', '--dry-run'], { XAI_API_KEY: KEYS.XAI_API_KEY, XAI_BASE_URL: 'http://127.0.0.1:9' });
   assert.equal(r3.code, 0, r3.err);
