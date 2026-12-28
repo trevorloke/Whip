@@ -300,7 +300,7 @@
       "name": "Rick Smith", "call": "Mr. Smith", "sex": "m", "age": 34, "party": "LIB", "place": "Welland", "wants": ["cover", "file"], "bar": null,
       "ask": { "cover": "If I'm the only one out in that hall, they'll all know by supper. Who else?", "file": "There's a welder's file under my coffee cup. He deserves better than my coffee cup." },
       "argue_yes": "I've been a member for six months. I'd like to see seven.",
-      "argue_no": "My father would read about it. He reads all of it, down to the tides.",
+      "argue_no": "My father would read about it. He reads every page, down to the list of ships.",
       "promise_away": { "cover": "You'd say so out loud, if they came after me? Then I've a terrible toothache.", "file": "You'll read the welder's file? All of it? Then I'll be at the dentist on Thursday." },
       "offer": { "cover": "a good word in public", "file": "an answer on the welder's file" },
       "promise_with": "All right. I'll stand up. If I don't, somebody push me.",
