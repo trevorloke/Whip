@@ -43,8 +43,10 @@ HEARTBEAT_SECONDS = "15"
 #   wrangler pages secret put GEMINI_API_KEY --project-name whip
 #   wrangler pages secret put OPENAI_API_KEY --project-name whip
 #   wrangler pages secret put XAI_API_KEY --project-name whip
-# ART_LIVE = "off" is the kill switch: every request then gets the committed or drawn picture.
-ART_LIVE = "on"
+# ART_LIVE = "off" is the kill switch: every request then gets the committed picture or its fallback.
+# It is off for the direction "On the Record": nobody reviews a picture made during play, so none is made.
+# Turning it back on is the owner's decision.
+ART_LIVE = "off"
 ART_DAILY_USD = "2.00"
 ART_MONTHLY_USD = "20.00"
 ART_DAILY_IMAGES = "60"

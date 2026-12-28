@@ -1,5 +1,5 @@
-// No photographs, emblems, map, the Westminster chamber, the division animation, news nameplates and the size
-// budgets (ARCH §13.3).
+// Where photographs may ship, emblems, map, the Westminster chamber, the division animation, news nameplates and
+// the size budgets (ARCH §13.3; realism plan, section 10).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -9,20 +9,21 @@ import * as F from '../../art/fixtures.js';
 const root = new URL('../../', import.meta.url);
 const P = (rel) => new URL(rel, root);
 
-// ---------------------------------------------------------------- no photographs
-test('no photographs ship: no portrait files, no photo index, no <img> in any face', () => {
-  assert.ok(!existsSync(P('assets/portraits/')), 'assets/portraits/ is gone');
+// ---------------------------------------------------------------- photographs
+test('photographs ship only in the picture, portrait and people libraries; nobody real has a print by default', () => {
   assert.ok(!existsSync(P('art/portrait-index.js')), 'art/portrait-index.js is gone');
-  // the only image files that ship are the four parties' real logos (owner: "use real logos"), the paper grain tiles
-  // (assets/tex/, noise made by tools/art/grain.mjs) and reviewed picture slots of places (assets/gen/, listed in the
-  // plate manifest and checked by tools/art/import.mjs check), never a photo
-  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) { if (!['logos', 'tex', 'gen'].includes(e.name)) walk(new URL(e.name + '/', url), out); } else out.push(e.name); } return out; };
-  assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), 'no raster images in assets/ outside logos/');
+  // the image files that ship: the four parties' real logos (owner: "use real logos"), the material tiles
+  // (assets/tex/), and the three libraries the direction "On the Record" keeps its photographs in: places and
+  // newspaper pictures (assets/gen/), file prints of invented people (assets/portraits/) and the genuine archive
+  // prints of real people (assets/people/, built and off). No raster file ships anywhere else under assets/.
+  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) { if (!['logos', 'tex', 'gen', 'portraits', 'people'].includes(e.name)) walk(new URL(e.name + '/', url), out); } else out.push(e.name); } return out; };
+  assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif|avif)$/i.test(f)), 'no raster images in assets/ outside logos/, tex/, gen/, portraits/ and people/');
   assert.deepEqual(readdirSync(P('assets/logos/')).sort(), ['lib.png', 'ndp.png', 'pc.png', 'sc.png']);
   for (const who of [F.CAST.clark, F.CAST.trudeau, { id: 'fic_somebody', name: 'Somebody', party: 'LIB' }]) {
     for (const mode of ['photo', 'caricature', undefined]) {
       const html = A.face(who, { mode, size: 'lg', credit: true });
-      assert.ok(!html.includes('<img'), `${who.id} ${mode}: drawn, never a photo`);
+      // an <img> is allowed in a print; a real person holds none by default, so theirs never carries one
+      if (/^npc_/.test(who.id)) assert.ok(!html.includes('<img'), `${who.id} ${mode}: no print of a real person`);
       assert.ok(!html.includes('ap-credit'), 'no photo-credit button');
       assert.match(html, /<svg[\s>]/);
     }
@@ -30,10 +31,9 @@ test('no photographs ship: no portrait files, no photo index, no <img> in any fa
   assert.equal(A.hasPhoto('npc_joe_clark'), false);
   assert.equal(A.portraitCredit('npc_joe_clark'), null);
   assert.equal(A.portraitCount(), 0);
+  // the credits name the party logos; photographs, once there are any, are credited there too
   const credits = readFileSync(P('assets/CREDITS.md'), 'utf8');
-  assert.ok(!/portrait photo|photo credit/i.test(credits), 'CREDITS.md lists no photos');
-  assert.match(credits, /## Party logos/);
-  assert.match(credits, /no photographs/i);
+  assert.match(credits, /party logos/i);
 });
 
 // ---------------------------------------------------------------- emblems
@@ -205,9 +205,17 @@ function du(url) {
   }
   return total;
 }
-test('size budgets: assets ≤ 8 MB, art code ≤ 640 KB (the 1979 party logos; the drawn cuts and picture slots; the Big Board and its charts; faces in three renderings)', () => {
+test('size budgets: assets ≤ 44 MB (pictures 22, textures 0.7, audio 21), art code ≤ 640 KB', () => {
+  // the library of the direction "On the Record" (style bible 2, section 13), in bytes
+  const size = (rel) => (existsSync(P(rel)) ? du(P(rel)) : 0);
   const assets = du(P('assets/'));
-  assert.ok(assets <= 8 * 1024 * 1024, `assets ${assets}`);
+  assert.ok(assets <= 44_000_000, `assets ${assets}`);
+  const pictures = size('assets/gen/') + size('assets/portraits/');
+  assert.ok(pictures <= 22_000_000, `pictures (gen and portraits) ${pictures}`);
+  const textures = size('assets/tex/');
+  assert.ok(textures <= 700_000, `textures ${textures}`);
+  const audio = size('assets/audio/');
+  assert.ok(audio <= 21_000_000, `audio ${audio}`);
   // shipped art code: everything under art/ except the dev gallery, the fixtures and the build-time scripts
   let art = 0;
   const walk = (url) => {

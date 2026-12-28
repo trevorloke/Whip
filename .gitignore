@@ -5,3 +5,14 @@ node_modules/
 .env
 .env.*
 shots/
+# Realism build: masters, soundfonts, scene files and model weights stay outside the repository
+# (allpol/tests/art/hygiene.test.js checks that none is tracked)
+*.wav
+*.sf2
+*.blend
+*.blend1
+*.safetensors
+*.bin
+*.ckpt
+*.pt
+*.pth
