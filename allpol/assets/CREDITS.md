@@ -18,7 +18,7 @@ The game names real 1979 newspapers, magazines and broadcasters. Their nameplate
 
 ## In this build
 
-320 recorded items: 106 photographs, 11 photographs under share-alike, 21 renders and textures, 122 generated pictures, 60 pieces of music and sound.
+321 recorded items: 107 photographs, 11 photographs under share-alike, 21 renders and textures, 122 generated pictures, 60 pieces of music and sound.
 
 Share-alike: 16 of the recorded items are under a share-alike licence (`allons-voir`, `claire-fontaine`, `dapper-dan`, `hill-dusk`, `hill-winter-day`, `hotcake-syrup`, `inst-library`, `keep-on-burning`, `place-wellington`, `region-bc`, `region-ontario-town`, `room-union-hall`, `title-hill-dusk`, `wire-church-basement`, `wire-hill-snow`, `wire-wharf`), and so is one party logo (`pc.png`).
 

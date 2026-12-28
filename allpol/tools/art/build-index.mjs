@@ -20,8 +20,10 @@
 //                                      the same picture in two layers, for a few pixels of parallax (absent when none):
 //                                      the front has an alpha channel, and laid on the back it is the picture
 //     "frames": { "<name>": { ... } }  other frames of the same slot (the desk by lamplight), each an entry like this one
-//     "credit": { "author", "source", "licence", "licence_of_our_file", "changes" }
+//     "credit": { "author", "source", "licence", "licence_of_our_file" }
 //   }
+// What was changed in each picture is in its record and in assets/credits.json, which the Credits page prints. It is not
+// here: this file is fetched with the title page, no screen reads that text from it, and it was two fifths of the file.
 //
 // Ids and widths are sorted, so the same records always give the same bytes. A record that nobody has reviewed
 // ("reviewed": false) is left out: a picture reaches the game only after someone has looked at it.
@@ -78,7 +80,7 @@ export function indexOf(assets = path.join(ALLPOL, 'assets')) {
     if (Array.isArray(r.subjects)) e.subjects = r.subjects;
     const back = list.find((f) => f.layer === 'back'), front = list.find((f) => f.layer === 'front');
     if (back && front) e.layers = { w: back.w, h: back.h, back: back.file, front: front.file };
-    e.credit = { author: r.author, source: r.source, licence: r.licence_name || r.licence, licence_of_our_file: r.licence_of_our_file || null, changes: r.changes };
+    e.credit = { author: r.author, source: r.source, licence: r.licence_name || r.licence, licence_of_our_file: r.licence_of_our_file || null };
     if (r.frame_of) frames.push([r, e]); else files[r.id] = e;
   }
   for (const [r, e] of frames) if (files[r.frame_of]) (files[r.frame_of].frames ||= {})[r.frame] = e;

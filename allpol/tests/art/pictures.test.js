@@ -42,6 +42,7 @@ test('the index is what the generator writes, and every file it names exists, de
   assert.equal(index.v, 1);
   assert.equal(readFileSync(indexFile, 'utf8'), indexText(indexOf(ASSETS)), 'run node tools/art/build-index.mjs');
   const records = Object.fromEntries((existsSync(path.join(ASSETS, 'gen', 'items')) ? readdirSync(path.join(ASSETS, 'gen', 'items')) : []).filter((n) => n.endsWith('.json')).map((n) => { const r = read(path.join(ASSETS, 'gen', 'items', n)); return [r.id, r]; }));
+  const changed = new Map(read(path.join(ASSETS, 'credits.json')).groups.flatMap((g) => (g.rows || g.items || []).map((r) => [r.id, r.changes])));
   let n = 0;
   // a slot's other frames (the same desk by lamplight) are entries of their own, with their own records
   const entries = Object.entries(index.files).flatMap(([id, e]) => [[id, e], ...Object.entries(e.frames || {}).map(([f, x]) => [`${id}-${f}`, x])]);
@@ -67,7 +68,9 @@ test('the index is what the generator writes, and every file it names exists, de
       n++;
     }
     assert.match(e.avg, /^#[0-9a-f]{6}$/); assert.equal(e.focal.length, 2);
-    for (const k of ['author', 'source', 'licence', 'changes']) assert.ok(e.credit[k], `${id}: the index carries the credit's ${k}`);
+    for (const k of ['author', 'source', 'licence']) assert.ok(e.credit[k], `${id}: the index carries the credit's ${k}`);
+    assert.ok(changed.get(id), `${id}: the credits file, which the Credits page prints, says what was changed`);
+    assert.equal(e.credit.changes, undefined, `${id}: that text is not fetched with the title page`);
   }
   // the same through the importer's own check, which also finds files no record lists
   const c = await checkFiles(ASSETS, 'gen');
