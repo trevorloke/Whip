@@ -1,0 +1,85 @@
+{
+  "id": "hill-autumn",
+  "kind": "picture",
+  "title": "Peace Tower in fog Ottawa 2010.jpg",
+  "files": [
+    {
+      "file": "hill-autumn-1920.824e7e80.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 131108,
+      "cap": 140000,
+      "quality": 56
+    },
+    {
+      "file": "hill-autumn-1280.4844c517.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 62207,
+      "cap": 70000,
+      "quality": 48
+    },
+    {
+      "file": "hill-autumn-640.5932630f.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20478,
+      "cap": 24000,
+      "quality": 44
+    },
+    {
+      "file": "hill-autumn-1280.9b264cba.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 109704,
+      "cap": 112000,
+      "quality": 70
+    },
+    {
+      "file": "hill-autumn-780x975.88248500.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 52057,
+      "cap": 60000,
+      "quality": 52
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.38,
+    0.584
+  ],
+  "avg": "#97958e",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.692,
+      0.46
+    ]
+  },
+  "season": "autumn",
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Richard Penn from Travelling, UK",
+  "source": "https://commons.wikimedia.org/wiki/File:Peace_Tower_in_fog_Ottawa_2010.jpg",
+  "date": "2010-11-03 13:24",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 2616x1992 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,100); the phone crop is 1170x1462 px (from 150,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,100); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "title-hill-night",
+  "kind": "picture",
+  "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+  "files": [
+    {
+      "file": "title-hill-night-1920.0bcdf918.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 25329,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "title-hill-night-1280.f88ad9ac.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 15224,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "title-hill-night-640.adeec1ff.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 6746,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "title-hill-night-1280.93964a9e.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 31150,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.494,
+    0.389
+  ],
+  "avg": "#1f1d1d",
+  "season": null,
+  "hour": "night",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Robert Linsdell from St. Andrews, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+  "date": "2013-05-17 21:53",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3888x2916 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,110); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). The ordinary lighting of the building; the steps and the two people on them are below the wide cut. Left in, a few pixels each: a canopy at each side door. Cropped to 16:9 (3840x2160 at 0,110); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

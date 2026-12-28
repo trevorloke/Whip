@@ -1,0 +1,85 @@
+{
+  "id": "place-commons",
+  "kind": "picture",
+  "title": "Commons-chamber.jpg",
+  "files": [
+    {
+      "file": "place-commons-1920.ac8c22d5.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 114056,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-commons-1280.9b6fd496.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 57301,
+      "cap": 70000,
+      "quality": 56
+    },
+    {
+      "file": "place-commons-640.d92794de.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 23670,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "place-commons-1280.e640495c.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 95564,
+      "cap": 112000,
+      "quality": 82
+    },
+    {
+      "file": "place-commons-780x975.9b71a71a.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 54052,
+      "cap": 60000,
+      "quality": 60
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.464
+  ],
+  "avg": "#78513e",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.5,
+      0.45
+    ]
+  },
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Makaristos",
+  "source": "https://commons.wikimedia.org/wiki/File:Commons-chamber.jpg",
+  "date": "2008-08-04",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain",
+  "changes": "Scaled from 3781x2805 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,140); the phone crop is 1139x1424 px (from 390,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Later than 1979 and left in, each under 30 px at 1280: broadcast cameras on the door heads beside the chair and under the side galleries, and two castor chairs behind the table. Cropped to 16:9 (1920x1080 at 0,140); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

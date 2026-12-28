@@ -1,0 +1,67 @@
+{
+  "id": "oath-rideau-hall",
+  "kind": "picture",
+  "title": "Inside Rideau Hall in 2026 - 21.jpg",
+  "files": [
+    {
+      "file": "oath-rideau-hall-1920.ec41b873.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 126680,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "oath-rideau-hall-1280.ef7b4fdb.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 65488,
+      "cap": 70000,
+      "quality": 56
+    },
+    {
+      "file": "oath-rideau-hall-640.4e6e27ed.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20702,
+      "cap": 24000,
+      "quality": 52
+    },
+    {
+      "file": "oath-rideau-hall-1280.b3146c4b.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 104968,
+      "cap": 112000,
+      "quality": 82
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.52,
+    0.76
+  ],
+  "avg": "#818989",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Hayden Soloviev",
+  "source": "https://commons.wikimedia.org/wiki/File:Inside_Rideau_Hall_in_2026_-_21.jpg",
+  "date": "2026-08-19 14:33:53",
+  "licence": "CC BY",
+  "licence_name": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "licence_of_our_file": "CC BY 4.0",
+  "changes": "Scaled from 5712x4284 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3129x1760 px of that copy (from 355,0), which leaves out the forecourt fountain, the people on the drive and a parked vehicle; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody is in the cut. Cropped to 16:9 (3129x1760 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

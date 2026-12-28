@@ -1,0 +1,67 @@
+{
+  "id": "title-hill-autumn",
+  "kind": "picture",
+  "title": "Peace Tower in fog Ottawa 2010.jpg",
+  "files": [
+    {
+      "file": "title-hill-autumn-1920.628f67bf.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 127792,
+      "cap": 140000,
+      "quality": 56
+    },
+    {
+      "file": "title-hill-autumn-1280.8e1fc45a.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 60421,
+      "cap": 70000,
+      "quality": 48
+    },
+    {
+      "file": "title-hill-autumn-640.ef42c0b8.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 23938,
+      "cap": 24000,
+      "quality": 48
+    },
+    {
+      "file": "title-hill-autumn-1280.b7d2ad53.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 107102,
+      "cap": 112000,
+      "quality": 70
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.38,
+    0.554
+  ],
+  "avg": "#96958e",
+  "season": "autumn",
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Richard Penn from Travelling, UK",
+  "source": "https://commons.wikimedia.org/wiki/File:Peace_Tower_in_fog_Ottawa_2010.jpg",
+  "date": "2010-11-03 13:24",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 2616x1992 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,60); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,60); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

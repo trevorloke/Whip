@@ -1,0 +1,67 @@
+{
+  "id": "place-caucus-door",
+  "kind": "picture",
+  "title": "Commons-doorway.jpg",
+  "files": [
+    {
+      "file": "place-caucus-door-1920.d71dfd34.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 93903,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-caucus-door-1280.740dc811.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 58628,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-caucus-door-640.d8694ad2.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19493,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "place-caucus-door-1280.94af86f3.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 95046,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.59
+  ],
+  "avg": "#7c594d",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Makaristos",
+  "source": "https://commons.wikimedia.org/wiki/File:Commons-doorway.jpg",
+  "date": "2008-08-04",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain",
+  "changes": "Scaled from 2805x3758 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,1060): the doors and their handles between the two flags; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,1060); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

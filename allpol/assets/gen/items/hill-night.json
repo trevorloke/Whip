@@ -1,0 +1,67 @@
+{
+  "id": "hill-night",
+  "kind": "picture",
+  "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+  "files": [
+    {
+      "file": "hill-night-1280.c4c6e143.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 19819,
+      "cap": 20000,
+      "quality": 60
+    },
+    {
+      "file": "hill-night-640.81e9d770.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 7269,
+      "cap": 8000,
+      "quality": 56
+    },
+    {
+      "file": "hill-night-780x975.ede525de.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 15209,
+      "cap": 16000,
+      "quality": 56
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.494,
+    0.854
+  ],
+  "avg": "#272221",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.5,
+      0.4
+    ]
+  },
+  "season": null,
+  "hour": "night",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Robert Linsdell from St. Andrews, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+  "date": "2013-05-17 21:53",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3888x2916 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,230); the phone crop is 2304x2880 px (from 746,0) and keeps the walk and the steps, with those two figures a few pixels high; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). The ordinary lighting of the building; the steps and the two people on them are below the wide cut. Left in, a few pixels each: a canopy at each side door. Cropped to 16:9 (3840x2160 at 0,230); a second 780x975 crop for phones; resized to 1280 and 640 px wide and encoded as AVIF.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

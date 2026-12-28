@@ -10,13 +10,16 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 34,
-    "share_alike": 0,
-    "share_alike_ids": [],
+    "records": 51,
+    "share_alike": 2,
+    "share_alike_ids": [
+      "hill-dusk",
+      "title-hill-dusk"
+    ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 8,
-      "photographs-share-alike": 0,
+      "photographs": 23,
+      "photographs-share-alike": 2,
       "renders-textures": 14,
       "generated": 9,
       "music-sound": 3,
@@ -48,6 +51,25 @@
           ]
         },
         {
+          "id": "event-division-lobby",
+          "kind": "picture",
+          "title": "Commons-doorway.jpg",
+          "author": "Makaristos",
+          "source": "https://commons.wikimedia.org/wiki/File:Commons-doorway.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 2805x3758 to 1920 px wide by Wikimedia's thumbnailer. Cut to the upper 1920x1080 px of that copy: the lantern, the arch and the head of the doors; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2008-08-04",
+          "files": [
+            "event-division-lobby-1920.94eeb2f7.avif",
+            "event-division-lobby-1280.870578bf.avif",
+            "event-division-lobby-640.99273434.avif",
+            "event-division-lobby-1280.37976e2f.webp"
+          ]
+        },
+        {
           "id": "favicon-32",
           "kind": "picture",
           "title": "The Parliament of Canada (27249878088).jpg",
@@ -61,6 +83,44 @@
           "date": "2010-08-28 09:59",
           "files": [
             "favicon-32-32.d8e05769.png"
+          ]
+        },
+        {
+          "id": "hill-autumn",
+          "kind": "picture",
+          "title": "Peace Tower in fog Ottawa 2010.jpg",
+          "author": "Richard Penn from Travelling, UK",
+          "source": "https://commons.wikimedia.org/wiki/File:Peace_Tower_in_fog_Ottawa_2010.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 2616x1992 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,100); the phone crop is 1170x1462 px (from 150,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,100); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-11-03 13:24",
+          "files": [
+            "hill-autumn-1920.824e7e80.avif",
+            "hill-autumn-1280.4844c517.avif",
+            "hill-autumn-640.5932630f.avif",
+            "hill-autumn-1280.9b264cba.webp",
+            "hill-autumn-780x975.88248500.avif"
+          ]
+        },
+        {
+          "id": "hill-night",
+          "kind": "picture",
+          "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+          "author": "Robert Linsdell from St. Andrews, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3888x2916 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,230); the phone crop is 2304x2880 px (from 746,0) and keeps the walk and the steps, with those two figures a few pixels high; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). The ordinary lighting of the building; the steps and the two people on them are below the wide cut. Left in, a few pixels each: a canopy at each side door. Cropped to 16:9 (3840x2160 at 0,230); a second 780x975 crop for phones; resized to 1280 and 640 px wide and encoded as AVIF.",
+          "date": "2013-05-17 21:53",
+          "files": [
+            "hill-night-1280.c4c6e143.avif",
+            "hill-night-640.81e9d770.avif",
+            "hill-night-780x975.ede525de.avif"
           ]
         },
         {
@@ -84,6 +144,82 @@
           ]
         },
         {
+          "id": "hill-winter",
+          "kind": "picture",
+          "title": "Ottawa Nightscape (79596033).jpeg",
+          "author": "Georgios Tzanakis",
+          "source": "https://commons.wikimedia.org/wiki/File:Ottawa_Nightscape_(79596033).jpeg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 2048x1365 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 640,141), and to 1024x1280 px (from 896,0) for the phone crop, which leaves out a hotel with a lit sign of later years at the left of the photograph; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 can be made out in the frame. Cropped to 16:9 (1280x720 at 0,141); a second 780x975 crop for phones; resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1 March 2014, 23:17:18 (UTC)",
+          "files": [
+            "hill-winter-1280.a45ceb74.avif",
+            "hill-winter-640.70c88294.avif",
+            "hill-winter-1280.f71feb03.webp",
+            "hill-winter-780x975.a57fd548.avif"
+          ]
+        },
+        {
+          "id": "inst-rideau-hall",
+          "kind": "picture",
+          "title": "Rideau Hall (8924873686).jpg",
+          "author": "rhdouglas from Kitchener, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Rideau_Hall_(8924873686).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 2272x1704 to 1920 px wide by Wikimedia's thumbnailer. Cut to the upper 1920x1080 px of that copy (from 0,20), which leaves out the forecourt fountain and the visitors around it; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody is in the cut. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2004-08-10 23:48",
+          "files": [
+            "inst-rideau-hall-1920.eae3a9e2.avif",
+            "inst-rideau-hall-1280.b8e2df64.avif",
+            "inst-rideau-hall-640.e45647cf.avif",
+            "inst-rideau-hall-1280.b6a146c6.webp"
+          ]
+        },
+        {
+          "id": "oath-rideau-hall",
+          "kind": "picture",
+          "title": "Inside Rideau Hall in 2026 - 21.jpg",
+          "author": "Hayden Soloviev",
+          "source": "https://commons.wikimedia.org/wiki/File:Inside_Rideau_Hall_in_2026_-_21.jpg",
+          "licence": "CC BY 4.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/4.0",
+          "our_file": "CC BY 4.0",
+          "changes": "Scaled from 5712x4284 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3129x1760 px of that copy (from 355,0), which leaves out the forecourt fountain, the people on the drive and a parked vehicle; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody is in the cut. Cropped to 16:9 (3129x1760 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2026-08-19 14:33:53",
+          "files": [
+            "oath-rideau-hall-1920.ec41b873.avif",
+            "oath-rideau-hall-1280.ef7b4fdb.avif",
+            "oath-rideau-hall-640.4e6e27ed.avif",
+            "oath-rideau-hall-1280.b3146c4b.webp"
+          ]
+        },
+        {
+          "id": "place-caucus-door",
+          "kind": "picture",
+          "title": "Commons-doorway.jpg",
+          "author": "Makaristos",
+          "source": "https://commons.wikimedia.org/wiki/File:Commons-doorway.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 2805x3758 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,1060): the doors and their handles between the two flags; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,1060); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2008-08-04",
+          "files": [
+            "place-caucus-door-1920.d71dfd34.avif",
+            "place-caucus-door-1280.740dc811.avif",
+            "place-caucus-door-640.d8694ad2.avif",
+            "place-caucus-door-1280.94af86f3.webp"
+          ]
+        },
+        {
           "id": "place-centre-block",
           "kind": "picture",
           "title": "Centre Block - Canadian Parliament (14579970598).jpg",
@@ -100,6 +236,100 @@
             "place-centre-block-1280.6ae9ad08.avif",
             "place-centre-block-640.c5a9b54a.avif",
             "place-centre-block-1280.7bbe9fc5.webp"
+          ]
+        },
+        {
+          "id": "place-commons",
+          "kind": "picture",
+          "title": "Commons-chamber.jpg",
+          "author": "Makaristos",
+          "source": "https://commons.wikimedia.org/wiki/File:Commons-chamber.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 3781x2805 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,140); the phone crop is 1139x1424 px (from 390,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Later than 1979 and left in, each under 30 px at 1280: broadcast cameras on the door heads beside the chair and under the side galleries, and two castor chairs behind the table. Cropped to 16:9 (1920x1080 at 0,140); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2008-08-04",
+          "files": [
+            "place-commons-1920.ac8c22d5.avif",
+            "place-commons-1280.9b6fd496.avif",
+            "place-commons-640.d92794de.avif",
+            "place-commons-1280.e640495c.webp",
+            "place-commons-780x975.9b71a71a.avif"
+          ]
+        },
+        {
+          "id": "place-commons-chair",
+          "kind": "picture",
+          "title": "Parliament of Canada, Wellington St, Ottawa (491685) (9450216916).jpg",
+          "author": "Robert Linsdell from St. Andrews, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Parliament_of_Canada,_Wellington_St,_Ottawa_(491685)_(9450216916).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3820x2146 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1403x789 px of that copy (from 258,290), which leaves out the two broadcast cameras above the doors and, with them, the canopy of the chair; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The calendar stand on the table shows the month the photograph was taken, too small to read. Cropped to 16:9 (1403x789 at 258,290); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "Taken on 14 May 2013, 16:18",
+          "files": [
+            "place-commons-chair-1280.e6d214b9.avif",
+            "place-commons-chair-640.22cee7c3.avif",
+            "place-commons-chair-1280.edadb81a.webp"
+          ]
+        },
+        {
+          "id": "place-commons-gov",
+          "kind": "picture",
+          "title": "Commons-seats.jpg",
+          "author": "Makaristos",
+          "source": "https://commons.wikimedia.org/wiki/File:Commons-seats.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 4272x2848 to 3840 px wide by Wikimedia's thumbnailer. Cut to the lower 3840x2160 px of that copy (from 0,400), which leaves out the television lamps on the upper wall; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Left in, a few pixels each: a camera in the shadow under the gallery and an exit lamp at the far end. Cropped to 16:9 (3840x2160 at 0,400); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2008-08-04",
+          "files": [
+            "place-commons-gov-1920.7a9b6d57.avif",
+            "place-commons-gov-1280.cf8b81be.avif",
+            "place-commons-gov-640.0336ff9c.avif",
+            "place-commons-gov-1280.966de4aa.webp"
+          ]
+        },
+        {
+          "id": "place-commons-opp",
+          "kind": "picture",
+          "title": "House of Commons in the Canadian Parliament - panoramio.jpg",
+          "author": "Jiaqian AirplaneFan",
+          "source": "https://commons.wikimedia.org/wiki/File:House_of_Commons_in_the_Canadian_Parliament_-_panoramio.jpg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 4912x3264 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1578x888 px of that copy (from 2262,1540): the benches to the Speaker's left and nothing else of the frame; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Nobody is in the cut; the small white tabs on the desks are later than 1979, a few pixels each. Cropped to 16:9 (1578x888 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "Taken on 8 August 2012",
+          "files": [
+            "place-commons-opp-1280.0f90bd1c.avif",
+            "place-commons-opp-640.9b8f408d.avif",
+            "place-commons-opp-1280.87e92760.webp"
+          ]
+        },
+        {
+          "id": "place-foyer",
+          "kind": "picture",
+          "title": "Among the Trees.jpg",
+          "author": "Owen Byrne",
+          "source": "https://commons.wikimedia.org/wiki/File:Among_the_Trees.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,250); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). Stone only: nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3840x2160 at 0,250); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2009-01-10 13:42:19",
+          "files": [
+            "place-foyer-1920.2529e45b.avif",
+            "place-foyer-1280.29981368.avif",
+            "place-foyer-640.fa486e1e.avif",
+            "place-foyer-1280.33f727e1.webp"
           ]
         },
         {
@@ -162,6 +392,44 @@
           ]
         },
         {
+          "id": "title-hill-autumn",
+          "kind": "picture",
+          "title": "Peace Tower in fog Ottawa 2010.jpg",
+          "author": "Richard Penn from Travelling, UK",
+          "source": "https://commons.wikimedia.org/wiki/File:Peace_Tower_in_fog_Ottawa_2010.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 2616x1992 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,60); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1920x1080 at 0,60); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-11-03 13:24",
+          "files": [
+            "title-hill-autumn-1920.628f67bf.avif",
+            "title-hill-autumn-1280.8e1fc45a.avif",
+            "title-hill-autumn-640.ef42c0b8.avif",
+            "title-hill-autumn-1280.b7d2ad53.webp"
+          ]
+        },
+        {
+          "id": "title-hill-night",
+          "kind": "picture",
+          "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+          "author": "Robert Linsdell from St. Andrews, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3888x2916 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,110); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). The ordinary lighting of the building; the steps and the two people on them are below the wide cut. Left in, a few pixels each: a canopy at each side door. Cropped to 16:9 (3840x2160 at 0,110); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2013-05-17 21:53",
+          "files": [
+            "title-hill-night-1920.0bcdf918.avif",
+            "title-hill-night-1280.f88ad9ac.avif",
+            "title-hill-night-640.adeec1ff.avif",
+            "title-hill-night-1280.93964a9e.webp"
+          ]
+        },
+        {
           "id": "title-hill-tall",
           "kind": "picture",
           "title": "The Parliament of Canada (27249878088).jpg",
@@ -177,6 +445,24 @@
             "title-hill-tall-780.e6970cc3.avif",
             "title-hill-tall-780.c9f0f929.webp"
           ]
+        },
+        {
+          "id": "title-hill-winter",
+          "kind": "picture",
+          "title": "Ottawa Nightscape (79596033).jpeg",
+          "author": "Georgios Tzanakis",
+          "source": "https://commons.wikimedia.org/wiki/File:Ottawa_Nightscape_(79596033).jpeg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 2048x1365 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 640,110), which leaves out a hotel with a lit sign of later years at the left of the photograph; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 can be made out in the frame. Cropped to 16:9 (1280x720 at 0,110); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1 March 2014, 23:17:18 (UTC)",
+          "files": [
+            "title-hill-winter-1280.a729a808.avif",
+            "title-hill-winter-640.5449a820.avif",
+            "title-hill-winter-1280.f3c3a96f.webp"
+          ]
         }
       ]
     },
@@ -184,7 +470,46 @@
       "id": "photographs-share-alike",
       "title": "Photographs under share-alike",
       "note": "Real photographs under a CC BY-SA licence. Our cropped and graded file of each is offered under that same licence.",
-      "rows": []
+      "rows": [
+        {
+          "id": "hill-dusk",
+          "kind": "picture",
+          "title": "Ottawa - ON - Parlamentshügel nachts.jpg",
+          "author": "– Wladyslaw [Disk.]",
+          "source": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Parlamentsh%C3%BCgel_nachts.jpg",
+          "licence": "CC BY-SA 3.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "our_file": "CC BY-SA 3.0",
+          "changes": "Scaled from 4134x2183 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3430x1929 px of that copy (from 0,80), which leaves out a lit office block of later years at the right edge; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3430x1929 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2009-05-13",
+          "files": [
+            "hill-dusk-1920.4cd2de5f.avif",
+            "hill-dusk-1280.8e8d4e6d.avif",
+            "hill-dusk-640.bacaa11e.avif",
+            "hill-dusk-1280.1066d935.webp"
+          ]
+        },
+        {
+          "id": "title-hill-dusk",
+          "kind": "picture",
+          "title": "Ottawa - ON - Parlamentshügel nachts.jpg",
+          "author": "– Wladyslaw [Disk.]",
+          "source": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Parlamentsh%C3%BCgel_nachts.jpg",
+          "licence": "CC BY-SA 3.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "our_file": "CC BY-SA 3.0",
+          "changes": "Scaled from 4134x2183 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3430x1929 px of that copy (from 0,80), which leaves out a lit office block of later years at the right edge; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3000x1688 at 430,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2009-05-13",
+          "files": [
+            "title-hill-dusk-1920.933ee9ec.avif",
+            "title-hill-dusk-1280.49327d2a.avif",
+            "title-hill-dusk-640.722a01b1.avif",
+            "title-hill-dusk-1280.b5de79b7.webp"
+          ]
+        }
+      ]
     },
     {
       "id": "renders-textures",

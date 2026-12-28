@@ -1,0 +1,58 @@
+{
+  "id": "place-commons-chair",
+  "kind": "picture",
+  "title": "Parliament of Canada, Wellington St, Ottawa (491685) (9450216916).jpg",
+  "files": [
+    {
+      "file": "place-commons-chair-1280.e6d214b9.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 50280,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-commons-chair-640.22cee7c3.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 21417,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-commons-chair-1280.edadb81a.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 101228,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.426,
+    0.316
+  ],
+  "avg": "#5f4636",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Robert Linsdell from St. Andrews, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Parliament_of_Canada,_Wellington_St,_Ottawa_(491685)_(9450216916).jpg",
+  "date": "Taken on 14 May 2013, 16:18",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3820x2146 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1403x789 px of that copy (from 258,290), which leaves out the two broadcast cameras above the doors and, with them, the canopy of the chair; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The calendar stand on the table shows the month the photograph was taken, too small to read. Cropped to 16:9 (1403x789 at 258,290); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

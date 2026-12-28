@@ -1,0 +1,67 @@
+{
+  "id": "inst-rideau-hall",
+  "kind": "picture",
+  "title": "Rideau Hall (8924873686).jpg",
+  "files": [
+    {
+      "file": "inst-rideau-hall-1920.eae3a9e2.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 59847,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "inst-rideau-hall-1280.b8e2df64.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 37103,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "inst-rideau-hall-640.e45647cf.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 14848,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "inst-rideau-hall-1280.b6a146c6.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 72210,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.47,
+    0.64
+  ],
+  "avg": "#a09f97",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "rhdouglas from Kitchener, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Rideau_Hall_(8924873686).jpg",
+  "date": "2004-08-10 23:48",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 2272x1704 to 1920 px wide by Wikimedia's thumbnailer. Cut to the upper 1920x1080 px of that copy (from 0,20), which leaves out the forecourt fountain and the visitors around it; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody is in the cut. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "place-foyer",
+  "kind": "picture",
+  "title": "Among the Trees.jpg",
+  "files": [
+    {
+      "file": "place-foyer-1920.2529e45b.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 131748,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-foyer-1280.29981368.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 65927,
+      "cap": 70000,
+      "quality": 56
+    },
+    {
+      "file": "place-foyer-640.fa486e1e.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 22250,
+      "cap": 24000,
+      "quality": 52
+    },
+    {
+      "file": "place-foyer-1280.33f727e1.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 110396,
+      "cap": 112000,
+      "quality": 78
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.738
+  ],
+  "avg": "#4f4139",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Owen Byrne",
+  "source": "https://commons.wikimedia.org/wiki/File:Among_the_Trees.jpg",
+  "date": "2009-01-10 13:42:19",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,250); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). Stone only: nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3840x2160 at 0,250); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}

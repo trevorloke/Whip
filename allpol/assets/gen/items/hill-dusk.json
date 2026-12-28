@@ -1,0 +1,67 @@
+{
+  "id": "hill-dusk",
+  "kind": "picture",
+  "title": "Ottawa - ON - Parlamentshügel nachts.jpg",
+  "files": [
+    {
+      "file": "hill-dusk-1920.4cd2de5f.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 47780,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "hill-dusk-1280.8e8d4e6d.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 29785,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "hill-dusk-640.bacaa11e.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 11957,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "hill-dusk-1280.1066d935.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 57624,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.64,
+    0.52
+  ],
+  "avg": "#384563",
+  "season": null,
+  "hour": "dusk",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "– Wladyslaw [Disk.]",
+  "source": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Parlamentsh%C3%BCgel_nachts.jpg",
+  "date": "2009-05-13",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "licence_of_our_file": "CC BY-SA 3.0",
+  "changes": "Scaled from 4134x2183 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3430x1929 px of that copy (from 0,80), which leaves out a lit office block of later years at the right edge; graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3430x1929 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A4"
+  ]
+}
