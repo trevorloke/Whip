@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 217,
+    "records": 222,
     "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
@@ -32,7 +32,7 @@
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 76,
+      "photographs": 81,
       "photographs-share-alike": 11,
       "renders-textures": 21,
       "generated": 49,
@@ -159,20 +159,59 @@
         {
           "id": "event-election-night",
           "kind": "picture",
-          "title": "People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.",
-          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
-          "source": "https://www.loc.gov/item/2024630541/",
-          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "licence_class": "public domain",
-          "licence_url": null,
-          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3280x1845 px of that copy (from 90,495); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. It stands for a counting room, not for a place in Canada. Cropped to 16:9 (3280x1845 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
-          "date": "1976-08-16",
+          "title": "Overzicht tijdens het tellen in de Europahal (the count seen from above)",
+          "author": "Koen Suyk / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/accbbdbc-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 3600x2025 px of that copy (from 30,230); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. It stands for a counting hall, not for a place in Canada. Cropped to 16:9 (3600x2025 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1979-06-11",
           "files": [
-            "event-election-night-1920.b4eb1d1b.avif",
-            "event-election-night-1280.5b888dc4.avif",
-            "event-election-night-640.ea9ff294.avif",
-            "event-election-night-1280.db24796a.webp"
+            "event-election-night-1920.ee5d299c.avif",
+            "event-election-night-1280.5966f2a5.avif",
+            "event-election-night-640.94a46fae.avif",
+            "event-election-night-1280.63474945.webp",
+            "event-election-night-780x975.538525bf.avif"
+          ]
+        },
+        {
+          "id": "event-hq-concession",
+          "kind": "picture",
+          "title": "Overzicht congreszaal, RAI, Amsterdam (the congress hall)",
+          "author": "Joop van Bilsen / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/aaf6aab0-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 4560x2565 px of that copy (from 400,1400); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The banner of the congress held there is left out by the cut. Cropped to 16:9 (4560x2565 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1966-08-17",
+          "files": [
+            "event-hq-concession-1920.b00fa6cf.avif",
+            "event-hq-concession-1280.552f4ebd.avif",
+            "event-hq-concession-640.ab65176c.avif",
+            "event-hq-concession-1280.3004af40.webp"
+          ]
+        },
+        {
+          "id": "event-press-hall",
+          "kind": "picture",
+          "title": "Een krantenrotatiepers, het papier loopt over de rollen (a newspaper rotary press)",
+          "author": "Willem van de Poll (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/aea69abc-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 2560x1440 px of that copy (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "event-press-hall-1920.079fc032.avif",
+            "event-press-hall-1280.a85d9f8a.avif",
+            "event-press-hall-640.7d25ebdf.avif",
+            "event-press-hall-1280.a3b85a97.webp"
           ]
         },
         {
@@ -927,6 +966,25 @@
           ]
         },
         {
+          "id": "room-organiser",
+          "kind": "picture",
+          "title": "Een zaal met lege stoelen en tafels, Laren (a hall with empty chairs and tables)",
+          "author": "Herbert F. Behrens / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/a91ecbf0-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 1960x1102 px of that copy (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the people in the room are left out. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1954-03-28",
+          "files": [
+            "room-organiser-1920.afadd9bc.avif",
+            "room-organiser-1280.f3658f38.avif",
+            "room-organiser-640.88730501.avif",
+            "room-organiser-1280.e4e6258c.webp"
+          ]
+        },
+        {
           "id": "room-senate-office",
           "kind": "picture",
           "title": "Study in the residence of the Ambassador of Italy, Washington, D.C.",
@@ -1132,18 +1190,18 @@
         {
           "id": "wire-ballot-count",
           "kind": "picture",
-          "title": "People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.",
-          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
-          "source": "https://www.loc.gov/item/2024630541/",
-          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "licence_class": "public domain",
-          "licence_url": null,
-          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1950x1300 px of that copy (from 150,640); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). People check papers at long tables, from behind or far off; it stands for a count. Converted to one channel; encoded as AVIF at its baked size.",
-          "date": "1976-08-16",
+          "title": "Overzicht tijdens het tellen in de Europahal (sorting ballots)",
+          "author": "Koen Suyk / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/accbbf92-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 2960x1973 px of that copy (from 525,350); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The people bend over the papers; it stands for a count, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1979-06-11",
           "files": [
-            "wire-ballot-count-1200.2c512f21.avif",
-            "wire-ballot-count-716.b244078f.avif"
+            "wire-ballot-count-1200.12006dec.avif",
+            "wire-ballot-count-716.a95818fd.avif"
           ]
         },
         {
@@ -1385,6 +1443,23 @@
           ]
         },
         {
+          "id": "wire-picket",
+          "kind": "picture",
+          "title": "Staking bij ADM, stakers voor de poort (strikers before the gate)",
+          "author": "Rob Mieremet / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/ac27464c-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 2700x1800 px of that copy (from 700,430); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The men are far off; it stands for a strike, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1973-03-16",
+          "files": [
+            "wire-picket-1200.6a9a2d7c.avif",
+            "wire-picket-716.0ae25519.avif"
+          ]
+        },
+        {
           "id": "wire-polling-queue",
           "kind": "picture",
           "title": "Voting in Washington, D.C. (Cardozo High School)",
@@ -1416,6 +1491,23 @@
           "files": [
             "wire-pumpjacks-1200.f923cdbe.avif",
             "wire-pumpjacks-716.27595b03.avif"
+          ]
+        },
+        {
+          "id": "wire-rally-hall",
+          "kind": "picture",
+          "title": "Overzicht congreszaal bij openingsrede, Den Bosch (a congress hall at the opening speech)",
+          "author": "G.W. van Duinen / Anefo (Nationaal Archief, The Hague)",
+          "source": "http://hdl.handle.net/10648/a918fcc0-d0b4-102d-bcf8-003048976d84",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut to 2500x1667 px of that copy (from 1052,900); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Seen from above and behind. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1953-12-10",
+          "files": [
+            "wire-rally-hall-1200.142bf066.avif",
+            "wire-rally-hall-716.8685dd54.avif"
           ]
         },
         {

@@ -1,0 +1,67 @@
+{
+  "id": "room-organiser",
+  "kind": "picture",
+  "title": "Een zaal met lege stoelen en tafels, Laren (a hall with empty chairs and tables)",
+  "files": [
+    {
+      "file": "room-organiser-1920.afadd9bc.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 75102,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "room-organiser-1280.f3658f38.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 46996,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "room-organiser-640.88730501.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 18933,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "room-organiser-1280.e4e6258c.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 97246,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#64605a",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Herbert F. Behrens / Anefo (Nationaal Archief, The Hague)",
+  "source": "http://hdl.handle.net/10648/a91ecbf0-d0b4-102d-bcf8-003048976d84",
+  "date": "1954-03-28",
+  "licence": "CC0",
+  "licence_name": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licence_of_our_file": "CC0 1.0",
+  "changes": "Cut to 1960x1102 px of that copy (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the people in the room are left out. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

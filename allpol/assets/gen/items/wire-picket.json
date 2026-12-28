@@ -1,0 +1,53 @@
+{
+  "id": "wire-picket",
+  "kind": "picture",
+  "title": "Staking bij ADM, stakers voor de poort (strikers before the gate)",
+  "subjects": [
+    "wage_restraint",
+    "labour"
+  ],
+  "files": [
+    {
+      "file": "wire-picket-1200.6a9a2d7c.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 81245,
+      "cap": 90000,
+      "quality": 38
+    },
+    {
+      "file": "wire-picket-716.0ae25519.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 35539,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#808080",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Rob Mieremet / Anefo (Nationaal Archief, The Hague)",
+  "source": "http://hdl.handle.net/10648/ac27464c-d0b4-102d-bcf8-003048976d84",
+  "date": "1973-03-16",
+  "licence": "CC0",
+  "licence_name": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licence_of_our_file": "CC0 1.0",
+  "changes": "Cut to 2700x1800 px of that copy (from 700,430); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The men are far off; it stands for a strike, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

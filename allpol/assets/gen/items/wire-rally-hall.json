@@ -1,0 +1,53 @@
+{
+  "id": "wire-rally-hall",
+  "kind": "picture",
+  "title": "Overzicht congreszaal bij openingsrede, Den Bosch (a congress hall at the opening speech)",
+  "subjects": [
+    "referendum",
+    "quebec"
+  ],
+  "files": [
+    {
+      "file": "wire-rally-hall-1200.142bf066.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 81974,
+      "cap": 90000,
+      "quality": 38
+    },
+    {
+      "file": "wire-rally-hall-716.8685dd54.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 38307,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#676767",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "G.W. van Duinen / Anefo (Nationaal Archief, The Hague)",
+  "source": "http://hdl.handle.net/10648/a918fcc0-d0b4-102d-bcf8-003048976d84",
+  "date": "1953-12-10",
+  "licence": "CC0",
+  "licence_name": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licence_of_our_file": "CC0 1.0",
+  "changes": "Cut to 2500x1667 px of that copy (from 1052,900); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Seen from above and behind. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

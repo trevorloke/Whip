@@ -19,6 +19,13 @@
 # O'Halloran, Marion S. Trikosko, John T. Bledsoe, Chick Harrity); each item's record says "No known restrictions on
 # publication". Black and white negatives, the Library's own scaled copy of its scan, about 3600 px wide:
 #   a21-usn/<item number>.jpg     https://www.loc.gov/item/<item number>/
+#
+# From the Dutch National Archives (Nationaal Archief, The Hague), the press photographs of Anefo and the collection of
+# Willem van de Poll. The rights line of each item's own page says "Nationaal Archief, CC0"; the original scan:
+#   a21-na/<first eight letters of the item's number>.jpg     http://hdl.handle.net/10648/<item number>
+#
+# From Wikimedia Commons, by tools/art/commons_import.py, with the record it keeps beside each photograph:
+#   a21-f1/, a21-f2/, a21-f3/
 set -euo pipefail
 DL=${1:?give the downloads directory}; WORK=${2:?give a scratch directory}; shift 2
 ONLY=("$@")
@@ -56,6 +63,17 @@ json.dump({'title': title, 'author': '%s, for U.S. News & World Report (Library 
            'date': date, 'how': 'archival', 'changes': "The Library's own scaled copy of its scan, not the original file."}, open(out, 'w'), indent=2)
 P
   echo "$WORK/usn$1.json"
+}
+# anefo ITEM PHOTOGRAPHER TITLE DATE: a credit for a photograph of the Dutch National Archives
+anefo() {
+  python3 -I - "$WORK/na${1:0:8}.json" "$1" "$2" "$3" "$4" <<'P'
+import json, sys
+out, item, who, title, date = sys.argv[1:]
+json.dump({'title': title, 'author': '%s (Nationaal Archief, The Hague)' % who, 'source': 'http://hdl.handle.net/10648/%s' % item, 'licence': 'CC0',
+           'licence_name': 'CC0 1.0', 'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/', 'date': None if date == '-' else date,
+           'how': 'archival', 'changes': ''}, open(out, 'w'), indent=2)
+P
+  echo "$WORK/na${1:0:8}.json"
 }
 # commons PHOTO: the credit tools/art/commons_import.py kept beside the photograph
 commons() {
@@ -140,16 +158,12 @@ plate room-constituency-office a21-usn/2025170313.jpg "$(usn 2025170313 "Thomas 
 # ================================================================ the great moments
 # The control room of a small television station: three people from behind, the monitors, the studio floor through the glass.
 plate event-debate-studio a21-usn/2019636791.jpg "$(usn 2019636791 'Warren K. Leffler' 'WETA - TV' 1969-11-25)" \
-  40,250,3540,1991 "--balance 0.3 --halation 0.2 --heal 1256,714,177,142 --heal 1595,675,264,214,-382,0 --heal 480,724,280,186,731,0 --heal 3034,634,436,336,-605,15" 0.50,0.45 \
+  40,250,3540,1991 "--balance 0.3 --halation 0.2 --heal 1256,714,177,142 --heal 1595,675,264,214,-382,0 --heal 480,724,280,186,731,0 --heal 3034,634,436,336,-605,15" 0.50,0.34 \
   "A black and white photograph. The station's sign on two monitors is made blank, and a man's face on two others is covered with the picture of the monitor beside it."
-
-# A large room of people at long tables, going through forms: mail-in registrations being checked. Everyone is seen from behind or far off.
-plate event-election-night a21-usn/2024630541.jpg "$(usn 2024630541 "Thomas J. O'Halloran" 'People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.' 1976-08-16)" \
-  90,495,3280,1845 "--balance 0.3 --halation 0.2" 0.45,0.45 "A black and white photograph. It stands for a counting room, not for a place in Canada."
 
 # A convention from the back of the hall: the floor and the stands full, the platform far away.
 plate event-convention-hall a21-usn/2017657517.jpg "$(usn 2017657517 "Thomas J. O'Halloran" 'General views of convention hall' 1956-08)" \
-  200,545,3200,1800 "--balance 0.3 --halation 0.2" 0.50,0.40 "A black and white photograph. An American party convention of 1956, cut so that no sign, portrait or flag of it is in the picture."
+  200,545,3200,1800 "--balance 0.3 --halation 0.2" 0.50,0.50 "A black and white photograph. An American party convention of 1956, cut so that no sign, portrait or flag of it is in the picture."
 
 # ================================================================ the newspaper pictures
 HEAL="--heal 1574,1257,134,84 --heal 3072,1336,143,82 --heal 3041,1280,192,34 --heal 2036,1620,250,122 --heal 2695,983,114,32 --heal 2752,586,92,78" \
@@ -181,18 +195,7 @@ wire wire-conference-table a21-usn/2025164449.jpg "$(usn 2025164449 'Warren K. L
 wire wire-assembly-line a21-f2/installing-transmission-on-the-cadillac-assembly-line-nara-549720.jpg "$(commons a21-f2/installing-transmission-on-the-cadillac-assembly-line-nara-549720)" \
   60,40,1770,1180 "auto_industry" "The worker is seen from behind."
 
-# The backs of those who watch an auction in a farmyard; the bills on the posts are left out by the cut.
-wire wire-farm-auction a21-f3/auction-at-milan-on-the-androscoggin-river-nara-550671.jpg "$(commons a21-f3/auction-at-milan-on-the-androscoggin-river-nara-550671)" \
-  1555,330,1380,920 "farm_debt" "The people are seen from behind."
-
-# A gathering of strikers on open ground, 6 September 1979, seen from behind.
-wire wire-picket a21-f3/bijeenkomst-van-stakers-bestanddeelnr-930-4280.jpg "$(commons a21-f3/bijeenkomst-van-stakers-bestanddeelnr-930-4280)" \
-  60,560,2760,1840 "wage_restraint,labour" "A gathering of strikers in the Netherlands, seen from behind; it stands for a strike, not for one in Canada."
-
-# Two more parts of photographs used above: the tables of papers, and the floor of the hall.
-wire wire-ballot-count a21-usn/2024630541.jpg "$(usn 2024630541 "Thomas J. O'Halloran" 'People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.' 1976-08-16)" \
-  150,640,1950,1300 "results,recount,election" "People check papers at long tables, from behind or far off; it stands for a count."
-
+# The floor of the same convention hall, nearer.
 wire wire-convention-floor a21-usn/2017657517.jpg "$(usn 2017657517 "Thomas J. O'Halloran" 'General views of convention hall' 1956-08)" \
   1690,1215,1695,1130 "convention,leadership" "Delegates stand among the long tables, seen from behind."
 
@@ -203,3 +206,33 @@ wire wire-embassy-gate a21-loc/2011635265.jpg "$(loc 2011635265 'Norwegian Embas
 # The chairs of the union hall once more, on their own.
 wire wire-church-basement a21-f1/michigan-history-museum-july-2018-23-union-hall.jpg "$(commons a21-f1/michigan-history-museum-july-2018-23-union-hall)" \
   2144,1280,1695,1130 "boat_people,refugees,immigration" "It stands for a parish hall set out for a meeting."
+
+# ================================================================ from the Dutch National Archives
+# Votes of the European election counted in a hall in Amsterdam, 11 June 1979: some 1,500 people at tables. No face is near.
+plate event-election-night a21-na/accbbdbc.jpg "$(anefo accbbdbc-d0b4-102d-bcf8-003048976d84 'Koen Suyk / Anefo' 'Overzicht tijdens het tellen in de Europahal (the count seen from above)' 1979-06-11)" \
+  30,230,3600,2025 "--balance 0.3 --halation 0.2" 0.50,0.60 "A black and white photograph. It stands for a counting hall, not for a place in Canada." \
+  --tall-crop 1400,0,1620,2025 --tall-focal 0.61,0.70
+
+# A newspaper's rotary press: rollers, gears, the paper running through.
+plate event-press-hall a21-na/aea69abc.jpg "$(anefo aea69abc-d0b4-102d-bcf8-003048976d84 'Willem van de Poll' 'Een krantenrotatiepers, het papier loopt over de rollen (a newspaper rotary press)' -)" \
+  40,130,2560,1440 "--balance 0.3 --halation 0.2" 0.55,0.45 "A black and white photograph; the archive gives no date."
+
+# A hall after a congress: rows of empty chairs, a few people leaving. The banner above the stage is left out by the cut.
+plate event-hq-concession a21-na/aaf6aab0.jpg "$(anefo aaf6aab0-d0b4-102d-bcf8-003048976d84 'Joop van Bilsen / Anefo' 'Overzicht congreszaal, RAI, Amsterdam (the congress hall)' 1966-08-17)" \
+  400,1400,4560,2565 "--balance 0.3 --halation 0.2" 0.50,0.55 "A black and white photograph. The banner of the congress held there is left out by the cut."
+
+# A plain hall set out with chairs and small tables, morning light on the floor.
+plate room-organiser a21-na/a91ecbf0.jpg "$(anefo a91ecbf0-d0b4-102d-bcf8-003048976d84 'Herbert F. Behrens / Anefo' 'Een zaal met lege stoelen en tafels, Laren (a hall with empty chairs and tables)' 1954-03-28)" \
+  612,1590,1960,1102 "--balance 0.3 --halation 0.2" 0.50,0.50 "A black and white photograph. Cut to the chairs and tables; the people in the room are left out."
+
+# Ballots sorted on the floor of the same counting hall.
+wire wire-ballot-count a21-na/accbbf92.jpg "$(anefo accbbf92-d0b4-102d-bcf8-003048976d84 'Koen Suyk / Anefo' 'Overzicht tijdens het tellen in de Europahal (sorting ballots)' 1979-06-11)" \
+  525,350,2960,1973 "results,recount,election" "The people bend over the papers; it stands for a count, not for one in Canada."
+
+# Strikers before the gate of a shipyard in fog.
+wire wire-picket a21-na/ac27464c.jpg "$(anefo ac27464c-d0b4-102d-bcf8-003048976d84 'Rob Mieremet / Anefo' 'Staking bij ADM, stakers voor de poort (strikers before the gate)' 1973-03-16)" \
+  700,430,2700,1800 "wage_restraint,labour" "The men are far off; it stands for a strike, not for one in Canada."
+
+# A full hall from above and behind, the platform far off.
+wire wire-rally-hall a21-na/a918fcc0.jpg "$(anefo a918fcc0-d0b4-102d-bcf8-003048976d84 'G.W. van Duinen / Anefo' 'Overzicht congreszaal bij openingsrede, Den Bosch (a congress hall at the opening speech)' 1953-12-10)" \
+  1052,900,2500,1667 "referendum,quebec" "Seen from above and behind."

@@ -1,0 +1,67 @@
+{
+  "id": "event-press-hall",
+  "kind": "picture",
+  "title": "Een krantenrotatiepers, het papier loopt over de rollen (a newspaper rotary press)",
+  "files": [
+    {
+      "file": "event-press-hall-1920.079fc032.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 67549,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "event-press-hall-1280.a85d9f8a.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 43788,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "event-press-hall-640.7d25ebdf.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 18376,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "event-press-hall-1280.a3b85a97.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 92590,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.55,
+    0.45
+  ],
+  "avg": "#79746c",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Willem van de Poll (Nationaal Archief, The Hague)",
+  "source": "http://hdl.handle.net/10648/aea69abc-d0b4-102d-bcf8-003048976d84",
+  "date": null,
+  "licence": "CC0",
+  "licence_name": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licence_of_our_file": "CC0 1.0",
+  "changes": "Cut to 2560x1440 px of that copy (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}
