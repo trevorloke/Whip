@@ -1,0 +1,49 @@
+{
+  "id": "cover-unity",
+  "kind": "picture",
+  "title": "Tour de la Paix de l'édifice du parlement à Ottawa (3933997015).jpg",
+  "files": [
+    {
+      "file": "cover-unity-600.188a5a78.avif",
+      "type": "avif",
+      "w": 600,
+      "h": 800,
+      "bytes": 22863,
+      "cap": 60000,
+      "quality": 60
+    },
+    {
+      "file": "cover-unity-330.9376c2c4.avif",
+      "type": "avif",
+      "w": 330,
+      "h": 440,
+      "bytes": 9069,
+      "cap": 24000,
+      "quality": 60
+    }
+  ],
+  "w": 600,
+  "h": 800,
+  "focal": [
+    0.44,
+    0.779
+  ],
+  "avg": "#8899a1",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "abdallahh from Montréal, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Tour_de_la_Paix_de_l%27%C3%A9difice_du_parlement_%C3%A0_Ottawa_(3933997015).jpg",
+  "date": "2009-08-15 11:49",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 2848x4288 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nothing but the tower, the flag and the sky is in the frame. Cropped to 3:4 (1920x2560 at 0,250); resized to 600 and 330 px wide and encoded as AVIF.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A2"
+  ]
+}

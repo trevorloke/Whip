@@ -1,0 +1,67 @@
+{
+  "id": "place-centre-block",
+  "kind": "picture",
+  "title": "Centre Block - Canadian Parliament (14579970598).jpg",
+  "files": [
+    {
+      "file": "place-centre-block-1920.b7f57788.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 85670,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-centre-block-1280.6ae9ad08.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 51943,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-centre-block-640.c5a9b54a.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19598,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-centre-block-1280.7bbe9fc5.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 88886,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.36,
+    0.92
+  ],
+  "avg": "#a69c8e",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Tony Webster from Portland, Oregon, United States",
+  "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_-_Canadian_Parliament_(14579970598).jpg",
+  "date": "2014-07-26 17:10",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5760x3840 to 3840 px wide by Wikimedia's thumbnailer. Cut to the upper 3840x2160 px of that copy; graded as a colour slide of the period (tools/art/treat.py grade: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A2"
+  ]
+}

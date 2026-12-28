@@ -1,0 +1,67 @@
+{
+  "id": "place-senate",
+  "kind": "picture",
+  "title": "Senate Chamber, Canadian Parliament Centre Block (14579981888).jpg",
+  "files": [
+    {
+      "file": "place-senate-1920.4416e896.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 130586,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-senate-1280.cc7aa307.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 64824,
+      "cap": 70000,
+      "quality": 56
+    },
+    {
+      "file": "place-senate-640.a87c7c4a.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20386,
+      "cap": 24000,
+      "quality": 52
+    },
+    {
+      "file": "place-senate-1280.55344f19.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 111576,
+      "cap": 112000,
+      "quality": 82
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.52,
+    0.72
+  ],
+  "avg": "#8a644c",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Tony Webster from Portland, Oregon, United States",
+  "source": "https://commons.wikimedia.org/wiki/File:Senate_Chamber,_Canadian_Parliament_Centre_Block_(14579981888).jpg",
+  "date": "2014-07-26 16:54",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5760x3840 to 3840 px wide by Wikimedia's thumbnailer. Cut to 2258x1270 px of that copy (from 911,1130), which leaves out the modern stage lamps on the upper ledges and the modern office chairs at the table; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Small lamps remain on the ledges. Cropped to 16:9 (2258x1270 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A2"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "hill-summer",
+  "kind": "picture",
+  "title": "The Parliament of Canada (27249878088).jpg",
+  "files": [
+    {
+      "file": "hill-summer-1920.6ce0b98d.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 83541,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "hill-summer-1280.b5cc3475.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 51375,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "hill-summer-640.f67a258d.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19312,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "hill-summer-1280.35fbc647.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 87596,
+      "cap": 112000,
+      "quality": 86
+    },
+    {
+      "file": "hill-summer-780x975.e6970cc3.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 42402,
+      "cap": 60000,
+      "quality": 60
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.508,
+    0.7
+  ],
+  "avg": "#648586",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.5,
+      0.45
+    ]
+  },
+  "season": "summer",
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Michel Rathwell from Cornwall, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+  "date": "2010-08-28 09:59",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and no vehicle is in the frame; two small signs at the side doors and the peak of a tent at the right edge are, a few pixels each. Cropped to 16:9 (1920x1080 at 0,140); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A2"
+  ]
+}

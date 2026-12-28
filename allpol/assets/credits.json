@@ -10,12 +10,12 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 17,
+    "records": 25,
     "share_alike": 0,
     "share_alike_ids": [],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 0,
+      "photographs": 8,
       "photographs-share-alike": 0,
       "renders-textures": 14,
       "generated": 0,
@@ -29,7 +29,156 @@
       "id": "photographs",
       "title": "Photographs",
       "note": "Real photographs under public domain, CC0 or CC BY terms, as each source states them. Our cropped and graded files are offered under the terms shown.",
-      "rows": []
+      "rows": [
+        {
+          "id": "cover-unity",
+          "kind": "picture",
+          "title": "Tour de la Paix de l'édifice du parlement à Ottawa (3933997015).jpg",
+          "author": "abdallahh from Montréal, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Tour_de_la_Paix_de_l%27%C3%A9difice_du_parlement_%C3%A0_Ottawa_(3933997015).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 2848x4288 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nothing but the tower, the flag and the sky is in the frame. Cropped to 3:4 (1920x2560 at 0,250); resized to 600 and 330 px wide and encoded as AVIF.",
+          "date": "2009-08-15 11:49",
+          "files": [
+            "cover-unity-600.188a5a78.avif",
+            "cover-unity-330.9376c2c4.avif"
+          ]
+        },
+        {
+          "id": "favicon-32",
+          "kind": "picture",
+          "title": "The Parliament of Canada (27249878088).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and no vehicle is in the frame; two small signs at the side doors and the peak of a tent at the right edge are, a few pixels each. Cropped to 1:1 (280x280 at 835,160); resized to 32 px wide and encoded as PNG.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "favicon-32-32.d8e05769.png"
+          ]
+        },
+        {
+          "id": "hill-summer",
+          "kind": "picture",
+          "title": "The Parliament of Canada (27249878088).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and no vehicle is in the frame; two small signs at the side doors and the peak of a tent at the right edge are, a few pixels each. Cropped to 16:9 (1920x1080 at 0,140); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "hill-summer-1920.6ce0b98d.avif",
+            "hill-summer-1280.b5cc3475.avif",
+            "hill-summer-640.f67a258d.avif",
+            "hill-summer-1280.35fbc647.webp",
+            "hill-summer-780x975.e6970cc3.avif"
+          ]
+        },
+        {
+          "id": "place-centre-block",
+          "kind": "picture",
+          "title": "Centre Block - Canadian Parliament (14579970598).jpg",
+          "author": "Tony Webster from Portland, Oregon, United States",
+          "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_-_Canadian_Parliament_(14579970598).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5760x3840 to 3840 px wide by Wikimedia's thumbnailer. Cut to the upper 3840x2160 px of that copy; graded as a colour slide of the period (tools/art/treat.py grade: levels, halation, the stock's curves, a slight fall-off of light). Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2014-07-26 17:10",
+          "files": [
+            "place-centre-block-1920.b7f57788.avif",
+            "place-centre-block-1280.6ae9ad08.avif",
+            "place-centre-block-640.c5a9b54a.avif",
+            "place-centre-block-1280.7bbe9fc5.webp"
+          ]
+        },
+        {
+          "id": "place-peace-tower",
+          "kind": "picture",
+          "title": "Tour de la Paix de l'édifice du parlement à Ottawa (3933997015).jpg",
+          "author": "abdallahh from Montréal, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Tour_de_la_Paix_de_l%27%C3%A9difice_du_parlement_%C3%A0_Ottawa_(3933997015).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 2848x4288 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nothing but the tower, the flag and the sky is in the frame. Cropped to 16:9 (1920x1080 at 0,1600); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2009-08-15 11:49",
+          "files": [
+            "place-peace-tower-1920.8cfb45ff.avif",
+            "place-peace-tower-1280.2fd81b03.avif",
+            "place-peace-tower-640.13f4c762.avif",
+            "place-peace-tower-1280.9f9406b3.webp",
+            "place-peace-tower-780x975.0f251b21.avif"
+          ]
+        },
+        {
+          "id": "place-senate",
+          "kind": "picture",
+          "title": "Senate Chamber, Canadian Parliament Centre Block (14579981888).jpg",
+          "author": "Tony Webster from Portland, Oregon, United States",
+          "source": "https://commons.wikimedia.org/wiki/File:Senate_Chamber,_Canadian_Parliament_Centre_Block_(14579981888).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5760x3840 to 3840 px wide by Wikimedia's thumbnailer. Cut to 2258x1270 px of that copy (from 911,1130), which leaves out the modern stage lamps on the upper ledges and the modern office chairs at the table; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Small lamps remain on the ledges. Cropped to 16:9 (2258x1270 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2014-07-26 16:54",
+          "files": [
+            "place-senate-1920.4416e896.avif",
+            "place-senate-1280.cc7aa307.avif",
+            "place-senate-640.a87c7c4a.avif",
+            "place-senate-1280.55344f19.webp"
+          ]
+        },
+        {
+          "id": "title-hill",
+          "kind": "picture",
+          "title": "The Parliament of Canada (27249878088).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and no vehicle is in the frame; two small signs at the side doors and the peak of a tent at the right edge are, a few pixels each. Cropped to 16:9 (1920x1080 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "title-hill-1920.3cf217f1.avif",
+            "title-hill-1280.5ce193a8.avif",
+            "title-hill-640.56f5d556.avif",
+            "title-hill-1280.cf6478b5.webp",
+            "title-hill-780x975.e6970cc3.avif"
+          ]
+        },
+        {
+          "id": "title-hill-tall",
+          "kind": "picture",
+          "title": "The Parliament of Canada (27249878088).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nobody and no vehicle is in the frame; two small signs at the side doors and the peak of a tent at the right edge are, a few pixels each. Cropped to 4:5 (1024x1280 at 463,0); resized to 780 px wide and encoded as AVIF and WebP.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "title-hill-tall-780.e6970cc3.avif",
+            "title-hill-tall-780.c9f0f929.webp"
+          ]
+        }
+      ]
     },
     {
       "id": "photographs-share-alike",

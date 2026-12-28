@@ -1,0 +1,85 @@
+{
+  "id": "place-peace-tower",
+  "kind": "picture",
+  "title": "Tour de la Paix de l'édifice du parlement à Ottawa (3933997015).jpg",
+  "files": [
+    {
+      "file": "place-peace-tower-1920.8cfb45ff.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 69471,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-peace-tower-1280.2fd81b03.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 43260,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-peace-tower-640.13f4c762.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 18215,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-peace-tower-1280.9f9406b3.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 101598,
+      "cap": 112000,
+      "quality": 90
+    },
+    {
+      "file": "place-peace-tower-780x975.0f251b21.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 28176,
+      "cap": 60000,
+      "quality": 60
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.44,
+    0.596
+  ],
+  "avg": "#8b9596",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.44,
+      0.831
+    ]
+  },
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "abdallahh from Montréal, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Tour_de_la_Paix_de_l%27%C3%A9difice_du_parlement_%C3%A0_Ottawa_(3933997015).jpg",
+  "date": "2009-08-15 11:49",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 2848x4288 to 1920 px wide by Wikimedia's thumbnailer. Graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Nothing but the tower, the flag and the sky is in the frame. Cropped to 16:9 (1920x1080 at 0,1600); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A2"
+  ]
+}
