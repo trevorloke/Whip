@@ -1,0 +1,1825 @@
+{
+ "v": 1,
+ "note": "Made by count-record.mjs from the vote of 13 December 1979 in the prepared game. count is what Game.count(id) gives; bells is what Game.bells(id) gives when the evenings are over.",
+ "count": {
+  "id": "V-1979-12-13",
+  "kind": "house",
+  "phase": "evening",
+  "title": "The New Democratic amendment to the budget",
+  "day": "1979-12-13",
+  "dayLine": "13 December 1979",
+  "line": "If nothing changes, the government falls, 136 to 135.",
+  "need": "You are one short.",
+  "forecast": 36,
+  "guess": "Your whip gives it one chance in three. The other side has three evenings too.",
+  "bar": {
+   "at": 47,
+   "soft": 12
+  },
+  "lines": 3,
+  "round": 1,
+  "rounds": 3,
+  "evening": "Monday 10 December",
+  "hoursLeft": 5,
+  "hoursLine": "Five hours left tonight.",
+  "home": "",
+  "people": [
+   {
+    "id": "npc_adrien_lambert",
+    "name": "Albert Paquette",
+    "sir": "Mr. Paquette",
+    "he": "he",
+    "place": "Bellechasse",
+    "party": "Créditiste",
+    "age": 62,
+    "face": null,
+    "lean": "In the corridor",
+    "key": "away",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "He won by three in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Not enough alone",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Bellechasse",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a day in Bellechasse, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_eudore_allard",
+    "name": "Laurent Roy",
+    "sir": "Mr. Roy",
+    "he": "he",
+    "place": "Rimouski",
+    "party": "Créditiste",
+    "age": 51,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He won by less than one vote in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Rimouski",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a day in Rimouski, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_cyril_symes",
+    "name": "Donna Armstrong",
+    "sir": "Mrs. Armstrong",
+    "he": "she",
+    "place": "Sault Ste. Marie",
+    "party": "New Democrat",
+    "age": 44,
+    "face": null,
+    "lean": "Leaning against",
+    "key": "against",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "On a question of confidence she will never cross the floor. She can only stay away.",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "reach",
+      "kind": null,
+      "label": "Let Dorothy Zinck speak to her",
+      "hours": 0,
+      "guess": "Should be enough",
+      "owe": "She sat beside Mrs. Armstrong on the Transport committee for two years. It takes none of your hours.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask her where she stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from her, and what she wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with her",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "She won by two in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press her at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "She will trust you less afterwards, whatever she does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move her project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise her your vote, once, when she asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her your vote, once, when she asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for her committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise her a day in Sault Ste. Marie",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a day in Sault Ste. Marie, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear her file",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe her one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside her if she is blamed",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe her somebody beside her if she is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise her her name on it",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe her her name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_jesse_flis",
+    "name": "Ross Henderson",
+    "sir": "Mr. Henderson",
+    "he": "he",
+    "place": "Parkdale—High Park",
+    "party": "Liberal",
+    "age": 57,
+    "face": null,
+    "lean": "In the corridor",
+    "key": "away",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "He will not cross the floor. In the corridor is as near as he comes.",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He won by less than one vote in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Parkdale—High Park",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a day in Parkdale—High Park, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_gilbert_parent",
+    "name": "Rick Smith",
+    "sir": "Mr. Smith",
+    "he": "he",
+    "place": "Welland",
+    "party": "Liberal",
+    "age": 34,
+    "face": null,
+    "lean": "Leaning against",
+    "key": "against",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "On a question of confidence he will never cross the floor. He can only stay away.",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "He won by one in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Welland",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a day in Welland, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   }
+  ],
+  "you": {
+   "id": "pc_0",
+   "name": "Nora Breen",
+   "sir": "Miss Breen",
+   "place": "Saint John",
+   "face": null,
+   "how": "side",
+   "may": [
+    "side",
+    "away",
+    "against"
+   ],
+   "cost": "",
+   "line": "With your side"
+  },
+  "rival": {
+   "who": "Gerald Kerr",
+   "next": "Mr. Kerr rings after you do, every evening. Three hours, and the last word."
+  },
+  "mate": {
+   "who": "Wendell MacIsaac",
+   "did": [
+    "Mr. MacIsaac argued with a New Democrat."
+   ]
+  },
+  "heard": [],
+  "owed": [],
+  "cost": {
+   "hours": 0,
+   "home": "Nothing yet. These hours come out of your evenings at home, never out of the fortnight.",
+   "later": 0,
+   "laterLine": ""
+  },
+  "lastCall": null
+ },
+ "second": {
+  "id": "V-1979-12-13",
+  "kind": "house",
+  "phase": "evening",
+  "title": "The New Democratic amendment to the budget",
+  "day": "1979-12-13",
+  "dayLine": "13 December 1979",
+  "line": "If nothing more changes, the government stands by one.",
+  "need": "You can spare one.",
+  "forecast": 77,
+  "guess": "Your whip gives it three chances in four.",
+  "bar": {
+   "at": 61,
+   "soft": 12
+  },
+  "lines": 3,
+  "round": 2,
+  "rounds": 3,
+  "evening": "Tuesday 11 December",
+  "hoursLeft": 5,
+  "hoursLine": "Five hours left tonight.",
+  "home": "",
+  "people": [
+   {
+    "id": "npc_adrien_lambert",
+    "name": "Albert Paquette",
+    "sir": "Mr. Paquette",
+    "he": "he",
+    "place": "Bellechasse",
+    "party": "Créditiste",
+    "age": 62,
+    "face": null,
+    "lean": "Firm with you",
+    "key": "firmWith",
+    "sure": "He told you himself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
+    "putsOff": "Nothing he would admit to.",
+    "seenWith": "",
+    "note": "He is with you already, as far as anybody knows.",
+    "promised": [
+     "You promised him a day in Bellechasse. He goes first."
+    ],
+    "said": "Done. I’ll do my part first, and I’ll remember yours.",
+    "moves": [
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He won by three in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_eudore_allard",
+    "name": "Laurent Roy",
+    "sir": "Mr. Roy",
+    "he": "he",
+    "place": "Rimouski",
+    "party": "Créditiste",
+    "age": 51,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He won by less than one vote in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Rimouski",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a day in Rimouski, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_cyril_symes",
+    "name": "Donna Armstrong",
+    "sir": "Mrs. Armstrong",
+    "he": "she",
+    "place": "Sault Ste. Marie",
+    "party": "New Democrat",
+    "age": 44,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "She told you herself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
+    "putsOff": "Being pushed. Press her and you lose ground.",
+    "seenWith": "Mr. MacIsaac has spoken to her.",
+    "note": "She will not cross the floor. In the corridor is as near as she comes.",
+    "promised": [],
+    "said": "It has sat on somebody’s desk for three years. I would like it moved. And don’t push me. I’ve been pushed by better.",
+    "moves": [
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move her project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise her your vote, once, when she asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her your vote, once, when she asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with her",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "She won by two in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for her committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise her a day in Sault Ste. Marie",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her a day in Sault Ste. Marie, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear her file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside her if she is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her somebody beside her if she is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise her her name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe her her name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press her at home",
+      "hours": 2,
+      "guess": "Not enough alone",
+      "owe": "She will trust you less afterwards, whatever she does.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_jesse_flis",
+    "name": "Ross Henderson",
+    "sir": "Mr. Henderson",
+    "he": "he",
+    "place": "Parkdale—High Park",
+    "party": "Liberal",
+    "age": 57,
+    "face": null,
+    "lean": "In the corridor",
+    "key": "away",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "He will not cross the floor. In the corridor is as near as he comes.",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He won by less than one vote in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Parkdale—High Park",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him a day in Parkdale—High Park, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Should be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   },
+   {
+    "id": "npc_gilbert_parent",
+    "name": "Rick Smith",
+    "sir": "Mr. Smith",
+    "he": "he",
+    "place": "Welland",
+    "party": "Liberal",
+    "age": 34,
+    "face": null,
+    "lean": "Leaning against",
+    "key": "against",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "Mr. MacIsaac has spoken to him.",
+    "note": "On a question of confidence he will never cross the floor. He can only stay away.",
+    "promised": [],
+    "said": "",
+    "moves": [
+     {
+      "k": "sound",
+      "kind": null,
+      "label": "Ask him where he stands",
+      "hours": 1,
+      "guess": "",
+      "owe": "You learn it from him, and what he wants.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "argue",
+      "kind": null,
+      "label": "Argue the election with him",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "He won by one in a hundred.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "press",
+      "kind": null,
+      "label": "Press him at home",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "He will trust you less afterwards, whatever he does.",
+      "tier": 0,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "project",
+      "label": "Promise to move his project along",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "vote",
+      "label": "Promise him your vote, once, when he asks",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "seat",
+      "label": "Promise to speak for his committee seat",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "visit",
+      "label": "Promise him a day in Welland",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him a day in Welland, by 4 February 1980. It takes ten hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "file",
+      "label": "Promise to clear his file",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "cover",
+      "label": "Promise to stand beside him if he is blamed",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     },
+     {
+      "k": "promise",
+      "kind": "credit",
+      "label": "Promise him his name on it",
+      "hours": 2,
+      "guess": "Might be enough",
+      "owe": "You would owe him his name on it, by 17 December 1979. It uses up three of your 50 points with the whip.",
+      "tier": 1,
+      "can": true
+     }
+    ]
+   }
+  ],
+  "you": {
+   "id": "pc_0",
+   "name": "Nora Breen",
+   "sir": "Miss Breen",
+   "place": "Saint John",
+   "face": null,
+   "how": "side",
+   "may": [
+    "side",
+    "away",
+    "against"
+   ],
+   "cost": "",
+   "line": "With your side"
+  },
+  "rival": {
+   "who": "Gerald Kerr",
+   "next": "Mr. Kerr rings after you do, every evening. Three hours, and the last word."
+  },
+  "mate": {
+   "who": "Wendell MacIsaac",
+   "did": [
+    "Mr. MacIsaac argued with Mr. Smith."
+   ]
+  },
+  "heard": [
+   "Nobody tells you where Mr. Kerr was last night."
+  ],
+  "owed": [
+   {
+    "to": "Mr. Paquette",
+    "thing": "A day in Bellechasse",
+    "by": "4 February 1980",
+    "hours": "Ten hours",
+    "when": "if"
+   }
+  ],
+  "cost": {
+   "hours": 4,
+   "home": "Four hours out of your own evenings at home.",
+   "later": 10,
+   "laterLine": "Ten hours promised for the weeks after."
+  },
+  "lastCall": null
+ },
+ "call": {
+  "id": "V-1979-12-13",
+  "kind": "house",
+  "phase": "call",
+  "title": "The New Democratic amendment to the budget",
+  "day": "1979-12-13",
+  "dayLine": "13 December 1979",
+  "line": "If nothing more changes, the government stands by one.",
+  "need": "You can spare one.",
+  "forecast": 86,
+  "guess": "Your whip gives it nine chances in ten.",
+  "bar": {
+   "at": 62,
+   "soft": 13
+  },
+  "lines": 3,
+  "round": 3,
+  "rounds": 3,
+  "evening": "Wednesday 12 December",
+  "hoursLeft": 0,
+  "hoursLine": "",
+  "home": "",
+  "people": [
+   {
+    "id": "npc_adrien_lambert",
+    "name": "Albert Paquette",
+    "sir": "Mr. Paquette",
+    "he": "he",
+    "place": "Bellechasse",
+    "party": "Créditiste",
+    "age": 62,
+    "face": null,
+    "lean": "Firm with you",
+    "key": "firmWith",
+    "sure": "He told you himself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
+    "putsOff": "Nothing he would admit to.",
+    "seenWith": "",
+    "note": "He is with you already, as far as anybody knows.",
+    "promised": [
+     "You promised him a day in Bellechasse. He goes first."
+    ],
+    "said": "Done. I’ll do my part first, and I’ll remember yours.",
+    "moves": []
+   },
+   {
+    "id": "npc_eudore_allard",
+    "name": "Laurent Roy",
+    "sir": "Mr. Roy",
+    "he": "he",
+    "place": "Rimouski",
+    "party": "Créditiste",
+    "age": 51,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "",
+    "promised": [],
+    "said": "",
+    "moves": []
+   },
+   {
+    "id": "npc_cyril_symes",
+    "name": "Donna Armstrong",
+    "sir": "Mrs. Armstrong",
+    "he": "she",
+    "place": "Sault Ste. Marie",
+    "party": "New Democrat",
+    "age": 44,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "She told you herself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
+    "putsOff": "Being pushed. Press her and you lose ground.",
+    "seenWith": "Mr. MacIsaac has spoken to her.",
+    "note": "She will not cross the floor. In the corridor is as near as she comes.",
+    "promised": [],
+    "said": "It has sat on somebody’s desk for three years. I would like it moved. And don’t push me. I’ve been pushed by better.",
+    "moves": []
+   },
+   {
+    "id": "npc_jesse_flis",
+    "name": "Ross Henderson",
+    "sir": "Mr. Henderson",
+    "he": "he",
+    "place": "Parkdale—High Park",
+    "party": "Liberal",
+    "age": 57,
+    "face": null,
+    "lean": "In the corridor",
+    "key": "away",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "He will not cross the floor. In the corridor is as near as he comes.",
+    "promised": [],
+    "said": "",
+    "moves": []
+   },
+   {
+    "id": "npc_gilbert_parent",
+    "name": "Rick Smith",
+    "sir": "Mr. Smith",
+    "he": "he",
+    "place": "Welland",
+    "party": "Liberal",
+    "age": 34,
+    "face": null,
+    "lean": "Leaning against",
+    "key": "against",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "Mr. MacIsaac has spoken to him.",
+    "note": "On a question of confidence he will never cross the floor. He can only stay away.",
+    "promised": [],
+    "said": "",
+    "moves": []
+   }
+  ],
+  "you": {
+   "id": "pc_0",
+   "name": "Nora Breen",
+   "sir": "Miss Breen",
+   "place": "Saint John",
+   "face": null,
+   "how": "side",
+   "may": [
+    "side",
+    "away",
+    "against"
+   ],
+   "cost": "",
+   "line": "With your side"
+  },
+  "rival": {
+   "who": "Gerald Kerr",
+   "next": ""
+  },
+  "mate": {
+   "who": "Wendell MacIsaac",
+   "did": []
+  },
+  "heard": [
+   "Nobody tells you where Mr. Kerr was last night."
+  ],
+  "owed": [
+   {
+    "to": "Mr. Paquette",
+    "thing": "A day in Bellechasse",
+    "by": "4 February 1980",
+    "hours": "Ten hours",
+    "when": "if"
+   }
+  ],
+  "cost": {
+   "hours": 4,
+   "home": "Four hours out of your own evenings at home.",
+   "later": 10,
+   "laterLine": "Ten hours promised for the weeks after."
+  },
+  "lastCall": {
+   "who": "Gerald Kerr",
+   "says": "If it falls tomorrow there’s an election, and my own organizers stay out of Saint John. All you need is a cold.",
+   "offer": "His own organizers stay out of Saint John."
+  }
+ },
+ "before": {
+  "id": "V-1979-12-13",
+  "kind": "house",
+  "phase": "bells",
+  "title": "The New Democratic amendment to the budget",
+  "day": "1979-12-13",
+  "dayLine": "13 December 1979",
+  "line": "If nothing more changes, the government stands by one.",
+  "need": "You can spare one.",
+  "forecast": 86,
+  "guess": "Your whip gives it nine chances in ten.",
+  "bar": {
+   "at": 62,
+   "soft": 13
+  },
+  "lines": 3,
+  "round": 3,
+  "rounds": 3,
+  "evening": "Thursday 13 December",
+  "hoursLeft": 0,
+  "hoursLine": "",
+  "home": "",
+  "people": [
+   {
+    "id": "npc_adrien_lambert",
+    "name": "Albert Paquette",
+    "sir": "Mr. Paquette",
+    "he": "he",
+    "place": "Bellechasse",
+    "party": "Créditiste",
+    "age": 62,
+    "face": null,
+    "lean": "Firm with you",
+    "key": "firmWith",
+    "sure": "He told you himself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
+    "putsOff": "Nothing he would admit to.",
+    "seenWith": "",
+    "note": "He is with you already, as far as anybody knows.",
+    "promised": [
+     "You promised him a day in Bellechasse. He goes first."
+    ],
+    "said": "Done. I’ll do my part first, and I’ll remember yours.",
+    "moves": []
+   },
+   {
+    "id": "npc_eudore_allard",
+    "name": "Laurent Roy",
+    "sir": "Mr. Roy",
+    "he": "he",
+    "place": "Rimouski",
+    "party": "Créditiste",
+    "age": 51,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "",
+    "promised": [],
+    "said": "",
+    "moves": []
+   },
+   {
+    "id": "npc_cyril_symes",
+    "name": "Donna Armstrong",
+    "sir": "Mrs. Armstrong",
+    "he": "she",
+    "place": "Sault Ste. Marie",
+    "party": "New Democrat",
+    "age": 44,
+    "face": null,
+    "lean": "Leaning to you",
+    "key": "with",
+    "sure": "She told you herself",
+    "pen": "ink",
+    "moved": "",
+    "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
+    "putsOff": "Being pushed. Press her and you lose ground.",
+    "seenWith": "Mr. MacIsaac has spoken to her.",
+    "note": "She will not cross the floor. In the corridor is as near as she comes.",
+    "promised": [],
+    "said": "It has sat on somebody’s desk for three years. I would like it moved. And don’t push me. I’ve been pushed by better.",
+    "moves": []
+   },
+   {
+    "id": "npc_jesse_flis",
+    "name": "Ross Henderson",
+    "sir": "Mr. Henderson",
+    "he": "he",
+    "place": "Parkdale—High Park",
+    "party": "Liberal",
+    "age": 57,
+    "face": null,
+    "lean": "In the corridor",
+    "key": "away",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "",
+    "note": "He will not cross the floor. In the corridor is as near as he comes.",
+    "promised": [],
+    "said": "",
+    "moves": []
+   },
+   {
+    "id": "npc_gilbert_parent",
+    "name": "Rick Smith",
+    "sir": "Mr. Smith",
+    "he": "he",
+    "place": "Welland",
+    "party": "Liberal",
+    "age": 34,
+    "face": null,
+    "lean": "Leaning against",
+    "key": "against",
+    "sure": "They say",
+    "pen": "faint",
+    "moved": "",
+    "wants": "",
+    "putsOff": "",
+    "seenWith": "Mr. MacIsaac has spoken to him.",
+    "note": "On a question of confidence he will never cross the floor. He can only stay away.",
+    "promised": [],
+    "said": "",
+    "moves": []
+   }
+  ],
+  "you": {
+   "id": "pc_0",
+   "name": "Nora Breen",
+   "sir": "Miss Breen",
+   "place": "Saint John",
+   "face": null,
+   "how": "side",
+   "may": [
+    "side",
+    "away",
+    "against"
+   ],
+   "cost": "",
+   "line": "With your side"
+  },
+  "rival": {
+   "who": "Gerald Kerr",
+   "next": ""
+  },
+  "mate": {
+   "who": "Wendell MacIsaac",
+   "did": []
+  },
+  "heard": [
+   "Nobody tells you where Mr. Kerr was last night."
+  ],
+  "owed": [
+   {
+    "to": "Mr. Paquette",
+    "thing": "A day in Bellechasse",
+    "by": "4 February 1980",
+    "hours": "Ten hours",
+    "when": "if"
+   }
+  ],
+  "cost": {
+   "hours": 4,
+   "home": "Four hours out of your own evenings at home.",
+   "later": 10,
+   "laterLine": "Ten hours promised for the weeks after."
+  },
+  "lastCall": null
+ },
+ "bells": {
+  "id": "V-1979-12-13",
+  "title": "The New Democratic amendment to the budget",
+  "confidence": true,
+  "day": "1979-12-13",
+  "dayLine": "13 December 1979",
+  "side": "nay",
+  "benches": "gov",
+  "asks": "The New Democratic amendment to the budget.",
+  "blocks": [
+   {
+    "party": "LIB",
+    "name": "Liberals",
+    "vote": "yea",
+    "n": 110,
+    "names": [
+     "Pierre Trudeau",
+     "Allan MacEachen",
+     "Thomas Lefebvre"
+    ],
+    "rebels": false,
+    "with": false
+   },
+   {
+    "party": "NDP",
+    "name": "New Democrats",
+    "vote": "yea",
+    "n": 25,
+    "names": [
+     "Ed Broadbent",
+     "Stanley Knowles"
+    ],
+    "rebels": false,
+    "with": false
+   },
+   {
+    "party": "PC",
+    "name": "Progressive Conservatives",
+    "vote": "nay",
+    "n": 133,
+    "names": [
+     "Joe Clark",
+     "Walter Baker",
+     "Steve Paproski"
+    ],
+    "rebels": false,
+    "with": true
+   }
+  ],
+  "out": {
+   "n": 7,
+   "line": "Seven seats are empty."
+  },
+  "faces": [
+   {
+    "id": "npc_adrien_lambert",
+    "name": "Albert Paquette",
+    "sir": "Mr. Paquette",
+    "place": "Bellechasse",
+    "party": "Créditiste",
+    "face": null,
+    "last": "Last night: firm with you",
+    "vote": "nay",
+    "how": "with",
+    "did": "He stands, with you, and looks across.",
+    "more": "He did what he said."
+   },
+   {
+    "id": "npc_jesse_flis",
+    "name": "Ross Henderson",
+    "sir": "Mr. Henderson",
+    "place": "Parkdale—High Park",
+    "party": "Liberal",
+    "face": null,
+    "last": "Last night: in the corridor",
+    "vote": "yea",
+    "how": "against",
+    "did": "He gets up slowly. Against you.",
+    "more": ""
+   },
+   {
+    "id": "npc_gilbert_parent",
+    "name": "Rick Smith",
+    "sir": "Mr. Smith",
+    "place": "Welland",
+    "party": "Liberal",
+    "face": null,
+    "last": "Last night: leaning against",
+    "vote": "away",
+    "how": "away",
+    "did": "Nobody answers to it. He is behind the curtain.",
+    "more": "Nobody had that on a card."
+   },
+   {
+    "id": "npc_eudore_allard",
+    "name": "Laurent Roy",
+    "sir": "Mr. Roy",
+    "place": "Rimouski",
+    "party": "Créditiste",
+    "face": null,
+    "last": "Last night: leaning to you",
+    "vote": "away",
+    "how": "away",
+    "did": "His seat is empty. The curtain by the door is still moving.",
+    "more": ""
+   },
+   {
+    "id": "npc_cyril_symes",
+    "name": "Donna Armstrong",
+    "sir": "Mrs. Armstrong",
+    "place": "Sault Ste. Marie",
+    "party": "New Democrat",
+    "face": null,
+    "last": "Last night: leaning to you",
+    "vote": "away",
+    "how": "away",
+    "did": "An empty chair, and a glass of water on the desk.",
+    "more": "Last night she told you something else."
+   }
+  ],
+  "you": {
+   "id": "pc_0",
+   "name": "Nora Breen",
+   "sir": "Miss Breen",
+   "place": "Saint John",
+   "face": null,
+   "how": "side",
+   "may": [
+    "side",
+    "away",
+    "against"
+   ],
+   "cost": "",
+   "line": "With your side",
+   "vote": "nay"
+  },
+  "yeas": 136,
+  "nays": 135,
+  "carried": true,
+  "won": false,
+  "falls": true,
+  "speaker": [
+   "The yeas, 136. The nays, 135.",
+   "I declare the amendment carried."
+  ],
+  "first": {
+   "result": "The government falls, 136 to 135.",
+   "changed": "It would have fallen without you, by two. Your calls brought Mr. Paquette to his feet.",
+   "without": "136 to 134",
+   "yourVote": "",
+   "owe": [
+    "You owe Mr. Paquette a day in Bellechasse, by 4 February 1980."
+   ],
+   "nearest": "The nearest was Mr. Olson, for St. Boniface. He wanted a project for St. Boniface, moved along, and nobody gave it.",
+   "odds": "Your whip had given it nine chances in ten."
+  },
+  "record": {
+   "res": {
+    "y": 136,
+    "n": 135,
+    "a": 10
+   },
+   "without": {
+    "y": 136,
+    "n": 134,
+    "a": 11
+   },
+   "side": -1,
+   "how": "side",
+   "used": 4,
+   "owe": [
+    {
+     "to": "npc_adrien_lambert",
+     "kind": "visit",
+     "due": 36
+    }
+   ]
+  }
+ }
+}
