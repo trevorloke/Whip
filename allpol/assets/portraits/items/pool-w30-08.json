@@ -1,0 +1,76 @@
+{
+  "id": "pool-w30-08",
+  "kind": "portrait",
+  "title": "File print, pool set",
+  "set": "pool",
+  "presents": "woman",
+  "age_band": "30 to 39",
+  "hair": "dark",
+  "glasses": false,
+  "facial_hair": "none",
+  "complexion": 4,
+  "names": [
+    "south_asian"
+  ],
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "pool-w30-08-512.fee1e257.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 11373,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "pool-w30-08-256.7e10c1a8.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 5046,
+      "cap": 6500,
+      "quality": 58
+    },
+    {
+      "file": "pool-w30-08-cut-240.a8d61eb2.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 7104,
+      "cap": 9000,
+      "quality": 42,
+      "from": "pool-w30-08-512.fee1e257.avif"
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#8f8f8f",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt pool96/po-w40-k of tools/art/prompts.local.json (generated picture sha256 6ff498fe26fe9efb). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "5a5243993bec16e6ba54df56b634dc64284aa356edb74d2a037b1aa238bbb8b2",
+  "seed": 220083,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}

@@ -3539,6 +3539,56 @@
     "negative": "pool_shaven",
     "seed": 222011,
     "tokens": 63
+   },
+   {
+    "id": "pc-m40-d",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "d",
+    "prompt": "man in his forties, a 48 year old black african man, headshot, face close-up, short black hair greying at the temples, clean shaven, suit with wide lapels and wide striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "pool_shaven",
+    "seed": 222100,
+    "tokens": 67
+   },
+   {
+    "id": "pc-m40-e",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "e",
+    "prompt": "man in his forties, a 48 year old black african man, headshot, face close-up, short afro hair with sideburns, clean shaven, tweed jacket and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "pool_shaven",
+    "seed": 222101,
+    "tokens": 61
+   },
+   {
+    "id": "pc-m40-f",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "f",
+    "prompt": "man in his forties, a 49 year old black african man, headshot, face close-up, receding short black hair, clean shaven, suit and striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "pool_shaven",
+    "seed": 222102,
+    "tokens": 59
+   },
+   {
+    "id": "pc-m40-g",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "g",
+    "prompt": "man in his forties, a 48 year old black african man, headshot, face close-up, short afro hair greying at the temples, clean shaven, corduroy jacket and knit tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "pool_shaven",
+    "seed": 222103,
+    "tokens": 65
+   },
+   {
+    "id": "pc-m40-h",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "h",
+    "prompt": "man in his forties, a 48 year old black african man, headshot, face close-up, short black hair with sideburns, thick drooping moustache, three piece suit and striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_man",
+    "seed": 222104,
+    "tokens": 64
    }
   ]
  }

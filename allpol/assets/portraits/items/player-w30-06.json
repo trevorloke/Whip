@@ -1,5 +1,5 @@
 {
-  "id": "player-w30-04",
+  "id": "player-w30-06",
   "kind": "portrait",
   "title": "File print, player set",
   "set": "player",
@@ -9,23 +9,23 @@
   "glasses": false,
   "facial_hair": "none",
   "complexion": 3,
-  "owner_likeness_review": "passed",
+  "owner_likeness_review": "pending",
   "files": [
     {
-      "file": "player-w30-04-512.dc249794.avif",
+      "file": "player-w30-06-512.255b0dc7.avif",
       "type": "avif",
       "w": 512,
       "h": 640,
-      "bytes": 10630,
+      "bytes": 11286,
       "cap": 26000,
       "quality": 58
     },
     {
-      "file": "player-w30-04-256.bfa3bd15.avif",
+      "file": "player-w30-06-256.735ff46e.avif",
       "type": "avif",
       "w": 256,
       "h": 320,
-      "bytes": 4674,
+      "bytes": 5001,
       "cap": 6500,
       "quality": 58
     }
@@ -36,7 +36,7 @@
     0.5,
     0.4
   ],
-  "avg": "#747474",
+  "avg": "#808080",
   "season": null,
   "hour": null,
   "how": "generated",
@@ -48,16 +48,15 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt player40b/pb-w30-b of tools/art/prompts.local.json (generated picture sha256 7779e187ad8eaade). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt player40c/pc-w30-b of tools/art/prompts.local.json (generated picture sha256 eabfd4fbfe1e2548). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
-  "prompt_hash": "e481439f05e42d40e567184b9a38e954d75d426d848bc36db244e43018ff87c9",
-  "seed": 210009,
+  "prompt_hash": "35b4c63b8af90bc5b40b620fb90bcc312ea0d0b638e62906edd8bd5007a30f84",
+  "seed": 222004,
   "reviewed": true,
   "reviewed_by": [
-    "Art builder (batch A7)",
-    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
-    "The owner"
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
   ]
 }

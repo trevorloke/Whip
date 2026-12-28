@@ -1,31 +1,31 @@
 {
-  "id": "player-m40-03",
+  "id": "player-m40-06",
   "kind": "portrait",
   "title": "File print, player set",
   "set": "player",
   "presents": "man",
   "age_band": "40 to 49",
   "hair": "dark",
-  "glasses": true,
+  "glasses": false,
   "facial_hair": "none",
-  "complexion": 4,
-  "owner_likeness_review": "passed",
+  "complexion": 5,
+  "owner_likeness_review": "pending",
   "files": [
     {
-      "file": "player-m40-03-512.00338265.avif",
+      "file": "player-m40-06-512.fe67d704.avif",
       "type": "avif",
       "w": 512,
       "h": 640,
-      "bytes": 10929,
+      "bytes": 8883,
       "cap": 26000,
       "quality": 58
     },
     {
-      "file": "player-m40-03-256.a94fb3a4.avif",
+      "file": "player-m40-06-256.d87f5f03.avif",
       "type": "avif",
       "w": 256,
       "h": 320,
-      "bytes": 5367,
+      "bytes": 4085,
       "cap": 6500,
       "quality": 58
     }
@@ -36,7 +36,7 @@
     0.5,
     0.4
   ],
-  "avg": "#5d5d5d",
+  "avg": "#535353",
   "season": null,
   "hour": null,
   "how": "generated",
@@ -48,16 +48,15 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt player40b/pb-m40-a of tools/art/prompts.local.json (generated picture sha256 d9f69adacb0c9f11). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt player40c/pc-m40-g of tools/art/prompts.local.json (generated picture sha256 442c9fcf065b2e54). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
-  "prompt_hash": "55579e97a8bcf5c7ac3e184741ed02cf5b8acd2a5be21f1601fe7f9de0eeec1b",
-  "seed": 210002,
+  "prompt_hash": "3fde958a758a34346b3807583489d8be7a63c4c22f3765139d1aabd5d8128f59",
+  "seed": 222103,
   "reviewed": true,
   "reviewed_by": [
-    "Art builder (batch A7)",
-    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
-    "The owner"
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
   ]
 }

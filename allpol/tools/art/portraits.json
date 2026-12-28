@@ -60,12 +60,22 @@
   },
   {
    "name": "Art builder (batch A11)",
-   "what": "Review one of batch A11: 96 pictures for the pool, each looked at large and again as a finished print; 47 kept, 49 deleted.",
+   "what": "Review one of batch A11: 163 pictures (146 for the pool, 17 for the player's sheet), each looked at large and again as a finished print.",
    "date": "2026-12-28"
   },
   {
    "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
    "what": "Review two of batch A11, part 1: a pass over 21 prints of the pool on a contact sheet; 1 deleted, 3 filed under another age band.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of batch A11, part 2: a pass over 26 prints of the pool on a contact sheet, eight of them at full size; 3 deleted, 1 cropped tighter.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of batch A11, the player's sheet: eight prints, each at full size; none deleted.",
    "date": "2026-12-28"
   }
  ],
@@ -644,13 +654,14 @@
    "prompt_sets": [
     "player40",
     "playerfound",
-    "player40b"
+    "player40b",
+    "player40c"
    ],
    "counts": {
-    "generated": 80,
-    "kept": 40,
-    "deleted": 36,
-    "for_pool": 4
+    "generated": 97,
+    "kept": 42,
+    "deleted": 47,
+    "for_pool": 8
    },
    "kept": [
     {
@@ -774,6 +785,52 @@
      "tone": "face"
     },
     {
+     "id": "player-m30-07",
+     "title": "File print, player set",
+     "candidate": "pc-m30-e",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.487,
+      0.38
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-m30-08",
+     "title": "File print, player set",
+     "candidate": "pc-m30-a",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.447,
+      0.393
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
      "id": "player-m40-01",
      "title": "File print, player set",
      "candidate": "pl-m40-b",
@@ -813,30 +870,6 @@
      "glasses": false,
      "facial_hair": "moustache",
      "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
-      "The owner"
-     ],
-     "owner_likeness_review": "passed",
-     "tone": "face"
-    },
-    {
-     "id": "player-m40-03",
-     "title": "File print, player set",
-     "candidate": "pb-m40-a",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.52,
-      0.36
-     ],
-     "head": 0.88,
-     "presents": "man",
-     "age_band": "40 to 49",
-     "hair": "dark",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
@@ -891,6 +924,29 @@
       "The owner"
      ],
      "owner_likeness_review": "passed",
+     "tone": "face"
+    },
+    {
+     "id": "player-m40-06",
+     "title": "File print, player set",
+     "candidate": "pc-m40-g",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.585,
+      0.37
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
      "tone": "face"
     },
     {
@@ -1208,30 +1264,6 @@
      "tone": "face"
     },
     {
-     "id": "player-w30-04",
-     "title": "File print, player set",
-     "candidate": "pb-w30-b",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.55,
-      0.36
-     ],
-     "head": 0.66,
-     "presents": "woman",
-     "age_band": "30 to 39",
-     "hair": "dark",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
-      "The owner"
-     ],
-     "owner_likeness_review": "passed",
-     "tone": "face"
-    },
-    {
      "id": "player-w30-05",
      "title": "File print, player set",
      "candidate": "pb-w30-c",
@@ -1253,6 +1285,29 @@
       "The owner"
      ],
      "owner_likeness_review": "passed",
+     "tone": "face"
+    },
+    {
+     "id": "player-w30-06",
+     "title": "File print, player set",
+     "candidate": "pc-w30-b",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.5,
+      0.319
+     ],
+     "head": 0.7,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
      "tone": "face"
     },
     {
@@ -1715,6 +1770,105 @@
      "owner_likeness_review": "pending",
      "taken_out": "the cell was full of light-skinned sitters",
      "tone": "face"
+    },
+    {
+     "id": "player-m30-09",
+     "title": "File print, player set",
+     "candidate": "pc-m30-c",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.475,
+      0.366
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "note": "dark shirt and dark tie: give him to a trade (an organiser, a reporter, a union man), not to a riding executive",
+     "taken_out": "the player's sheet has its two light-skinned men in their thirties; the pool is short of them"
+    },
+    {
+     "id": "player-m30-10",
+     "title": "File print, player set",
+     "candidate": "pc-m40-b",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.625,
+      0.306
+     ],
+     "head": 0.7,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "rebanded": "asked 40 to 49; reads in his thirties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "taken_out": "the cell already has a sitter like him; the pool is short of men in their thirties"
+    },
+    {
+     "id": "player-w30-07",
+     "title": "File print, player set",
+     "candidate": "pc-w30-a",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.3625,
+      0.317
+     ],
+     "head": 0.9,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "taken_out": "one replacement was wanted for the cell, and player-w30-06 is the better print of the period"
+    },
+    {
+     "id": "player-m30-11",
+     "title": "File print, player set",
+     "candidate": "pc-m40-e",
+     "prompt_set": "player40c",
+     "eyes": [
+      0.495,
+      0.408
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "rebanded": "asked 40 to 49; reads in his early thirties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "taken_out": "reads too young for the cell it was made for; the pool is short of men in their thirties"
     }
    ],
    "deleted": {
@@ -1753,18 +1907,30 @@
     "player40b/pb-m30-k": "a flag-like cloth behind him, present-day frames and cut",
     "player40b/pb-w60-b": "a cropped cut with round frames, from after 2000 (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
     "player40b/pb-m30-c": "narrow rectangular frames, from after 2000 (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
-    "player40b/pb-w40-c": "the crown of the head is cut and the frames are modern (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))"
+    "player40b/pb-w40-c": "the crown of the head is cut and the frames are modern (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "player40b/pb-m40-a": "a scarf knotted like a tie over a waistcoat, in narrow present-day frames; replaced by player-m40-06",
+    "player40b/pb-w30-b": "a loose present-day bun, and a bench at the edge; replaced by player-w30-06",
+    "player40c/pc-m30-b": "a present-day tousled cut, and a white patch at the ear",
+    "player40c/pc-m30-d": "a collar and a black band that are no shirt and tie: reads as costume",
+    "player40c/pc-m30-f": "dark bands across the backdrop, and reads in his twenties",
+    "player40c/pc-w30-c": "a fashion pose with the crown cut, a patterned knit",
+    "player40c/pc-m40-a": "thick round present-day frames with a cropped cut, and white squares on the tie",
+    "player40c/pc-m40-c": "a striped flag behind him",
+    "player40c/pc-m40-d": "white bars behind him, and lettering-like marks on the tie",
+    "player40c/pc-m40-f": "a striped shirt with short sleeves, leaning in",
+    "player40c/pc-m40-h": "a ribbon at the nape that is no garment"
    }
   },
   "pool": {
    "about": "Prints for the invented people the game makes: staff, riding people, local press, lobbyists and notables. Each belongs to nobody until the game gives it to one person for good. Filed under the sex and age band each face reads as; the id is pool-<m or w><band>-<number>, and numbers have gaps.",
    "prompt_sets": [
-    "pool96"
+    "pool96",
+    "pool96b"
    ],
    "counts": {
-    "generated": 96,
-    "kept": 50,
-    "deleted": 50
+    "generated": 146,
+    "kept": 73,
+    "deleted": 81
    },
    "kept": [
     {
@@ -1818,7 +1984,8 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -1841,6 +2008,225 @@
      "presents": "man",
      "age_band": "30 to 39",
      "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m30-04",
+     "title": "File print, pool set",
+     "candidate": "pc-m30-c",
+     "prompt_set": "player40c",
+     "from_player": "player-m30-09",
+     "eyes": [
+      0.475,
+      0.366
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ],
+     "note": "dark shirt and dark tie: give him to a trade (an organiser, a reporter, a union man), not to a riding executive"
+    },
+    {
+     "id": "pool-m30-05",
+     "title": "File print, pool set",
+     "candidate": "pc-m40-b",
+     "prompt_set": "player40c",
+     "from_player": "player-m30-10",
+     "eyes": [
+      0.625,
+      0.306
+     ],
+     "head": 0.7,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "rebanded": "asked 40 to 49; reads in his thirties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french"
+     ]
+    },
+    {
+     "id": "pool-m30-06",
+     "title": "File print, pool set",
+     "candidate": "pq-m30-c",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.4925,
+      0.3
+     ],
+     "head": 0.9,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m30-07",
+     "title": "File print, pool set",
+     "candidate": "pq-m30-d",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.4575,
+      0.498
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m30-08",
+     "title": "File print, pool set",
+     "candidate": "pc-m40-e",
+     "prompt_set": "player40c",
+     "from_player": "player-m30-11",
+     "eyes": [
+      0.495,
+      0.408
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "rebanded": "asked 40 to 49; reads in his early thirties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french"
+     ]
+    },
+    {
+     "id": "pool-m30-09",
+     "title": "File print, pool set",
+     "candidate": "pq-m30-i",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.546,
+      0.337
+     ],
+     "head": 0.9,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-m30-10",
+     "title": "File print, pool set",
+     "candidate": "pq-m30-m",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.5325,
+      0.324
+     ],
+     "head": 0.68,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "brown",
      "glasses": false,
      "facial_hair": "none",
      "complexion": 2,
@@ -1946,7 +2332,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -1980,6 +2367,65 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m40-06",
+     "title": "File print, pool set",
+     "candidate": "pq-m40-a",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.55,
+      0.25
+     ],
+     "head": 0.75,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-m40-07",
+     "title": "File print, pool set",
+     "candidate": "pq-m40-g",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.446,
+      0.342
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
       "Art builder (batch A11)"
      ],
      "owner_likeness_review": "pending",
@@ -1997,31 +2443,36 @@
      ]
     },
     {
-     "id": "pool-m40-05",
+     "id": "pool-m40-08",
      "title": "File print, pool set",
-     "candidate": "po-m50-k",
-     "prompt_set": "pool96",
+     "candidate": "pq-m40-i",
+     "prompt_set": "pool96b",
      "eyes": [
-      0.58,
-      0.25
+      0.589,
+      0.347
      ],
-     "head": 0.6,
+     "head": 0.95,
      "presents": "man",
      "age_band": "40 to 49",
-     "rebanded": "asked 50 to 59; reads in his forties",
-     "hair": "dark",
+     "hair": "grey",
      "glasses": false,
      "facial_hair": "none",
-     "complexion": 3,
+     "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A11)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
      "names": [
-      "northern",
       "british",
-      "french"
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
      ]
     },
     {
@@ -2131,6 +2582,98 @@
      "hair": "brown",
      "glasses": false,
      "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m50-05",
+     "title": "File print, pool set",
+     "candidate": "pq-m50-b",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.5525,
+      0.326
+     ],
+     "head": 0.85,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-m50-06",
+     "title": "File print, pool set",
+     "candidate": "pq-m50-c",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.64,
+      0.392
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-m50-07",
+     "title": "File print, pool set",
+     "candidate": "pq-m50-f",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.465,
+      0.37
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "moustache",
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A11)"
@@ -2299,40 +2842,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": "face",
-     "names": [
-      "british",
-      "french",
-      "germanic",
-      "nordic",
-      "slavic",
-      "italian",
-      "greek",
-      "portuguese",
-      "jewish"
-     ]
-    },
-    {
-     "id": "pool-m60-07",
-     "title": "File print, pool set",
-     "candidate": "po-m60-h",
-     "prompt_set": "pool96",
-     "eyes": [
-      0.42,
-      0.335
-     ],
-     "head": 0.85,
-     "presents": "man",
-     "age_band": "60 and over",
-     "hair": "white",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2357,7 +2868,7 @@
       0.5,
       0.36
      ],
-     "head": 0.9,
+     "head": 1,
      "presents": "man",
      "age_band": "60 and over",
      "hair": "grey",
@@ -2365,7 +2876,8 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2390,7 +2902,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2423,7 +2936,8 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2450,7 +2964,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2546,7 +3061,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2579,7 +3095,8 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2604,7 +3121,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2637,12 +3155,14 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
      "names": [
-      "chinese"
+      "chinese",
+      "japanese"
      ]
     },
     {
@@ -2662,7 +3182,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2696,12 +3217,68 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
      "names": [
       "south_asian"
+     ]
+    },
+    {
+     "id": "pool-w30-09",
+     "title": "File print, pool set",
+     "candidate": "pc-w30-a",
+     "prompt_set": "player40c",
+     "from_player": "player-w30-07",
+     "eyes": [
+      0.3625,
+      0.317
+     ],
+     "head": 0.9,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-w30-10",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-h",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.503,
+      0.232
+     ],
+     "head": 0.6,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "rebanded": "asked 40 to 49; reads in her thirties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "northern",
+      "british",
+      "french"
      ]
     },
     {
@@ -2789,7 +3366,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2812,9 +3390,9 @@
      "prompt_set": "pool96",
      "eyes": [
       0.497,
-      0.326
+      0.285
      ],
-     "head": 0.8,
+     "head": 0.7,
      "presents": "woman",
      "age_band": "40 to 49",
      "hair": "dark",
@@ -2822,12 +3400,14 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
      "names": [
-      "chinese"
+      "chinese",
+      "japanese"
      ]
     },
     {
@@ -2847,7 +3427,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -2877,6 +3458,190 @@
      "age_band": "40 to 49",
      "rebanded": "asked 50 to 59; reads in her late forties",
      "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-w40-08",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-a",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.595,
+      0.272
+     ],
+     "head": 0.75,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-w40-09",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-b",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.61,
+      0.238
+     ],
+     "head": 0.8,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-w40-10",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-c",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.4625,
+      0.292
+     ],
+     "head": 0.9,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-w40-11",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-e",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.52,
+      0.314
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 5,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french"
+     ]
+    },
+    {
+     "id": "pool-w40-12",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-f",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.45,
+      0.238
+     ],
+     "head": 0.7,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-w40-13",
+     "title": "File print, pool set",
+     "candidate": "pq-w40-i",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.507,
+      0.183
+     ],
+     "head": 0.75,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "brown",
      "glasses": false,
      "facial_hair": "none",
      "complexion": 2,
@@ -3115,7 +3880,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -3148,7 +3914,8 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A11)"
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
@@ -3162,6 +3929,33 @@
       "greek",
       "portuguese",
       "jewish"
+     ]
+    },
+    {
+     "id": "pool-w50-10",
+     "title": "File print, pool set",
+     "candidate": "pq-w60-d",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.4725,
+      0.323
+     ],
+     "head": 0.95,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "rebanded": "asked 60 and over; reads in her early fifties",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "chinese",
+      "japanese"
      ]
     },
     {
@@ -3302,19 +4096,45 @@
      ]
     },
     {
-     "id": "pool-w60-06",
+     "id": "pool-w60-07",
      "title": "File print, pool set",
-     "candidate": "po-w60-j",
+     "candidate": "po-w60-k",
      "prompt_set": "pool96",
      "eyes": [
-      0.527,
-      0.22
+      0.66,
+      0.41
      ],
-     "head": 0.6,
+     "head": 1,
      "presents": "woman",
      "age_band": "60 and over",
      "hair": "dark",
-     "glasses": true,
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A11)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "south_asian"
+     ]
+    },
+    {
+     "id": "pool-w60-08",
+     "title": "File print, pool set",
+     "candidate": "pq-w60-a",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.59,
+      0.278
+     ],
+     "head": 0.95,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "white",
+     "glasses": false,
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
@@ -3335,13 +4155,13 @@
      ]
     },
     {
-     "id": "pool-w60-07",
+     "id": "pool-w60-09",
      "title": "File print, pool set",
-     "candidate": "po-w60-k",
-     "prompt_set": "pool96",
+     "candidate": "pq-w60-b",
+     "prompt_set": "pool96b",
      "eyes": [
-      0.66,
-      0.41
+      0.61,
+      0.39
      ],
      "head": 1,
      "presents": "woman",
@@ -3349,14 +4169,75 @@
      "hair": "dark",
      "glasses": false,
      "facial_hair": "none",
-     "complexion": 4,
+     "complexion": 5,
      "reviewed_by": [
       "Art builder (batch A11)"
      ],
      "owner_likeness_review": "pending",
      "tone": "face",
      "names": [
-      "south_asian"
+      "british",
+      "french"
+     ]
+    },
+    {
+     "id": "pool-w60-10",
+     "title": "File print, pool set",
+     "candidate": "pq-w60-e",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.62,
+      0.38
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "british",
+      "french",
+      "germanic",
+      "nordic",
+      "slavic",
+      "italian",
+      "greek",
+      "portuguese",
+      "jewish"
+     ]
+    },
+    {
+     "id": "pool-w60-11",
+     "title": "File print, pool set",
+     "candidate": "pq-w60-g",
+     "prompt_set": "pool96b",
+     "eyes": [
+      0.47,
+      0.369
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A11)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face",
+     "names": [
+      "northern",
+      "british",
+      "french"
      ]
     }
    ],
@@ -3410,7 +4291,38 @@
     "po-m40-l": "a shaved head cut by the frame",
     "po-w40-l": "a picture frame around her",
     "po-m50-l": "a coat hanger on the wall behind him",
-    "po-w60-l": "reads in her thirties, two bands from the one asked"
+    "po-w60-l": "reads in her thirties, two bands from the one asked",
+    "pool96b/pq-m30-a": "a white scribble beside the ear",
+    "pool96b/pq-m50-a": "the crown of the head is cut, and he glares",
+    "pool96b/pq-m30-b": "a present-day cut with shaved sides",
+    "pool96b/pq-m40-b": "a hand at the glasses, and heavy present-day frames",
+    "pool96b/pq-m40-c": "a tilted head before a slanting rail",
+    "pool96b/pq-w60-c": "bleached hair in a present-day cut, and a costume collar",
+    "pool96b/pq-m40-d": "a crew cut and a slim suit, and reads under thirty",
+    "po-m50-k": "the jacket is broken: one sleeve is a white shirt from the shoulder to the elbow (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "po-m60-h": "heavy present-day frames, a narrow lapel and a tilted head (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "po-w60-j": "narrow frames of about 2010 (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "pool96b/pq-m50-d": "bent over with the hair in his face",
+    "pool96b/pq-w40-d": "a loose present-day bun, the crown cut",
+    "pool96b/pq-m30-e": "hair in spikes, and a tie over a turtleneck under sheepskin",
+    "pool96b/pq-m40-e": "a black clip with two white cords at the ear",
+    "pool96b/pq-m50-e": "a present-day quiff and a slim suit",
+    "pool96b/pq-m30-f": "slicked hair and a groomed present-day beard",
+    "pool96b/pq-m40-f": "a striped weaving behind him, the crown cut",
+    "pool96b/pq-w60-f": "a loose present-day bun with strands down",
+    "pool96b/pq-m30-g": "painted shapes on the wall behind him, a present-day cut",
+    "pool96b/pq-m50-g": "a poster and clothes on hooks behind him, shirtsleeves",
+    "pool96b/pq-w40-g": "narrow present-day frames",
+    "pool96b/pq-m30-h": "present-day frames and cut",
+    "pool96b/pq-m40-h": "bold stripes behind him and on the shoulders",
+    "pool96b/pq-w60-h": "narrow present-day frames, and hair that fills the picture",
+    "pool96b/pq-m50-i": "the crown of the head is cut, and he leans in to the lens",
+    "pool96b/pq-m30-j": "a patterned sofa behind him",
+    "pool96b/pq-m50-j": "thick present-day frames, a groomed beard and a window",
+    "pool96b/pq-m30-k": "the crown of the head is cut, a slim tie of today",
+    "pool96b/pq-m30-l": "a jacket of stripes that is no garment",
+    "pool96b/pq-m30-n": "a present-day gelled cut",
+    "pool96b/pq-m50-h": "large dark round shapes behind him"
    }
   }
  }
