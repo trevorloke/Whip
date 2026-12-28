@@ -1,0 +1,84 @@
+{
+  "id": "pool-m60-04",
+  "kind": "portrait",
+  "title": "File print, pool set",
+  "set": "pool",
+  "presents": "man",
+  "age_band": "60 and over",
+  "hair": "white",
+  "glasses": false,
+  "facial_hair": "moustache",
+  "complexion": 2,
+  "names": [
+    "british",
+    "french",
+    "germanic",
+    "nordic",
+    "slavic",
+    "italian",
+    "greek",
+    "portuguese",
+    "jewish"
+  ],
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "pool-m60-04-512.599532f1.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 11691,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "pool-m60-04-256.f9ce61e3.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 5666,
+      "cap": 6500,
+      "quality": 58
+    },
+    {
+      "file": "pool-m60-04-cut-240.09876266.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 6611,
+      "cap": 9000,
+      "quality": 42,
+      "from": "pool-m60-04-512.599532f1.avif"
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#a1a1a1",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt pool96/po-m60-e of tools/art/prompts.local.json (generated picture sha256 3b0adac4749b801b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "3540817c3ae5325f4e1e39ee29596b74a592fc7305f1c4f5f5c22bb6257ec310",
+  "seed": 220038,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}

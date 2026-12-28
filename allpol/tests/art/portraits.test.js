@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import {
   LEDGER, SETS, PRESENTS, AGE_BANDS, HAIR, FACIAL_HAIR, COMPLEXIONS, LIKENESS, SIZES, ageBand, attributeProblems, ledgerProblems,
-  readPortraitRecords, portraitIndexOf, portraitIndexText, checkPortraits, libraryOn, recordReview, CUT, wantsCut,
+  readPortraitRecords, portraitIndexOf, portraitIndexText, checkPortraits, libraryOn, recordReview, CUT, wantsCut, NAME_FAMILIES,
 } from '../../tools/art/portraits.mjs';
 import { hash8 } from '../../tools/art/import.mjs';
 import { GENERATED, problems as recordProblems, pretty } from '../../tools/credits/lib.mjs';
@@ -146,6 +146,23 @@ test('the pool: twelve prints to a cell at most, and every one filed by what it 
   console.log(`pool: ${pool.length} prints; men ${cells.slice(0, 4).join(', ')}; women ${cells.slice(4).join(', ')}`);
 });
 
+test('surnames: every one in data/names.json belongs to one family, and every print of the pool can carry at least one', () => {
+  const all = Object.values(read(path.join(ALLPOL, 'data/names.json')).last).flatMap((byLang) => Object.values(byLang).flat());
+  const familyOf = new Map();
+  assert.deepEqual(Object.keys(ledger.name_families), NAME_FAMILIES);
+  for (const [family, names] of Object.entries(ledger.name_families)) for (const n of names) {
+    assert.ok(!familyOf.has(n), `${n} is in ${familyOf.get(n)} and in ${family}`);
+    familyOf.set(n, family);
+  }
+  assert.deepEqual([...familyOf.keys()].sort(), [...new Set(all)].sort(), 'the same surnames, no more and no fewer');
+  for (const k of ledger.sets.pool.kept) {
+    assert.ok(k.names.length >= 1 && k.names.every((n) => NAME_FAMILIES.includes(n)), `${k.id}: names`);
+    if (index.portraits[k.id]) assert.deepEqual(index.portraits[k.id].names, k.names, `${k.id}: the index says it too, for whoever gives prints to people`);
+  }
+  for (const e of Object.values(index.portraits)) if (e.set !== 'pool') assert.equal(e.names, undefined);
+  console.log(`pool by family (men, women): ${NAME_FAMILIES.map((f) => `${f} ${PRESENTS.map((s) => ledger.sets.pool.kept.filter((k) => k.presents === s && k.names.includes(f)).length).join('+')}`).join(', ')}`);
+});
+
 test('byline cuts: one baked halftone for each press person and each print of the pool, made from the print delivered today', async () => {
   const want = new Set(wantsCut(records));
   for (const p of fictional) if (['reporter', 'media'].includes(p.kind) && index.portraits[p.id]) assert.ok(want.has(p.id), `${p.id} is press`);
@@ -256,7 +273,7 @@ test('in a scratch library: one review switches the library off, a real person i
   const assets = path.join(dir, 'assets');
   mkdirSync(path.join(assets, 'portraits', 'items'), { recursive: true });
   const rec = (id, by, extra = {}) => ({
-    id, kind: 'portrait', title: 'File print', set: 'pool', presents: 'woman', age_band: '40 to 49', hair: 'brown', glasses: false, facial_hair: 'none', complexion: 2,
+    id, kind: 'portrait', title: 'File print', set: 'pool', names: ['british'], presents: 'woman', age_band: '40 to 49', hair: 'brown', glasses: false, facial_hair: 'none', complexion: 2,
     files: [{ file: `${id}-512.00000000.avif`, type: 'avif', w: 512, h: 640 }, { file: `${id}-256.00000000.avif`, type: 'avif', w: 256, h: 320 }], w: 512, h: 640, avg: '#808080',
     how: 'generated', author: 'AllPol project', source: 'tools/art/localgen.py', licence: GENERATED, changes: 'Depicts no real person.',
     model: 'a model', model_licence: 'a licence', checkpoint_sha256: 'a'.repeat(64), prompt_hash: 'b'.repeat(64), seed: 7, reviewed: by.length > 0, reviewed_by: by, ...extra,
@@ -287,7 +304,7 @@ test('in a scratch library: one review switches the library off, a real person i
     assert.ok(attributeProblems(rec('pool-x', ['A', 'B'], { hair: 'purple' })).length === 1);
     assert.deepEqual(attributeProblems(rec('pool-w40-01', ['A', 'B'])), []);
     // the ledger refuses a candidate that is both kept and deleted, or given to two portraits
-    const k = (id, candidate) => ({ id, candidate, prompt_set: 'p', eyes: [0.5, 0.38], head: 1, presents: 'man', age_band: '40 to 49', hair: 'dark', glasses: false, facial_hair: 'none', complexion: 2, reviewed_by: ['A', 'B'], owner_likeness_review: 'pending' });
+    const k = (id, candidate) => ({ id, candidate, prompt_set: 'p', eyes: [0.5, 0.38], head: 1, presents: 'man', age_band: '40 to 49', hair: 'dark', glasses: false, facial_hair: 'none', complexion: 2, names: ['british'], reviewed_by: ['A', 'B'], owner_likeness_review: 'pending' });
     assert.deepEqual(ledgerProblems({ kept: [k('pool-m40-01', 'c1'), k('pool-m40-02', 'c2')], deleted: { c3: 'reads too young' } }, 'pool'), []);
     assert.ok(ledgerProblems({ kept: [{ ...k('pool-m40-01', 'c1'), owner_likeness_review: undefined }], deleted: {} }, 'pool').some((p) => /owner_likeness_review/.test(p)));
     assert.ok(ledgerProblems({ kept: [k('pool-m40-01', 'c1'), k('pool-m40-02', 'c1')], deleted: {} }, 'pool').some((p) => /given to two portraits/.test(p)));
@@ -299,7 +316,9 @@ test('in a scratch library: one review switches the library off, a real person i
     assert.ok(ledgerProblems({ prompt_sets: ['p'], kept: [{ ...lent, from_player: undefined }], deleted: {} }, 'pool').some((p) => /prompt_set names one/.test(p)));
     assert.ok(ledgerProblems({ prompt_sets: ['p'], kept: [{ ...lent, id: 'player-m40-01' }], deleted: {} }, 'player').some((p) => /only the pool takes/.test(p)));
     // a print of the player or pool set may be filed under the band it reads as; an authored person's never is
-    assert.deepEqual(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), age_band: '50 to 59', rebanded: 'asked 40 to 49; reads in his fifties' }], deleted: {} }, 'player'), []);
+    assert.deepEqual(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), age_band: '50 to 59', rebanded: 'asked 40 to 49; reads in his fifties', names: undefined }], deleted: {} }, 'player'), []);
+    assert.ok(ledgerProblems({ kept: [{ ...k('pool-m40-01', 'c1'), names: [] }], deleted: {} }, 'pool').some((p) => /families of surnames/.test(p)));
+    assert.ok(ledgerProblems({ kept: [k('player-m40-01', 'c1')], deleted: {} }, 'player').some((p) => /families of surnames/.test(p)));
     assert.ok(ledgerProblems({ kept: [{ ...k('fic_someone', 'c1'), rebanded: 'asked 40 to 49; reads older' }], deleted: {} }, 'fictional').some((p) => /rebanded/.test(p)));
     assert.ok(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), rebanded: '' }], deleted: {} }, 'player').some((p) => /rebanded/.test(p)));
   } finally {

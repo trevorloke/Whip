@@ -13,6 +13,7 @@
 // prompt set was kept for which portrait id, where the eyes are (the crop is placed by hand), what the face shows
 // (the attributes the plan records) and who looked at it; and every candidate that was deleted, with the reason.
 //   { "v": 1, "library": "on" | "off", "reviews": [{ "name", "what", "date" }],
+//     "name_families": { "british": ["Fraser", ...], ... },   (every surname of data/names.json, in one family each)
 //     "sets": { "<set>": { "prompt_sets": ["fic25"], "counts": { "generated", "kept", "deleted" },
 //       "kept": [{ "id", "candidate", "prompt_set", "eyes": [x, y], "head", "title", "presents", "age_band", "hair",
 //                  "glasses", "facial_hair", "complexion", "reviewed_by": ["First", "Second"],
@@ -21,6 +22,8 @@
 //                  "rebanded": "asked 40 to 49; reads in his fifties", and "age_band" is the band it reads as)
 //                  ("tone": "face": the print is set by the skin, not by the whole picture, so that a face is as dark
 //                  in the print as it is in the picture; every new portrait takes it)
+//                  (pool set only: "names": ["british", "french"], the families of surnames the print can carry, for
+//                  whoever gives prints to people; "note": what a reviewer wants remembered about the print)
 //       "for_pool": [{ ...an entry as in "kept", "taken_out": "why" }],   (a good print that left a full cell of this
 //                  set to make room; it keeps its reviews, is not built, and is A11's to take into the pool set)
 //                  (pool set only: "from_player": "<the id it had there>" on a kept entry that came from that list; its
@@ -44,6 +47,7 @@
 //             ...}}
 //         "enabled" is true only when there is at least one portrait, every record carries two different reviewers
 //         and the ledger's "library" says "on". The owner's one word: set "library" to "off" and run this again.
+//             A print of the pool also has "names": the families of surnames it can carry (never shown to a player).
 //             A portrait with a byline cut also has "cut": {"file","w","h"}: one halftone, shown at half its width.
 // cuts    The byline cuts, after build: for each authored press person, and for every print of the pool (the game gives
 //         one to a weekly's editor or a phone-in host), the delivered 512x640 print inside its border as a baked halftone,
@@ -83,6 +87,10 @@ export const COMPLEXIONS = [1, 2, 3, 4, 5];
 export const LIKENESS = ['pending', 'passed'];
 /** The delivered sizes and their byte caps (one-channel AVIF). */
 export const SIZES = [{ w: 512, h: 640, cap: 26000 }, { w: 256, h: 320, cap: 6500 }];
+// Which surnames a print of the pool can carry, so that the game does not hand a face to a name the eye would object to.
+// It is about surnames and nothing else: it is never shown to a player, and nothing in the game says what a face "is".
+// The ledger's "name_families" says which surnames of data/names.json belong to each word.
+export const NAME_FAMILIES = ['british', 'french', 'germanic', 'nordic', 'slavic', 'italian', 'greek', 'portuguese', 'jewish', 'chinese', 'japanese', 'south_asian', 'northern'];
 /** The byline cut: a halftone baked at twice the width it is shown at (120 CSS px), never resized by the browser. */
 export const CUT = { w: 240, h: 300, pitch: 4, cap: 9000, quality: 42 };
 const PRESS_KINDS = ['reporter', 'media'];
@@ -115,6 +123,7 @@ export function attributeProblems(a, where = a.id || '(portrait)') {
   if (typeof a.glasses !== 'boolean') p.push(at + 'glasses is true or false');
   if (!FACIAL_HAIR.includes(a.facial_hair)) p.push(at + `facial_hair ${JSON.stringify(a.facial_hair)} is not one of ${FACIAL_HAIR.join(', ')}`);
   if (!COMPLEXIONS.includes(a.complexion)) p.push(at + 'complexion is a step from 1 to 5');
+  if (a.set === 'pool' ? !(Array.isArray(a.names) && a.names.length && new Set(a.names).size === a.names.length && a.names.every((n) => NAME_FAMILIES.includes(n))) : a.names !== undefined) p.push(at + 'a print of the pool, and no other, lists in "names" the families of surnames it can carry');
   if (a.presents === 'woman' && a.facial_hair !== 'none') p.push(at + 'a woman with facial hair is a missed brief');
   return p;
 }
@@ -145,6 +154,7 @@ export function portraitIndexOf(assets = path.join(ALLPOL, 'assets'), { on = lib
     if (!two(r.reviewed_by)) reviewed = false;
     const e = {};
     for (const k of ATTRS) e[k] = r[k] === undefined ? null : r[k];
+    if (Array.isArray(r.names)) e.names = r.names;
     Object.assign(e, { files, w: r.w, h: r.h, avg: r.avg || null, ...(cut ? { cut: { file: cut.file, w: cut.w, h: cut.h } } : {}), credit: { author: r.author, licence: r.licence_name || r.licence } });
     portraits[r.id] = e;
   }
@@ -343,7 +353,7 @@ export async function buildPortraits({ run: runDir, set: setName = 'fictional', 
         manifest: path.join(assets, 'plates', 'manifest.json'),
         widths: SIZES.map((s) => s.w), caps: SIZES.map((s) => s.cap), quality: QUALITY, webp: 0, focal: [0.5, 0.4],
         reviewedBy: k.reviewed_by,
-        extra: { ...Object.fromEntries(ATTRS.map((a) => [a, a === 'set' ? setName : k[a]])), owner_likeness_review: k.owner_likeness_review },
+        extra: { ...Object.fromEntries(ATTRS.map((a) => [a, a === 'set' ? setName : k[a]])), ...(k.names ? { names: k.names } : {}), owner_likeness_review: k.owner_likeness_review },
         credit: {
           title: k.title || `File print, ${setName} set`, date: String(run.made || '').slice(0, 4) || null, how: 'generated', licence: GENERATED, author: 'AllPol project',
           source: 'tools/art/localgen.py', tool: 'tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs',

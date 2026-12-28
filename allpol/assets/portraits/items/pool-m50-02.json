@@ -1,0 +1,81 @@
+{
+  "id": "pool-m50-02",
+  "kind": "portrait",
+  "title": "File print, pool set",
+  "set": "pool",
+  "presents": "man",
+  "age_band": "50 to 59",
+  "hair": "grey",
+  "glasses": false,
+  "facial_hair": "none",
+  "complexion": 1,
+  "names": [
+    "british",
+    "french",
+    "germanic",
+    "nordic",
+    "slavic",
+    "jewish"
+  ],
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "pool-m50-02-512.d7fd16e4.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 10914,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "pool-m50-02-256.a4006bdd.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 5000,
+      "cap": 6500,
+      "quality": 58
+    },
+    {
+      "file": "pool-m50-02-cut-240.7db95a8c.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 6715,
+      "cap": 9000,
+      "quality": 42,
+      "from": "pool-m50-02-512.d7fd16e4.avif"
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#8f8f8f",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt pool96/po-m50-c of tools/art/prompts.local.json (generated picture sha256 953d4a177b1e4598). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "e1da4108a543350db56441afc507501f213906f7415630065d9e750a1b8b9e5e",
+  "seed": 220020,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}

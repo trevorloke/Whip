@@ -1,0 +1,77 @@
+{
+  "id": "pool-m50-03",
+  "kind": "portrait",
+  "title": "File print, pool set",
+  "set": "pool",
+  "presents": "man",
+  "age_band": "50 to 59",
+  "hair": "grey",
+  "glasses": false,
+  "facial_hair": "none",
+  "complexion": 5,
+  "names": [
+    "british",
+    "french"
+  ],
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "pool-m50-03-512.992303ba.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 10932,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "pool-m50-03-256.7849c29c.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 4949,
+      "cap": 6500,
+      "quality": 58
+    },
+    {
+      "file": "pool-m50-03-cut-240.1a77c588.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 7108,
+      "cap": 9000,
+      "quality": 42,
+      "from": "pool-m50-03-512.992303ba.avif"
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#7e7e7e",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt pool96/po-m50-f of tools/art/prompts.local.json (generated picture sha256 149d7cc06a8e9f7e). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "2f3c0136384fd273ec5403c282dce020d04fd49849a4b534462ce7118da03ff3",
+  "seed": 220044,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A11)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}

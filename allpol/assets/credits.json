@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 222,
+    "records": 246,
     "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
@@ -35,7 +35,7 @@
       "photographs": 81,
       "photographs-share-alike": 11,
       "renders-textures": 21,
-      "generated": 49,
+      "generated": 73,
       "music-sound": 60,
       "party-logos": 4,
       "fonts": 4
@@ -3934,6 +3934,654 @@
             "Art builder (batch A7)",
             "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
             "The owner"
+          ]
+        },
+        {
+          "id": "pool-m30-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m30-d of tools/art/prompts.local.json (generated picture sha256 3e3ff09eb98b3cd3). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m30-01-512.ab4d2bcb.avif",
+            "pool-m30-01-256.dd583db1.avif",
+            "pool-m30-01-cut-240.41a7649b.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "9bd3f9be5de306a4367234636c6b50035a5d5c5e7060e5670011cb998fbced76",
+          "seed": 220024,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m40-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m40-b of tools/art/prompts.local.json (generated picture sha256 740d4267edfe16ce). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m40-01-512.13416855.avif",
+            "pool-m40-01-256.8cb49fde.avif",
+            "pool-m40-01-cut-240.78de2b6d.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "802f4d84693ec8bf23af077c4ee73d531d427589528d19044bde353811fcb8f4",
+          "seed": 220010,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m40-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m40-c of tools/art/prompts.local.json (generated picture sha256 ceb392ecf4e08b32). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m40-02-512.9eb6ae5c.avif",
+            "pool-m40-02-256.449011e7.avif",
+            "pool-m40-02-cut-240.b04db0dd.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "ab89baad4933d13a864b8bea238d3bf3babbd1283c2088cb3ad301a4df82d527",
+          "seed": 220018,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m50-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m50-a of tools/art/prompts.local.json (generated picture sha256 f534ceb05e803409). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m50-01-512.d2cf45a9.avif",
+            "pool-m50-01-256.83db5cf7.avif",
+            "pool-m50-01-cut-240.736cabc4.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "8747b9c28abca3da7c6db5d8d430c7f4d99ba779700a3704aa90c84be7d3a231",
+          "seed": 220004,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m50-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m50-c of tools/art/prompts.local.json (generated picture sha256 953d4a177b1e4598). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m50-02-512.d7fd16e4.avif",
+            "pool-m50-02-256.a4006bdd.avif",
+            "pool-m50-02-cut-240.7db95a8c.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "e1da4108a543350db56441afc507501f213906f7415630065d9e750a1b8b9e5e",
+          "seed": 220020,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m50-03",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m50-f of tools/art/prompts.local.json (generated picture sha256 149d7cc06a8e9f7e). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m50-03-512.992303ba.avif",
+            "pool-m50-03-256.7849c29c.avif",
+            "pool-m50-03-cut-240.1a77c588.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "2f3c0136384fd273ec5403c282dce020d04fd49849a4b534462ce7118da03ff3",
+          "seed": 220044,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m60-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-07 of tools/art/prompts.local.json (generated picture sha256 ae06a84148d87948). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m60-01-512.06556bf9.avif",
+            "pool-m60-01-256.d57d4c54.avif",
+            "pool-m60-01-cut-240.2a76fa29.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "d295b164337776feb8798810075a1e01ad74cce8050d5001c7787c6cd8de84fa",
+          "seed": 198113,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m60-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-08 of tools/art/prompts.local.json (generated picture sha256 56f3b4a58257d856). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m60-02-512.305d8818.avif",
+            "pool-m60-02-256.f46c76dc.avif",
+            "pool-m60-02-cut-240.99f850a8.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "3652be1ca80d3d8fe6c8c9ab046f2ae4e2d9d48f6f57220e391449448b1de482",
+          "seed": 198206,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m60-04",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m60-e of tools/art/prompts.local.json (generated picture sha256 3b0adac4749b801b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m60-04-512.599532f1.avif",
+            "pool-m60-04-256.f9ce61e3.avif",
+            "pool-m60-04-cut-240.09876266.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "3540817c3ae5325f4e1e39ee29596b74a592fc7305f1c4f5f5c22bb6257ec310",
+          "seed": 220038,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-m60-05",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-m60-f of tools/art/prompts.local.json (generated picture sha256 15f50694caf22ee4). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-m60-05-512.0ec9b089.avif",
+            "pool-m60-05-256.08a35e60.avif",
+            "pool-m60-05-cut-240.ac480ec6.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "4b94eea3f61fbcee42dba16c6f3714201dce8ff252da134799f53f1ee845742f",
+          "seed": 220046,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w30-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w30-b of tools/art/prompts.local.json (generated picture sha256 505df2ab5d0afc47). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w30-01-512.7204325a.avif",
+            "pool-w30-01-256.886566e3.avif",
+            "pool-w30-01-cut-240.6d49f549.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "172e7ad0809c66199302827da76e81a4b3bafa6be05f77ce1d06e5624fe177a5",
+          "seed": 220009,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w30-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w40-f of tools/art/prompts.local.json (generated picture sha256 d15422462287c4aa). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w30-02-512.2340d1d7.avif",
+            "pool-w30-02-256.1de148d2.avif",
+            "pool-w30-02-cut-240.456c2ceb.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "4a929e53ad9da1b09c0154006a523757f19ced0ffb899d5b3d7eef428412228a",
+          "seed": 220043,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w40-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w40-a of tools/art/prompts.local.json (generated picture sha256 16c0c38716488f1c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w40-01-512.04d20bfc.avif",
+            "pool-w40-01-256.61a1ecd4.avif",
+            "pool-w40-01-cut-240.563beab2.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "059f0574b38d556b944b3e8ad196800aa42afcc8ada68f6366d8790c057ad70c",
+          "seed": 220003,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w40-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w40-c of tools/art/prompts.local.json (generated picture sha256 b06cf35bc059cd94). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w40-02-512.b3347461.avif",
+            "pool-w40-02-256.39b8241c.avif",
+            "pool-w40-02-cut-240.3011500e.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "897b1b0ab75da5391f277910d37c8116f9d43866918e37a224fcc151add11262",
+          "seed": 220019,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-04 of tools/art/prompts.local.json (generated picture sha256 c70081c8f26926d9). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-01-512.3ec21ec9.avif",
+            "pool-w50-01-256.b409ec9f.avif",
+            "pool-w50-01-cut-240.1a4bc526.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "a7cca7dae58645c9fff1c909366242dc188aed40a9e5f9eeebeea064b9968090",
+          "seed": 197912,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-06 of tools/art/prompts.local.json (generated picture sha256 33abc62c02a4d081). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-02-512.f8ff1616.avif",
+            "pool-w50-02-256.a2e8af01.avif",
+            "pool-w50-02-cut-240.1c2f456e.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "94753cf9d74d84287c38721515552ed49918729e2a647f0c86ac4ae5e7587419",
+          "seed": 198112,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-04",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w50-c of tools/art/prompts.local.json (generated picture sha256 7632729d6e91f5f8). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-04-512.e9bebaaa.avif",
+            "pool-w50-04-256.ecdaaae3.avif",
+            "pool-w50-04-cut-240.55a9f15a.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "c723429da72e78e543414dfaa6823cb641858f3d4665cc8acea4dad45ec28241",
+          "seed": 220021,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-05",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w50-e of tools/art/prompts.local.json (generated picture sha256 c8bba0af684f90c2). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-05-512.02faa3ed.avif",
+            "pool-w50-05-256.c29b2b01.avif",
+            "pool-w50-05-cut-240.dab1fae4.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "e37468640fa2b884e97836161571f1a34414430efcf6573d6c646a00df72385d",
+          "seed": 220037,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-06",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w50-f of tools/art/prompts.local.json (generated picture sha256 c48c37a991268cc7). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-06-512.0b37f3ee.avif",
+            "pool-w50-06-256.4e425a4f.avif",
+            "pool-w50-06-cut-240.01d1261f.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "56fc70e3b92b3727f35b6f118f1f0d6c751a8d7b3fa8fd5befebecb79bad3c89",
+          "seed": 220045,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w50-07",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w60-e of tools/art/prompts.local.json (generated picture sha256 000c064b154ddbe5). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w50-07-512.b0d34f96.avif",
+            "pool-w50-07-256.e3d1d19a.avif",
+            "pool-w50-07-cut-240.b13a58ef.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "201b4aa32666f4cfdef08453d9631e737e859c853fb7c78c3accda974749ea3f",
+          "seed": 220039,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w60-01",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w60-a of tools/art/prompts.local.json (generated picture sha256 d583e13465c9e8f0). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w60-01-512.5cff7f53.avif",
+            "pool-w60-01-256.a65f33fb.avif",
+            "pool-w60-01-cut-240.e41ecede.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "c2f7bdfe7a7ed9c5f866baafc01b7ba27be2da81f9854a18cbe69bedf3e890a2",
+          "seed": 220007,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w60-02",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w60-c of tools/art/prompts.local.json (generated picture sha256 96d625d24c55bca9). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w60-02-512.c6273bec.avif",
+            "pool-w60-02-256.db5524d1.avif",
+            "pool-w60-02-cut-240.b98aafe3.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "843eae902ddd28cd3e022c46524344a39ee98f22e49473e6dd5fda66f9a183ce",
+          "seed": 220023,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w60-03",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w60-d of tools/art/prompts.local.json (generated picture sha256 049ff2eeb7c539b6). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w60-03-512.bbe19c16.avif",
+            "pool-w60-03-256.ff389410.avif",
+            "pool-w60-03-cut-240.c2df1569.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "ed3ff71e18af7f2210e53ed9f01aa20e1b9d387d91687add3867e07c44acabfd",
+          "seed": 220031,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "pool-w60-05",
+          "kind": "portrait",
+          "title": "File print, pool set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt pool96/po-w50-a of tools/art/prompts.local.json (generated picture sha256 d6057991d2e5ca93). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
+          "date": "2026",
+          "files": [
+            "pool-w60-05-512.1730de7c.avif",
+            "pool-w60-05-256.607fe630.avif",
+            "pool-w60-05-cut-240.a7f55f4c.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "6e6de2fb74afbbe5c3f8f3d363e6640fcf1adcb11bf63f6255c810709f7a2377",
+          "seed": 220005,
+          "reviewed_by": [
+            "Art builder (batch A11)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
           ]
         }
       ]
