@@ -197,6 +197,11 @@ export function curtain(on = true) {
 }
 
 // ------------------------------------------------------------------------------------------------ the audio interface
+let lives = null;
+/** The game says where its player lives and which month it is, for the music: livesAt(() => ({ prov, fr, month })). */
+export const livesAt = (fn) => { lives = typeof fn === 'function' ? fn : null; };
+/** What the sound engine reads. A page without a game knows nothing, and that is no fault. */
+export const home = () => { try { return lives?.() || {}; } catch { return {}; } };
 let audioApi = null;
 /** The engine hands over { state(): { volume, music, sound, running }, setVolume, setMusic, setSound }. */
 export function registerAudio(api) {
@@ -324,6 +329,6 @@ export function freeze(on = true) {
 export const isFrozen = () => frozen;
 
 /** What the audio engine is handed as "stage": the seam and nothing of the screens. */
-const api = Object.freeze({ SCENES, MOMENTS, ROUTE_SCENE, DETAIL_KEYS, scene, moment, hold, release, current, registerAudio, audio, context, rearm });
+const api = Object.freeze({ SCENES, MOMENTS, ROUTE_SCENE, DETAIL_KEYS, scene, moment, hold, release, current, registerAudio, audio, home, context, rearm });
 
 if (doc()) installUnlock();

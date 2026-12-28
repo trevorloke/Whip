@@ -25,7 +25,7 @@ import { openWeek, hoursLeft } from './forum/plan.js';
 import { warmBoards } from './forum/boards.js';
 import { loadPlates, loadPeople, installPlateErrors, markPictures } from './kit/plate.js';
 import { card } from '../engine/npc.js';
-import { ordinalNum } from './bridge.js';
+import { ordinalNum, homeBase, weekStart } from './bridge.js';
 import { wireItems, wireHtml, mountWire, freshBulletins } from './kit/wire.js';
 import { soundKey, pressSoundKey } from './kit/soundpref.js';
 import { enter, stampsIn } from './kit/delight.js';
@@ -414,6 +414,13 @@ export async function boot() {
   applyPrefs();
   // the shot's height in px (never raw vh in a style sheet), and the hook that holds the stage still for a test
   stage.setShot(); addEventListener('resize', stage.setShot); globalThis.__allpolFreeze = stage.freeze;
+  // for the music alone: where the player lives, read and never written; in the builder, the home province chosen so far
+  stage.livesAt(() => {
+    const s = S.game?.state;
+    if (!s) return { prov: S.creation?.life?.homeProv || null, fr: false, month: null };
+    const h = homeBase(s, S.world);
+    return { prov: h.prov, fr: !!h.riding && h.lang === 'fr', month: Number(weekStart(s.week).slice(5, 7)) || null };
+  });
   director.start();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { applyPrefs(); });
   // the margin moves between the side of the page and the drawer as the window crosses the narrow width

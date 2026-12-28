@@ -7,22 +7,11 @@
 // stage.registerAudio() its interface: { state(): { volume, music, sound, running }, setVolume, setMusic, setSound }.
 import { createEngine } from './engine.js';
 
-// Where the player lives, for the music alone, until every screen of the road sends detail.region: read from the session
-// the game already holds, never written. In the builder it is the home province chosen so far, or nothing.
-let read = () => ({});
-Promise.all([import('../core.js'), import('../../engine/home.js'), import('../../engine/time.js')]).then(([{ S }, { homeBase }, { weekStart }]) => {
-  read = () => {
-    const s = S.game?.state;
-    if (!s) return { prov: S.creation?.life?.homeProv || null, fr: false, month: null };
-    const h = homeBase(s, S.world);
-    return { prov: h.prov, fr: !!h.riding && h.lang === 'fr', month: Number(weekStart(s.week).slice(5, 7)) || null };
-  };
-}).catch(() => { /* no session: the scene's own detail decides */ });
-const home = () => { try { return read(); } catch { return {}; } };
-
+// Where the player lives, for the music alone, until every screen of the road sends detail.region: the game tells the
+// stage (ui/app.js, livesAt), and a page without a game says nothing.
 let engine = null;
 
 /** start(stage, ctx, media): stage is the seam's interface (ui/kit/stage.js), ctx the AudioContext made in the gesture. */
 export function start(stage, ctx, media) {
-  try { (engine ||= createEngine(stage, { home })).attach(ctx, media); } catch { /* audio is blocked: the game plays on in silence */ }
+  try { (engine ||= createEngine(stage, { home: () => stage.home?.() || {} })).attach(ctx, media); } catch { /* audio is blocked: the game plays on in silence */ }
 }

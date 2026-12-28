@@ -378,6 +378,10 @@ test('it opens by itself: no engine, no save, no sound before a gesture, and few
     await t.open(); await page.waitForLoadState('networkidle');
     const own = asked.map((r) => r.url).filter((u) => u.startsWith(t.srv.url)).map((u) => u.slice(t.srv.url.length).split('?')[0]);
     assert.ok(own.filter((u) => u.startsWith('engine/')).length <= 5 && !own.some((u) => /^engine\/(api|state|turn|data|save|views)\.js$/.test(u)), 'the engine stays where it is'); assert.deepEqual(own.filter((u) => /^(ui\/app|ui\/core)\.js$|^assets\/audio\/.*\.(mp3|m4a|ogg)$|^ui\/audio\//.test(u)), []);
+    // the first tap brings the sound, and nothing of the old game with it
+    const n = asked.length; await page.mouse.click(1100, 200); await page.waitForTimeout(1200); await page.waitForLoadState('networkidle');
+    const then = asked.slice(n).map((r) => r.url).filter((u) => u.startsWith(t.srv.url)).map((u) => u.slice(t.srv.url.length).split('?')[0]);
+    assert.ok(then.includes('ui/audio/index.js'), 'the sound'); assert.deepEqual(then.filter((u) => /^(engine|ui\/(core|app|bridge|kit|forum|screens))/.test(u)), []);
     assert.ok(own.length <= 125, `${own.length} requests`); assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name)), [], 'no save was opened');
     // the record is a file of the player's own, and nothing of it is sent
     await page.locator('[data-dk="drawer"]:visible').first().click(); assert.match(await page.locator('.dk-over').innerText(), /kept in this browser, and nothing is sent/);

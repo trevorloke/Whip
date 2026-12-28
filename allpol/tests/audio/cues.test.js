@@ -187,12 +187,12 @@ test('the engine: under 20,000 bytes, makes no context of its own, reads the pre
   assert.doesNotMatch(engine.replace(/OfflineAudioContext/g, ''), /new\s+[\w.]*AudioContext|webkitAudioContext/, 'the context comes from stage.js, made in the gesture');
   assert.doesNotMatch(engine, /localStorage/, 'the stored preference is read through ui/kit/soundpref.js');
   assert.match(engine, /stage\.rearm/, 'a context that does not run is asked for again on later gestures');
-  // index.js alone looks at the game, and only reads: where the player lives and which month it is
-  const READS = { 'index.js': ['../core.js', '../../engine/home.js', '../../engine/time.js'] };
+  // none of them looks at the game: where the player lives and which month it is comes through the seam (stage.home, told by
+  // ui/app.js). index.js imported ui/core.js for it, and on a page without a game the first tap fetched the whole of it.
   for (const f of ['engine.js', 'cues.js', 'index.js', 'music.js']) {
     const src = readFileSync(new URL(f, dir), 'utf8');
     const imports = [...src.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)].map((m) => m[1]);
-    for (const from of imports) assert.ok(/^\.\/(engine|cues|music)\.js$|^\.\.\/kit\/soundpref\.js$/.test(from) || READS[f]?.includes(from), `${f} imports ${from}: only its own files and the stored preference`);
+    for (const from of imports) assert.ok(/^\.\/(engine|cues|music)\.js$|^\.\.\/kit\/soundpref\.js$/.test(from) , `${f} imports ${from}: only its own files and the stored preference`);
   }
   assert.doesNotMatch(readFileSync(new URL('cues.js', dir), 'utf8'), /document|window|globalThis/, 'the table touches no page');
 });
