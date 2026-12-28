@@ -291,3 +291,7 @@ each key you set, and look at every one at full size:
 A Worker cannot see whether a picture contains a stray mark or a face. The
 safeguards are figureless subjects, the strictest person settings the providers
 offer, the halftone on news pictures, the caps and the retire command.
+
+## 8. Tools the picture and sound tests use on the developer's machine
+
+None of this is needed to play or to host the game; it is for whoever rebuilds the pictures and sound or runs the tests. The picture tools need the `sharp` package installed at the repository root (`npm install` there), and the texture and treatment scripts (`tools/tex/textures.py`, `tools/art/treat.py`) need `python3` with `numpy` and `Pillow`. The sound tests read the committed audio files with `ffprobe` and `ffmpeg` (the `ffmpeg` package on Debian, Ubuntu and Homebrew). Where one of these is missing the tests that need it are skipped and say which tool was not found; every test that only reads the committed files still runs, so a machine without them can still check the library, the credits and the weight budgets.
