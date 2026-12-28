@@ -144,6 +144,10 @@ test('an echo can be said of a man or of a woman, and what two were told names w
 test('December: the oil lasts as long as the word does, and a member is offered what his answer thanks you for', () => {
   // ten days' oil on the 3rd, and the word falls due on the 28th: somebody has to have put some in
   assert.match(byId.oil_stick.steps[0].word.did, /half a tank/);
+  // the ward keeps her from Saturday the 22nd for longer than to Christmas Day
+  assert.doesNotMatch(byId.oil_stick.steps.find((x) => x.id === 'keys').word.did, /day\b/);
+  // a member has one staffer in the riding and one on the Hill, and those are the two with the folders
+  for (const c of Object.values(M.cast)) assert.doesNotMatch(c.does, /\bruns your office\b/, `${c.name}: ${c.does}`);
   for (const m of Object.values(M.members)) for (const k of m.wants) {
     const l = `${m.ask[k]} ${m.promise_away[k]} ${m.offer[k]}`;
     if (k === 'vote') assert.match(m.offer[k], /\bvote\b/, `${m.name} is promised a vote: ${l}`);
