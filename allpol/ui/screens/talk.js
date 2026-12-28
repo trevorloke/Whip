@@ -17,7 +17,6 @@ const menuLabel = (id) => MENU_LABEL[id] || String(id).replace(/^[A-Z]-/, '').re
 let q = '';
 let newTo = null;
 // the 'how' picker: one pictogram per way of getting in touch
-const HOW_ICON = { phone: 'telephone', note: 'quill', meeting: 'people', dinner: 'glass', letter: 'envelope' };
 // the real party logo beside a name, never a letter code
 const partyMark = (w) => (w && w.party && !w.press ? ` <span class="pr-pick-logo">${art.emblem(w.party, { size: 18 })}</span>` : '');
 
@@ -40,7 +39,7 @@ function inbox() {
   }).reverse();
   const nLetters = (s.inbox.letters || []).filter((l) => !l.answered).length;
   const rep = S.awayShown ? g().awayReport() : null;
-  return `<section class="ui-pm"><header class="ui-pagehead"><h1>Messages</h1><p>Phone calls, notes, meetings, dinners and letters. ${tv.allowance.cap - tv.allowance.used} of ${tv.allowance.cap} exchanges left this week.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#pm/new">${art.icon('telephone', { size: 16 })} Start a conversation</a>${routineButton(waitingCount())}</div></header>
+  return `<section class="ui-pm"><header class="ui-pagehead"><h1>Messages</h1><p>Phone calls, notes, meetings, dinners and letters. ${tv.allowance.cap - tv.allowance.used} of ${tv.allowance.cap} exchanges left this week.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#pm/new">Start a conversation</a>${routineButton(waitingCount())}</div></header>
   ${rep && rep.mode === 'routine' && rep.to === s.week ? awayReport(rep) : ''}
   ${nLetters ? `<p class="ui-more-link"><a href="#intray">${nLetters} letter${nLetters > 1 ? 's' : ''} waiting in the in-tray ›</a></p>` : ''}
   ${slips.length ? `<h2>While you were out</h2><div class="ui-slips pr-pile">${slips.map((x) => { const f = slipFrom(x); return `<a class="ui-sliplink" href="#pm/slip/${esc(x.id)}">${art.envelope({ kind: 'slip', from: f?.name, of: f?.role, who: f, text: slipSubject(x), callBack: true, time: x.lapseWeek ? `by week ${x.lapseWeek}` : '' })}</a>`; }).join('')}</div>` : ''}
@@ -74,10 +73,10 @@ function newConvo() {
   const okCh = newTo ? g().channelsFor(newTo) : [];
   const chans = Object.entries(CHANNELS).filter(([k]) => k !== 'scrum' && (!newTo || okCh.includes(k)));
   return `<section class="ui-pm-new"><p class="ui-kicker"><a href="#pm">Messages</a></p><h1>Start a conversation</h1>
-  <label class="ui-field"><span>Who? Your Rolodex, or search everyone on the Hill</span><input type="search" value="${esc(q)}" data-pm-q placeholder="A name"></label>
+  <label class="ui-field"><span>Who? Your Rolodex, or search everyone on the Hill</span><input class="k-line" type="search" value="${esc(q)}" data-pm-q placeholder="A name"></label>
   <ul class="ui-people-pick pr-pick">${pool.filter(Boolean).map((w) => `<li class="${newTo === w.id ? 'is-on' : ''}"><button type="button" data-action="pm-to" data-npc="${esc(w.id)}"${newTo === w.id ? ' aria-pressed="true"' : ''}>${art.face(w, { size: 40 })}<span><b class="pr-pick-name">${esc(w.name || '')}${partyMark(w)}</b><i>${esc(w.role || '')}${w.regard ? ` · ${esc(w.regard.label)}` : ''}</i></span></button></li>`).join('') || '<li class="ui-empty">Nobody by that name.</li>'}</ul>
-  ${to ? `<div class="ui-panel"><h3>To ${art.nameTag(to)}</h3><fieldset class="ui-fs ui-fs--row pr-how"><legend>How</legend>${chans.map(([k, c]) => `<label class="ui-opt pr-howtile${k === 'phone' ? ' is-on' : ''}${c.sittingOnly && !sitting ? ' is-disabled' : ''}"><input type="radio" name="pm-ch" value="${k}" ${k === 'phone' ? 'checked' : ''} ${c.sittingOnly && !sitting ? 'disabled' : ''}><span class="pr-howicon" aria-hidden="true">${art.icon(HOW_ICON[k] || 'speech', { size: 32 })}</span><b>${esc(c.label)}</b></label>`).join('')}</fieldset>
-  <label class="ui-field"><span>About</span><input type="text" data-pm-topic maxlength="80" placeholder="The plant closing, the vote on Thursday…"></label><button type="button" class="ui-btn ui-btn--gold" data-action="pm-open">Get in touch</button>${inRolodex(s, newTo) ? '' : '<p class="ui-dim">Not in your Rolodex: their office may not put you through. You can always leave a message; one aimed at their own file is likelier to get a call back.</p>'}</div>` : ''}</section>`;
+  ${to ? `<div class="ui-panel"><h3>To ${art.nameTag(to)}</h3><fieldset class="ui-fs ui-fs--row pr-how"><legend>How</legend>${chans.map(([k, c]) => `<label class="ui-opt pr-howtile${k === 'phone' ? ' is-on' : ''}${c.sittingOnly && !sitting ? ' is-disabled' : ''}"><input class="k-ring" type="radio" name="pm-ch" value="${k}" ${k === 'phone' ? 'checked' : ''} ${c.sittingOnly && !sitting ? 'disabled' : ''}><b>${esc(c.label)}</b></label>`).join('')}</fieldset>
+  <label class="ui-field"><span>About</span><input class="k-line" type="text" data-pm-topic maxlength="80" placeholder="The plant closing, the vote on Thursday…"></label><button type="button" class="ui-btn ui-btn--gold" data-action="pm-open">Get in touch</button>${inRolodex(s, newTo) ? '' : '<p class="ui-dim">Not in your Rolodex: their office may not put you through. You can always leave a message; one aimed at their own file is likelier to get a call back.</p>'}</div>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a conversation
@@ -95,7 +94,7 @@ function convo(id) {
   ${art.conversation({ id: t.id, channel: t.channel, with: others, title: t.topic || ch.label, venue: t.venue, messages: msgs })}
   ${lastNpc ? `<p class="ui-mood">${art.face(lastNpc.who, { size: 'xs', expression: lastNpc.who?.expression })} ${esc(lastNpc.who?.name || '')} seems ${esc(lastNpc.who?.mood || 'guarded')}.${t.with?.regard ? ` Regard: <b>${esc(t.with.regard.label)}</b>.` : ''}</p>` : ''}
   <div class="ui-stream-bubble" data-out="pm-stream" hidden></div>
-  ${open ? `<form class="ui-pm-compose" onsubmit="return false">${replyChips(t.id)}<label class="ui-field"><span class="ui-sr">Your message</span><textarea rows="3" data-pm-text maxlength="${ch.maxWords ? ch.maxWords * 8 : 1200}" placeholder="${ch.maxWords ? `A note: ${ch.maxWords} words at most.` : 'Say it in your own words.'}"></textarea></label><div class="ui-pm-bar">${art.meter(1 - allowance.used / allowance.cap, { kind: 'bar', label: 'Allowance', showValue: true, valueText: `${allowance.cap - allowance.used} left` })}<button type="button" class="ui-btn ui-btn--gold" data-action="pm-send" data-thread="${esc(t.id)}">Send</button></div></form>
+  ${open ? `<form class="ui-pm-compose" onsubmit="return false">${replyChips(t.id)}<label class="ui-field"><span class="ui-sr">Your message</span><textarea class="k-lines" rows="3" data-pm-text maxlength="${ch.maxWords ? ch.maxWords * 8 : 1200}" placeholder="${ch.maxWords ? `A note: ${ch.maxWords} words at most.` : 'Say it in your own words.'}"></textarea></label><div class="ui-pm-bar">${art.meter(1 - allowance.used / allowance.cap, { kind: 'bar', label: 'Allowance', showValue: true, valueText: `${allowance.cap - allowance.used} left` })}<button type="button" class="ui-btn ui-btn--gold" data-action="pm-send" data-thread="${esc(t.id)}">Send</button></div></form>
   ${menus.length ? `<details class="ui-menus" open><summary>Put something on the table</summary><div>${menus.map((m) => `<button type="button" class="ui-btn ui-btn--small" data-action="pm-menu" data-thread="${esc(t.id)}" data-menu="${esc(m)}">${esc(menuLabel(m))}</button>`).join('')}</div></details>` : ''}
   <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="pm-close" data-thread="${esc(t.id)}">${t.channel === 'phone' ? 'Hang up' : 'Wrap it up'}</button><button type="button" class="ui-btn ui-btn--small" data-action="pm-pin" data-thread="${esc(t.id)}">${t.pinned ? 'Unpin' : 'Pin'}</button>${t.with?.id ? `<a class="ui-btn ui-btn--small" href="#person/${esc(t.with.id)}">Their file</a>` : ''}</div>` : `<p class="ui-dim">This conversation is closed.${t.summary ? ` ${esc(t.summary)}` : ''}</p>`}</section>`;
 }
@@ -109,7 +108,7 @@ function replyChips(threadId) {
 }
 export function mount(root) {
   const qi = root.querySelector('[data-pm-q]');
-  qi?.addEventListener('input', () => { q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('[data-pm-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
+  qi?.addEventListener('input', () => { q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render(); }, 250); });
   root.querySelectorAll('input[name="pm-ch"]').forEach((i) => i.addEventListener('change', () => { root.querySelectorAll('input[name="pm-ch"]').forEach((j) => j.closest('label').classList.toggle('is-on', j.checked)); }));
   const body = root.querySelector('.ap-convo-body');
   if (body) body.scrollTop = body.scrollHeight;

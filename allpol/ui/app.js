@@ -25,7 +25,8 @@ import { openWeek, hoursLeft } from './forum/plan.js';
 import { loadPlates, loadPeople, installPlateErrors, markPictures } from './kit/plate.js';
 import { card } from '../engine/npc.js';
 import { ordinalNum } from './bridge.js';
-import { wireItems, wireHtml, mountWire } from './kit/wire.js';
+import { wireItems, wireHtml, mountWire, freshBulletins } from './kit/wire.js';
+import { soundKey, pressSoundKey } from './kit/soundpref.js';
 import { enter, stampsIn } from './kit/delight.js';
 import { mountCharts } from './kit/charts.js';
 import * as stage from './kit/stage.js';
@@ -83,6 +84,48 @@ function syncParties(state) {
   if (!el) { el = document.createElement('style'); el.id = 'ap-party-colours'; document.head.appendChild(el); }
   el.textContent = rules.join('\n');
 }
+// ------------------------------------------------------------------------------------------------ the keyboard's place
+// A redraw throws every control away. The one that had the focus is written down first (its data-focus-key, else its
+// id, else what it does and what it is about) and the same one in the new page takes the focus back, with the caret
+// where it was. A control that was switched off or taken away while it was being acted on is remembered too.
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+const SWINGS = new Set(['data-on', 'data-yes', 'data-now']); // these change when the control is used
+const signOf = (el) => [el.tagName, ...[...el.attributes].filter((a) => (/^data-/.test(a.name) && !SWINGS.has(a.name)) || a.name === 'name' || a.name === 'href' || (a.name === 'value' && /^(radio|checkbox)$/.test(el.type))).map((a) => `${a.name}=${a.value}`).sort(), el.dataset.action || el.getAttribute('href') || el.name || el.tagName === 'TEXTAREA' ? '' : (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40)].join('|');
+const alike = (root, sign) => [...root.querySelectorAll(FOCUSABLE)].filter((x) => signOf(x) === sign);
+let place = null; // the last control in the page to have had the focus
+function placeOf(el, root) {
+  const sign = signOf(el), act = el.dataset.action || null;
+  const peers = act ? [...root.querySelectorAll(`[data-action="${CSS.escape(act)}"]`)] : [];
+  const p = { key: el.dataset.focusKey || null, id: el.id || null, sign, nth: alike(root, sign).indexOf(el), act, peer: peers.indexOf(el), peers: peers.length, from: null, to: null, dir: null };
+  try { if (/^(TEXTAREA|INPUT)$/.test(el.tagName) && el.selectionStart != null) { p.from = el.selectionStart; p.to = el.selectionEnd; p.dir = el.selectionDirection; } } catch { /* not a text field */ }
+  return p;
+}
+const usable = (el) => el && !el.disabled && !el.closest('[inert]') && (!el.checkVisibility || el.checkVisibility());
+function backTo(root, p, head) {
+  const now = document.activeElement;
+  if (now && now !== document.body && now !== document.documentElement) return; // a screen has put it somewhere itself
+  let el = null;
+  if (p) {
+    if (p.key) el = root.querySelector(`[data-focus-key="${CSS.escape(p.key)}"]`);
+    if (!el && p.id) el = document.getElementById(p.id);
+    if (!usable(el)) { const same = alike(root, p.sign); el = same[p.nth] || same[0] || null; }
+    // the same control under other words (an accept that is now a decline): only when none has come or gone
+    if (!usable(el) && p.act) { const peers = [...root.querySelectorAll(`[data-action="${CSS.escape(p.act)}"]`)]; el = peers.length === p.peers ? peers[p.peer] : null; }
+  }
+  if (usable(el)) {
+    el.focus({ preventScroll: true });
+    if (p.from != null) { try { el.setSelectionRange(p.from, p.to, p.dir || 'none'); } catch { /* not a text field */ } }
+  } else if (p && head) { if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+}
+document.addEventListener('focusin', (e) => { const root = document.getElementById('ui-root'); if (root?.contains(e.target) && e.target.matches?.(FOCUSABLE)) place = placeOf(e.target, root); });
+// a press on the bare page puts the focus down for good
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.(`${FOCUSABLE}, label`)) place = null; }, { passive: true });
+
+let handDown = null; // resolves when the press under way is over
+document.addEventListener('pointerdown', () => { let end; handDown = new Promise((r) => { end = r; }); handDown.end = end; }, { capture: true, passive: true });
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { handDown?.end(); handDown = null; }, { capture: true, passive: true });
+const handsOff = async () => { if (handDown) await Promise.race([handDown, new Promise((r) => setTimeout(r, 700))]); await new Promise((r) => setTimeout(r)); };
+
 let shownHash = null;
 let peopleAsked = null;
 export async function render() {
@@ -90,6 +133,9 @@ export async function render() {
   if (rendering) { again = true; return; }
   rendering = true;
   try {
+    // what was typed is taken when the player leaves the line, by Tab or by pressing something else: the page is drawn
+    // again only once that key has moved the focus, or that press has done its work
+    if (globalThis.event?.type === 'change') await handsOff();
     const prevRoute = S.route?.name;
     S.route = parse();
     // every page but the title needs the world (boot draws the title before the data is in)
@@ -121,6 +167,7 @@ export async function render() {
     if (inGame) { try { openWeek(); } catch (e) { console.warn('plan', e); } }
     let body;
     try { body = mod.render({ sub, args: S.route.args }); } catch (e) { console.error(e); body = `<section class="ui-panel ui-error"><h2>Something went wrong drawing this page.</h2><p>${esc(e.message)}</p><p><a href="#index">Back to the forum</a></p></section>`; }
+    { const f = document.activeElement; if (f && f !== document.body && root.contains(f) && f.matches(FOCUSABLE)) place = placeOf(f, root); }
     root.innerHTML = inGame ? shell(body) : mod.whole ? `<main class="ui-whole" id="ui-main">${body}</main>` : onDesk(`<header class="st-rail g-rail"><a href="#title" aria-label="AllPol: the title screen">AllPol</a></header><main class="ui-plain" id="ui-main">${body}</main>`);
     root.dataset.route = S.route.name;
     // where the player is now, for the plates, the light and the sound (sent only when the scene changes)
@@ -133,6 +180,8 @@ export async function render() {
     if (inGame) mountShell(root);
     mountCharts(root);
     stampsIn(root);
+    // a file with more tabs than the sheet is wide opens at the tab in hand
+    for (const f of root.querySelectorAll('.k-pages, .ui-steps')) { const t = f.querySelector('.is-on'); if (t && f.scrollWidth > f.clientWidth) f.scrollLeft = t.getBoundingClientRect().left - f.getBoundingClientRect().left - (f.clientWidth - t.offsetWidth) / 2; }
     const mainHead = oneHeading(root);
     if (!S.keepScroll) {
       window.scrollTo(0, 0); enter(root.querySelector('#ui-main'));
@@ -141,9 +190,12 @@ export async function render() {
         const h = mainHead;
         const say = document.getElementById('ui-announce');
         if (say) say.textContent = (h?.textContent || document.title || '').trim().replace(/\s+/g, ' ');
+        place = null;
         if (h && !document.querySelector('.ui-waiting')) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       }
     }
+    // the same page drawn again: the keyboard is where it was
+    if (!newPage && place && !document.querySelector('.ui-waiting, .pr-dialog-veil[data-dialog]')) backTo(root, place, mainHead);
     S.keepScroll = false;
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
@@ -180,22 +232,24 @@ function shell(body) {
   const hrefOf = (it) => { const pg = pageOf(it.text); if (pg) return `#news/paper/${wk}/${pg.outlet.id}`; if (feed?.tv?.lead?.headline && String(feed.tv.lead.headline).toUpperCase() === it.text) return `#news/tv/${wk}`; return `#news/${wk}`; };
   const wire = wireItems(feed?.ticker || [], outletName, hrefOf);
   const me = who(s.player.id);
-  // [id, label, icon, phone label]: a phone tab is too narrow for "Newsstand" (art review: NEWSST…, THE HOU…)
+  // five words and More (owner: plain Canadian names): [id, the word on the bar, what it opens, in full]
   // Canadian names with a plain tooltip (owner feedback 7 Dec): the forum is the Hill; the office is where this position works
   const pos = s.player.position || 'mp';
   const officeTip = { mp: 'My Office: your room in the Confederation Building and the constituency office at home. Plan the turn here.', media: 'My Office: your desk in the Hot Room, the Press Gallery newsroom. Plan the turn here.', senator: 'My Office: your Senate office in the East Block. Plan the turn here.', candidate: 'My Office: the campaign office. Plan the turn here.' }[pos] || 'My Office: your desk, your staff and your diary. Plan the turn here.';
-  const tabs = [['index', 'The Hill', 'speech', 'Hill', 'The Hill: the forum, every room on and off Parliament Hill'], ['office', 'My Office', 'lamp', 'Office', officeTip], ['pm', 'Messages', 'telephone', 'Calls', 'The message centre: calls, notes, letters and private conversations'], ['news', 'Newsstand', 'newspaper', 'News', 'The Sparks Street newsstand: this week\'s papers and newscasts'], ['house', 'The House', 'mace', 'House', 'The Commons Chamber: who sits where, the votes, and what is on now'], ['more', 'More', 'star', 'More', 'More: who\'s who, your career, polls, the map, settings']];
+  const tabs = [['index', 'Hill', 'The Hill: the forum, every room on and off Parliament Hill'], ['office', 'Office', officeTip], ['pm', 'Calls', 'The message centre: calls, notes, letters and private conversations'], ['news', 'News', 'The Sparks Street newsstand: this week\'s papers and newscasts'], ['house', 'House', 'The Commons Chamber: who sits where, the votes, and what is on now'], ['more', 'More', 'More: who\'s who, your career, polls, the map, settings']];
   const cur = S.route.name;
-  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'by', 'night', 'civic', 'senate', 'convention'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'cabinet', 'leader', 'settings', 'party'].includes(cur));
-  const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
+  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'by', 'night', 'civic', 'senate', 'convention'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'cabinet', 'leader', 'settings', 'party', 'polls'].includes(cur));
+  // what waits there: a typed numeral on the corner of a pink slip, and in words for whoever cannot see it
+  const waiting = { pm: [pendingPm(), 'waiting for an answer'], house: [s.house.pendingVotes.filter((v) => !v.playerVote).length, 'to vote on'], news: [newPapers() ? (feed?.pages?.length || 1) : 0, 'new on the stand'] };
+  const badge = (id) => { const [n, words] = waiting[id] || [0]; return n ? `<b class="ui-badge"><span aria-hidden="true">${n > 99 ? 99 : n}</span><span class="ui-sr"> (${n} ${words})</span></b>` : ''; };
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   const parl = s.flags?.govt_defeated ? 'Parliament dissolved' : `The ${ordinalNum(s.parliament || 31)} Parliament`;
   const hours = s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free a week</a>` : '<a href="#wrap">the turn is done</a>';
-  const tools = `<div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('house', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn ui-setbtn" href="#settings" aria-label="Settings">${art.icon('gear', { size: 18 })}<span class="ui-long">Settings</span></a></div>`;
+  const tools = `<div class="ui-hero-tools"><a class="ui-btn ui-homebtn" href="#title" title="Home menu: continue, load, new game">Home</a><a class="ui-btn ui-setbtn" href="#settings">Settings</a>${soundKey()}</div>`;
   const poster = cur === 'index';
   // one nameplate on every screen: the solid edge between the shot above it and the sheet below
   const plateHead = `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
-    <p class="pr-plate-folio"><span>${esc(turnOfLabel(s.week))}</span> <span><span class="pr-l">${esc(parl)}</span><span class="pr-s">${esc(parl.replace(/^The /, ''))}</span></span> <span><span class="pr-l">${esc(sits)}</span><span class="pr-s">${desk.sitting ? 'Sitting' : 'Recess'}</span></span> <span class="pr-plate-hours">${hours}</span></p>
+    <p class="pr-plate-folio"><span class="pr-plate-date m-typed">${esc(turnOfLabel(s.week))}</span> <span class="pr-plate-who">${esc(s.player.name || '')}</span> <span class="pr-plate-parl"><span>${esc(parl.replace(/^The /, ''))}</span> <span>${esc(sits)}</span> <span class="pr-plate-hours">${hours}</span></span></p>
     ${tools}</header>`;
   // the margin: beside the page on a wide screen. On a narrow one only the index carries it whole; every other page
   // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.
@@ -207,16 +261,16 @@ function shell(body) {
   const drawer = isNarrow() && !poster;
   const railbar = wide && !drawer;
   const n = deskCount();
-  const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : '<a class="ui-btn pr-strip-end" href="#office/end">End the turn</a>';
+  const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : (cur === 'office' && S.route.args?.[0] === 'end') ? '' : '<a class="ui-btn pr-strip-end k-act" href="#office/end">End the turn</a>';
   const strip = drawer ? `<div class="pr-strip" role="group" aria-label="This turn">${s.phase === 'open' && !s.ending ? `<a class="pr-strip-hours" href="#office" title="Plan the turn in My Office"><b>${esc(left)}</b> h free</a>` : ''}<button type="button" class="pr-strip-desk" data-action="margin" aria-expanded="false" aria-controls="pr-drawer">${n ? `<b>${n}</b> on your desk` : 'This turn'}<span class="pr-caret" aria-hidden="true">▾</span></button>${end}</div>
   <aside class="ui-side pr-drawer" id="pr-drawer" aria-label="This turn" hidden></aside>` : '';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>${onDesk(`
   ${plateHead}
   ${wireHtml(wire, { fallback: `${turnOfLabel(s.week)} · ${desk.sessionLabel}` })}
-  <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short, tip]) => id === 'more'
-    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
-    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
-  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('ladder', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('rosette', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('map', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('house', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('gear', { size: 16 })} Settings</a></div>
+  <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, word, tip]) => id === 'more'
+    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${word}</button>`
+    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} title="${esc(tip)}">${word}${badge(id)}</a>`).join('')}</nav>
+  <div class="ui-more" id="ui-more" hidden>${[['rolodex', 'Who\'s who: the Rolodex'], ['career', 'Career and milestones'], s.player.position === 'media' ? null : ['party', 'Your party'], ['live', 'On now: live events'], ['convention', 'The party conventions'], ['pulse', 'Polls and the map'], ['chamber', 'The chamber'], ['unread', 'What\'s new'], ['search/', 'Search the forum'], ['title', 'Home menu: save, export, restart, a new character'], ['settings', 'Settings']].filter(Boolean).map(([to, word]) => `<a href="#${to}">${esc(word)}</a>`).join('')}</div>
   ${strip}${railbar ? `<aside class="ui-side is-slim pr-railbar" aria-label="This turn">${side({ full: false })}</aside>` : ''}
   <div class="ui-layout${drawer || railbar ? ' is-single' : ''}${wide ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer || railbar ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
   <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`)}`;
@@ -231,6 +285,9 @@ const newPapers = () => { const s = st(); const latest = Object.keys(s.press.fee
 const pendingPm = () => (st().inbox.slips || []).filter((x) => !x.answered && (x.lapseWeek == null || x.lapseWeek >= st().week)).length;
 function mountShell(root) {
   mountWire(root, { reduced: document.documentElement.classList.contains('is-reduced') });
+  // a bulletin has come over the wire since the player last looked: the bell, once, whatever page it finds them on
+  const feed = latestFeed();
+  if (feed && freshBulletins(wireItems(feed.ticker || []), feed.week).length) stage.moment('wire-urgent');
 }
 /** Open or shut the margin drawer under the strip (narrow screens); returns whether it was open. */
 function margin(open) {
@@ -255,6 +312,8 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const act = a.dataset.action;
+  if (SENDS.has(act)) carriage();
+  if (act === 'sound-key') { pressSoundKey(a); return; }
   if (act === 'margin') { margin(null); return; }
   if (act === 'more') { const m = document.getElementById('ui-more'); if (m) { m.hidden = !m.hidden; a.setAttribute('aria-expanded', String(!m.hidden)); } return; }
   if (act === 'gm-mode') { await switchGm(S.game.gmStatus().want === 'desk' ? 'auto' : 'desk'); return; }
@@ -294,6 +353,12 @@ addEventListener('error', (e) => { if (STALE.test(String(e.message || ''))) glob
 // the tab is closing or hidden: a desk change waiting on the debounce is saved now
 addEventListener('pagehide', () => { S.game?.flushAutosave?.(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') S.game?.flushAutosave?.(); });
+// the typewriter: the carriage comes back at the end of a line and when a sheet is sent, never on a key, and never more
+// than twice in a second
+let lastLine = 0;
+const carriage = () => { const t = performance.now(); if (t - lastLine < 500) return; lastLine = t; stage.moment('typing'); };
+document.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA' && /^insert(LineBreak|Paragraph)$/.test(e.inputType || '')) carriage(); });
+const SENDS = new Set(['pm-send', 'pm-open', 'comp-submit', 'presser', 'party-apply', 'party-press', 'story-commit']);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } else if (margin(false)) document.querySelector('[data-action="margin"]')?.focus(); } });
 
 // ------------------------------------------------------------------------------------------------ boot

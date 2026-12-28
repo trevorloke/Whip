@@ -50,15 +50,7 @@
 
 /* ============================================================ 3. the broadcast glyphs: always beside a word */
 .sb-glyph { display: inline-flex; align-items: center; gap: 6px; font: 800 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.sb-glyph svg { flex: none; }
-.sb-glyph--bc_onair svg { color: var(--p-red); animation: sb-onair 1.6s ease-in-out infinite; }
-.sb-glyph--bc_up svg { color: var(--p-green); } .sb-glyph--bc_down svg { color: var(--p-red); }
-.sb-stage .sb-glyph--bc_onair svg, .g-studio .sb-glyph--bc_onair svg { color: var(--s-live); }
-.sb-stage .sb-glyph--bc_up svg, .g-studio .sb-glyph--bc_up svg { color: var(--s-up); }
-.sb-stage .sb-glyph--bc_down svg, .g-studio .sb-glyph--bc_down svg { color: var(--s-down); }
 @keyframes sb-onair { 50% { opacity: .35; } }
-html.is-reduced .sb-glyph--bc_onair svg { animation: none; }
-@media (prefers-reduced-motion: reduce) { .sb-glyph--bc_onair svg { animation: none; } }
 
 /* ============================================================ 4. the gallery's swatches of party tokens */
 .sb-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -128,7 +120,7 @@ html.is-reduced .sb-glyph--bc_onair svg { animation: none; }
 .sb-sq { display: block; width: 14px; height: 14px; background: var(--m); border: var(--party-keyline); box-sizing: border-box; }
 .sb-sq.is-open { background: transparent; border: 1px solid var(--p-rule); }
 .sb-sq.is-mine { outline: 2px solid var(--p-ink); outline-offset: 1px; }
-.sb-sq:hover, .sb-sq:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 1px; }
+.sb-sq:hover, .sb-sq:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 1px; }
 .sb-grid-line { margin: 4px 0 0; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
 @media (max-width: 480px) { .sb-sq { width: 18px; height: 18px; } }
 .sb-sq.is-new { animation: sb-flip 240ms var(--ease) both; animation-delay: calc(var(--i, 0) * 4ms); }
@@ -321,7 +313,7 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 /* older sheets size every svg on a page to its column (.ui-pulse svg): a chart is drawn at its real width, and a
    glyph, a key swatch or a logo keeps its own size */
 .ui-main .ch-svg, .ui-pulse .ch-svg { width: auto; height: auto; max-width: 100%; }
-.ui-main .ch-key svg, .ui-pulse .ch-key svg, .ui-main .sb-glyph svg, .ui-pulse .sb-glyph svg { width: auto; height: auto; }
+.ui-main .ch-key svg, .ui-pulse .ch-key svg { width: auto; height: auto; }
 .ui-main .sb-logo svg, .ui-pulse .sb-logo svg { width: 100%; height: 100%; }
 .ui-main .sb-arc-svg, .ui-pulse .sb-arc-svg, .ui-main .sb-swing-svg, .ui-pulse .sb-swing-svg { width: 100%; height: auto; }
 /* province bars (board.js provinceBars): twelve small stacked bars on one scale, the count beside, words beneath */
@@ -347,7 +339,7 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-tab { min-height: 44px; min-width: 96px; padding: 0 16px; border: 0; background: var(--p-bond); color: var(--p-ink); font: 700 13px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .sb-tab + .sb-tab { border-left: 2px solid var(--p-ink); }
 .sb-tab[aria-selected="true"] { background: var(--p-ink); color: var(--p-paper); }
-.sb-tab:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.sb-tab:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .sb-rmap { min-height: 200px; color: var(--p-ink); }
 .sb-rmap-wait { margin: 0; padding: 24px 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
 .sb-rmap .rm { color: var(--p-ink); font-family: var(--f-sans); }
@@ -393,14 +385,9 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-night-face svg { width: 128px; height: 128px; display: block; }
 .sb-night-end { display: grid; gap: 16px; }
 .sb-night-keys { margin: 0; }
-.sb-night .ui-btn { min-height: 44px; }
-.sb-night .ui-btn:not(.ui-btn--gold) { background: transparent; color: var(--s-text); border-color: var(--s-text); }
-.sb-night .ui-btn--gold { background: var(--s-gold); color: var(--s-bg); border-color: var(--s-gold); }
 .sb-rmap--studio .rm .rm-tip, .sb-rmap--studio .rm .rm-sheet { background: var(--s-bg2); color: var(--s-text); border-color: var(--s-rule); }
 .sb-rmap--studio .rm .rm-tip b, .sb-rmap--studio .rm .rm-sheet b { color: var(--s-text); }
 .sb-rmap--studio .rm .rm-dim { color: var(--s-dim); }
-.sb-stage a.ui-btn--gold, .sb-stage a.ui-btn--gold:hover, .sb-night .ui-btn--gold:hover { color: var(--s-bg); background: var(--s-gold); }
-.sb-stage a.ui-btn:not(.ui-btn--gold), .sb-stage a.ui-btn:not(.ui-btn--gold):hover, .sb-night .ui-btn:not(.ui-btn--gold):hover { color: var(--s-text); }
 .sb-zone .sb-glyph { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .sb-seg.sb-seg--open { background: transparent; }
 /* ============================================================ 9. results, ridings and by-elections */
@@ -668,7 +655,7 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .sb-pip { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .sb-pip::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--s-text); box-sizing: border-box; }
 .sb-pip[aria-current]::before { background: var(--s-gold); border-color: var(--s-gold); }
-.sb-pip:focus-visible { outline: 3px solid var(--s-gold); outline-offset: 0; }
+.sb-pip:focus-visible { outline: 2px solid var(--s-gold); outline-offset: 0; }
 /* the script, typed on canary copy paper */
 .sb-script { margin: 0; padding: 16px 20px; list-style: none; max-width: none; gap: 0; background: var(--a-canary); color: var(--a-ink); font: 400 15px/22px var(--f-typed); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
 .sb-script > .ui-segment { background: transparent; border: 0; border-radius: 0; border-top: 1px dashed var(--a-ink); padding: 12px 0 12px 14px; color: var(--a-ink); position: relative; list-style: none; }
@@ -678,7 +665,7 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .sb-script .ui-segment-line b { font: 700 13px/18px var(--f-typed); letter-spacing: .04em; opacity: 1; color: var(--a-ink); }
 .sb-script .ui-segment-by { font: 400 13px/18px var(--f-typed); opacity: 1; color: var(--a-ink2); }
 .sb-script-go { all: unset; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; flex: 1 1 100%; color: var(--a-ink); }
-.sb-script-go:focus-visible { outline: 3px solid var(--a-blue); outline-offset: 2px; }
+.sb-script-go:focus-visible { outline: 2px solid var(--a-blue); outline-offset: 2px; }
 .sb-script-go .ui-segment-kind { background: transparent; color: var(--a-ink); border: 1.5px solid var(--a-ink); border-radius: 0; font: 700 12px/16px var(--f-typed); padding: 1px 6px; }
 .sb-script-h { font: 700 16px/22px var(--f-typed); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -691,7 +678,7 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .ap-lamp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #4A3A28; box-shadow: inset 0 0 0 2px #2B1D10; vertical-align: -2px; }
 .ap-lamp.is-lit { background: #FFB347; box-shadow: inset 0 0 0 2px #8A4A00, 0 0 8px 2px rgba(255,179,71,.7); }
 .ap-radio-calls > li { cursor: default; }
-.ap-radio-calls > li:focus-visible { outline: 3px solid var(--a-blue); outline-offset: 2px; }
+.ap-radio-calls > li:focus-visible { outline: 2px solid var(--a-blue); outline-offset: 2px; }
 .ap-radio-calls > li[aria-current] { box-shadow: inset 4px 0 0 #C8281E, 0 1px 0 #0002; }
 .ap-caller { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 13px/18px var(--f-sans); }
 .ap-caller .ap-lamp { margin-right: 2px; }
@@ -767,11 +754,6 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 /* Round 2: the results' Parliament picker is one segmented control (the selection filled, the rest in the same box) */
 .sb-segctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; color: var(--s-text); }
 .sb-segctl-k { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-dim); }
-.sb-segctl-row { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--s-text); border-radius: 2px; }
-.sb-segctl-b { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--s-text); background: transparent; text-decoration: none; font: 700 13px/18px var(--f-sans); letter-spacing: .04em; }
-.sb-segctl-b + .sb-segctl-b { border-left: 1px solid var(--s-text); }
-.sb-segctl-b:hover { background: var(--s-bg3); color: var(--s-text); }
-.sb-segctl-b.is-on { background: var(--s-text); color: var(--s-bg); }
 .ui-archive .ui-archive-parl > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--s-text); }
 /* a party's popular vote fills in its mark */
 .ap-meter.is-party .ap-bar > i { background-color: var(--p-ink); }
@@ -783,5 +765,3 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .sb-night-pair .sb-swing-svg { max-width: none; width: 100%; }
 /* on party colours the last-election tick is a light stroke with a dark edge, so it reads on red and on the navy track */
 .ap-meter.is-party .pr-meter-tick { background: #F4EFE3; box-shadow: 0 0 0 1px #10162B; }
-.sb-segctl a.sb-segctl-b, .sb-segctl a.sb-segctl-b:visited { color: var(--s-text); text-decoration: none; }
-.sb-segctl a.sb-segctl-b.is-on, .sb-segctl a.sb-segctl-b.is-on:hover { background: var(--s-text); color: var(--s-bg); }

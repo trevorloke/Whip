@@ -17,6 +17,7 @@ import { compose, syncBio, bioText, editBio, resolvePending, bioPending, rewrite
 import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
 import { roomPlateId, regionPlateId } from '../forum/places.js';
+import { ring } from '../kit/inputs.js';
 
 const ZERO_DEFAULT = { corruption: 'full', satire: 'sharp', deaths: 'offscreen', historicalDeaths: true, playerDeath: false, director: 'front_page', uiLang: 'en' };
 const AGE_MIN = 25, AGE_MAX = 68;
@@ -30,8 +31,7 @@ const cat = () => (S.catalog ||= creationCatalog(W()));
 const ridingsFor = (c) => ridingsForPicker(W(), c.party || 'PC', true);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
-const DIE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="16" r="1.8" fill="currentColor"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>';
-const dice = (f) => `<button type="button" class="ui-btn ui-btn--small ui-dice pr-dice" data-action="surprise" data-field="${f}" aria-label="Surprise me" title="Surprise me: fill in this question at random">${DIE}<span class="pr-dice-t">Surprise me</span></button>`;
+const dice = (f) => `<button type="button" class="pr-textkey pr-dice" data-action="surprise" data-field="${f}" title="Fill in this question at random">Surprise me</button>`;
 let CT = null;
 async function creationText() { if (CT) return CT; try { const r = await fetch(new URL('../../data/creation-text.json', import.meta.url)); CT = await r.json(); } catch { CT = {}; } return CT; }
 creationText().then(() => { if (S.route?.name === 'new' || S.route?.name === 'zero') S.render?.(); });
@@ -66,7 +66,7 @@ function sessionZero() {
   const z = zero();
   const sz = CT?.sessionZero || {};
   const cap0 = (W().cartoonCaptions || {}).seesaw || {};
-  const opt = (name, val, label, desc) => `<label class="ui-opt${z[name] === val ? ' is-on' : ''}"><input type="radio" name="z-${name}" value="${esc(val)}" data-action="zero" data-field="${name}" ${z[name] === val ? 'checked' : ''}><b>${esc(label)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label>`;
+  const opt = (name, val, label, desc) => ring({ name: `z-${name}`, value: val, label, note: desc, checked: z[name] === val, attrs: `data-action="zero" data-field="${name}"` });
   return `<section class="ui-create">${header('The tone of the game', 'How sharp the papers are and how busy the news. You can leave these as they are.')}
   <div class="ui-grid2">
     <fieldset class="ui-fs"><legend>Satire in the papers</legend>${Object.entries(sz.satire || { dry: '', sharp: '', savage: '' }).map(([k, v]) => opt('satire', k, k, v)).join('')}
@@ -98,14 +98,14 @@ function page(n) {
   const nav = `<div class="ui-create-nav ui-life-nav">${n > 1 ? `<a class="ui-btn" href="#new/full/${n - 1}">‹ Back</a>` : '<a class="ui-btn" href="#title">‹ Title</a>'}
     <span class="ui-life-navr">${n === 1 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath"${dis}>Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/2">Tell your story ›</a>`
     : n < 5 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath"${dis}>Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/${n + 1}">Next: ${esc(st[n])} ›</a>`
-    : `<button type="button" class="ui-btn ui-btn--gold ui-btn--big" data-action="take-oath"${dis}>Begin</button>`}</span></div>`;
+    : `<button type="button" class="ui-btn k-stamp" data-action="take-oath"${dis}>Begin</button>`}</span></div>`;
   const need = errs.length && (String(c.name || '').trim() || c.position || n > 1) ? `<p class="ui-life-need">To start: ${esc(errs.map((e) => e.replace(/\.$/, '')).join('; '))}.</p>` : '';
   // the latest line written, for the strip that follows the thumb on a small screen
   const changed = out.paras.filter((p) => ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text);
   if (changed.length) ui.last = sentences(changed[changed.length - 1].text)[0] || '';
   else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = sentences(out.paras[0].text)[0] || '';
   return `<section class="ui-create ui-life">${header(liveState() ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
-  <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
+  <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"${i + 1 === n ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(t)}${done && i + 1 !== n ? '<span class="ui-sr"> (answered)</span>' : ''}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
   <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
   <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out, n)}</aside></div></section>`;
@@ -176,15 +176,15 @@ function stepWho(c) {
   const outlets = C2.outlets.filter((o) => !/^O-local/.test(o.id));
   const shown = outlets.filter((o) => !ui.outletQ || o.name.toLowerCase().includes(ui.outletQ.toLowerCase())).slice(0, ui.outletQ ? 40 : 14);
   const banner = !pos ? '' : pos === 'media'
-    ? qa('banner', !!c.outlet, esc(W().outletById?.[c.outlet]?.name || ''), 'Which paper or network?', '', `<label class="ui-field"><span>Search</span><input type="search" value="${esc(ui.outletQ)}" data-action="outlet-q" placeholder="Globe, CBC, Le Devoir…"></label><div class="ui-pills">${shown.map((o) => chip('outlet', o.id, c.outlet === o.id, o.name)).join('')}${c.outlet && !shown.some((o) => o.id === c.outlet) ? chip('outlet', c.outlet, true, W().outletById?.[c.outlet]?.name || '') : ''}</div>`, dice('outlet'))
+    ? qa('banner', !!c.outlet, esc(W().outletById?.[c.outlet]?.name || ''), 'Which paper or network?', '', `<label class="ui-field"><span>Search</span><input class="k-line" type="search" value="${esc(ui.outletQ)}" data-action="outlet-q" placeholder="Globe, CBC, Le Devoir…"></label><div class="ui-pills">${shown.map((o) => chip('outlet', o.id, c.outlet === o.id, o.name)).join('')}${c.outlet && !shown.some((o) => o.id === c.outlet) ? chip('outlet', c.outlet, true, W().outletById?.[c.outlet]?.name || '') : ''}</div>`, dice('outlet'))
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
   // the rooms on the position cards: photographs when every card holds one, else none (never one card with a picture among bare ones)
   const posPics = Object.fromEntries(Object.keys(POSITION_CARDS).map((k) => [k, art.plate(k === 'senator' ? 'place-senate' : roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' })]));
   if (Object.values(posPics).some((h) => !h)) for (const k of Object.keys(posPics)) posPics[k] = '';
-  return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
+  return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input class="k-line" type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
   ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', posPics[k] || '')).join('')}</div>`, dice('position'))}
-  ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
+  ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input class="k-line" type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
 }
@@ -206,8 +206,8 @@ function home(c) {
   const homeDone = !!(prov && l.hometown);
   return `${qa('home', homeDone, `${esc(l.hometown || '')}, ${esc((PROV_NAME[prov] || '').replace(/^the /, ''))} · born ${born}`, 'Where is home?', '', `<div class="ui-pills" role="group" aria-label="Province">${PROV_ORDER.map((p) => chip('homeProv', p, prov === p, PROV_NAME[p].replace(/^the /, ''))).join('')}</div>
     ${prov ? `<div class="ui-lifecards ui-lifecards--towns">${places.slice(0, 12).map((p) => card('hometown', p.name, l.hometown === p.name, p.name, p.line || '')).join('')}</div>
-    <label class="ui-field ui-field--inline"><span>Or another town</span><input type="text" maxlength="40" value="${esc(places.some((p) => p.name === l.hometown) ? '' : l.hometown || '')}" data-action="text" data-field="hometown" placeholder="Type its name"></label>` : ''}
-    <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input type="number" min="${GAME_YEAR - AGE_MAX}" max="${GAME_YEAR - AGE_MIN}" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
+    <label class="ui-field ui-field--inline"><span>Or another town</span><input class="k-line" type="text" maxlength="40" value="${esc(places.some((p) => p.name === l.hometown) ? '' : l.hometown || '')}" data-action="text" data-field="hometown" placeholder="Type its name"></label>` : ''}
+    <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input class="k-line" type="number" min="${GAME_YEAR - AGE_MAX}" max="${GAME_YEAR - AGE_MIN}" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
   ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}`;
 }
 /** The live House for a successor (seats as they stand now); null for a new game (the May 1979 result). */
@@ -232,7 +232,7 @@ function ridingPicker(c) {
   const rdone = !!(c.ridingId || c.ridingDeferred);
   const row = (r) => {
     const fit = fitOf(c, r), closed = seatClosed(c, r);
-    return `<li class="${c.ridingId === r.id ? 'is-on' : ''}${closed ? ' is-locked' : ''}"><label><input type="radio" name="riding" value="${r.id}" data-action="choose" data-field="ridingId" ${c.ridingId === r.id ? 'checked' : ''} ${closed ? 'disabled' : ''}><b>${esc(r.name)}</b><span>${esc(live ? seatNow(W(), W().ridingById[r.id], liveState())?.party || 'vacant' : r.winner || '')} · ${esc(r.margin)} · ${esc(r.setting || '')}, ${esc(r.language || '')}</span>${fit.line ? `<span class="ui-held">${esc(fit.line)}</span>` : ''}</label></li>`;
+    return `<li class="${c.ridingId === r.id ? 'is-on' : ''}${closed ? ' is-locked' : ''}"><label><input class="k-ring" type="radio" name="riding" value="${r.id}" data-action="choose" data-field="ridingId" ${c.ridingId === r.id ? 'checked' : ''} ${closed ? 'disabled' : ''}><b>${esc(r.name)}</b><span>${esc(live ? seatNow(W(), W().ridingById[r.id], liveState())?.party || 'vacant' : r.winner || '')} · ${esc(r.margin)} · ${esc(r.setting || '')}, ${esc(r.language || '')}</span>${fit.line ? `<span class="ui-held">${esc(fit.line)}</span>` : ''}</label></li>`;
   };
   let rows;
   if (mp) {
@@ -241,8 +241,8 @@ function ridingPicker(c) {
     ${contest.length ? `<li class="ui-rgroup" role="presentation"><b>Contest the nomination: you start as a candidate</b><span>Pick one of these and you begin as your party's candidate there, not its member: a nomination or an election to win first.</span></li>${contest.map(row).join('')}` : ''}${shut.map(row).join('')}`;
   } else rows = list.map(row).join('');
   return qa('riding', rdone, c.ridingDeferred ? 'To be decided later' : esc(W().ridingById[c.ridingId]?.name || ''), title, help, `${later}
-  <div class="ui-riding-list">${art.plate(regionPlateId({ prov }), { ratio: '3:1', className: 'pr-region-plate' })}<div class="ui-pills">${provs.map((p) => `<button type="button" class="ui-pill${p === prov ? ' is-on' : ''}" data-action="riding-prov" data-prov="${p}">${p}</button>`).join('')}</div>
-  <label class="ui-field"><span>Search ${esc(PROV_NAME[prov].replace(/^the /, ''))}</span><input type="search" value="${esc(f.q)}" data-action="riding-q" placeholder="Riding name"></label>
+  <div class="ui-riding-list">${art.plate(regionPlateId({ prov }), { ratio: '3:1', className: 'pr-region-plate' })}<div class="ui-pills">${provs.map((p) => `<button type="button" class="ui-pill${p === prov ? ' is-on' : ''}" aria-pressed="${p === prov}" data-action="riding-prov" data-prov="${p}">${p}</button>`).join('')}</div>
+  <label class="ui-field"><span>Search ${esc(PROV_NAME[prov].replace(/^the /, ''))}</span><input class="k-line" type="search" value="${esc(f.q)}" data-action="riding-q" placeholder="Riding name"></label>
   <ul class="ui-rlist">${rows || '<li class="ui-dim">No ridings match.</li>'}</ul></div>`, dice('riding'));
 }
 /** A senator is summoned for a province (or a Quebec division), never a riding. */
@@ -272,11 +272,11 @@ function stepHeld(c) {
   const cur = rec.find((e) => e.current);
   const jobQ = job ? q(job.ask, '', `<div class="ui-lifecards">${Object.entries(job.opts).map(([k, o]) => card('job', k, l.job === k, o.label, o.line)).join('')}</div>`) : '';
   const presentQ = present ? q(c.position === 'mayor' ? 'The office you hold today' : 'Your seat today', cur ? '' : 'Tap the one you hold. Every blank is already filled with a suggestion; change any of them.',
-    cur ? officeEntry(c, cur, chk, ui) : `<div class="ui-pills">${present.map((k) => `<button type="button" class="ui-pill" data-action="add-office" data-kind="${k}" data-current="1">${esc(OFFICES[k].label)}</button>`).join('')}</div>`) : '';
+    cur ? officeEntry(c, cur, chk, ui) : `<div class="ui-pills">${present.map((k) => `<button type="button" class="ui-btn ui-btn--small" data-action="add-office" data-kind="${k}" data-current="1">${esc(OFFICES[k].label)}</button>`).join('')}</div>`) : '';
   const past = rec.filter((e) => !e.current);
   const general = chk.issues.filter((i) => i.entry == null);
   const fresh = l.fresh === true && !past.length;
-  const adder = rec.length >= MAX_ENTRIES ? '' : `<div class="ui-office-add">${Object.entries(OFFICE_GROUPS).map(([g, gl]) => `<div class="ui-office-group"><h4>${esc(gl)}</h4><div class="ui-pills">${Object.entries(OFFICES).filter(([, d]) => d.group === g).map(([k, d]) => `<button type="button" class="ui-pill" data-action="add-office" data-kind="${k}">${esc(d.label)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  const adder = rec.length >= MAX_ENTRIES ? '' : `<div class="ui-office-add">${Object.entries(OFFICE_GROUPS).map(([g, gl]) => `<div class="ui-office-group"><h4>${esc(gl)}</h4><div class="ui-pills">${Object.entries(OFFICES).filter(([, d]) => d.group === g).map(([k, d]) => `<button type="button" class="ui-btn ui-btn--small" data-action="add-office" data-kind="${k}">${esc(d.label)}</button>`).join('')}</div></div>`).join('')}</div>`;
   const fx = recordEffects(W(), c);
   return `${jobQ}${presentQ}
   ${q(present || job ? 'And before that: have you held office?' : 'Have you held office before?', 'Tap anything you have been. Each comes already filled in; tap a blank to change where, when, under what banner and what you were known for. A long record brings standing and expectations; a fresh face brings freedom.',
@@ -311,14 +311,14 @@ function stepWant(c, out) {
   const pend = bioPending(c.bioMeta);
   const text = bioText(c.bioMeta);
   return `${q('What are you after?', 'One for now. You can add to it once you are in Ottawa.', `<div class="ui-lifecards">${wants.map((w) => card('want', w.id, have === w.id, w.label, w.line)).join('')}</div>`, dice('want'))}
-  ${q(c.position === 'media' ? 'Your press pass' : 'Your name card', '', `<div class="ui-life-like"><div class="ui-poster">${poster(c)}</div>${c.position === 'media' ? '' : `<div><label class="ui-field"><span>Slogan</span><input type="text" maxlength="48" value="${esc(c.slogan || slogan(c))}" data-action="text" data-field="slogan"></label></div>`}</div>`)}
+  ${q(c.position === 'media' ? 'Your press pass' : 'Your name card', '', `<div class="ui-life-like"><div class="ui-poster">${poster(c)}</div>${c.position === 'media' ? '' : `<div><label class="ui-field"><span>Slogan</span><input class="k-line" type="text" maxlength="48" value="${esc(c.slogan || slogan(c))}" data-action="text" data-field="slogan"></label></div>`}</div>`)}
   ${q('Your biography', 'Written from your answers. It is yours: change any of it. What you change is never written over.',
     `${pend.map((p) => `<div class="ui-bio-pending"><p><b>Your story changed.</b> This paragraph was yours; here is how it would read now.</p><div class="ui-bio-diff"><div><h5>Yours</h5><p>${esc(p.mine || '(you removed this paragraph)')}</p></div><div><h5>From your answers</h5><p>${esc(p.update)}</p></div></div><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="bio-update" data-key="${esc(p.key)}">Update this paragraph</button> <button type="button" class="ui-btn ui-btn--small" data-action="bio-keep" data-key="${esc(p.key)}">Keep mine</button></div>`).join('')}
-    <label class="ui-field"><span>Life story</span><textarea class="ui-bio-edit" rows="12" maxlength="${BIO_MAX}" data-action="bio-text">${esc(text)}</textarea></label>
+    <label class="ui-field"><span>Life story</span><textarea class="k-lines ui-bio-edit" rows="12" maxlength="${BIO_MAX}" data-action="bio-text">${esc(text)}</textarea></label>
     <p class="ui-help">Shown on your Career page and to the game master; the short version goes under your posts: <i>${esc(out.sig)}</i></p>
     ${(c.bioMeta?.paras || []).some((p) => p.mine) ? '<button type="button" class="ui-btn ui-btn--small" data-action="bio-rewrite">Rewrite it all from my answers</button>' : ''}`)}
   ${legacy ? '' : fineTune(c)}
-  <details class="ui-life-more"><summary>A private note to the game master (optional)</summary><label class="ui-field"><span>Up to 60 words</span><textarea rows="3" maxlength="400" data-action="text" data-field="gmNote">${esc(c.gmNote || '')}</textarea><i>${esc(CT?.gmNoteHelp || '')}</i></label></details>`;
+  <details class="ui-life-more"><summary>A private note to the game master (optional)</summary><label class="ui-field"><span>Up to 60 words</span><textarea class="k-lines" rows="3" maxlength="400" data-action="text" data-field="gmNote">${esc(c.gmNote || '')}</textarea><i>${esc(CT?.gmNoteHelp || '')}</i></label></details>`;
 }
 function fineTune(c) {
   const a = attrsFromLife(W(), c).attrs;
@@ -412,11 +412,10 @@ export function mount(root, { args }) {
   }));
   root.querySelectorAll('textarea[data-action="bio-text"]').forEach((i) => i.addEventListener('change', () => { story(c); c.bioMeta = editBio(c.bioMeta, i.value); again(); }));
   root.querySelectorAll('input[data-action="blank-text"]').forEach((i) => i.addEventListener('change', () => { const ed = i.closest('.ui-blank-ed'); if (ed && String(i.value).trim()) { officeSet(c, ed.dataset.entry, ed.dataset.blank, i.value, ui); again(); } }));
-  const refocus = (sel) => () => { const n = document.querySelector(sel); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { /* not a text field */ } } };
   const rq = root.querySelector('input[data-action="riding-q"]');
-  rq?.addEventListener('input', () => { ridingFilter.q = rq.value; clearTimeout(rq._t); rq._t = setTimeout(() => again().then(refocus('input[data-action="riding-q"]')), 250); });
+  rq?.addEventListener('input', () => { ridingFilter.q = rq.value; clearTimeout(rq._t); rq._t = setTimeout(() => again(), 250); });
   const oq = root.querySelector('input[data-action="outlet-q"]');
-  oq?.addEventListener('input', () => { ui.outletQ = oq.value; clearTimeout(oq._t); oq._t = setTimeout(() => again().then(refocus('input[data-action="outlet-q"]')), 250); });
+  oq?.addEventListener('input', () => { ui.outletQ = oq.value; clearTimeout(oq._t); oq._t = setTimeout(() => again(), 250); });
   root.querySelectorAll('input[data-action="zero"]').forEach((i) => i.addEventListener('change', () => { const z = zero(); z[i.dataset.field] = i.type === 'checkbox' ? i.checked : i.value; again(); }));
   root.querySelectorAll('input[data-action="choose"]').forEach((i) => i.addEventListener('change', () => {
     c[i.dataset.field] = i.value;

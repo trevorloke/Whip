@@ -9,34 +9,29 @@
  */
 
 /* ------------------------------------------------------------------------------------------------ 1. the nameplate */
-/* Every page but the forum index: one bar with the wordmark, the folio line and the two keys. */
-.pr-plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 16px; position: relative; z-index: 2; background: var(--d-rail); color: var(--d-rail-ink); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 236, 190, .07) inset, 0 2px 3px rgba(0, 0, 0, .5), 2px 6px 12px rgba(0, 0, 0, .3); }
+/* One bar on every page: the wordmark, the typed date, the player's name in gilt, and three small desk keys. */
+.pr-plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 24px; min-height: 60px; padding: 0 16px; position: relative; z-index: 2; background: var(--d-rail); color: var(--d-rail-ink); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 236, 190, .07) inset, 0 2px 3px rgba(0, 0, 0, .5), 2px 6px 12px rgba(0, 0, 0, .3); }
 .pr-plate-mark { font: 900 30px/36px var(--f-sans); font-stretch: 108%; letter-spacing: -.02em; color: var(--p-ink); text-decoration: none; }
 .pr-plate-mark:hover { color: var(--d-rail-gold); }
-.pr-plate-folio { margin: 0; min-width: 0; font: 600 13px/18px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
-.pr-plate-folio > span + span::before { content: '·'; margin: 0 8px 0 4px; color: var(--p-rule); }
-.pr-plate-folio > span:first-child { color: var(--p-ink); font-weight: 700; }
+.pr-plate-folio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin: 0; min-width: 0; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.pr-plate-date { font: 700 16px/20px var(--f-typed); color: var(--p-ink); text-shadow: none; white-space: nowrap; }
+.pr-plate-who { min-width: 0; font: 600 14px/20px var(--f-sans); letter-spacing: .04em; color: var(--d-rail-gold); overflow-wrap: anywhere; }
+.pr-plate-parl { flex: 1 0 100%; }
+.pr-plate-parl > span + span::before { content: '\B7'; margin: 0 6px 0 2px; color: var(--p-rule); }
 .pr-plate-folio a { display: inline-block; padding-block: 13px; margin-block: -13px; color: var(--d-rail-gold); text-decoration: underline; text-underline-offset: 2px; }
 .pr-plate-folio a:hover { color: var(--d-rail-ink); }
 .pr-plate-folio b { font-weight: 800; }
-.pr-s { display: none; }
 .pr-plate .ui-hero-tools { position: static; display: flex; gap: 8px; }
-/* the two keys are desk keys: an ivorine cap with cut ink, lit from the upper left */
-.pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: auto; min-width: 44px; height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r-key); background: var(--k-cap); color: var(--k-ink); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), inset -1px -2px 0 rgba(60, 48, 24, .3), 1px 2px 2px rgba(0, 0, 0, .6); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
-.pr-plate .ui-hero-tools .ui-iconbtn:hover, .ui-hero .ui-hero-tools .ui-iconbtn:hover { background: var(--k-cap2); color: var(--k-ink); }
-.pr-plate .ui-hero-tools .ui-iconbtn:active, .ui-hero .ui-hero-tools .ui-iconbtn:active { transform: translate(.5px, 1px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(60, 48, 24, .3), 0 1px 1px rgba(0, 0, 0, .6); }
+.pr-plate .ui-hero-tools .ui-btn { flex: none; padding: 6px 12px 9px; font-size: 13px; letter-spacing: 0; text-transform: none; }
 @media (max-width: 599px) {
-  .pr-plate { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; padding: 4px 16px 8px; max-height: 96px; }
-  .pr-plate-mark { font-size: 26px; line-height: 40px; }
-  .pr-plate-folio { grid-column: 1 / -1; grid-row: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .pr-plate-folio > span + span::before { margin: 0 6px 0 2px; }
-  .pr-l { display: none; } .pr-s { display: inline; }
+  .pr-plate { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; padding: 4px 12px 6px; max-height: 96px; }
+  .pr-plate-mark { font-size: 24px; line-height: 40px; }
+  .pr-plate-folio { grid-column: 1 / -1; grid-row: 2; gap: 0 10px; font-size: 12px; line-height: 16px; }
+  .pr-plate-date { font-size: 15px; line-height: 18px; } .pr-plate-who { font-size: 13px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; }
   /* the strip under the Wire carries the hours on a phone */
-  .pr-plate-folio > .pr-plate-hours { display: none; }
-  .pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: 44px; padding: 0; }
-  .pr-plate .ui-hero-tools .ui-long, .ui-hero .ui-hero-tools .ui-long { display: none; }
+  .pr-plate-parl > .pr-plate-hours { display: none; }
+  .pr-plate .ui-hero-tools { gap: 7px; } .pr-plate .ui-hero-tools .ui-btn { padding: 6px 10px 9px; }
 }
-@media (min-width: 600px) { .pr-plate .ui-hero-tools .ui-long, .ui-hero .ui-hero-tools .ui-long { display: inline; } }
 @media (min-width: 1000px) { .pr-plate { padding: 0 max(20px, calc(50% - 584px)); } }
 
 /* The poster header stays on the index. Its date card never grows over the leaf roundel: the roundel is drawn only
@@ -48,58 +43,70 @@
 .ui-datecard-d { overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------------------------------------ 2. the Wire */
-/* One teletype line on canary paper. A headline types on, holds, and gives way to the next; nothing scrolls. */
-.ui-wire { display: flex; align-items: stretch; height: 36px; overflow: hidden; white-space: nowrap; background: var(--stock); color: var(--a-ink); border-bottom: 1px solid var(--a-ink); font: 400 14px/20px var(--f-typed); }
-.ui-wire-label { flex: none; display: flex; align-items: center; padding: 0 12px; background: var(--a-ink); color: var(--a-canary); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
-.ui-wire-window { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; padding: 0 12px; }
+/* A length of telex roll drawn across the desk: newsprint, one typed line, the paper's edges a little in shadow where
+   it curls. A headline types on, holds, and gives way to the next; nothing scrolls. */
+.ui-wire { box-sizing: border-box; border: 0; display: flex; align-items: stretch; height: 44px; overflow: hidden; white-space: nowrap; background: var(--stock) linear-gradient(rgba(70, 55, 30, .13), rgba(70, 55, 30, 0) 5px, rgba(70, 55, 30, 0) calc(100% - 5px), rgba(70, 55, 30, .16)); color: var(--a-ink); font: 400 15px/20px var(--f-typed); }
+.ui-wire-label { flex: none; display: flex; align-items: center; padding: 0 12px 0 16px; background: none; color: var(--a-ink); font: 700 14px/18px var(--f-typed); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; }
+a.ui-wire-label:hover { color: var(--a-red); }
+.ui-wire-label::after { content: '\2014'; margin-left: 8px; color: var(--a-ink2); }
+.ui-wire-window { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; padding: 0 12px 0 0; }
 .ui-wire-run { display: block; min-width: 0; max-width: 100%; padding: 0; }
 .ui-wire-item { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--a-ink); font: inherit; }
+.ui-wire-item b { font-weight: 700; color: var(--a-red); }
 a.ui-wire-item { text-decoration: none; }
 a.ui-wire-item:hover, a.ui-wire-item:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
-.ui-wire-item i { font: 700 12px/16px var(--f-sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--a-ink2); margin-left: 8px; }
+.ui-wire-item i { font: 400 14px/18px var(--f-typed); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--a-ink2); margin-left: 8px; }
+.ui-wire-item i::before { content: '('; } .ui-wire-item i::after { content: ')'; }
 /* the headlines not on the line wait off the paper: still in the page for a keyboard and a screen reader */
 .ui-wire-item:not([data-now]) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .ui-wire-item[data-typing] { animation: pr-type var(--type, 600ms) steps(var(--n, 40), end) both; }
 @keyframes pr-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.ui-wire-next { flex: none; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--a-ink); border-radius: 0; background: transparent; color: var(--a-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .04em; font-variant-numeric: tabular-nums lining-nums; cursor: pointer; }
+.ui-wire-next { -webkit-appearance: none; appearance: none; flex: none; min-width: 52px; padding: 0 14px 0 10px; border: 0; border-left: 1px dashed var(--a-rule); border-radius: 0; background: transparent; color: var(--a-ink); font: 700 14px/18px var(--f-typed); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; cursor: pointer; }
 .ui-wire-next::after { content: ' \203A'; }
-.ui-wire-next:hover { background: var(--a-ink); color: var(--a-canary); }
+.ui-wire-next:hover { color: var(--a-red); }
+.ui-wire-next:active { transform: translateY(1px); }
 @media (max-width: 599px) {
   /* a phone line holds half a headline: the strip is two lines deep there, and never changes height */
-  .ui-wire { height: 48px; font-size: 13px; line-height: 18px; }
-  .ui-wire-label { padding: 0 8px; writing-mode: horizontal-tb; }
-  .ui-wire-window { padding: 0 8px; }
-  .ui-wire-item { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ui-wire { height: 48px; font-size: 14px; line-height: 18px; }
+  .ui-wire-label { padding: 0 10px 0 12px; width: min-content; white-space: normal; line-height: 16px; letter-spacing: 0; } .ui-wire-label::after { content: none; }
+  .ui-wire-window { padding: 0 6px 0 0; }
+  .ui-wire-item { box-sizing: border-box; white-space: normal; max-height: 44px; border: solid transparent; border-width: 4px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .ui-wire-item:not([data-now]) { display: block; }
   .ui-wire-item i { margin-left: 4px; }
 }
+@media (min-width: 1000px) { .ui-wire { padding: 0 max(4px, calc(50% - 600px)) 0 max(4px, calc(50% - 600px)); } }
 html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ui-wire-item[data-typing] { animation: none; } }
 
 /* ------------------------------------------------------------------------------------------------ 3. the section index */
-/* Phones: a fixed bar of pictograms at the foot of the screen, on the rail; the section you are in is the ivorine key. */
+/* Five words and More. Phones: a bar at the foot of the screen, on the rail; the section you are in is in gilt with a
+   gilt rule over it. What waits in a section is a typed numeral on the corner of a pink slip. */
 .ui-tabs { background: var(--d-rail); color: var(--d-rail-ink); border-top: 1px solid #000; box-shadow: 0 -1px 0 rgba(255, 236, 190, .07) inset, 0 -2px 6px rgba(0, 0, 0, .4); background-image: none; }
-.ui-tab { min-height: 56px; gap: 4px; border: 0; border-radius: 0; background: transparent; color: var(--d-rail-ink); font: 700 12px/14px var(--f-sans); font-stretch: 88%; letter-spacing: .04em; text-transform: uppercase; box-shadow: none; }
+.ui-tab { -webkit-appearance: none; appearance: none; min-width: 44px; min-height: 54px; gap: 0; padding: 4px 2px 0; border: 0; border-radius: 0; background: transparent; color: var(--d-rail-ink); font: 700 13px/18px var(--f-sans); font-stretch: 100%; letter-spacing: .08em; text-transform: uppercase; box-shadow: none; }
 .ui-tab:hover { background: var(--d-rail2); color: var(--d-rail-ink); }
-.ui-tab.is-on, .ui-tab.is-on:hover { background: var(--k-cap); color: var(--k-ink); box-shadow: none; }
-.ui-tab.is-on svg { filter: none; }
-.ui-tab .ui-badge { background: var(--p-redfill); color: var(--p-on-redfill); border: 0; }
+.ui-tab:active { transform: translateY(1px); }
+.ui-tab.is-on, .ui-tab.is-on:hover { background: transparent; color: var(--d-rail-gold); box-shadow: inset 0 3px 0 var(--d-rail-gold); }
+.ui-tab .ui-badge { position: absolute; top: 1px; right: 50%; left: auto; margin: 0; transform: translateX(29px) rotate(4deg); min-width: 18px; padding: 1px 4px 0; border: 0; border-radius: 0; background: linear-gradient(225deg, #C98A94 5px, #F4C5CC 5.5px); color: #1B1A17; font: 700 13px/14px var(--f-typed); letter-spacing: 0; text-align: center; box-shadow: 1px 1px 2px rgba(0, 0, 0, .6); }
 @media (min-width: 1000px) {
-  /* Wide screens: the index is a row of light labels on the leather under the rail, the section you are in in gilt
-     with a gilt rule under it. */
-  .ui-tabs { display: flex; flex-wrap: wrap; gap: 0 32px; padding: 4px max(20px, calc(50% - 584px)) 0; background: transparent; color: var(--d-ink); border-top: 0; border-bottom: 0; box-shadow: none; }
-  .ui-tab { flex-direction: row; min-height: 44px; padding: 0; gap: 8px; font-size: 13px; line-height: 16px; font-stretch: 100%; letter-spacing: .1em; color: var(--d-dim); border: 0; border-radius: 0; box-shadow: inset 0 0 0 transparent; }
-  .ui-tab > svg { display: none; }
+  /* Wide screens: a row of light words on the leather under the rail, the section you are in in gilt with a gilt rule
+     under it. */
+  .ui-tabs { display: flex; flex-wrap: wrap; gap: 0 36px; padding: 4px max(20px, calc(50% - 584px)) 0; background: transparent; color: var(--d-ink); border-top: 0; border-bottom: 0; box-shadow: none; }
+  .ui-tab { flex-direction: row; min-height: 44px; padding: 0; gap: 8px; font-size: 14px; line-height: 18px; letter-spacing: .1em; color: var(--d-dim); box-shadow: none; }
   .ui-tab:hover { background: transparent; color: var(--d-ink); box-shadow: inset 0 -3px 0 var(--d-rule); }
   .ui-tab.is-on, .ui-tab.is-on:hover { background: transparent; color: var(--d-gilt); box-shadow: inset 0 -3px 0 var(--d-gilt); }
+  .ui-tab .ui-badge { position: static; transform: rotate(3deg); min-width: 20px; padding: 2px 5px 1px; }
   /* once it has reached the top of the window the row is a strip of the same leather, with an edge, and the pages pass
      under it (ui/kit/director.js says when) */
   .ui-tabs.is-stuck { background: var(--m-shade), var(--m-leather) 0 0 / 512px 512px var(--d-desk); box-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 2px 5px rgba(0, 0, 0, .5), 0 6px 14px rgba(0, 0, 0, .3); }
 }
-/* the More menu is a card held above the desk */
-.ui-more { border: 0; border-radius: var(--r-key); background-color: var(--stock); color: var(--p-ink); box-shadow: var(--sh-3); }
-.ui-more a { color: var(--p-ink); }
-.ui-more a:hover { background: var(--p-sunk); color: var(--p-ink); }
+/* the More menu is an index card held above the desk: a red rule under its head and a line to each entry */
+.ui-more { padding: 30px 14px 10px; border: 0; border-radius: 2px; color: var(--p-ink); box-shadow: var(--sh-3); background: var(--stock) linear-gradient(transparent 26px, color-mix(in srgb, var(--a-red) 55%, transparent) 26px 27.5px, transparent 27.5px) no-repeat; }
+/* on a wide screen it hangs from its word on the index, which may be fixed at the top of the window */
+@media (min-width: 1000px) { .ui-more { position: absolute; top: auto; bottom: auto; right: auto; left: calc(max(20px, 50% - 584px) + 420px); width: 380px; max-width: none; } .ui-tabs.is-stuck + .ui-more { position: fixed; top: 56px; } }
+.ui-more a { display: flex; align-items: center; min-height: 44px; padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, var(--a-blue) 26%, transparent); color: var(--p-ink); font: 400 16px/20px var(--f-typed); text-decoration: none; }
+.ui-more a:last-child { border-bottom: 0; }
+.ui-more a:hover { background: none; color: var(--a-red); text-decoration: underline; text-underline-offset: 3px; }
+.ui-more a:active { transform: translateY(1px); }
 
 /* ------------------------------------------------------------------------------------------------ 4. the page and the margin */
 /* The page is one sheet lying on the desk and the margin a card beside it. On a phone the leather shows as a 10px
@@ -129,6 +136,7 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 .ui-sidecard { padding: 0 0 4px; }
 .ui-sidecard > h3 { margin: 0 0 8px; padding-top: 8px; padding-bottom: 8px; }
 .ui-who-more { display: inline-block; margin-top: 8px; font: 600 14px/20px var(--f-sans); color: var(--p-blue); }
+.ui-notes a, .ui-who a, .ui-activity a { min-height: 44px; box-sizing: border-box; }
 .ui-notes li + li, .ui-who li + li, .ui-activity li + li { border-top: 1px solid var(--p-rule); }
 
 /* ------------------------------------------------------------------------------------------------ 5. the strip and its drawer */
@@ -143,10 +151,10 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 .pr-strip-desk:first-child { border-left: 0; padding-left: 16px; }
 .pr-strip-desk b { font-weight: 800; font-variant-numeric: tabular-nums lining-nums; }
 .pr-strip-desk:hover { background: var(--d-rail); color: var(--d-rail-ink); }
+.pr-strip .k-act.pr-strip-end { min-height: 44px; margin: 0; padding: 0 16px; border-radius: 0; font-size: 13px; white-space: nowrap; }
+.pr-strip .ui-btn.pr-strip-end:not(.k-act) { margin: 0; border-radius: 0; }
 .pr-caret { margin-left: 4px; font-size: 12px; transition: transform 160ms var(--ease); }
 .pr-strip-desk[aria-expanded="true"] .pr-caret { transform: rotate(180deg); }
-.pr-strip .ui-btn.pr-strip-end { flex: none; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-left: 1px solid #000; border-radius: 0; background: var(--k-cap); color: var(--k-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: none; }
-.pr-strip .ui-btn.pr-strip-end:hover { background: var(--k-cap2); color: var(--k-ink); }
 /* the drawer is the margin's card, laid on the desk under the strip */
 .ui-side.pr-drawer { margin: 10px 10px 0; padding: 14px 12px 8px; background-color: var(--stock); color: var(--p-ink); border: 0; animation: pr-sheet 160ms var(--ease) both; }
 @media (min-width: 600px) { .ui-side.pr-drawer { margin: 16px 16px 0; padding: 16px 24px 12px; } }
@@ -207,9 +215,6 @@ html.is-reduced .pr-drawer { animation: none; }
 .pr-deskfold[open] > summary::after { content: "▴"; }
 .pr-deskfold > .ui-sidecard { padding-top: 0; }
 .pr-deskfold-live { margin: 4px 0 8px; }
-/* Repairs: End the turn is the same red key everywhere, in the rail and on the strip */
-.pr-strip .ui-btn.pr-strip-end[href="#office/end"] { background: var(--p-redfill); color: var(--p-on-redfill); border-left-color: var(--p-redfill); }
-.pr-strip .ui-btn.pr-strip-end[href="#office/end"]:hover { background: #A51F17; color: #FFFFFF; }
 /* Repairs: on a phone a Wire with no story (only the date, which the nameplate already carries) folds away */
 /* a Wire with nothing on it but the date folds away at every width: the nameplate carries the date */
 .ui-wire.is-quiet { display: none; }
@@ -238,13 +243,12 @@ html, body { overflow-x: clip; }
    the space back, so nothing on the page moves; the Wire strip itself is 44px at desktop (it was 36). */
 .pr-plate-mark { display: inline-block; padding-block: 4px; margin-block: -4px; }
 .ui-board-name, .pr-brow .ui-board-name { display: inline-block; padding-block: 10px; margin-block: -10px; }
-button.ui-linkbtn { display: inline-block; min-height: 44px; padding-block: 10px; margin-block: -10px; }
 .sb-pips .sb-pip { width: 44px; height: 44px; margin: -8px; }
 .sb-pips.sb-pips { gap: 0; padding: 8px; }
 @media (min-width: 760px) { .ui-wire { height: 44px; } .ui-wire-window { align-items: center; } }
 .ui-wire-label { min-height: 44px; }
 .ui-wire-item[data-now] { padding-block: 12px; }
-@media (max-width: 759px) { .ui-wire-item[data-now] { padding-block: 4px; } }
+@media (max-width: 599px) { .ui-wire-item[data-now] { padding-block: 0; } }
 /* the headlines waiting off the line stay in the strip for the keyboard: invisible, but a whole target when focused */
 .ui-wire-item:not([data-now]) { width: 44px; height: 44px; }
 /* the rail's small links (people, Read, +N more) and the clipped speeches' Read it: same 44px hit area, same look */

@@ -10,11 +10,12 @@ import { mountNewscasts } from '../kit/newscast.js';
 import { mountRadios } from '../kit/radio.js';
 import { weekReport } from '../news/hansard.js';
 import { wireRoll } from '../news/wire.js';
+import { pages } from '../kit/inputs.js';
 
 export function render({ args }) {
   const s = st();
   const weeks = Object.keys(s.press.feed || {}).map(Number).filter((w) => s.press.feed[w]?.pages).sort((a, b) => b - a);
-  if (!weeks.length) return `<section class="ui-panel ui-news-empty"><h1>The Newsstand</h1><p>The first papers come off the presses at the end of your first week. Saturday's editions will be here.</p>${art.icon('newspaper', { size: 64 })}</section>`;
+  if (!weeks.length) return `<section class="ui-panel ui-news-empty"><h1>The Newsstand</h1><p>The first papers come off the presses at the end of your first week. Saturday's editions will be here.</p></section>`;
   const [a0, a1] = args;
   if (a0 === 'tv') return tv(+a1 || weeks[0], args[2]);
   if (a0 === 'radio') return radio(+a1 || weeks[0]);
@@ -52,7 +53,7 @@ export function rackPages(pages) {
 }
 function navStrip(week, here) {
   const items = [['', 'Papers'], ['wire', 'The Wire'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', feedOf(week)?.radio?.show || 'Open-line radio'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
-  return `<nav class="ui-subtabs" aria-label="The Newsstand">${items.map(([id, l]) => `<a href="#news/${id ? `${id}/${week}` : week}" class="${here === id ? 'is-on' : ''}"${here === id ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+  return pages({ label: 'The Newsstand', cls: 'ui-subtabs', items: items.map(([id, l]) => ({ label: l, href: `#news/${id ? `${id}/${week}` : week}`, on: here === id })) });
 }
 function rack(week, weeks) {
   const f = feedOf(week);
@@ -100,12 +101,12 @@ const pollBoxFor = (f) => { let h = ''; try { h = f.poll ? art.pollBox(f.poll) :
 function fourObjects(week, f) {
   const g1 = f.gossip?.items?.[0]?.text || '';
   const cut = (t, n = 110) => { const x = String(t || ''); return x.length > n ? `${x.slice(0, x.lastIndexOf(' ', n - 1) > 40 ? x.lastIndexOf(' ', n - 1) : n - 1)}…` : x; };
-  const obj = (cls, href, icon, label, sub, line, extra = '') => `<article class="np-obj ${cls}"><h3><a href="${href}">${art.icon(icon, { size: 24 })}<span>${esc(label)}</span></a></h3>${sub ? `<p class="np-obj-sub">${esc(sub)}</p>` : ''}${line ? `<p class="np-obj-line">${esc(cut(line))}</p>` : ''}${extra}</article>`;
+  const obj = (cls, href, label, sub, line, extra = '') => `<article class="np-obj ${cls}"><h3><a href="${href}"><span>${esc(label)}</span></a></h3>${sub ? `<p class="np-obj-sub">${esc(sub)}</p>` : ''}${line ? `<p class="np-obj-line">${esc(cut(line))}</p>` : ''}${extra}</article>`;
   return `<div class="ui-news-extras np-four">`
-    + obj('ui-extra ui-extra--tv np-obj--tv', `#news/tv/${week}`, 'tv', tvShow(f.tv), f.tv?.network || 'CBC Television', f.tv?.lead?.headline || '')
-    + obj('ui-extra np-obj--radio', `#news/radio/${week}`, 'radio', f.radio?.show || 'Open Line', plural((f.radio?.callers || []).length, 'caller') + ' on the line', f.radio?.topic || f.radio?.callers?.[0]?.text || '')
-    + obj('ui-extra np-obj--gossip', `#news/gossip/${week}`, 'eye', 'Gallery gossip', plural((f.gossip?.items || []).length, 'item') + ' from the Press Gallery', g1)
-    + obj('ui-extra np-obj--poll', `#news/polls/${week}`, 'ballot_box', 'The polls', f.poll?.pollster || '', '', pollBoxFor(f))
+    + obj('ui-extra ui-extra--tv np-obj--tv', `#news/tv/${week}`, tvShow(f.tv), f.tv?.network || 'CBC Television', f.tv?.lead?.headline || '')
+    + obj('ui-extra np-obj--radio', `#news/radio/${week}`, f.radio?.show || 'Open Line', plural((f.radio?.callers || []).length, 'caller') + ' on the line', f.radio?.topic || f.radio?.callers?.[0]?.text || '')
+    + obj('ui-extra np-obj--gossip', `#news/gossip/${week}`, 'Gallery gossip', plural((f.gossip?.items || []).length, 'item') + ' from the Press Gallery', g1)
+    + obj('ui-extra np-obj--poll', `#news/polls/${week}`, 'The polls', f.poll?.pollster || '', '', pollBoxFor(f))
     + '</div>';
 }
 /** The Wire page: the turn's telex roll, every bulletin linked to its story, typed on the first time it is read. */

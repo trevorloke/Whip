@@ -78,7 +78,7 @@ html, .ui-waiting {
 .g-stock { background-image: var(--m-paper); background-size: 512px 512px; background-blend-mode: multiply; }
 .g-stock.stock--carbon { background-image: none; }
 /* the Wire is a strip of teletype paper lying across the desk under the rail */
-.ui-wire { position: relative; z-index: 1; border-bottom: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 1px 3px 5px rgba(0, 0, 0, .4); }
+.ui-wire { position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 1px 3px 5px rgba(0, 0, 0, .4); }
 /* the waiting sheet lies on the leather with the same border the page has */
 .ui-waiting-in { margin: 10px; }
 @media (min-width: 600px) { .ui-waiting-in { margin: 16px; padding: 24px 24px 28px; } }
@@ -114,3 +114,109 @@ html.can-engrave .m-brass-cut { display: inline-block; filter: url(#engrave); }
 /* the player's plate on the office desk: the name in brass, the office typed under it */
 .ui-office-who .m-brass { margin: 4px 0 6px; vertical-align: top; }
 .ui-office-who .ui-office-role { display: block; }
+
+/* ------------------------------------------------------------------------------------------------ 6. controls */
+/* Four kinds of control and no others (style bible 2, section 8), given by class to the buttons the screens already
+   have. What a screen adds is where they lie; the object itself is made here.
+     desk key       .ui-btn, .ap-btn, .ui-iconbtn, .k-key    an ivorine cap; --gold and --ink are the dark cap, the
+                                                             one that goes on (on a dark ground the two change places)
+     paper action   .ui-linkbtn, .pr-textkey, .k-text        typed, underlined words in the document itself
+     stamp          .k-stamp                                 a rubber stamp's impression in the box kept for it
+     the red act    .k-act                                   one red leather tab: End the turn, and nothing else */
+html { -webkit-tap-highlight-color: transparent; }
+:root, .g-sheet, .ui-main, .ui-plain, .g-stock, .pr-dialog, .ui-waiting-in {
+  --key-bg: linear-gradient(#F6EFDE, var(--k-cap) 45%, var(--k-cap2)); --key-over: #FBF5E6; --key-ink: var(--k-ink); --key-hi: rgba(255, 255, 255, .85); --key-lo: rgba(96, 76, 38, .5); --key-rim: rgba(52, 42, 22, .5);
+  --go-bg: linear-gradient(#403A31, #2B2720 45%, #211D17); --go-over: #453F35; --go-ink: #F3EBD6; --go-hi: rgba(255, 240, 205, .3); --go-lo: rgba(0, 0, 0, .75); --go-rim: rgba(10, 8, 5, .85);
+}
+:root[data-look="night"] { --key-over: #EAE1CB; }
+.g-studio, .pr-title-rail, .sb-stage, .sb-night, .ui-extra--tv {
+  --key-bg: linear-gradient(#403A31, #2B2720 45%, #211D17); --key-over: #453F35; --key-ink: #F3EBD6; --key-hi: rgba(255, 240, 205, .3); --key-lo: rgba(0, 0, 0, .75); --key-rim: rgba(10, 8, 5, .85);
+  --go-bg: linear-gradient(#F6EFDE, #EFE6D0 45%, #E2D8BF); --go-over: #FBF5E6; --go-ink: #1B1A17; --go-hi: rgba(255, 255, 255, .85); --go-lo: rgba(96, 76, 38, .5); --go-rim: rgba(52, 42, 22, .5);
+}
+/* the desk key */
+.k-key, .ui-btn, .ap-btn, .ui-iconbtn, .pr-replykey {
+  -webkit-appearance: none; appearance: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; padding: 7px 16px 10px; border: 0; border-radius: 3px;
+  background: var(--key-bg); color: var(--key-ink);
+  font: 700 13px/16px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--key-hi), inset 1px 0 0 var(--key-hi), inset 0 -3px 0 var(--key-lo), 0 0 0 1px var(--key-rim), var(--sh-1);
+  transition: transform 60ms var(--ease); touch-action: manipulation;
+}
+.k-key:hover, .ui-btn:hover, .ap-btn:hover, .ui-iconbtn:hover, .pr-replykey:hover { background: var(--key-over); color: var(--key-ink); }
+.ui-btn--gold, .ap-btn--gold, .ui-btn--ink { background: var(--go-bg); color: var(--go-ink); box-shadow: inset 0 1px 0 var(--go-hi), inset 1px 0 0 var(--go-hi), inset 0 -3px 0 var(--go-lo), 0 0 0 1px var(--go-rim), var(--sh-1); }
+.ui-btn--gold:hover, .ap-btn--gold:hover, .ui-btn--ink:hover { background: var(--go-over); color: var(--go-ink); }
+/* pressed: the cap goes down its millimetre and its shadow with it, at once */
+.k-key:active, .ui-btn:active, .ap-btn:active, .ui-iconbtn:active, .pr-replykey:active, .k-key.is-down, .ui-btn.is-down { transform: translateY(1px); box-shadow: inset 0 1px 0 var(--key-hi), inset 0 -1px 0 var(--key-lo), 0 0 0 1px var(--key-rim); }
+.ui-btn--gold:active, .ap-btn--gold:active, .ui-btn--ink:active, .ui-btn--gold.is-down, .ui-btn--ink.is-down { box-shadow: inset 0 1px 0 var(--go-hi), inset 0 -1px 0 var(--go-lo), 0 0 0 1px var(--go-rim); }
+.ui-btn--small, .ap-btn--small, .pr-replykey { padding: 6px 12px 9px; font-size: 12px; }
+.pr-replykey { justify-content: flex-start; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; }
+.ui-btn--big { padding: 11px 32px 14px; font-size: 15px; line-height: 20px; }
+.ui-iconbtn { width: 44px; height: 44px; padding: 0 0 3px; }
+.ui-stepper .ui-btn { padding-inline: 10px; }
+.ui-menus .ui-btn, .pr-desk .ui-btn:not(.ui-btn--gold) { font-size: 13px; line-height: 17px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.ui-menus .ui-btn { justify-content: flex-start; text-align: left; white-space: normal; }
+/* a key that cannot be used is a flat blank in the desk: no lip, no shadow (the reason is typed beside it) */
+.ui-btn[disabled], .ap-btn[disabled], .ui-btn[aria-disabled="true"], .k-key[disabled], .ui-btn.is-wait { background: transparent; color: var(--p-ink2); box-shadow: inset 0 0 0 1px var(--p-rule); cursor: not-allowed; transform: none; }
+/* a photograph of a key is not one: chips inside a key take its ink */
+.ui-btn .ui-chip, .ui-btn .ui-dim, .ui-btn b, .ui-btn i { color: inherit; border-color: currentColor; }
+
+/* the paper action: words typed in the document, underlined */
+/* a fold in the page: its heading is a target like any other */
+#ui-root summary { min-height: 44px; box-sizing: border-box; padding-block: 11px; cursor: pointer; touch-action: manipulation; }
+#ui-root summary:active { transform: translateY(1px); }
+.k-text, .ui-linkbtn, .pr-textkey, .pr-morekey, .pr-more > summary, .pr-textlink {
+  -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 1px; background: none; color: var(--p-blue);
+  font: 700 15px/20px var(--f-typed); letter-spacing: 0; text-transform: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation;
+}
+.k-text:hover, .ui-linkbtn:hover, .pr-textkey:hover, .pr-morekey:hover, .pr-more > summary:hover, .pr-textlink:hover { color: var(--p-red); }
+.k-text:active, .ui-linkbtn:active, .pr-textkey:active, .pr-morekey:active, .pr-more > summary:active, .pr-textlink:active { transform: translateY(1px); }
+.pr-textkey.is-on { color: var(--p-red); text-decoration-thickness: 2px; }
+/* the act that cannot be taken back is typed in the red half of the ribbon */
+.k-text--red, .ui-btn.pr-btn-danger { color: var(--p-red); }
+.ui-btn.pr-btn-danger { background: none; box-shadow: none; padding: 0 2px; font: 700 15px/20px var(--f-typed); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 4px; }
+
+/* the stamp: a box is ruled for it on the paper, and the impression sits a little off square in the box */
+.k-stamp, .ui-btn.k-stamp {
+  -webkit-appearance: none; appearance: none; position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 132px; min-height: 58px; margin: 4px; padding: 12px 22px; border: 0; background: none; color: var(--k-stamp-ink, var(--p-blue));
+  font: 700 18px/22px var(--f-typed); letter-spacing: .12em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: pointer; box-shadow: none; transform: rotate(-1.6deg); transition: transform 60ms var(--ease); touch-action: manipulation;
+}
+.k-stamp::before { content: ''; position: absolute; z-index: -1; inset: 4px; border: 2.5px solid currentColor; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--p-paper), inset 0 0 0 3px currentColor; -webkit-mask: var(--m-stamp-mask) 0 0 / 220px 220px; mask: var(--m-stamp-mask) 0 0 / 220px 220px; }
+.k-stamp::after { content: ''; position: absolute; z-index: -1; inset: -2px; border: 1px dashed var(--p-rule); transform: rotate(1.6deg); }
+.ui-btn--small.k-stamp { min-width: 96px; min-height: 50px; padding: 8px 18px; font-size: 15px; line-height: 20px; }
+.k-stamp:hover, .ui-btn.k-stamp:hover { background: none; color: var(--k-stamp-ink, var(--p-blue)); }
+.k-stamp:hover::before { background: color-mix(in srgb, currentColor 7%, transparent); }
+.k-stamp:active, .ui-btn.k-stamp:active { transform: rotate(-1.6deg) translateY(1px) scale(.985); box-shadow: none; }
+.k-stamp[disabled], .ui-btn.k-stamp[disabled] { color: var(--p-ink2); box-shadow: none; background: none; cursor: not-allowed; transform: none; }
+.k-stamp[disabled]::before { content: none; } .k-stamp[disabled]::after { transform: none; }
+
+/* the red act: a tab of oxblood leather, stitched. One on a screen, and only for End the turn. */
+.k-act, .ui-btn.k-act {
+  position: relative; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 4px; color: #FFF6E6; text-shadow: none;
+  background-color: #8A1A14; background-image: var(--m-leather); background-size: 340px 340px; background-blend-mode: luminosity;
+  font: 800 14px/20px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 190, 170, .4), inset 0 -2px 0 rgba(30, 2, 0, .55), var(--sh-1);
+}
+.k-act::after { content: ''; position: absolute; inset: 4px; border: 1px dashed rgba(255, 214, 176, .62); border-radius: 2px; pointer-events: none; }
+.k-act:hover, .ui-btn.k-act:hover { background-color: #A3231B; background-image: var(--m-leather); color: #FFFFFF; }
+.k-act:active, .ui-btn.k-act:active, .ui-btn.k-act.is-down { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(30, 2, 0, .7); }
+
+/* focus: a 2px ring outside the object, in the ground's own link ink */
+.k-key:focus-visible, .ui-btn:focus-visible, .ap-btn:focus-visible, .ui-iconbtn:focus-visible, .k-act:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------------------------------------ 7. pressed into the paper */
+/* the blind emboss (art/seals.js, art/juice.js): a seal or a grade pressed into the sheet with no ink at all. The
+   relief is light and shade from the upper left; the words are beside it, or its accessible name. */
+.m-emboss { position: relative; display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: var(--em, 40px); height: var(--em, 40px); border-radius: 50%; color: var(--p-ink2);
+  box-shadow: inset 1px 1px 1.5px rgba(60, 45, 18, .5), inset -1px -1px 1px rgba(255, 255, 255, .95), 1px 1px 1px rgba(255, 255, 255, .8), -.5px -.5px 1px rgba(60, 45, 18, .3); }
+.m-emboss::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; background: repeating-conic-gradient(rgba(60, 45, 18, .3) 0 3deg, rgba(255, 255, 255, .7) 3deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 82%, #000 84%); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
+.m-emboss::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; box-shadow: 1px 1px 1.5px rgba(60, 45, 18, .45), -1px -1px 1px rgba(255, 255, 255, .95), inset -1px -1px 1.5px rgba(60, 45, 18, .22); }
+.m-emboss.is-locked { opacity: .5; }
+.m-emboss--gold { background: radial-gradient(circle at 36% 30%, #E9CC7C, #C49A3C 60%, #A67E28); } .m-emboss--silver { background: radial-gradient(circle at 36% 30%, #F1F0EB, #BFBDB4 60%, #9E9C92); } .m-emboss--bronze { background: radial-gradient(circle at 36% 30%, #DDA97D, #A96F40 60%, #85522B); }
+.m-emboss--word { width: auto; height: auto; min-height: 40px; padding: 8px 14px; border-radius: 3px; } .m-emboss--word::before, .m-emboss--word::after { content: none; }
+.m-emboss--word b { font: 700 13px/16px var(--f-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--p-ink); }
+/* a word stamped on a document (art/juice.js stamp): one ink, worn holes, a double rule */
+.ap-stamp--rubber { display: inline-grid; justify-items: center; gap: 1px; box-sizing: border-box; max-width: 100%; padding: .34em .6em .28em; border: .11em solid currentColor; border-radius: .16em; outline: .045em solid currentColor; outline-offset: -.26em; font: 700 var(--st, 20px)/1 var(--f-typed); letter-spacing: .08em; text-transform: uppercase; text-align: center; white-space: nowrap; transform: rotate(var(--turn, -5deg)); color: #1D3F8F; }
+.ap-stamp--rubber b { font: inherit; } .ap-stamp--rubber i { font: 700 max(12px, .42em)/1.15 var(--f-typed); font-style: normal; letter-spacing: .04em; }
+.ap-stamp--rubber[data-ink="red"] { color: #8F1712; } .ap-stamp--rubber[data-ink="black"] { color: #1B1A17; } .ap-stamp--rubber[data-ink="green"] { color: #17522D; } .ap-stamp--rubber[data-ink="violet"] { color: #4B2577; }
+/* a party with neither logo nor badge: its letters on a plain printed disc */
+.ap-emblem--plain { display: inline-grid; place-items: center; flex: none; width: var(--sz, 24px); height: var(--sz, 24px); border-radius: 50%; background: var(--party-OTH-fill); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }

@@ -124,7 +124,7 @@ function anyRiding(e, i = 0) {
   const map = ridingMapSlot('results-map', { data: (id) => { const h = holder(id); return h ? { party: h[0], prevParty: h[1], marginPct: h[2] } : null; }, theme: 'chrome', title: 'Who won each riding', onPick: pickRiding });
   return `<div class="ui-panel ui-anyriding"><h2>Riding by riding</h2><p class="ui-help">Every candidate in every riding is a person. Choose a riding on the squares or the map, or find it by name; a name on the ballot opens that person's file, win or lose.</p>`
     + mapTabs('results-ridings', { gridHtml: grid, mapHtml: map })
-    + `<label class="ui-field sb-find"><span>Find a riding</span><input type="search" list="results-riding-names" data-find-riding autocomplete="off" placeholder="Name of a riding"></label><datalist id="results-riding-names">${rs.map((x) => `<option value="${esc(x.name)}"></option>`).join('')}</datalist>`
+    + `<label class="ui-field sb-find"><span>Find a riding</span><input class="k-line" type="search" list="results-riding-names" data-find-riding autocomplete="off" placeholder="Name of a riding"></label><datalist id="results-riding-names">${rs.map((x) => `<option value="${esc(x.name)}"></option>`).join('')}</datalist>`
     + `<div class="sb-riding-pick" data-riding-pick>${card(e, lookRid)}</div></div>`;
 }
 /** Show one riding's card in the 'Riding by riding' panel without losing the reader's place. */

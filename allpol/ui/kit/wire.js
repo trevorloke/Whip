@@ -4,18 +4,21 @@
 import { esc } from '../../art/index.js';
 
 const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
-/** wireItems(ticker, outletName) → [{text, sources: [name]}], each distinct headline once, in first-seen order. */
+/** wireItems(ticker, outletName) → [{text, sources: [name], bulletin}], each distinct headline once, in first-seen order. */
 export function wireItems(items, outletName = () => null, hrefOf = () => null) {
   const out = [];
   const seen = new Map();
+  // the wire service's own items at the head of the ticker, before any paper's lead, are bulletins: something happened
+  let head = true;
   for (const it of items || []) {
     const text = String((typeof it === 'string' ? it : it?.text) || '').trim();
     if (!text) continue;
+    if (!(typeof it === 'object' && it.outletId === 'O-cp' && it.plain)) head = false;
     const k = norm(text);
     const src = typeof it === 'object' && it ? outletName(it.outletId) || it.source || null : null;
     if (seen.has(k)) { const o = seen.get(k); if (src && !o.sources.includes(src)) o.sources.push(src); continue; }
     const plain = typeof it === 'object' && it && it.plain && String(it.plain) !== String(it.plain).toUpperCase() ? String(it.plain).trim() : null;
-    const o = { text, plain, sources: src ? [src] : [], href: (typeof it === 'object' && it && hrefOf(it)) || null };
+    const o = { text, plain, sources: src ? [src] : [], bulletin: head, href: (typeof it === 'object' && it && hrefOf(it)) || null };
     seen.set(k, o);
     out.push(o);
   }
@@ -46,12 +49,19 @@ export function calm(t) {
  */
 export function wireHtml(items, o = {}) {
   const list = items.length ? items : [{ text: o.fallback || 'Ottawa', sources: [] }];
-  const one = list.map((x, i) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}"` : '<span class="ui-wire-item"'}${i === 0 ? ' data-now' : ''}>${esc(x.plain || calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}`).join('');
+  const one = list.map((x, i) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}"` : '<span class="ui-wire-item"'}${i === 0 ? ' data-now' : ''}${x.bulletin ? ' data-bulletin' : ''}>${x.bulletin ? '<b>Bulletin:</b> ' : ''}${esc(x.plain || calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}`).join('');
   const many = list.length > 1;
   return `<div class="ui-wire${many ? '' : ' is-static'}${items.length ? '' : ' is-quiet'}" role="region" aria-label="The Wire: this turn's headlines"><a class="ui-wire-label" href="#news/wire" title="The Wire: every bulletin this turn">The Wire</a><div class="ui-wire-window"><div class="ui-wire-run">${one}</div></div>${many ? `<button type="button" class="ui-wire-next" data-wire-next aria-label="Next headline, 1 of ${list.length}"><span aria-hidden="true">1/${list.length}</span></button>` : ''}</div>`;
 }
 /** How long a headline stays on the line, and how fast one is typed (ms a character, capped). */
 export const WIRE = { hold: 6000, perChar: 14, maxType: 900 };
+const rung = new Set();
+/** The bulletins that have come in since the player last saw the Wire: each is returned once, and then never again. */
+export function freshBulletins(items, week) {
+  const out = (items || []).filter((x) => x.bulletin && !rung.has(`${week}|${norm(x.text)}`));
+  for (const x of out) rung.add(`${week}|${norm(x.text)}`);
+  return out;
+}
 let wireTimer = null;
 /**
  * mountWire(root, {reduced}) → starts the stepping line under a freshly drawn shell: a headline types on, holds six

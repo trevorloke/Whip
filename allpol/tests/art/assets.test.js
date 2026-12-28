@@ -48,6 +48,8 @@ test('five parties × four variants, with the party name as text and the token c
     for (const variant of ['badge', 'rosette', 'flat', 'mono']) {
       const svg = A.emblem(p, { variant });
       assert.match(svg, new RegExp(`data-party="${p}"`));
+      // a member of no party wears no drawn badge: a plain cloth tab in the independent grey, named in its label
+      if (variant === 'badge' && p === 'OTH') { assert.match(svg, /^<span class="ap-emblem ap-emblem--plain"[^>]*role="img" aria-label="[^"]+"/); assert.doesNotMatch(svg, /<svg/); continue; }
       assert.match(svg, /<title>[^<]+<\/title>/);
       // the real logo sits on a plain white square with an ink keyline (style bible 8); every drawn emblem uses the token
       if (variant !== 'mono' && !(variant === 'badge' && p !== 'OTH')) assert.ok(svg.toLowerCase().includes(c), `${p} ${variant} uses ${c}`);

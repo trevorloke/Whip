@@ -2,39 +2,22 @@
 // QP heckle meter), the desk diary, conversation chrome (phone, note, letter, telex, menu card, scrum),
 // message slips and milestone toasts. Pure string builders; motion lives in anim.js and art.css.
 // Visual juice never moves a number: everything here draws values the engine already computed.
-import { esc, n, hash, clamp, PARTY, uid } from './util.js';
-import { iconPaths, icon } from './icons.js';
+import { esc, n, hash, clamp, PARTY } from './util.js';
 import { face } from './faces.js';
 
-const TIER = {
-  bronze: { a: '#e0a36a', b: '#8a5424', rim: '#5d3714', label: 'Bronze' },
-  silver: { a: '#eef0f2', b: '#8d949c', rim: '#575d64', label: 'Silver' },
-  gold: { a: '#f9de86', b: '#b98a1d', rim: '#6f520c', label: 'Gold' },
-};
+const TIER = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
 
 /**
- * badge(milestone {id, title, text, icon, tier, hidden}, { size=72, earned=true }) -> svg
- * A round brass medallion with a ribbon. Unearned badges are drawn as a dim embossed blank (hidden ones show "?").
+ * badge(milestone {id, title, text, tier, hidden}, { size=72, earned=true }) -> html
+ * The mark of a milestone in the record: a blind seal pressed into the page (.m-emboss). One not yet earned is only
+ * the faint ring where it would go. The title is set in type beside it.
  */
 export function badge(m, opts = {}) {
   const ms = m || {};
   const px = typeof opts.size === 'number' ? opts.size : { xs: 32, sm: 48, md: 72, lg: 112 }[opts.size] || 72;
   const earned = opts.earned !== false;
-  const t = TIER[ms.tier] || TIER.bronze;
-  const gid = uid('bd') + hash(String(ms.id) + (ms.tier || '') + earned).toString(36);
-  const label = earned ? `${ms.title || 'Milestone'} (${t.label})${ms.text ? ': ' + ms.text : ''}` : (ms.hidden ? 'A hidden milestone, not yet earned' : `${ms.title || 'Milestone'}: not yet earned`);
-  const face1 = earned ? `url(#${gid})` : '#3a404c';
-  const ink = earned ? t.rim : '#59606d';
-  const glyph = earned || !ms.hidden ? iconPaths(ms.icon, earned ? t.rim : '#59606d') : `<path d="M-6 -7 A6.5 6.5 0 1 1 2.5 -1 C0 0.5 0 2 0 4.5 M0 9.5 V11" fill="none" stroke="#E3E5EA" stroke-width="3.2" stroke-linecap="round"/>`;
-  const ribbonCol = earned ? ({ bronze: '#7b2d26', silver: '#22406e', gold: '#7a1f2b' }[ms.tier] || '#7b2d26') : '#2a2f38';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 116" width="${px}" height="${n(px * 1.16)}" class="ap-badge ap-badge--${esc(ms.tier || 'bronze')}${earned ? ' is-earned' : ' is-locked'}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
-    + `<defs><radialGradient id="${gid}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${t.a}"/><stop offset="1" stop-color="${t.b}"/></radialGradient></defs>`
-    + `<path d="M-22 30 L-30 64 L-20 58 L-12 66 L-6 34 Z M22 30 L30 64 L20 58 L12 66 L6 34 Z" fill="${ribbonCol}" stroke="#00000055" stroke-width="1"/>`
-    + `<circle r="44" fill="${ink}"/><circle r="41" fill="${face1}"/>`
-    + `<circle r="34" fill="none" stroke="${ink}" stroke-width="1.4" stroke-dasharray="2 2.6" opacity="0.7"/>`
-    + `<g transform="scale(1.25)">${glyph}</g>`
-    + (earned ? `<path d="M-30 -18 A36 36 0 0 1 -6 -36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.35"/>` : '')
-    + `</svg>`;
+  const label = earned ? `${ms.title || 'Milestone'} (${TIER[ms.tier] || TIER.bronze})${ms.text ? ': ' + ms.text : ''}` : (ms.hidden ? 'A hidden milestone, not yet earned' : `${ms.title || 'Milestone'}: not yet earned`);
+  return `<span class="m-emboss m-emboss--${esc(TIER[ms.tier] ? ms.tier : 'bronze')}${earned ? ' is-earned' : ' is-locked'}" role="img" aria-label="${esc(label)}" style="--em:${px}px"></span>`;
 }
 
 /** A shelf of badges with titles (the Career milestone shelf). */
@@ -46,10 +29,10 @@ export function badgeShelf(list, opts = {}) {
 }
 
 /**
- * milestoneToast(milestone) -> html: "Milestone reached" card with the badge (CLIENT slides it in with anim.slideIn).
+ * milestoneToast(milestone) -> html: "Milestone reached", in words (the toast is the slip it is typed on).
  */
 export function milestoneToast(m) {
-  return `<div class="ap-toast ap-toast--milestone" role="status">${badge(m, { size: 54 })}<div><span class="ap-toast-kicker">Milestone · ${esc((TIER[m.tier] || TIER.bronze).label)}</span><b>${esc(m.title || '')}</b><span>${esc(m.text || '')}</span></div></div>`;
+  return `<div class="ap-toast ap-toast--milestone" role="status"><div><span class="ap-toast-kicker">Milestone · ${esc(TIER[m.tier] || TIER.bronze)}</span><b>${esc(m.title || '')}</b><span>${esc(m.text || '')}</span></div></div>`;
 }
 
 // -- stamps
@@ -57,40 +40,33 @@ export function milestoneToast(m) {
 const STAMP_TONE = { red: '#5E0D0A', blue: '#1D3F8F', black: '#1B1A17', green: '#17522D', violet: '#4B2577' };
 export const STAMP_WORDS = { FILED: 'red', SENT: 'blue', PASSED: 'green', CARRIED: 'green', DEFEATED: 'red', NEGATIVED: 'red', SECRET: 'red', CONFIDENTIAL: 'red', CONFIRMED: 'green', DENIED: 'black', RUMOUR: 'violet', RECEIVED: 'blue', APPROVED: 'green', HELD: 'black', LEAKED: 'red', 'ON THE RECORD': 'blue', 'OFF THE RECORD': 'black', 'ORDER!': 'red' };
 
+const isKey = (t) => Object.hasOwn(STAMP_TONE, t);
+/** The pad a stamp was inked on: one of the five inks, or the one nearest a colour given in hex. */
+function inkOf(tone) {
+  if (isKey(tone)) return tone;
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(tone || ''));
+  if (!m) return 'red';
+  const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  if (Math.max(r, g, b) - Math.min(r, g, b) < 24) return 'black';
+  return r >= g && r >= b ? 'red' : g >= b ? 'green' : 'blue';
+}
+
 /**
- * stamp(text, { tone: 'red'|'blue'|'black'|'green'|'violet', angle?, kind: 'rubber'|'seal'|'embossed', sub?, size }) -> svg
- * Rubber stamps get an uneven, worn ink edge (seeded from the text so it never changes).
+ * stamp(text, { tone: 'red'|'blue'|'black'|'green'|'violet'|hex, angle?, kind: 'rubber'|'seal'|'embossed', sub?, size }) -> html
+ * The impression of a rubber stamp: live type in a double rule, one of five inks, never quite straight, the ink worn
+ * by the mask of .m-stamp. size is about how wide it lies, in px. 'seal' and 'embossed' are pressed without ink.
  */
 export function stamp(text, opts = {}) {
   const word = String(text || 'FILED').toUpperCase();
-  const toneKey = opts.tone || STAMP_WORDS[word] || 'red';
-  const col = STAMP_TONE[toneKey] || toneKey;
-  const kind = opts.kind || 'rubber';
-  const angle = opts.angle !== undefined ? opts.angle : ((hash(word) % 15) - 9);
-  const id = uid('st') + hash(word + kind + toneKey).toString(36);
   const sub = opts.sub ? String(opts.sub).toUpperCase() : '';
-  if (kind === 'seal' || kind === 'embossed') {
-    const px = opts.size || 96;
-    const emb = kind === 'embossed';
-    const fill = emb ? '#e8dfc8' : col;
-    const ink = emb ? '#5C4F33' : '#fff';
-    let teeth = '';
-    for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; teeth += `${i ? 'L' : 'M'}${n(Math.cos(a) * 47)} ${n(Math.sin(a) * 47)} L${n(Math.cos(a + 0.098) * 42)} ${n(Math.sin(a + 0.098) * 42)} `; }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${px}" height="${px}" class="ap-stamp ap-stamp--${kind}" role="img" aria-label="${esc(word + (sub ? ' ' + sub : ''))}" style="transform:rotate(${angle}deg)">`
-      + `<path d="${teeth}Z" fill="${fill}"${emb ? ' stroke="#cbbd99" stroke-width="1"' : ''}/>`
-      + `<circle r="36" fill="none" stroke="${ink}" stroke-width="1.6"/><circle r="31" fill="none" stroke="${ink}" stroke-width="0.8"/>`
-      + `<text y="${sub ? -2 : 5}" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${word.length > 8 ? 11 : 14}" letter-spacing="1" fill="${ink}">${esc(word)}</text>`
-      + (sub ? `<text y="13" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="7.5" letter-spacing="1.2" fill="${ink}">${esc(sub)}</text>` : '')
-      + `</svg>`;
-  }
-  const w = Math.max(90, word.length * 17 + 30), h = sub ? 62 : 48;
-  const px = opts.size ? opts.size : w;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${n(px)}" height="${n((px * h) / w)}" class="ap-stamp ap-stamp--rubber" role="img" aria-label="${esc(word + (sub ? ' ' + sub : ''))}" style="transform:rotate(${angle}deg)">`
-    + `<defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${hash(word) % 97}" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>`
-    + `<g filter="url(#${id})" fill="none" stroke="${col}"><rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="5" stroke-width="3.4"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="3" stroke-width="1.2"/>`
-    + `<text x="${w / 2}" y="${sub ? 32 : 33}" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="25" letter-spacing="3" fill="${col}" stroke="none">${esc(word)}</text>`
-    + (sub ? `<text x="${w / 2}" y="49" text-anchor="middle" font-family="'Courier Prime', monospace" font-size="10" letter-spacing="1" fill="${col}" stroke="none">${esc(sub)}</text>` : '')
-    + `</g></svg>`;
+  const label = esc(word + (sub ? ' ' + sub : ''));
+  if (opts.kind === 'seal' || opts.kind === 'embossed') return `<span class="m-emboss m-emboss--word" role="img" aria-label="${label}" style="--em:${opts.size || 96}px"><b>${esc(word)}</b></span>`;
+  const ink = inkOf(opts.tone || STAMP_WORDS[word] || 'red');
+  const angle = opts.angle !== undefined ? opts.angle : ((hash(word) % 9) - 6);
+  // the face of the stamp is cut to its word: the type is as large as the width allows, never under 12 px
+  const fs = clamp(Math.round(((opts.size || word.length * 17 + 30) - 22) / (word.length * 0.64)), 12, 30);
+  return `<span class="ap-stamp ap-stamp--rubber m-stamp" data-ink="${ink}" role="img" aria-label="${label}" style="--st:${fs}px;--turn:${angle}deg"><b>${esc(word)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</span>`;
 }
 
 // -- meters
@@ -199,7 +175,7 @@ export function channelChrome(channel, opts = {}) {
     case 'note':
       return `<header class="${cls}"><div class="ap-note-fold" aria-hidden="true"></div>${f}<div class="ap-chrome-who"><span class="ap-chrome-sub">${esc(title || 'A note passed along the bench')}</span>${name}</div></header>`;
     case 'letter':
-      return `<header class="${cls}"><div class="ap-letterhead"><svg viewBox="-20 -20 40 40" width="28" height="28" aria-hidden="true">${iconPaths('peace_tower', '#2b3a67')}</svg><div><b>HOUSE OF COMMONS</b><span>OTTAWA, CANADA K1A 0A6</span></div></div>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title)}</span></div></header>`;
+      return `<header class="${cls}"><div class="ap-letterhead"><div><b>HOUSE OF COMMONS</b><span>OTTAWA, CANADA K1A 0A6</span></div></div>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title)}</span></div></header>`;
     case 'telex':
       return `<header class="${cls}"><div class="ap-telex-band">TELEX ${esc(opts.ref || '0' + (hash(title) % 90000 + 10000))} · ${esc(String(title || 'MESSAGE').toUpperCase())}</div>${f}<div class="ap-chrome-who">${name}</div></header>`;
     case 'dinner': case 'lunch': case 'drinks':
@@ -224,7 +200,7 @@ export function envelope(slip, opts = {}) {
     return `<article class="ap-slip ap-slip--pink"><header><b>WHILE YOU WERE OUT</b>${s.time ? `<time>${esc(s.time)}</time>` : ''}</header><div class="ap-slip-row"><span>M</span><b class="ap-hand">${esc(s.from || '')}</b>${who}</div>${s.of ? `<div class="ap-slip-row"><span>of</span><b class="ap-hand">${esc(s.of)}</b></div>` : ''}<ul class="ap-slip-boxes">${boxes.map(([l, on]) => `<li class="${on ? 'is-on' : ''}"><i aria-hidden="true">${on ? '✔' : ''}</i>${esc(l)}</li>`).join('')}</ul><p class="ap-hand">${esc(s.text || '')}</p></article>`;
   }
   if (k === 'invitation') {
-    return `<article class="ap-slip ap-slip--invite"><div class="ap-invite-crest" aria-hidden="true">${icon('peace_tower', { size: 26, color: '#8a6a1c' })}</div><p class="ap-invite-from">${esc(s.from || '')}</p><p class="ap-invite-req">requests the pleasure of your company</p><p class="ap-invite-what">${esc(s.text || '')}</p>${s.time ? `<p class="ap-invite-when">${esc(s.time)}</p>` : ''}<p class="ap-invite-rsvp">R.S.V.P.</p></article>`;
+    return `<article class="ap-slip ap-slip--invite"><p class="ap-invite-from">${esc(s.from || '')}</p><p class="ap-invite-req">requests the pleasure of your company</p><p class="ap-invite-what">${esc(s.text || '')}</p>${s.time ? `<p class="ap-invite-when">${esc(s.time)}</p>` : ''}<p class="ap-invite-rsvp">R.S.V.P.</p></article>`;
   }
   if (k === 'whip') {
     const lines = Math.max(1, Math.min(3, Number(s.lines) || 3));

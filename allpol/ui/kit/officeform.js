@@ -41,8 +41,8 @@ export function entryView(c, e, chk, ui, { removable = true } = {}) {
 }
 function blankEditor(c, e, blank) {
   const d = OFFICES[e.kind];
-  const set = (v, label, on = false, line = '') => (line ? `<button type="button" class="ui-card${on ? ' is-on' : ''}" data-action="set-blank" data-value="${esc(v)}"><b>${esc(label)}</b><span>${esc(line)}</span></button>` : `<button type="button" class="ui-pill${on ? ' is-on' : ''}" data-action="set-blank" data-value="${esc(v)}">${esc(label)}</button>`);
-  const typed = (ph, val = '', type = 'text', extra = '') => `<label class="ui-field ui-field--inline"><span>${type === 'number' ? 'Year' : 'Or type it'}</span><input type="${type}" ${extra} value="${esc(val)}" data-action="blank-text" placeholder="${esc(ph)}"></label>`;
+  const set = (v, label, on = false, line = '') => (line ? `<button type="button" class="ui-card${on ? ' is-on' : ''}" aria-pressed="${!!on}" data-action="set-blank" data-value="${esc(v)}"><b>${esc(label)}</b><span>${esc(line)}</span></button>` : `<button type="button" class="ui-pill${on ? ' is-on' : ''}" aria-pressed="${!!on}" data-action="set-blank" data-value="${esc(v)}">${esc(label)}</button>`);
+  const typed = (ph, val = '', type = 'text', extra = '') => `<label class="ui-field ui-field--inline"><span>${type === 'number' ? 'Year' : 'Or type it'}</span><input class="k-line" type="${type}" ${extra} value="${esc(val)}" data-action="blank-text" placeholder="${esc(ph)}"></label>`;
   const born = +c.life?.born || bornDefault(c.position);
   let body = '';
   if (blank === 'prov') body = `<div class="ui-pills">${PROV_ORDER.map((p) => set(p, PROV_NAME[p].replace(/^the /, ''), e.prov === p)).join('')}</div>`;

@@ -150,6 +150,8 @@ export function hold(name, detail) {
 }
 /** The sequence is over: the next redraw's scene() is sent as usual, in the light the story clock then says. */
 export function release() { if (held) loose = true; held = false; }
+/** True while a staged sequence holds the stage: a slip that wants the player's eye waits (ui/core.js). */
+export const staged = () => held;
 /** The scene on screen now, { name, ...detail }, or null before the first one. For a listener that arrives late. */
 export const current = () => (last ? { ...last } : null);
 
@@ -161,6 +163,33 @@ export function moment(name, detail) {
   const at = last || {};
   send('allpol:moment', { name, ...blank(), route: at.route ?? null, place: at.place ?? null, phase: at.phase ?? null, season: at.season ?? null, weather: at.weather ?? null, ...c });
   return true;
+}
+
+// ------------------------------------------------------------------------------------------------ the curtain
+/**
+ * curtain(true) draws the curtain across the window in the very next frame and resolves once that frame is painted,
+ * so the press is answered before any heavy work begins; curtain(false) lifts it. Under reduced motion it is simply
+ * there, and simply gone (ui/styles/stage.css).
+ */
+export function curtain(on = true) {
+  const c = doc()?.getElementById?.('curtain');
+  if (!c) return Promise.resolve(false);
+  clearTimeout(c._t);
+  if (!on) {
+    if (!c.classList.contains('is-on')) return Promise.resolve(false);
+    c.classList.add('is-lifting');
+    c._t = setTimeout(() => c.classList.remove('is-on', 'is-lifting'), 420);
+    return Promise.resolve(true);
+  }
+  c.classList.remove('is-lifting');
+  c.classList.add('is-on');
+  // two frames: the first paints it, the second begins after that paint; a hidden tab has no frames
+  return new Promise((resolve) => {
+    let done = false;
+    const go = () => { if (!done) { done = true; resolve(true); } };
+    setTimeout(go, 160);
+    if (globalThis.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(go)); else go();
+  });
 }
 
 // ------------------------------------------------------------------------------------------------ the audio interface

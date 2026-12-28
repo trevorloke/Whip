@@ -36,5 +36,18 @@ export function writeSoundPref(patch = {}) {
   return next;
 }
 
+/** The sound key: one switch for music and sound together (Settings has the two apart). It works on the stored
+ *  preference alone, so it is there, and true, from the first paint. */
+export function soundKey() {
+  const lit = soundWanted();
+  return `<button type="button" class="ui-btn pr-soundkey" role="switch" aria-checked="${lit}" data-sound="key" data-action="sound-key">Sound <b>${lit ? 'on' : 'off'}</b></button>`;
+}
+/** The key was pressed: everything off, or everything on; the key says which, in place. */
+export function pressSoundKey(el) {
+  const lit = !soundWanted();
+  writeSoundPref({ music: lit, sound: lit });
+  el.setAttribute('aria-checked', String(lit));
+  const b = el.querySelector('b'); if (b) b.textContent = lit ? 'on' : 'off';
+}
 /** True when the player has not switched both music and sound off (so a gesture may make an audio context). */
 export const soundWanted = (p = readSoundPref()) => !!(p.music || p.sound);

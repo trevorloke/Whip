@@ -2,6 +2,7 @@
 // viewer's Faces mode injected, a seeded RNG for presentation-only variety, date/time labels, and Who helpers.
 // Presentation never moves a number: everything numeric comes from the engine's views.
 import * as A from '../art/index.js';
+import { staged } from './kit/stage.js';
 import { whoOf, weekStart, isoLongDate, ministersNow, mainPortfolio, clipRole } from './bridge.js';
 
 // ------------------------------------------------------------------------------------------------ preferences
@@ -230,10 +231,10 @@ const TOAST = { queue: [], el: null, at: 0, timer: null, MIN: 1200 };
 function toastLane() {
   const box = document.getElementById('ui-toasts');
   if (!box) return null;
-  // the lane hangs under the header (the nameplate, or the Wire under it), wherever the page is scrolled
-  const bar = document.querySelector('.ui-wire') || document.querySelector('.ui-hero, .pr-plate');
+  // the slip is laid on the edge of the rail, wherever the page is scrolled; it hangs over the Wire, never over a key
+  const bar = document.querySelector('.pr-plate, .st-rail');
   const under = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
-  box.style.setProperty('--toast-top', `${Math.max(8, under + 8)}px`);
+  box.style.setProperty('--toast-top', `${Math.max(8, under - 3)}px`);
   return box;
 }
 function toastOut(el, fast) {
@@ -249,7 +250,8 @@ function toastNext() {
   if (TOAST.el && !TOAST.el.isConnected) TOAST.el = null;
   if (!TOAST.queue.length) return;
   // a sunburst has the page: the strip waits until it has gone, so one event is never announced twice at once
-  if (document.querySelector('.ui-burst:not(.is-out)')) { TOAST.timer = setTimeout(toastNext, 250); return; }
+  // and while a staged sequence holds the stage (the swearing-in, the wait after End the turn) every slip waits
+  if (staged() || document.querySelector('.ui-burst:not(.is-out)')) { TOAST.timer = setTimeout(toastNext, 250); return; }
   const wait = TOAST.el ? TOAST.MIN - (Date.now() - TOAST.at) : 0;
   if (wait > 0) { TOAST.timer = setTimeout(toastNext, wait); return; }
   if (TOAST.el) toastOut(TOAST.el, true);
@@ -267,14 +269,15 @@ function toastNext() {
 }
 export function toast(html, { kind = 'info', ms = 4200 } = {}) {
   if (!document.getElementById('ui-toasts')) return;
-  TOAST.queue.push({ html, kind, ms, born: Date.now() });
+  TOAST.queue.push({ html, kind, ms, born: Date.now(), kept: staged() });
   if (TOAST.queue.length > 4) TOAST.queue.splice(0, TOAST.queue.length - 4); // a backlog is never read: keep the latest
   toastNext();
 }
-/** A route change: strips left over from the page before are cleared; ones born in the last moment (the click that navigated) stay. */
+/** A route change: slips left over from the page before are cleared; ones born in the last moment (the click that
+ *  navigated) stay, and so do the ones that have been waiting for a staged sequence to end. */
 export function clearToasts() {
   const cut = Date.now() - 800;
-  TOAST.queue = TOAST.queue.filter((t) => t.born >= cut);
+  TOAST.queue = TOAST.queue.filter((t) => t.kept || t.born >= cut);
   const box = document.getElementById('ui-toasts');
   for (const el of [...(box?.children || [])]) if (+el.dataset.born < cut) { toastOut(el, true); if (TOAST.el === el) TOAST.el = null; }
   toastNext();

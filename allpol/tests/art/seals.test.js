@@ -1,23 +1,27 @@
-// The offices' seals (art/seals.js): original drawings, one ink each, announced by name, with no lettering.
+// The offices' seals (art/seals.js): a blind emboss with no drawing, no ink and no lettering in it, announced by name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../../art/index.js';
+import { readFileSync } from 'node:fs';
 import { contrast } from '../../art/tokens.js';
 
-test('nine seals, each a single-ink drawing on bond with its office named for a screen reader', () => {
+test('nine seals, each a ring pressed into the paper, with its office named for a screen reader', () => {
   assert.deepEqual([...A.SEAL_IDS].sort(), ['auditor', 'bank', 'clerk', 'court', 'elections', 'library', 'rideau', 'statcan', 'uplands']);
-  const drawn = new Set();
   for (const k of A.SEAL_IDS) {
-    const svg = A.seal(k, { size: 40 });
-    assert.match(svg, /^<svg [^>]*role="img" aria-label="Seal: [^"]+"/, k);
-    assert.doesNotMatch(svg, /<text|<image|NaN|undefined|url\(/, `${k}: no lettering, no pictures`);
-    const inks = new Set([...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1]).filter((v) => v !== 'none' && v !== '#FBF8EF'));
-    assert.deepEqual([...inks], [A.SEALS[k].ink], `${k}: one ink`);
-    assert.ok(contrast(A.SEALS[k].ink, '#FBF8EF') >= 7, `${k}: the ink reads on bond`);
-    drawn.add(svg.replace(/#[0-9A-F]{6}/g, '').replace(/ap-seal--\w+|aria-label="[^"]+"/g, ''));
+    const html = A.seal(k, { size: 40 });
+    assert.match(html, /^<span class="m-emboss" [^>]*role="img" aria-label="Seal: [^"]+"[^>]*><\/span>$/, `${k}: an empty ring, named`);
+    assert.ok(html.includes(A.SEALS[k].name), k);
+    assert.doesNotMatch(html, /<svg|<image|NaN|undefined|url\(/, `${k}: nothing is drawn`);
+    assert.ok(contrast(A.SEALS[k].ink, '#FBF8EF') >= 7, `${k}: the letterhead's ink reads on bond`);
   }
-  assert.equal(drawn.size, A.SEAL_IDS.length, 'no two seals share a drawing');
-  assert.equal(A.seal('nope'), '');
+  assert.equal(A.seal('nope'), '', 'nobody else has a seal');
+});
+
+test('the ring is pressed, not printed: light and shade only, no colour of its own', () => {
+  const css = readFileSync(new URL('../../ui/styles/material.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.m-emboss \{([^}]*)\}/);
+  assert.ok(rule, 'material.css has the emboss');
+  assert.doesNotMatch(rule[1], /border:\s*\d/, 'no outline');
 });
 
 test('posting offices find their seal; people do not', () => {
@@ -33,5 +37,5 @@ test('posting offices find their seal; people do not', () => {
   assert.equal(A.sealKeyOf('fic_bank_pym'), null);
   assert.equal(A.sealKeyOf('npc_joe_clark'), null);
   assert.equal(A.sealKeyOf(''), null);
-  assert.match(A.letterhead('bank'), /class="ap-letterhead-office"[^>]*><svg[\s\S]*<b>Bank of Canada<\/b><span>234 Wellington Street, Ottawa<\/span>/);
+  assert.match(A.letterhead('bank'), /class="ap-letterhead-office"[^>]*><span class="m-emboss"[\s\S]*<b>Bank of Canada<\/b><span>234 Wellington Street, Ottawa<\/span>/);
 });

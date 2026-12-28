@@ -3,7 +3,7 @@
 // string builders over the same plain view models ART's forum kit takes (ARCH §8.2 Who; FORUM-UX §1–§3), so they run
 // in Node. Faces, emblems, icons, stamps, meters and result boxes come from art/index.js. Every text is escaped.
 // A Who may carry three client-side extras: sig (career lines), posts (count) and stars (0–5).
-import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage, seatStack, seal, sealKeyOf, letterhead } from '../../art/index.js';
+import { esc, PARTY, face, emblem, stamp, meter, resultBox, chatMessage, seatStack, seal, sealKeyOf, letterhead } from '../../art/index.js';
 import { vpSheet } from './division.js';
 
 // a release's own furniture typed by the player ("FOR IMMEDIATE RELEASE", "-30-") is printed once, by the frame
@@ -44,7 +44,7 @@ export function pager(page, pages, base = '#page/') {
 export function boardRow(b) {
   const n = Number(b.threads ?? 0) || 0, np = Number(b.posts ?? 0) || 0;
   const lt = b.latest;
-  const meta = b.locked ? `<span class="pr-brow-lock">${icon('lock', { size: 12 })} ${esc(b.locked.reason || 'Closed to you')}</span>`
+  const meta = b.locked ? `<span class="pr-brow-lock">${esc(b.locked.reason || 'Closed to you')}</span>`
     : lt && lt.threadTitle ? `<a class="ui-latest-title" href="${lt.threadId ? `#thread/${esc(lt.threadId)}` : esc(b.href || `#board/${b.id}`)}">${esc(lt.threadTitle)}</a>${lt.who && lt.who.name ? `<span class="pr-brow-by"> · ${esc(lt.who.name)}</span>` : ''}${lt.at ? `<time> · ${esc(lt.at)}</time>` : ''}`
     : n || np ? `<span>${esc(b.desc || `${n} thread${n === 1 ? '' : 's'}`)}</span>` : '<span class="ui-latest--none">No posts yet</span>';
   const sub = (b.sub || []).length ? `<p class="ui-subboards pr-brow-sub"><span class="pr-brow-subk">Also</span> ${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}${s.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr"> (new)</span>' : ''}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : '';
@@ -63,7 +63,7 @@ export function boardIndex(cats) {
   }).join('')}</div>`;
 }
 export function legend() {
-  return `<ul class="ui-legend" aria-label="Legend"><li><i class="pr-dot" aria-hidden="true"></i> New posts since you looked</li><li>${icon('lock', { size: 14 })} Closed to you, with the reason</li><li><span class="ui-chip ui-chip--private">Private</span> Members only</li></ul>`;
+  return `<ul class="ui-legend" aria-label="Legend"><li><i class="pr-dot" aria-hidden="true"></i> New posts since you looked</li><li>Closed to you, with the reason</li><li><span class="ui-chip ui-chip--private">Private</span> Members only</li></ul>`;
 }
 
 // ------------------------------------------------------------------------------------------------ thread lists
@@ -80,19 +80,19 @@ export function threadRow(t) {
   const tags = tagsOf(t);
   const n = Number(t.replies ?? 0) || 0;
   const pages = t.pages > 1 ? `<span class="ui-trow-pages"> · pages ${Array.from({ length: Math.min(t.pages, 3) }, (_, i) => `<a href="#thread/${esc(t.id)}/${i + 1}">${i + 1}</a>`).join(' ')}${t.pages > 3 ? ` … <a href="#thread/${esc(t.id)}/${t.pages}">${t.pages}</a>` : ''}</span>` : '';
-  const state = t.locked ? 'lock' : t.sticky ? 'pin' : null;
+  const state = t.locked || t.sticky;
   const day = t.last?.at || t.at || '';
   const who = t.starter?.name || '';
   const meta = `${who ? `<span class="pr-trow-who">${esc(who)}</span> · ` : ''}${n} ${n === 1 ? 'reply' : 'replies'}${day ? ` · <time>${esc(String(day).replace(/,\s*\d{1,2}:\d{2}$/, ''))}</time>` : ''}${pages}`;
   const last = t.lastLine ? `<p class="pr-trow-last">${t.last?.who?.name ? `<b>${esc(t.last.who.name)}:</b> ` : ''}${esc(t.lastLine)}</p>` : '';
   const sig = t.seal || (sealKeyOf(t.starter?.id) ? seal(sealKeyOf(t.starter.id), { size: 40 }) : face(t.starter, { size: 40, frame: 'card' }));
-  return `<li class="ui-trow pr-trow${t.unread ? ' is-unread' : ''}${t.sticky ? ' is-sticky' : ''}${t.locked ? ' is-locked' : ''}" data-thread="${esc(t.id)}"><span class="pr-trow-sig">${sig}</span><div class="ui-trow-main"><p class="pr-trow-l1">${state ? `<span class="pr-trow-state" title="${t.locked ? 'Closed' : 'Pinned'}">${icon(state, { size: 14 })}<span class="ui-sr">${t.locked ? 'Closed. ' : 'Pinned. '}</span></span>` : ''}<a class="ui-trow-title" href="#thread/${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</a>${t.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}</p><p class="pr-trow-meta">${tags.length ? `<span class="pr-trow-tags">${tags.map((x) => esc(x)).join(' · ')}</span> · ` : ''}${t.stage ? `<span class="ui-stage">${esc(t.stage)}</span> · ` : ''}${meta}</p>${last}</div><span class="ui-trow-counts"><b>${n}</b></span><span class="pr-trow-lastcol">${t.last && t.last.who ? `${esc(t.last.who.name || '')}<time>${esc(t.last.at || '')}</time>` : ''}</span></li>`;
+  return `<li class="ui-trow pr-trow${t.unread ? ' is-unread' : ''}${t.sticky ? ' is-sticky' : ''}${t.locked ? ' is-locked' : ''}" data-thread="${esc(t.id)}"><span class="pr-trow-sig">${sig}</span><div class="ui-trow-main"><p class="pr-trow-l1">${state ? `<span class="pr-trow-state">${t.locked ? 'Closed' : 'Pinned'}<span class="ui-sr">. </span></span>` : ''}<a class="ui-trow-title" href="#thread/${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</a>${t.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}</p><p class="pr-trow-meta">${tags.length ? `<span class="pr-trow-tags">${tags.map((x) => esc(x)).join(' · ')}</span> · ` : ''}${t.stage ? `<span class="ui-stage">${esc(t.stage)}</span> · ` : ''}${meta}</p>${last}</div><span class="ui-trow-counts"><b>${n}</b></span><span class="pr-trow-lastcol">${t.last && t.last.who ? `${esc(t.last.who.name || '')}<time>${esc(t.last.at || '')}</time>` : ''}</span></li>`;
 }
 /** threadList({board, threads, page, pages, base, empty}) → html: column heads at 1280, pinned threads first. */
 export function threadList(v) {
   const b = v.board || {};
   // head:false: the board page draws its own head (kicker, nameplate, live line, banner; ui/forum/boardhead.js)
-  const head = v.head === false ? '' : `<header class="ui-board-head"><div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 14 })} ${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(b.id || '')}">${icon('quill', { size: 16 })} New thread</button>`}</header>`;
+  const head = v.head === false ? '' : `<header class="ui-board-head"><div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(b.id || '')}">New thread</button>`}</header>`;
   const all = v.threads || [];
   if (!all.length && v.empty) return `<section class="ui-tlist" data-board="${esc(b.id || '')}">${head}${v.empty}</section>`;
   const sticky = all.filter((t) => t.sticky), rest = all.filter((t) => !t.sticky);
@@ -154,7 +154,7 @@ export function post(p, o = {}) {
   if (kind === 'chat') return chatMessage(x, o);
   if (kind === 'division') return divisionPost(x, o);
   if (kind === 'gm') return gmPost(x, o);
-  if (kind === 'system') return `<div class="ui-post ui-post--system pr-sysline" data-post="${esc(x.id || '')}">${x.at ? `<time>${esc(x.at)}</time>` : ''}<p>${icon('bell', { size: 14 })} <span>${esc(Array.isArray(x.body) ? x.body.join(' ') : x.body || '')}</span></p></div>`;
+  if (kind === 'system') return `<div class="ui-post ui-post--system pr-sysline" data-post="${esc(x.id || '')}">${x.at ? `<time>${esc(x.at)}</time>` : ''}<p><span>${esc(Array.isArray(x.body) ? x.body.join(' ') : x.body || '')}</span></p></div>`;
   const a = x.author;
   const label = KIND_LABEL[kind] ? `<span class="ui-post-kind ui-post-kind--${esc(kind)}">${esc(KIND_LABEL[kind])}</span>` : '';
   const quote = x.quote ? `<blockquote class="ui-quote"><cite>${esc(x.quote.who ? x.quote.who.name : '')} wrote:</cite>${paras(x.quote.text)}</blockquote>` : '';
@@ -167,7 +167,6 @@ export function post(p, o = {}) {
   else if (kind === 'leak') body = `<div class="ui-post-body pr-doc pr-doc--leak g-stock stock--bond">${quote}${paras(x.body)}${x.figure || ''}${inter}</div>`;
   else if (sealKeyOf(a?.id)) body = `<div class="ui-post-body pr-doc pr-doc--office g-stock stock--bond">${letterhead(sealKeyOf(a.id), { size: 40, address: a.role || undefined })}${quote}${paras(x.body)}${x.figure || ''}${inter}</div>`;
   else body = `<div class="ui-post-body">${quote}${paras(x.body)}${x.figure || ''}${inter}</div>`;
-  const speaker = kind === 'speaker' ? `<span class="ui-speaker-mark" aria-hidden="true">${icon('mace', { size: 22 })}</span>` : '';
   const sigLines = a ? [...(a.sig || []).map((l) => `<span>${esc(l)}</span>`), a.sigBio ? `<span class="ui-sig-bio">${esc(a.sigBio)} <a href="#person/${esc(a.id || '')}">Full bio</a></span>` : '', a.sigCustom ? `<span class="ui-sig-custom">${sigFmt(a.sigCustom)}</span>` : ''].filter(Boolean) : [];
   const sig = sigLines.length ? `<footer class="ui-sig pr-callcard">${sigLines.join('')}</footer>` : '';
   const acts = o.actions === false ? '' : postActions(x, o.actions, o);
@@ -179,7 +178,7 @@ export function post(p, o = {}) {
   const mine = a && a.kind === 'player';
   return `<article class="ui-post pr-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${mine ? ' is-mine' : ''}${ap && ap.much ? ' is-much' : ''}${ap && ap.mine ? ' is-heard' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
     + authorCard(a, { expression: x.expression || (((x.applause && x.applause.count) || (x.reactions && x.reactions.hear) || 0) >= 5 ? 'grin' : undefined) })
-    + `<div class="ui-post-main"><header class="ui-post-head">${mine ? '<span class="pr-hand" aria-label="Your post">☞</span>' : ''}${speaker}${label}${ribbon}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
+    + `<div class="ui-post-main"><header class="ui-post-head">${mine ? '<span class="pr-hand" aria-label="Your post">☞</span>' : ''}${label}${ribbon}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
     + body
     + (x.result ? `<div class="ui-result">${resultBox(x.result)}</div>` : '')
     + `${sig}${apLine}${acts}</div></article>`;
@@ -227,7 +226,7 @@ export function thread(t, o = {}) {
   const start = ((Number(x.page) || 1) - 1) * (o.perPage || 15);
   const posts = (x.posts || []).map((p, i) => post(p, { n: start + i + 1, heard: o.heard && o.heard.has(p.id) })).join('');
   const pg = pager(x.page, x.pages, o.base);
-  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${(x.tags || []).filter((tg) => tg !== 'Sticky' && !String(x.title || '').toLowerCase().includes(String(tg).toLowerCase())).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${x.lead || ''}${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</p>` : ''}</section>`;
+  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${(x.tags || []).filter((tg) => tg !== 'Sticky' && !String(x.title || '').toLowerCase().includes(String(tg).toLowerCase())).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${x.lead || ''}${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">This thread is closed.</p>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ side cards
@@ -235,12 +234,11 @@ const card = (title, body, cls = '') => `<section class="ui-sidecard ${cls}"><h3
 /** The hours bank: what is left, as a chunky segmented bar, and End the turn. */
 export function hoursCard(left, total, o = {}) {
   const L = Math.max(0, Number(left) || 0), T = Math.max(1, Number(total) || 60);
-  return card(esc(o.week || 'This turn'), `<p class="ui-hours-big"><b>${esc(L)}</b><span>of ${esc(T)} hours free</span></p>${meter(L / T, { kind: 'bar', label: 'Hours free', showValue: false })}${o.note ? `<p class="ui-dim">${esc(o.note)}</p>` : ''}<a class="ui-btn ui-btn--gold ui-btn--wide" href="#office/end" data-action="end-week">End the turn</a>`, 'ui-sidecard--hours');
+  return card(esc(o.week || 'This turn'), `<p class="ui-hours-big"><b>${esc(L)}</b><span>of ${esc(T)} hours free</span></p>${meter(L / T, { kind: 'bar', label: 'Hours free', showValue: false })}${o.note ? `<p class="ui-dim">${esc(o.note)}</p>` : ''}${o.end === false ? '' : '<a class="ui-btn ui-btn--wide k-act" href="#office/end" data-action="end-week">End the turn</a>'}`, 'ui-sidecard--hours');
 }
 export function notesCard(items) {
-  const ic = { reply: 'speech', mention: 'microphone', whip: 'mace', invite: 'folder', pm: 'telephone', press: 'newspaper', poll: 'ballot_box', milestone: 'rosette' };
   if (!(items || []).length) return '';
-  return card('On your desk', `<ul class="ui-notes">${items.map((x) => `<li class="${x.unread ? 'is-unread' : ''}"><a href="${esc(x.ref ? '#' + x.ref : '#')}">${x.who ? face(x.who, { size: 'xs', frame: 'card' }) : `<span class="ui-note-ic">${icon(ic[x.kind] || 'bell', { size: 16 })}</span>`}<span>${esc(x.text || '')}</span></a></li>`).join('')}</ul>`, 'ui-sidecard--notes');
+  return card('On your desk', `<ul class="ui-notes">${items.map((x) => `<li class="${x.unread ? 'is-unread' : ''}"><a href="${esc(x.ref ? '#' + x.ref : '#')}">${x.who ? face(x.who, { size: 'xs', frame: 'card' }) : ''}<span>${esc(x.text || '')}</span></a></li>`).join('')}</ul>`, 'ui-sidecard--notes');
 }
 export function whoCard(people, title = "Who's around", more = null) {
   const tail = more && more.n > 0 ? `<a class="ui-who-more" href="${esc(more.href || '#rolodex')}">+${more.n} more in your Rolodex</a>` : '';
@@ -252,7 +250,7 @@ export function activityCard(items, title = 'Latest on the boards') {
 }
 export function onlineLine(people, summary) {
   const list = people || [];
-  return `<section class="ui-online"><h3>${icon('people', { size: 16 })} About the Hill</h3><p>${esc(summary || `${list.length} members and journalists active this week`)}: ${list.map((w) => nameTag(w)).join(', ')}</p></section>`;
+  return `<section class="ui-online"><h3>About the Hill</h3><p>${esc(summary || `${list.length} members and journalists active this week`)}: ${list.map((w) => nameTag(w)).join(', ')}</p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the House in numbers

@@ -13,7 +13,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  *   body     one or two sentences on what will happen (plain text; an array makes paragraphs)
  *   confirm  the label of the key that goes ahead (default "Go ahead")
  *   cancel   the label of the key that backs out (default "Cancel")
- *   danger   true when it cannot be undone: the confirm key is the red one, and focus starts on Cancel
+ *   danger   true when it cannot be undone: focus starts on Cancel (red is kept for End the turn)
  * Resolves true on confirm, false on cancel, Escape, a click beside the sheet, or when another dialog opens.
  */
 export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'Go ahead', cancel = 'Cancel', danger = false } = {}) {
@@ -30,7 +30,7 @@ export function confirmDialog({ title = 'Are you sure?', body = '', confirm = 'G
     <p class="pr-dialog-k" aria-hidden="true">Memorandum <span>for your decision</span></p>
     <h2 id="${id}-t">${esc(title)}</h2>
     ${paras ? `<div class="pr-dialog-body" id="${id}-b">${paras}</div>` : ''}
-    <div class="pr-dialog-keys"><button type="button" class="ui-btn" data-dialog-cancel>${esc(cancel)}</button><button type="button" class="ui-btn ${danger ? 'ui-btn--act' : 'ui-btn--ink'}" data-dialog-ok>${esc(confirm)}</button></div>
+    <div class="pr-dialog-keys"><button type="button" class="ui-btn" data-dialog-cancel>${esc(cancel)}</button><button type="button" class="ui-btn ui-btn--ink" data-dialog-ok>${esc(confirm)}</button></div>
   </div>`;
   const sheet = veil.firstElementChild;
   return new Promise((resolve) => {

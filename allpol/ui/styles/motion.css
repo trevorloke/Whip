@@ -35,7 +35,7 @@
 .ui-burst.is-still, .ui-burst.is-still .ui-burst-rays { animation: none; }
 
 /* nothing on the page loops: an older loop stands still, lit (tests/art/motion.test.js reads this list) */
-.ui-hero-rays, .ui-title-rays, .ui-typing i, .ui-waiting-stages ol li.is-now::before, .ui-live-dot, .sb-glyph--bc_onair svg, .ap-onair, .ap-ticker-track, .ap-caret { animation: none; }
+.ui-hero-rays, .ui-title-rays, .ui-typing i, .ui-waiting-stages ol li.is-now::before, .ui-live-dot, .ap-onair, .ap-ticker-track, .ap-caret { animation: none; }
 
 /* pictures fade in over their drawn fallback without moving anything */
 .pl > .pl-img { animation-duration: var(--m-picture); }

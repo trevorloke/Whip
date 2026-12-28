@@ -20,7 +20,7 @@
 .ap-rolodex .ap-face { filter: none; }
 .ui-rolocard { height: 100%; transition: transform 120ms var(--ease); }
 .ui-rolocard:hover { transform: translateY(-2px); }
-.ui-rolocard:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.ui-rolocard:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .ui-cards-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 @media (prefers-reduced-motion: reduce) { .ui-rolocard:hover { transform: none; } }
 html.is-reduced .ui-rolocard:hover { transform: none; }
@@ -99,7 +99,6 @@ html.is-reduced .ui-rolocard:hover { transform: none; }
 /* ============================================================ 5. the suggested week: a typed memo with a red stamp */
 .ui-suggest { display: flow-root; margin: 16px 0; padding: 20px 20px 16px; background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55); font: 400 15px/22px var(--f-typed); }
 .ui-suggest-stamp { float: right; margin: -4px -4px 8px 16px; transform: rotate(-6deg); }
-.ui-suggest-stamp svg { width: 112px; }
 .ui-suggest > div { min-width: 0; }
 .ui-suggest b { font: 700 17px/24px var(--f-typed); color: var(--p-ink); }
 .ui-suggest p { margin: 8px 0 12px; font: 400 15px/22px var(--f-typed); color: var(--p-ink); }
@@ -121,14 +120,11 @@ html.is-reduced .ui-rolocard:hover { transform: none; }
 .ap-ab-expr.is-on { background: var(--p-ink); color: var(--p-on-ink); border-color: var(--p-ink); font-weight: 700; }
 .ap-ab-tools, .ap-ab-presets { gap: 8px; }
 .ap-ab-presets .ap-ab-label { flex-basis: 100%; }
-.ap-ab-presets .ap-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; letter-spacing: .06em; border-width: 1px; }
 .ap-ab-tabs { flex-wrap: wrap; overflow-x: visible; gap: 0 4px; border-bottom: 1px solid var(--p-rule); }
 .ap-ab-tab { min-height: 44px; padding: 10px 12px; font: 700 13px/18px var(--f-sans); color: var(--p-ink2); }
 .ap-ab-tab.is-on { color: var(--p-ink); border-color: var(--p-redfill); }
 .ap-ab-label { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); margin-bottom: 6px; }
-.ap-ab-chip span { min-height: 40px; padding: 9px 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); font: 400 14px/20px var(--f-sans); }
-.ap-ab-chip input:checked + span { font-weight: 700; }
-.ap-ab-chip input:focus-visible + span, .ap-ab-sw input:focus-visible + i { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.ap-ab-chip input:focus-visible + span, .ap-ab-sw input:focus-visible + i { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .ap-ab-sw i { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--p-ink); box-sizing: border-box; }
 .ap-ab-sw input:checked + i { border-color: var(--p-ink); box-shadow: 0 0 0 2px var(--p-paper), 0 0 0 5px var(--p-ink); }
 .ap-ab-field--swatch { gap: 10px; }
@@ -152,24 +148,12 @@ section.ui-office { position: static; border: 0; background: transparent; paddin
 .ap-convo--phone .ap-convo-body { background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--a-blue) 18%, transparent) 31px 32px); }
 
 /* the picker: 56px rows, face, name with the real logo beside it, one meta line */
-.pr-pick button { min-height: 56px; padding: 8px; gap: 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); box-shadow: none; text-align: left; }
-.pr-pick button:hover { background: var(--p-sunk); color: var(--p-ink); }
-.pr-pick li.is-on button { background: var(--p-paper); color: var(--p-ink); border-color: var(--p-paper); box-shadow: none; } /* the ink ground: print.css swaps the tokens */
-.pr-pick li.is-on i { color: var(--p-ink2); }
 .pr-pick-name { display: flex; align-items: center; gap: 6px; font: 700 15px/20px var(--f-sans); overflow-wrap: anywhere; }
 .pr-pick-logo { display: inline-flex; flex: none; background: #fff; border: 1px solid var(--a-rule, #857C68); line-height: 0; padding: 1px; }
 .pr-pick i { font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
 
-/* the 'how' picker: four or five pictogram tiles */
 .pr-how { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; border: 0; padding: 0; margin: 8px 0 12px; }
 .pr-how legend { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); margin-bottom: 6px; }
-.pr-howtile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 8px; text-align: center; border: 2px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); box-shadow: none; }
-.pr-howtile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pr-howtile b { font: 700 13px/17px var(--f-sans); color: inherit; }
-.pr-howicon { display: block; line-height: 0; color: inherit; }
-.pr-howtile.is-on { background: var(--p-paper); color: var(--p-ink); border-color: var(--p-paper); box-shadow: none; }
-.pr-howtile:has(input:focus-visible) { outline: 3px solid var(--p-blue); outline-offset: 2px; }
-.pr-howtile.is-disabled { opacity: 1; color: var(--p-ink2); border-style: dashed; }
 
 /* the inbox: slips lie in a loose pile, each a little off square */
 .pr-pile { gap: 16px; }
@@ -180,8 +164,6 @@ section.ui-office { position: static; border: 0; background: transparent; paddin
 
 /* pre-written replies are keys */
 .pr-replies { gap: 8px; }
-.pr-replykey { min-height: 40px; border: 2px solid var(--p-ink); background: var(--p-bond); color: var(--p-ink); border-radius: 2px; font: 700 13px/16px var(--f-sans); text-transform: none; letter-spacing: 0; white-space: normal; text-align: left; }
-.pr-replykey:hover { background: var(--p-sunk); color: var(--p-ink); }
 fieldset.pr-how { background: transparent; border: 0; box-shadow: none; padding: 0; }
 fieldset.pr-how > legend { background: transparent; color: var(--p-ink2); padding: 0; border: 0; float: left; width: 100%; grid-column: 1 / -1; }
 
@@ -213,9 +195,6 @@ fieldset.pr-how > legend { background: transparent; color: var(--p-ink2); paddin
 .pr-drawer-sub { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
 .pr-drawer > .ui-panel { margin-top: 0; }
 .pr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.pr-tiles .ui-write { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 88px; padding: 12px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-ink); border-radius: 2px; box-shadow: none; text-decoration: none; font: 700 14px/18px var(--f-sans); }
-.pr-tiles .ui-write:hover { background: var(--p-sunk); color: var(--p-ink); }
-.pr-tiles .ui-write-ic { background: transparent; color: var(--p-ink); border: 0; width: auto; height: auto; }
 details.pr-drawer { background: transparent; color: var(--p-ink); padding: 0; box-shadow: none; border-left: 0; border-right: 0; border-bottom: 0; }
 .pr-planner-diary { margin-top: 24px; }
 .pr-desk-more { margin-top: 16px; }
@@ -246,8 +225,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-paystub { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--p-rule); font: 400 14px/20px var(--f-typed); color: var(--p-ink); }
 .pr-paystub span:first-child { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
 .pr-danger { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--p-rule); }
-.ui-btn.pr-btn-danger { background: transparent; color: var(--p-red); border-color: var(--p-red); }
-.ui-btn.pr-btn-danger:hover { background: var(--p-red); color: var(--p-bond); }
 /* end the turn: a checklist sheet under the night plate */
 .pr-checksheet { max-width: 66ch; padding: 16px 20px; margin: 0 0 16px; border-radius: 2px; box-shadow: var(--lift-1); }
 .pr-check-h { margin: 0 0 6px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
@@ -259,8 +236,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-checksheet .ui-checklist { margin: 0; }
 .pr-textlink { color: var(--p-blue); text-decoration: underline; font: 400 15px/22px var(--f-sans); align-self: center; }
 .pr-endturn .ui-endbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; padding: 16px 0; position: static; }
-.pr-endturn .ui-endbar .ui-btn[data-action="commit-week"] { background: var(--p-redfill); color: #FFFFFF; border-color: var(--p-redfill); }
-.pr-endturn .ui-endbar .ui-btn[data-action="commit-week"]:hover { background: #A51F16; color: #FFFFFF; }
 
 /* ============================================================ 7. settings: three columns (the game, the look, your saves) */
 .pr-settings-cols { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
@@ -296,7 +271,7 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-wheel input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 44px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 5px, #F3EBD6 5px 9px, transparent 9px); }
 .pr-wheel input[type="range"]::-moz-range-thumb { width: 14px; height: 44px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 5px, #F3EBD6 5px 9px, transparent 9px); }
 .pr-wheel input[type="range"]:focus-visible { outline: none; }
-.pr-wheel-slot:has(input:focus-visible) { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.pr-wheel-slot:has(input:focus-visible) { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .pr-switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 56px; margin: 0; padding: 6px 0; border: 0; border-top: 1px solid var(--p-rule); background: transparent; color: var(--p-ink); text-align: left; cursor: pointer; }
 .pr-switch-t { display: grid; }
 .pr-switch-t b { font: 700 15px/20px var(--f-sans); }
@@ -326,8 +301,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 
 /* ============================================================ 8. people: Rolodex cards and the dossier */
 .pr-rolo-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin: 0 0 16px; }
-.pr-rolo-tools .pr-seg .ui-btn { min-height: 40px; }
-.pr-rolo-tools .pr-seg .ui-btn.is-on { background: var(--i-paper); color: var(--i-ink); }
 .pr-rolo-q { flex: 1 1 220px; margin: 0; }
 .pr-rolo-grid { align-items: stretch; }
 .pr-rolo-grid .ui-rolocard { display: flex; }
@@ -353,10 +326,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-contact { margin: 20px 0; }
 .pr-contact-h { margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
 .pr-contact-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-.pr-contact-obj { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 8px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-ink); border-radius: 2px; box-shadow: var(--lift-1); font: 700 13px/17px var(--f-sans); text-align: center; cursor: pointer; }
-.pr-contact-obj:hover { background: var(--p-sunk); color: var(--p-ink); }
-.pr-contact-obj:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
-.pr-contact-obj--dinner { border-style: double; border-width: 4px; }
 .pr-dated { list-style: none; margin: 0; padding: 0; }
 .pr-dated li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--p-rule); }
 .pr-dated time { font: 700 13px/20px var(--f-sans); color: var(--p-ink2); }
@@ -393,8 +362,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-dialog-veil--inline { z-index: 95; }
 
 /* ============================================================ 10. the character builder: nomination papers */
-.ui-q > .ui-dice.pr-dice { width: 44px; min-width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; border: 2px solid var(--p-ink); border-style: solid; background: var(--p-bond); color: var(--p-ink); border-radius: 2px; margin: -6px 0 8px 8px; }
-.pr-dice-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pr-poscards .pl-plate, .pr-poscard-plate { margin: -1px -1px 8px; }
 @media (max-width: 759px) { .pr-poscard-plate { display: none; } }
 .pr-region-plate { margin: 0 0 10px; }
@@ -413,11 +380,8 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-clipping h3, .pr-clipping p { color: #1B1A17; }
 .pr-clipping p { text-align: left; hyphens: manual; }
 .pr-hpaper-plate { margin: 0 0 10px; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); }
-.ui-q:has(> .pr-dice) > legend { padding-right: 56px; }
-.ui-q > .ui-dice.pr-dice { position: absolute; top: 8px; right: 0; margin: 0; float: none; }
 /* phones: the mini bar carries the likeness; the one big poster lives at the side from 1000px */
 @media (max-width: 999px) { .ui-life-poster { display: none; } }
-.ui-q:has(> .pr-dice) > .ui-help { padding-right: 52px; }
 .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; text-transform: none; letter-spacing: 0; }
 .pr-pers-row { position: relative; }
 .pr-pips-n { font: 700 13px/16px var(--f-sans); color: var(--p-ink); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
@@ -508,19 +472,15 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-blankposter { min-height: 0; padding: 16px; background: var(--p-bond); border: 1px solid var(--p-rule); color: var(--p-ink2); }
 .pr-blankposter svg { width: 120px; height: auto; opacity: .45; }
 
-/* Repairs: every small key and pill still offers a 44px target. */
-.ui-btn--small, .ap-btn--small, .ui-pill--sm { min-height: 44px; }
 
 /* Repairs: My Office reads as a desk of printed things, not a web form. One container style on the page (the ruled
    section); each invitation is a card on bond; the keys are typed lines, and ink fill is kept for the one
    consequential action (End the turn) and for a chosen state. */
-.pr-desk .ui-btn:not(.ui-btn--gold):not(.is-on), .pr-desk .ui-pill:not(.is-on) { text-transform: none; letter-spacing: 0; font-weight: 600; box-shadow: none; border-width: 1px; background: var(--p-bond); color: var(--p-ink); }
 .pr-desk .ui-invites ul { gap: 10px; }
 .pr-desk .ui-invites li { background: var(--a-bond); color: var(--a-ink); border: 0; border-left: 4px solid var(--a-rule, #857C68); border-radius: 2px; box-shadow: var(--lift-1); padding: 10px 12px; }
 .pr-desk .ui-invites li .ui-dim { color: var(--a-ink2); }
 .pr-desk .ui-invites li.is-yes { background: var(--a-bond); border-left-color: var(--a-green); }
 .pr-desk .ui-invites li.is-no { opacity: 1; background: var(--a-bond); color: var(--a-ink2); text-decoration: line-through; text-decoration-thickness: 1px; }
-.pr-desk .ui-invites li .ui-btn { background: var(--a-bond); color: var(--a-ink); border-color: var(--a-ink); }
 .pr-desk .ui-presets { letter-spacing: .08em; }
 .pr-desk .ui-suggest, .pr-desk .ui-panel--write, .pr-desk .pr-traybox { border-style: solid; }
 .pr-desk .ui-panel .ui-panel { box-shadow: none; }
@@ -603,7 +563,6 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-desk .ui-suggest p { font-size: 14px; line-height: 20px; margin: 6px 0 8px; }
 .pr-desk .ui-suggest .ui-prop-why { font-size: 13px; line-height: 19px; }
 .pr-desk .ui-suggest .ui-prop-alts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.pr-desk .ui-suggest .ui-prop-alts .ui-pill { font-size: 13px; padding: 4px 10px; }
 .pr-invite-what { display: block !important; }
 .pr-invite-what span { margin-left: 6px; }
 

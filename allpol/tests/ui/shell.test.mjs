@@ -58,17 +58,29 @@ for (const width of [390, 1280]) {
       assert.match(folio, /31st Parliament/);
       assert.match(folio, /recess|sits|sitting/i);
       if (!narrow) assert.match(folio, /\d+ h free/);
-      for (const [sel, href] of [['.ui-homebtn', '#title'], ['.ui-setbtn', '#settings'], ['.pr-plate-mark', '#index']]) {
+      assert.match(folio, /Peg|\w+ \w+/);
+      // the typed date, the player's name in gilt, and the sound key beside Home and Settings
+      const type = await page.evaluate(() => { const q = (s) => getComputedStyle(document.querySelector(`.pr-plate ${s}`)); return { date: q('.pr-plate-date').fontFamily, name: document.querySelector('.pr-plate-who').textContent.trim(), player: globalThis.__ALLPOL__.game.state.player.name, gilt: q('.pr-plate-who').color, brass: document.querySelectorAll('.pr-plate .m-brass').length, sound: document.querySelector('.pr-plate [data-action="sound-key"]').getAttribute('role') }; });
+      assert.match(type.date, /Courier Prime/);
+      assert.equal(type.name, type.player, 'the name in the header is the player');
+      assert.equal(type.gilt, 'rgb(226, 177, 60)');
+      assert.equal(type.brass, 0, 'no brass on the rail');
+      assert.equal(type.sound, 'switch');
+      for (const [sel, href, word] of [['.ui-homebtn', '#title', 'Home'], ['.ui-setbtn', '#settings', 'Settings'], ['.pr-plate-mark', '#index', 'AllPol']]) {
         const k = page.locator(`.pr-plate ${sel}`);
         assert.equal(await k.getAttribute('href'), href);
+        assert.equal((await k.innerText()).trim(), word, 'the key says its word');
         const b = await k.boundingBox();
-        assert.ok(b.width >= 40 && b.height >= 36, `${sel} is a key one can hit (${b.width}x${b.height})`);
+        assert.ok(b.width >= 44 && b.height >= (sel === '.pr-plate-mark' ? 36 : 44), `${sel} is a key one can hit (${b.width}x${b.height})`);
       }
       // the section index: six entries, the one for this page marked, the mark not carried by colour alone
       assert.equal(await page.locator('.ui-tabs .ui-tab').count(), 6);
       assert.equal(await page.locator('.ui-tabs .ui-tab[aria-current="page"]').getAttribute('href'), '#index');
-      const tabs = await page.evaluate(() => { const on = document.querySelector('.ui-tab.is-on'); const cs = getComputedStyle(on); return { pos: getComputedStyle(on.parentElement).position, bg: cs.backgroundColor, shadow: cs.boxShadow, icon: getComputedStyle(on.querySelector('svg')).display }; });
-      if (narrow) { assert.equal(tabs.pos, 'fixed', 'a bar at the foot of a phone'); assert.notEqual(tabs.icon, 'none', 'with pictograms'); } else { assert.match(tabs.shadow, /inset/, 'an underline marks the section'); assert.equal(tabs.icon, 'none'); }
+      const tabs = await page.evaluate(() => { const on = document.querySelector('.ui-tab.is-on'); const cs = getComputedStyle(on); return { pos: getComputedStyle(on.parentElement).position, bg: cs.backgroundColor, shadow: cs.boxShadow, words: [...document.querySelectorAll('.ui-tab')].map((x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()), drawn: document.querySelectorAll('.ui-tab svg, .ui-tab img, .ui-tab canvas').length }; });
+      assert.deepEqual(tabs.words, ['Hill', 'Office', 'Calls', 'News', 'House', 'More'], 'five words and More');
+      assert.equal(tabs.drawn, 0, 'and no pictograms');
+      if (narrow) assert.equal(tabs.pos, 'fixed', 'a bar at the foot of a phone');
+      assert.match(tabs.shadow, /inset/, 'a rule marks the section as well as the gilt');
       await page.click('[data-action="more"]');
       assert.ok(await page.locator('#ui-more a[href="#rolodex"]').isVisible(), 'More opens');
       await page.keyboard.press('Escape');
@@ -90,6 +102,7 @@ for (const width of [390, 1280]) {
         assert.ok(await page.locator('#pr-drawer .ui-sidecard--notes').isVisible(), 'the drawer opens with the margin in it');
         for (const lk of ['poster', 'night']) {
           await look(page, lk);
+          await page.evaluate(() => document.querySelectorAll('#ui-toasts > *').forEach((x) => x.remove())); // a slip lying on the rail is read on its own (tests/ui/dialog.test.mjs)
           await page.click('[data-action="margin"]');
           await page.evaluate(() => Promise.all(document.querySelector('#pr-drawer').getAnimations().map((a) => a.finished)));
           const r = await audit(page);
@@ -148,10 +161,19 @@ for (const width of [390, 1280]) {
     const t = await start(width);
     const { page } = t;
     try {
+      await page.evaluate(() => { globalThis.__bells = 0; document.addEventListener('allpol:moment', (e) => { if (e.detail.name === 'wire-urgent') globalThis.__bells++; }); });
       // a second turn, so the papers have headlines
       await page.evaluate(async () => { await globalThis.__ALLPOL__.game.endWeek(); });
       const hold = (ms) => page.evaluate(async (v) => { const m = await import(new URL('ui/kit/wire.js', location.href)); m.WIRE.hold = v; await globalThis.__ALLPOL__.render(); }, ms);
       await go(page, '#board/commons', '.ui-wire');
+      // a bulletin rings the bell once, whatever is drawn again after it (the moment goes through the one event seam)
+      const bulletins = await page.locator('.ui-wire-item[data-bulletin]').count();
+      assert.ok(bulletins >= 1, 'the week has a bulletin');
+      assert.match(await page.locator('.ui-wire-item[data-bulletin]').first().innerText(), /^Bulletin:/);
+      const paper = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.ui-wire')); return { font: c.fontFamily, ink: c.color }; });
+      assert.match(paper.font, /Courier Prime/, 'typed on the roll');
+      await hold(60000); await hold(6000);
+      assert.equal(await page.evaluate(() => globalThis.__bells), 1, 'once for the bulletin, not once for each redraw');
       const n = await page.locator('.ui-wire-item').count();
       assert.ok(n >= 3, `${n} headlines on the Wire`);
       assert.equal(await page.locator('.ui-wire-item[data-now]').count(), 1, 'one headline on the line');

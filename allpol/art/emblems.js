@@ -63,8 +63,8 @@ export function logo(party, opts = {}) {
  * emblem(party, { size, variant: 'badge'|'rosette'|'flat'|'mono', title }) -> svg
  * The party's name is always present as text (accessibility rule: colour is never the only carrier).
  */
-// A party that emerges in play (art/util registerParty) gets a badge of its own: its colour, a sunburst, a motif
-// chosen from its name (a maple leaf, mountains or a rising sun), and its name set straight on a ribbon, never a
+// A party that emerges in play (art/util registerParty) gets a badge of its own: its one colour, a motif
+// chosen from its name (a maple leaf, mountains or a rising sun), and its name set straight on a band, never a
 // fallback ballot box and never letters stacked round a rim too small to read.
 const NEW_MOTIF = {
   leaf: (c) => `<path d="M0 -17 L3 -10 L7 -12 L6 -4 L12 -7 L10 -1 L15 1 L9 5 L10 9 L3 7 L2 14 H-2 L-3 7 L-10 9 L-9 5 L-15 1 L-10 -1 L-12 -7 L-6 -4 L-7 -12 L-3 -10 Z" fill="${c}"/>`,
@@ -76,13 +76,12 @@ function newBadge(id, P, opts) {
   const nm = String(P.short || P.name || id).toUpperCase();
   const kind = /west|prairie|alberta|rock|mountain|bc\b/i.test(P.name) ? 'peaks' : /new|renew|dawn|forward|reform/i.test(P.name) ? 'sun' : 'leaf';
   const fs = nm.length > 14 ? 7 : nm.length > 10 ? 8.4 : nm.length > 7 ? 10 : 12;
+  // a campaign button as a job printer would run it: the party's one ink on white stock, no gilt and no highlight
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${n(px)}" height="${n(px)}" class="ap-emblem ap-emblem--badge ap-emblem--new" data-party="${esc(id)}" data-motif="${kind}" role="img" aria-label="${esc(P.name)} party emblem (AllPol original)"><title>${esc(P.name)}</title>`
-    + `<circle r="49" fill="#141820"/><circle r="46" fill="${P.color}" stroke="#e3b54a" stroke-width="2"/>`
-    + `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`
-    + `<circle cy="-6" r="30" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>` + `<g transform="translate(0 -6)">${rays(29, lighten(P.color, 0.78))}<g transform="scale(1.05)">${NEW_MOTIF[kind](P.color)}</g></g>`
-    + `<path d="M-46 18 H46 L40 27 L46 36 H-46 L-40 27 Z" fill="${darken(P.color, 0.3)}" stroke="#141820" stroke-width="2"/>`
-    + `<text y="27.5" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${fs}" letter-spacing=".5" fill="#fff">${esc(nm)}</text>`
-    + `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/></svg>`;
+    + `<circle r="49" fill="#FBF8EF"/><circle r="46" fill="none" stroke="${P.color}" stroke-width="4"/>`
+    + `<g transform="translate(0 -11) scale(1.45)">${NEW_MOTIF[kind](P.color)}</g>`
+    + `<path d="M-41.5 20H41.5A46 46 0 0 1 30 35H-30A46 46 0 0 1 -41.5 20Z" fill="${darken(P.color, 0.3)}"/>`
+    + `<text y="27.5" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${fs}" letter-spacing=".5" fill="#fff">${esc(nm)}</text></svg>`;
 }
 
 export function emblem(party, opts = {}) {
@@ -92,6 +91,8 @@ export function emblem(party, opts = {}) {
   const MOT = MOTIF[p] || NEW_MOTIF.leaf, NS = NAME_SHORT[p] || String(P.short).toUpperCase(), NL = NAME_LONG[p] || String(P.name).toUpperCase();
   const variant = opts.variant || 'badge';
   if (variant === 'badge' && LOGO[p] && opts.logo !== false) return logo(p, opts);
+  // no party, no mark: a plain square of the neutral colour, with the word for a screen reader
+  if (variant === 'badge' && p === 'OTH' && opts.logo !== false) return `<span class="ap-emblem ap-emblem--plain" data-party="OTH" role="img" aria-label="${esc(P.name)}" title="${esc(P.name)}" style="--sz:${n(sizePx(opts.size || 'sm'))}px"></span>`;
   const px = sizePx(opts.size || 'sm');
   const label = `${P.name} party emblem (AllPol original)`;
   const head = (vb, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${n(w)}" height="${n(h)}" class="ap-emblem ap-emblem--${variant}" data-party="${p}" role="img" aria-label="${esc(label)}"><title>${esc(P.name)}</title>`;

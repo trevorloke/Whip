@@ -114,7 +114,7 @@ function briefing(d) {
   const gallup = sb.gallup?.national ? `<p class="ui-gallup">Gallup, published ${esc(weekOfLabel(sb.gallup.week))}: ${Object.entries(sb.gallup.national).filter(([k, v]) => typeof v === 'number' && k !== 'OTH').map(([k, v]) => `${esc(PARTY_SHORT[k] || k)} ${Math.round(v)}%`).join(' · ')}</p>` : '';
   const state = conf || gallup ? `<div class="ui-briefing-state"><h2>Where you stand</h2><ul class="ui-conf">${conf}</ul>${gallup}${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : '';
   return `<section class="ui-briefing pr-od" aria-label="This turn's briefing"><div class="pr-od-memo g-stock stock--bond"><div class="ui-briefing-text"><p class="pr-od-k">Memorandum</p><h1>Order of the day</h1><dl class="pr-od-to"><dt>To</dt><dd>${esc(p.name || '')}</dd><dt>From</dt><dd>${esc(from)}</dd><dt>Re</dt><dd>${esc(d.sessionLabel)}</dd></dl><div class="pr-od-lede">${lede}</div></div>
-  <div class="ui-briefing-plate">${items ? `<ol class="ui-hooks pr-od-items">${items}</ol>` : '<p class="pr-od-quiet">A quiet desk. Read the boards, ring someone, or plan the fortnight.</p>'}<a class="ui-btn ui-btn--ink" href="#office">${art.icon('lamp', { size: 18 })} Plan the turn in My Office</a></div></div>
+  <div class="ui-briefing-plate">${items ? `<ol class="ui-hooks pr-od-items">${items}</ol>` : '<p class="pr-od-quiet">A quiet desk. Read the boards, ring someone, or plan the fortnight.</p>'}<a class="ui-btn ui-btn--ink" href="#office">Plan the turn in My Office</a></div></div>
   ${state}${big}</section>`;
 }
 const PARTY_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Créditiste' };
@@ -142,7 +142,7 @@ function openingLine(week, d) {
 /** The forum's tool row: What's new (with its count), search, and mark everything read. */
 function toolbar(extra = '') {
   const n = newThreads().length;
-  return `<div class="ui-ftools"><a class="ui-btn ui-btn--small${n ? ' ui-btn--gold' : ''}" href="#unread">${art.icon('bell', { size: 14 })} What's new${n ? ` <b>${n}</b>` : ''}</a><form class="ui-ftools-search" onsubmit="return false" role="search"><input type="search" placeholder="Search the forum" aria-label="Search the forum" data-search><button type="button" class="ui-btn ui-btn--small" data-action="do-search">Search</button></form>${extra}<button type="button" class="ui-btn ui-btn--small" data-action="mark-all-read">Mark all read</button></div>`;
+  return `<div class="ui-ftools"><a class="ui-btn ui-btn--small${n ? ' ui-btn--gold' : ''}" href="#unread">What's new${n ? ` <b>${n}</b>` : ''}</a><form class="ui-ftools-search" onsubmit="return false" role="search"><input class="k-line" type="search" placeholder="Search the forum" aria-label="Search the forum" data-search><button type="button" class="ui-btn ui-btn--small" data-action="do-search">Search</button></form>${extra}<button type="button" class="ui-btn ui-btn--small" data-action="mark-all-read">Mark all read</button></div>`;
 }
 function rowOf(t) {
   const n = t.allPosts.length;
@@ -181,7 +181,7 @@ function board(id, page) {
   const instr = lock ? '' : instrument(id);
   // things to do: the new-thread key, or the reason the door is shut
   const reason = lock || (kinds.length ? null : 'Nothing to post here this week. Read on.');
-  const todo = `<div class="pr-board-todo">${reason ? `<p class="ui-lockreason">${art.icon('lock', { size: 14 })} ${esc(reason)}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">${art.icon('quill', { size: 16 })} New thread</button>`}</div>`;
+  const todo = `<div class="pr-board-todo">${reason ? `<p class="ui-lockreason">${esc(reason)}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">New thread</button>`}</div>`;
   return `${crumbs(trail)}${head}${instr}${all.length ? todo : ''}${strip}${acts}${press}${subHtml}${html}${all.length ? tools : ''}`;
 }
 function ctxLite() {
@@ -213,7 +213,7 @@ function threadView(id, pageArg) {
   if (t.board === 'qp') kinds = t.slot && !lock && !Object.values(st().player.docs).some((d) => d.week === (t.slot.week ?? st().week) && d.kind === 'qp_question' && ['judged', 'aide', 'applied', 'held'].includes(d.status)) ? ['qp_question'] : [];
   if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
   const panels = [t.slot && t.board !== 'qp' ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
-  const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
+  const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${esc(lock)}</p>` : '';
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a>${t.inst && !t.trip && !t.arrivals && !lock ? `<a class="ui-btn ui-btn--small ui-btn--gold" href="#board/${esc(t.board)}">What you can do here ›</a>` : ''}</div>`;
   return `${placeShot(t.board)}${panels}${html}${tools}${composer}`;
 }
@@ -273,24 +273,24 @@ function slotPanel(slot) {
   return `<aside class="ui-panel ui-slot g-stock stock--canary pr-qp-slot" data-week="${wk}">${m ? art.face(m, { size: 'sm' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
 }
 function votePanel(v) {
-  if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
+  if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
   const mine = v.playerVote || st().house.pendingVotes.find((x) => x.id === v.id)?.playerVote;
   // the member's own line (house.partyLine), never the raw motion's
   const line = partyLine(st(), st().house.pendingVotes.find((x) => x.id === v.id) || v);
   const lineWord = line === 'free' ? 'none: a free vote' : lineWords(line).short;
-  return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>
+  return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>
   <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn${mine === c ? ' ui-btn--gold' : ''}${c === line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
 }
 function scrumPanel(t) {
-  return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a CBC camera. Say something quotable, or nothing at all.</p><button type="button" class="ui-btn ui-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
+  return `<aside class="ui-panel ui-scrum"><div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a CBC camera. Say something quotable, or nothing at all.</p><button type="button" class="ui-btn ui-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
 }
 // a standing panel on the Scrums board, for every position and in recess too: call the press in, or take a scrum
 function pressPanel() {
   const s = st(), pos = s.player.position || 'mp';
-  if (pos === 'media') return `<aside class="ui-panel ui-presspanel" data-panel="press">${art.icon('microphone', { size: 28 })}<div><h3>The Gallery's side of the microphone</h3><p>Reporters go to press conferences; they do not call them. The week's conferences are listed below. To cover one for the paper, book it under Coverage in <a href="#office">My Office</a>; to put questions to someone yourself, ask them for an interview from their page.</p></div></aside>`;
+  if (pos === 'media') return `<aside class="ui-panel ui-presspanel" data-panel="press"><div><h3>The Gallery's side of the microphone</h3><p>Reporters go to press conferences; they do not call them. The week's conferences are listed below. To cover one for the paper, book it under Coverage in <a href="#office">My Office</a>; to put questions to someone yourself, ask them for an interview from their page.</p></div></aside>`;
   const apps = g().office()?.appearances || [];
   const btn = (k, label) => { const a = apps.find((x) => x.id === k); return a ? `<button type="button" class="ui-btn${k === 'press_conference' ? ' ui-btn--gold' : ''}" data-action="presser" data-kind="${k}"${a.done ? ' disabled' : ''}>${esc(label)} <i>(${a.hours} h${a.cost ? `, $${a.cost}` : ''})</i>${a.done ? ' · done this week' : ''}</button>` : ''; };
-  return `<aside class="ui-panel ui-presspanel" data-panel="press">${art.icon('microphone', { size: 28 })}<div><h3>Call a press conference, or take a scrum</h3><p>Open to you in any week, sitting or not. Say what you came to say first; each later sentence answers a question in turn. The Gallery decides whether to come, and the next day's paper decides what it meant.</p><label class="ui-field"><span>On</span><input type="text" data-presser-topic maxlength="80" placeholder="The plant closing, the mortgage credit…"></label><label class="ui-field"><span>What you will say</span><textarea data-presser-text rows="4" maxlength="1200" placeholder="Your statement, then your answers, one sentence each."></textarea></label><div class="ui-btnrow">${btn('press_conference', 'Call a press conference')}${btn('scrum', 'Take a scrum')}${btn('background', 'Brief the Gallery on background')}${btn('client_presser', 'A press conference with a client')}</div></div></aside>`;
+  return `<aside class="ui-panel ui-presspanel" data-panel="press"><div><h3>Call a press conference, or take a scrum</h3><p>Open to you in any week, sitting or not. Say what you came to say first; each later sentence answers a question in turn. The Gallery decides whether to come, and the next day's paper decides what it meant.</p><label class="ui-field"><span>On</span><input class="k-line" type="text" data-presser-topic maxlength="80" placeholder="The plant closing, the mortgage credit…"></label><label class="ui-field"><span>What you will say</span><textarea class="k-lines" data-presser-text rows="4" maxlength="1200" placeholder="Your statement, then your answers, one sentence each."></textarea></label><div class="ui-btnrow">${btn('press_conference', 'Call a press conference')}${btn('scrum', 'Take a scrum')}${btn('background', 'Brief the Gallery on background')}${btn('client_presser', 'A press conference with a client')}</div></div></aside>`;
 }
 function venuePanel(t) {
   const v = t.venue;
@@ -336,17 +336,17 @@ function composerHtml(key, kinds, place, opts = {}) {
   const verb = place.threadId ? (judged ? 'Send it' : 'Post the reply') : judged ? 'Send it' : 'Post the thread';
   return `<form class="ui-composer pr-composer" data-composer="${esc(key)}" data-thread="${esc(place.threadId || '')}" data-board="${esc(place.board || '')}" data-max="${max}" data-min="${band ? band[0] : 0}" onsubmit="return false">
   <h3 class="ui-comp-title">${place.threadId ? 'Your reply' : 'A new thread'}</h3>
-  ${kinds.length > 1 ? `<div class="ui-comp-kinds pr-seg" role="radiogroup" aria-label="What you are writing">${kinds.map((k) => `<label class="ui-comp-kind${k === cs.kind ? ' is-on' : ''}"><input type="radio" name="kind-${esc(key)}" value="${esc(k)}" data-comp="kind" ${k === cs.kind ? 'checked' : ''}><span>${esc(KINDS[k].label)}</span><i>${kindHours(k)} h</i></label>`).join('')}</div>` : ''}
+  ${kinds.length > 1 ? `<div class="ui-comp-kinds pr-seg" role="radiogroup" aria-label="What you are writing">${kinds.map((k) => `<label class="ui-comp-kind${k === cs.kind ? ' is-on' : ''}"><input class="k-ring" type="radio" name="kind-${esc(key)}" value="${esc(k)}" data-comp="kind" ${k === cs.kind ? 'checked' : ''}><span>${esc(KINDS[k].label)}</span><i>${kindHours(k)} h</i></label>`).join('')}</div>` : ''}
   <div class="pr-sheet pr-sheet--${surface} g-stock ${stock}">${surfaceHead(surface, K)}
-  ${!place.threadId ? `<label class="ui-comp-field pr-sheet-title"><span>${surface === 'release' ? 'Headline' : surface === 'copy' ? 'Headline' : 'Title'}</span><input type="text" data-comp="title" maxlength="90" value="${esc(dr.title || '')}" placeholder="A clear, specific title"></label>` : ''}
-  <label class="ui-comp-field ui-comp-text"><span class="ui-sr">Text</span><textarea data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
-  ${cs.kind === 'qp_question' ? `<label class="ui-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
+  ${!place.threadId ? `<label class="ui-comp-field pr-sheet-title"><span>${surface === 'release' ? 'Headline' : surface === 'copy' ? 'Headline' : 'Title'}</span><input class="k-line" type="text" data-comp="title" maxlength="90" value="${esc(dr.title || '')}" placeholder="A clear, specific title"></label>` : ''}
+  <label class="ui-comp-field ui-comp-text"><span class="ui-sr">Text</span><textarea class="k-lines" data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
+  ${cs.kind === 'qp_question' ? `<label class="ui-comp-field"><span>Supplementary (optional)</span><textarea class="k-lines" data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
   ${surface === 'release' ? '<p class="pr-sheet-end" aria-hidden="true">-30-</p>' : ''}</div>
   ${rule}<div class="ui-comp-bar"><span class="ui-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(aim for ${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ui-comp-cost">${hours} h of your ${left} h left · judged by the Gallery</span>` : '<span class="ui-comp-cost">Free · not judged</span>'}</div>
   ${notebookHtml(cs.kind)}
   ${judged ? `<div class="pr-staffrow" role="group" aria-label="Your staff"><span class="pr-staffrow-k">Your staff</span><button type="button" class="pr-textkey" data-action="comp-aidedraft" title="A skeleton from your Hill staffer to rewrite in your own words">A first draft</button><button type="button" class="pr-textkey" data-action="comp-preread">Read it over</button><button type="button" class="pr-textkey" data-action="comp-delegate">Write it for me</button></div>` : ''}
   <div class="ui-preread" data-out="preread" aria-live="polite"></div>
-  <div class="ui-comp-actions"><button type="button" class="pr-textkey" data-action="comp-draft">Save draft</button><button type="button" class="ui-btn ui-btn--gold" data-action="comp-submit">${verb}${judged ? ` · ${hours} h` : ''}</button></div>
+  <div class="ui-comp-actions"><button type="button" class="pr-textkey" data-action="comp-draft">Save draft</button><button type="button" class="ui-btn k-stamp" data-action="comp-submit">${verb}${judged ? ` · ${hours} h` : ''}</button></div>
   <div class="ui-wait" data-out="wait" hidden></div></form>`;
 }
 // A reporter's notebook in the story composer: what interviewees said, ready to drop into the piece.
@@ -454,7 +454,7 @@ function search(q) {
   };
   const results = list.length ? `<section class="pr-search-res"><h2 class="ui-sec"><span>${plural(list.length, 'thread')}</span></h2><ul class="pr-catcards">${list.map(card).join('')}</ul></section>` : '';
   const empty = q && !list.length && !boards.length ? K.emptyState(`Nothing on the boards mentions “${q}”. Try a name, a riding or an issue.`, '<a class="ui-btn" href="#unread">What is new instead</a>') : !q ? K.emptyState('Search every room you can enter: titles, posts and the people who wrote them.', '') : '';
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search pr-searchrow" onsubmit="return false" role="search"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--ink" data-action="do-search">Search</button></form>${boardHtml}${results}${empty}`;
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search pr-searchrow" onsubmit="return false" role="search"><label class="ui-field"><span>Search the boards</span><input class="k-line" type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--ink" data-action="do-search">Search</button></form>${boardHtml}${results}${empty}`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
@@ -473,7 +473,8 @@ export function mount(root, { sub, args }) {
     form.addEventListener('change', (e) => {
       if (e.target.dataset.comp === 'kind') { saveDraft(key, { ...readForm(form) }); comp[key].kind = e.target.value; comp[key].docId = null; S.keepScroll = true; S.render(); }
     });
-    form.addEventListener('focusout', () => saveDraft(key, readForm(form)));
+    // every line is kept as it is written, so a page drawn again under the writer loses none of it
+    for (const ev of ['input', 'focusout']) form.addEventListener(ev, () => saveDraft(key, readForm(form)));
   }
   const sq = root.querySelector('[data-search]');
   sq?.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.hash = `#search/${encodeURIComponent(sq.value)}`; });

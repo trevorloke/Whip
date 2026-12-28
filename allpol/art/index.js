@@ -32,7 +32,7 @@ export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
 export { cartoon, SCENES, SCENE_IDS, TOON_BACKDROPS, toonFor, SPOTS, spotFor } from './cartoons.js';
 // juice
 export { badge, badgeShelf, milestoneToast, stamp, STAMP_WORDS, meter, heckleMeter, diary, channelChrome, envelope, resultBox } from './juice.js';
-export { icon, iconPaths, ICON_IDS, BADGE_ICONS, BROADCAST_ICONS, glyph } from './icons.js';
+export { icon, BROADCAST_ICONS, glyph } from './icons.js';
 // forum
 export { forumHeader, breadcrumbs, pager, boardIndex, boardRow, forumLegend, threadList, threadRow, tagChip, post, gmPost, divisionPost, authorCard, thread, composer, whoAround, onlineList, activityFeed, notifications, hoursPanel, chatMessage, conversation, pmList, personCard, nameTag } from './forum.js';
 // animation kit

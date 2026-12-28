@@ -11,6 +11,7 @@ import { setSignature } from '../forum/people.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { gameDate, savedWhen, slotKind } from './title.js';
 import { readSoundPref, writeSoundPref } from '../kit/soundpref.js';
+import { ring, wheel } from '../kit/inputs.js';
 
 let saves = null;
 let credits = null;
@@ -19,7 +20,7 @@ const openCredits = new Set(); // the drawers of the credits left open, through 
 export function render() {
   const s = st();
   const T = W()?.templates || {};
-  const radio = (name, val, label, cur) => `<label class="ui-opt${cur === val ? ' is-on' : ''}"><input type="radio" name="${name}" value="${val}" data-pref="${name}" ${cur === val ? 'checked' : ''}><b>${esc(label)}</b></label>`;
+  const radio = (name, val, label, cur) => ring({ name, value: val, label, checked: cur === val, attrs: `data-pref="${name}"` });
   const gs = s ? g().gmStatus() : null;
   const gm = gs ? (gs.want === 'desk' ? 'desk' : 'auto') : (prefs.gm === 'desk' ? 'desk' : 'auto');
   // owner, 7 Dec: no online/offline or AI status shown to the player; the setting is just who reads your writing
@@ -30,15 +31,15 @@ export function render() {
   <div class="pr-settings-col" data-col="game"><h2 class="pr-settings-h">The game</h2>
   <fieldset class="ui-fs"><legend>Who reads your writing</legend>${radio('gm', 'auto', 'The Gallery (the full game)', gm)}${radio('gm', 'desk', 'Your aide (a quieter practice game)', gm)}<p class="ui-gm-status" data-gm-status>${esc(statusLine)}</p></fieldset>
   ${s ? `<section class="ui-panel ui-gamemenu"><h2>Your game</h2><p class="ui-help">Save, export, restart, or retire or kill off ${esc(s.player.name)} and go on with a new character: all in the Home menu. The game never ends on its own; only a death hands it to someone new, unless you choose to.</p><a class="ui-btn ui-btn--gold" href="#title">Open the Home menu</a></section>` : ''}
-  ${s ? `<section class="ui-panel"><h2>Your forum signature</h2><p class="ui-help">Shown under every post you make, after your career lines. Up to 300 characters; **bold**, *italic* and new lines work.</p><label class="ui-field"><span>Signature</span><textarea rows="3" maxlength="300" data-sig>${esc(forumUi().sig || '')}</textarea></label><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="save-sig">Save signature</button></section>` : ''}
+  ${s ? `<section class="ui-panel"><h2>Your forum signature</h2><p class="ui-help">Shown under every post you make, after your career lines. Up to 300 characters; **bold**, *italic* and new lines work.</p><label class="ui-field"><span>Signature</span><textarea class="k-lines" rows="3" maxlength="300" data-sig>${esc(forumUi().sig || '')}</textarea></label><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="save-sig">Save signature</button></section>` : ''}
   </div><div class="pr-settings-col" data-col="look"><h2 class="pr-settings-h">Light and sound</h2>
   <fieldset class="ui-fs"><legend>The light</legend>${radio('light', 'follow', 'Follow the day', prefs.light)}${radio('light', 'day', 'Always daylight', prefs.light)}${radio('light', 'lamp', 'Always lamplight', prefs.light)}<p class="ui-help pr-lighthelp">Following the day, the desk is in daylight while your fortnight is still open and the lamp comes on as your hours fill up. The papers bring the morning back.</p></fieldset>
   <div class="pr-looksample" aria-hidden="true"><div class="pr-ls pr-ls--day"><p><b>Daylight</b><span>Green leather, white paper.</span></p></div><div class="pr-ls pr-ls--lamp"><p><b>Lamplight</b><span>The same desk by its lamp.</span></p></div></div>
   ${soundSection()}
   <fieldset class="ui-fs"><legend>Motion</legend>${radio('motion', 'system', 'Follow my system setting', prefs.motion)}${radio('motion', 'reduce', 'Reduce motion', prefs.motion)}${radio('motion', 'full', 'Full animation', prefs.motion)}</fieldset>
   ${s ? `<section class="ui-panel ui-tone"><h2>The tone of the papers</h2><p class="ui-help">How sharp the papers are and how busy the news. Change them whenever you like.</p>
-  <fieldset class="ui-fs"><legend>Satire in the papers</legend>${['dry', 'sharp', 'savage'].map((v) => `<label class="ui-opt${(s.settings.content?.satire || 'sharp') === v ? ' is-on' : ''}"><input type="radio" name="tone-satire" value="${v}" data-tone="satire" ${(s.settings.content?.satire || 'sharp') === v ? 'checked' : ''}><b>${v}</b></label>`).join('')}</fieldset>
-  <fieldset class="ui-fs"><legend>How busy the news is</legend>${[['front_page', 'Front page'], ['slow_news', 'Slow news'], ['wire_chaos', 'Wire chaos']].map(([v, l]) => `<label class="ui-opt${(s.settings.director || 'front_page') === v ? ' is-on' : ''}"><input type="radio" name="tone-director" value="${v}" data-tone="director" ${(s.settings.director || 'front_page') === v ? 'checked' : ''}><b>${l}</b></label>`).join('')}</fieldset></section>` : ''}
+  <fieldset class="ui-fs"><legend>Satire in the papers</legend>${['dry', 'sharp', 'savage'].map((v) => ring({ name: 'tone-satire', value: v, label: v, checked: (s.settings.content?.satire || 'sharp') === v, attrs: 'data-tone="satire"' })).join('')}</fieldset>
+  <fieldset class="ui-fs"><legend>How busy the news is</legend>${[['front_page', 'Front page'], ['slow_news', 'Slow news'], ['wire_chaos', 'Wire chaos']].map(([v, l]) => ring({ name: 'tone-director', value: v, label: l, checked: (s.settings.director || 'front_page') === v, attrs: 'data-tone="director"' })).join('')}</fieldset></section>` : ''}
   </div><div class="pr-settings-col" data-col="saves"><h2 class="pr-settings-h">Your saves</h2>
   <section class="ui-panel" aria-label="Saved games">${saves ? (saves.length ? `<ul class="ui-saves">${saves.map((x) => `<li><span class="pr-saveline"><b>${esc(x.player || 'A member')}</b><span>${esc(gameDate(x))}</span><small>${x.savedAt ? `Saved ${esc(savedWhen(x.savedAt))} · ` : ''}${esc(slotKind(x.slot))}</small></span><button type="button" class="ui-btn ui-btn--small" data-action="load-slot" data-slot="${esc(x.slot)}">Load</button></li>`).join('')}</ul>` : '<p class="ui-dim">No saves in this browser.</p>') : '<p class="ui-dim">Reading saves…</p>'}
   <div class="ui-tray-acts">${s ? `<button type="button" class="ui-btn" data-action="save-slot">Save to a new slot</button><button type="button" class="ui-btn" data-action="export-save">Export a file (.allpol)</button>` : ''}<label class="ui-btn ui-file">Import a file<input type="file" accept=".allpol,application/gzip,application/json" data-import hidden></label></div>
@@ -54,7 +55,7 @@ function soundSection() {
   const p = readSoundPref(), v = Math.round(p.volume * 100);
   const sw = (k, label, help) => `<button type="button" class="pr-switch" role="switch" aria-checked="${p[k]}" data-sound="${k}"><span class="pr-switch-t"><b>${label}</b><span>${help}</span></span><span class="pr-rocker" aria-hidden="true"><i>Off</i><i>On</i></span></button>`;
   return `<fieldset class="ui-fs pr-sound"><legend>Sound</legend>
-    <label class="pr-wheel" style="--v:${v}"><span class="pr-wheel-k">Volume</span><span class="pr-wheel-slot"><input type="range" min="0" max="100" step="5" value="${v}" data-sound="volume" aria-label="Volume" aria-valuetext="${v} per cent"></span><output class="pr-wheel-n">${v}</output></label>
+    ${wheel({ label: 'Volume', value: v, unit: 'per cent', attrs: 'data-sound="volume"' })}
     ${sw('music', 'Music', 'The score, as the story moves')}${sw('sound', 'Sound', 'The room, the paper, the bells')}</fieldset>`;
 }
 /** The Sound section follows the preference in place, whoever changed it. */

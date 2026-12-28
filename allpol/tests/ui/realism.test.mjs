@@ -17,7 +17,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRe
 
 // The ratchet: the number of kinds of drawn thing still allowed. It was 22 when the realism build began (V0).
 // A batch that removes a kind lowers this number in the same commit; it never goes up.
-const CEILING = 19;
+const CEILING = 9;
 
 test('the ratchet: every drawn thing still allowed names the batch that removes it, and the list only shrinks', () => {
   const plan = JSON.parse(readFileSync(new URL('../../design/realism/batches.json', import.meta.url), 'utf8'));
@@ -37,9 +37,12 @@ test('the ratchet: every drawn thing still allowed names the batch that removes 
   for (const sel of GONE) { assert.equal(typeof sel, 'string'); assert.ok(!sels.has(sel), `${sel} cannot be both allowed and gone`); }
   // V1b: picture slots, face() and the code-drawn cartoon are off the allowed list, and may not come back
   for (const sel of ['svg.pl-cut', 'svg.ap-cari', 'svg.ap-cartoon']) { assert.ok(![...sels].some((x) => x.includes(sel)), `${sel} is no longer allowed`); assert.ok(GONE.some((g) => g === sel || g.startsWith(`${sel}:not(`)), `${sel} is on the gone list`); }
-  assert.ok(!DRAWN.some((d) => ['V1a', 'V1b'].includes(d.until)), 'nothing is left to a batch that has landed');
-  // still allowed: icons, seals and badges (V3), the Speaker figure, the sunburst and the drawn hero (V6)
-  for (const [sel, until] of [['svg.ap-icon', 'V3'], ['svg.ap-seal', 'V3'], ['.ap-speaker', 'V6'], ['.ui-burst svg', 'V6'], ['svg.ui-hero-art, svg.ui-title-art', 'V6']]) assert.equal(DRAWN.find((d) => d.sel === sel)?.until, until, sel);
+  assert.ok(!DRAWN.some((d) => ['V1a', 'V1b', 'V2', 'V3'].includes(d.until)), 'nothing is left to a batch that has landed');
+  // V3: icons, seals, badges and stamps are gone, and no native-looking form control is allowed any more
+  for (const sel of ['svg.ap-icon', 'svg.ap-seal', 'svg.ap-badge', 'svg.ap-stamp']) assert.ok(GONE.includes(sel) && !sels.has(sel), `${sel} is on the gone list`);
+  assert.ok(!DRAWN.some((d) => d.kind === 'native'), 'every select, radio, check box and range wears the kit');
+  // still allowed: the Speaker figure, the sunburst and the drawn hero (V6)
+  for (const [sel, until] of [['.ap-speaker', 'V6'], ['.ui-burst svg', 'V6'], ['svg.ui-hero-art, svg.ui-title-art', 'V6']]) assert.equal(DRAWN.find((d) => d.sel === sel)?.until, until, sel);
   // when the build is done the list is empty: the last batch (V15) removes nothing itself
   assert.ok(!DRAWN.some((d) => d.until === 'V15'), 'nothing waits for the last batch');
 });
@@ -80,7 +83,7 @@ test('the stage in the page: the same nodes after ten route changes, one scene e
       globalThis.__nodes = { s, c, kids: [...s.children] };
       return { kids: [...s.children].map((k) => `${k.tagName.toLowerCase()}.${k.classList[0]}`), next: c.nextElementSibling?.getAttribute('class'), root: document.getElementById('ui-root').previousElementSibling?.getAttribute('class'),
         vis: [getComputedStyle(s).visibility, getComputedStyle(c).visibility], pos: [getComputedStyle(s).position, getComputedStyle(c).position], filters: ['engrave', 'ntsc'].map((id) => document.getElementById(id)?.tagName.toLowerCase()),
-        defs: (() => { const r = document.querySelector('svg.st-defs').getBoundingClientRect(); return [r.width, r.height]; })(), sheets: [...document.styleSheets].map((x) => (x.href || '').split('/').pop()).slice(-2) };
+        defs: (() => { const r = document.querySelector('svg.st-defs').getBoundingClientRect(); return [r.width, r.height]; })(), sheets: [...document.styleSheets].map((x) => (x.href || '').split('/').pop()).slice(-3) };
     });
     assert.deepEqual(nodes.kids, ['div.st-plate', 'div.st-plate', 'canvas.st-weather', 'div.st-grade', 'div.st-grain']);
     assert.equal(nodes.root, 'st-defs', 'the filter definitions, then the page');
@@ -88,7 +91,7 @@ test('the stage in the page: the same nodes after ten route changes, one scene e
     assert.deepEqual(nodes.pos, ['fixed', 'fixed']);
     assert.deepEqual(nodes.filters, ['filter', 'filter'], '#engrave and #ntsc are defined');
     assert.deepEqual(nodes.defs, [0, 0], 'the definitions take no room');
-    assert.deepEqual(nodes.sheets, ['stage.css', 'material.css'], 'the two new sheets are the last two');
+    assert.deepEqual(nodes.sheets, ['stage.css', 'material.css', 'inputs.css'], 'the new sheets are the last three, in this order');
     // ten route changes: the stage and the curtain are the very same nodes, with the same children
     const hops = ['#settings', '#title', '#new/full/1', '#settings', '#title', '#zero', '#title', '#settings', '#new/full/1', '#title'];
     for (const h of hops) {

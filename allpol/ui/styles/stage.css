@@ -22,6 +22,13 @@
 #stage { z-index: -1; }
 #curtain { z-index: 200; }
 #stage.is-on, #curtain.is-on { visibility: visible; }
+/* the curtain: the desk's own leather with the lamp out, drawn over everything in the frame a press is answered */
+#curtain { background: linear-gradient(rgba(10, 8, 5, .88), rgba(10, 8, 5, .88)), var(--m-leather, none) 0 0 / 512px 512px #12100C; }
+#curtain.is-on { animation: st-curtain 90ms linear both; }
+#curtain.is-lifting { animation: none; opacity: 0; transition: opacity 400ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes st-curtain { from { opacity: .35; } to { opacity: 1; } }
+html.is-reduced #curtain.is-on, html.is-reduced #curtain.is-lifting { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { #curtain.is-on, #curtain.is-lifting { animation: none; transition: none; } }
 /* the sheet has covered the whole shot, or this screen has none: nothing is painted */
 #stage.is-under, #stage.st-none { visibility: hidden; }
 #stage > * { position: absolute; inset: 0 0 auto; width: 100%; height: var(--st-h); }

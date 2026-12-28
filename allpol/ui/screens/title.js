@@ -11,7 +11,7 @@ import { POSITION_CARDS } from '../../engine/life.js';
 import { exportSave } from './week.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { refine } from '../kit/stage.js';
-import { soundWanted, writeSoundPref } from '../kit/soundpref.js';
+import { soundKey } from '../kit/soundpref.js';
 import { PHASES, SEASONS, seasonOf } from '../kit/clock.js';
 
 let saves = [];
@@ -46,7 +46,7 @@ function saveList() {
   if (!saves.length) return '';
   const live = S.game?.slot;
   // each save is a card: a sig (the party's logo on its white square), the name and office, the game date large
-  return `<section class="ui-savelist pr-saves" id="saved-games" aria-label="Saved games"><h2 tabindex="-1">Saved games</h2><ul>${saves.map((x) => `<li class="pr-savecard${S.game && x.slot === live ? ' is-open' : ''}" data-slot="${esc(x.slot)}"><span class="pr-savesig">${x.look || x.pid ? art.face({ id: x.pid || `save-${x.slot}`, name: x.player || 'A character', look: x.look || undefined, gender: x.gender, born: x.born || undefined, kind: 'player', party: x.party || null }, { size: 56, frame: 'card' }) : x.party ? art.emblem(x.party, { size: 32 }) : art.icon('quill', { size: 24 })}</span><div class="pr-savetext"><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span class="pr-savedate">${esc(gameDate(x))}</span><small>${x.savedAt ? `Saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? `${x.savedAt ? ' · ' : ''}open now` : ''} · ${esc(slotKind(x.slot))}</small></div>
+  return `<section class="ui-savelist pr-saves" id="saved-games" aria-label="Saved games"><h2 tabindex="-1">Saved games</h2><ul>${saves.map((x) => `<li class="pr-savecard${S.game && x.slot === live ? ' is-open' : ''}" data-slot="${esc(x.slot)}"><span class="pr-savesig">${x.look || x.pid ? art.face({ id: x.pid || `save-${x.slot}`, name: x.player || 'A character', look: x.look || undefined, gender: x.gender, born: x.born || undefined, kind: 'player', party: x.party || null }, { size: 56, frame: 'card' }) : x.party ? art.emblem(x.party, { size: 32 }) : ''}</span><div class="pr-savetext"><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span class="pr-savedate">${esc(gameDate(x))}</span><small>${x.savedAt ? `Saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? `${x.savedAt ? ' · ' : ''}open now` : ''} · ${esc(slotKind(x.slot))}</small></div>
     <div class="ui-savelist-acts"><button type="button" class="ui-btn ui-btn--small ui-btn--ink" data-action="title-load" data-slot="${esc(x.slot)}">Load</button><button type="button" class="ui-btn ui-btn--small pr-btn-danger" data-action="title-delete" data-slot="${esc(x.slot)}" aria-label="Delete the save of ${esc(x.player || 'this character')}">Delete</button></div></li>`).join('')}</ul></section>`;
 }
 function homeMenu() {
@@ -71,11 +71,6 @@ export function worldIn() {
 }
 /** The title is a whole page of its own (ui/app.js): its first screen is the photograph and the rail under it. */
 export const whole = true;
-/** The sound key: it works on the stored preference alone, so it is there, and true, from the first paint. */
-export function soundKey() {
-  const on = soundWanted();
-  return `<button type="button" class="ui-btn pr-soundkey" role="switch" aria-checked="${on}" data-sound="key" data-action="sound-key">Sound <b>${on ? 'on' : 'off'}</b></button>`;
-}
 export function render() {
   const T = W()?.templates || {};
   const cont = saves[0];
@@ -149,13 +144,6 @@ async function newGame() {
   location.hash = '#new';
 }
 export async function onAction(act, el) {
-  if (act === 'sound-key') {
-    // one key for both: it switches everything off, or everything on (Settings has the two apart)
-    const on = !soundWanted();
-    writeSoundPref({ music: on, sound: on });
-    el.setAttribute('aria-checked', String(on)); const b = el.querySelector('b'); if (b) b.textContent = on ? 'on' : 'off';
-    return true;
-  }
   if (act === 'title-saves') { const s = document.getElementById('saved-games'); s?.scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth' }); s?.querySelector('h2')?.focus({ preventScroll: true }); return true; }
   if (act === 'continue') { if (saves[0]) await loadSlot(saves[0].slot); return true; }
   if (act === 'title-load') { await loadSlot(el.dataset.slot); return true; }

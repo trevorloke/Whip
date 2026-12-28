@@ -10,7 +10,7 @@ import { storyPanels, mount as storyMount, onAction as storyAction } from './sto
 export function mount(root) {
   storyMount(root);
   const qi = root.querySelector('[data-rolo-q]');
-  qi?.addEventListener('input', () => { rq = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('[data-rolo-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
+  qi?.addEventListener('input', () => { rq = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render(); }, 250); });
   root.querySelector('[data-poster-slogan]')?.addEventListener('change', (ev) => { const r = g().setSlogan(ev.target.value); if (r?.ok) toast('The printer has the new slogan.'); });
   root.querySelector('[data-nom-riding]')?.addEventListener('change', (ev) => { NOM.rid = ev.target.value; NOM.confirm = false; S.keepScroll = true; S.render(); });
 }
@@ -33,7 +33,7 @@ function rolodex() {
   const list = r.people.filter((p) => (filter === 'all' || (filter === 'none' ? !p.party : p.party === filter)) && (!ql || String(p.name || '').toLowerCase().includes(ql) || String(p.role || '').toLowerCase().includes(ql)));
   return `<section class="ui-rolodex pr-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cold, Neutral, Warm, Ally.</p></header>
   <div class="pr-rolo-tools"><div class="ui-chips pr-seg" role="group" aria-label="Filter">${Object.entries(groups).map(([k, [l, logo]]) => `<button type="button" class="ui-btn ui-btn--small${filter === k ? ' is-on' : ''}" aria-pressed="${filter === k}" data-action="rolo-filter" data-f="${k}">${logo ? `<span class="pr-pick-logo">${art.emblem(logo, { size: 16 })}</span>` : ''}${esc(l)}</button>`).join('')}</div>
-  <label class="ui-field pr-rolo-q"><span>Search the cards</span><input type="search" data-rolo-q value="${esc(rq)}" placeholder="A name or a job"></label></div>
+  <label class="ui-field pr-rolo-q"><span>Search the cards</span><input class="k-line" type="search" data-rolo-q value="${esc(rq)}" placeholder="A name or a job"></label></div>
   <div class="ui-cards-grid pr-rolo-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p)}</a>`).join('') || `<div class="pr-empty"><p>No card matches. <a href="#pm/new">Look everyone up by name ›</a></p></div>`}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
 }
 
@@ -56,7 +56,6 @@ function person(id) {
   const chans = Object.entries(CHANNELS).filter(([k]) => okCh.includes(k));
   void sitting;
   const plateId = raw.prov ? regionPlateId({ prov: raw.prov }) : null;
-  const CH_IC = { phone: 'telephone', note: 'quill', meeting: 'people', dinner: 'glass', letter: 'envelope' };
   const memory = v?.memory?.length ? `<div class="ui-panel"><h2>What they remember</h2><ul class="pr-dated">${v.memory.slice(-8).reverse().map((m) => `<li>${m.week ? `<time>${esc(weekOfLabel(m.week).replace(/^Week of /, ''))}</time>` : ''}<span>${esc(typeof m === 'string' ? m : m.text || m.label || '')}</span></li>`).join('')}</ul></div>` : '';
   const owed = v && (v.owed.toYou || v.owed.byYou) ? `<p class="pr-owed">Favours: ${v.owed.toYou ? `they owe you ${v.owed.toYou}` : 'they owe you nothing'}; ${v.owed.byYou ? `you owe them ${v.owed.byYou}` : 'you owe them nothing'}.</p>` : '';
   const promises = v?.promises?.length ? `<div class="ui-panel"><h2>Promises</h2><ul>${v.promises.map((p) => `<li>${esc(p.text || p.label || '')} <span class="ui-chip">${esc(p.status || 'open')}</span>${p.dueWeek ? ` <i>due ${esc(inWeekOf(p.dueWeek))}</i>` : ''}</li>`).join('')}</ul></div>` : '';
@@ -66,7 +65,7 @@ function person(id) {
   const print = art.printOf(w, { size: 'xl', credit: true });
   return `<section class="ui-person pr-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
   <div class="ui-person-head pr-dossier${print ? '' : ' pr-dossier--plain'} g-stock stock--manila">${print ? `<span class="pr-portrait">${print}</span>` : ''}<div class="pr-dossier-text"><p class="pr-dossier-k">File</p><h1 class="pr-nameplate"><span class="m-brass"><span class="m-brass-cut">${esc(w.name)}</span></span></h1>${w.party ? `<p class="pr-dossier-party">${art.partyChip(w.party, { long: true })}</p>` : ''}<p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="pr-dossier-facts">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}</div>` : ''}${owed}</div>${plateId ? art.plateBand('pr-dossier-plate', plateId, { ratio: '3:2', sizes: '200px' }) : ''}</div>
-  ${chans.length ? `<div class="pr-contact"><h2 class="pr-contact-h">Get in touch</h2><div class="pr-contact-row">${chans.map(([k, c]) => `<button type="button" class="pr-contact-obj pr-contact-obj--${esc(k)}" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon(CH_IC[k] || 'speech', { size: 28 })}<span>${esc(c.label)}</span></button>`).join('')}</div></div>` : ''}
+  ${chans.length ? `<div class="pr-contact"><h2 class="pr-contact-h">Get in touch</h2><div class="pr-contact-row">${chans.map(([k, c]) => `<button type="button" class="pr-contact-obj pr-contact-obj--${esc(k)}" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}"><span>${esc(c.label)}</span></button>`).join('')}</div></div>` : ''}
   ${memory || promises || convos ? `<div class="ui-person-grid">${memory}${promises}${convos}</div>` : none}</section>`;
 }
 
@@ -104,9 +103,9 @@ function changePanel() {
   const outlets = ch.outlets.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
   const hist = (ch.history || []).map((h) => `<li>${esc(weekOfLabel(h.week))}: left ${esc(POS_WORD[h.from] || h.from)} for ${esc(POS_WORD[h.to] || h.to)}${h.patron ? ` <span class="ui-dim">(${esc(h.patron.label)} now ${esc(Math.round(h.patron.now))})</span>` : ''}</li>`).join('');
   return `<details class="ui-panel ui-change"><summary><h2>Change careers</h2></summary><p>You keep your name, your record and everyone you know. You are ${esc(ch.fromLabel.toLowerCase())} now; leaving costs something:</p><ul class="ui-change-cost">${ch.cost.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-  <label class="ui-field"><span>The new line of work</span><select data-change-to>${opts}</select></label>
-  <label class="ui-field" data-change-outlet-wrap><span>The paper (for the Gallery)</span><select data-change-outlet>${outlets}</select></label>
-  <p class="ui-dim">${esc(ch.nomination)}</p><button type="button" class="ui-btn ui-btn--gold" data-action="change-career">Resign and make the move</button>${hist ? `<h3>Where you have been</h3><ul>${hist}</ul>` : ''}</details>`;
+  <label class="ui-field"><span>The new line of work</span><select class="k-pick" data-change-to>${opts}</select></label>
+  <label class="ui-field" data-change-outlet-wrap><span>The paper (for the Gallery)</span><select class="k-pick" data-change-outlet>${outlets}</select></label>
+  <p class="ui-dim">${esc(ch.nomination)}</p><button type="button" class="ui-btn k-stamp" data-action="change-career">Resign and make the move</button>${hist ? `<h3>Where you have been</h3><ul>${hist}</ul>` : ''}</details>`;
 }
 const POS_WORD = { staffer: 'the party staff', organiser: 'the party organisation', media: 'the Gallery', lobbyist: 'lobbying', union: 'the union', business: 'business', mla: 'the legislature', mayor: 'City Hall', senator: 'the Senate', mp: 'the House', candidate: 'the campaign' };
 /** The position's own ladder (careers batch 6): the rungs, where you stand, and a rival outlet's offer. */
@@ -141,7 +140,7 @@ function cabinetPage() {
   const door = !me && !v.pm && v.door ? `<div class="ui-panel"><h2>The way in</h2>${v.door.ok ? '<p>You meet every test. The next shuffle decides.</p>' : `<ul>${v.door.unmet.map((u) => `<li>${esc(u.req)}: ${esc(String(u.have))} (needed: ${esc(String(u.need))})</li>`).join('')}</ul>`}<p class="ui-dim">The next shuffle: ${esc(weekOfLabel(v.nextShuffle))}.</p></div>` : '';
   const B = v.builder;
   const builder = B ? `<div class="ui-panel ui-cab-builder"><h2>The portfolios</h2><ul class="ui-cab-list">${B.portfolios.map((x, i) => `<li><b>${esc(x.title)}</b>: ${x.holder ? `<a href="#person/${esc(x.holder.id)}">${esc(x.holder.name)}</a>` : '<i>vacant</i>'}${x.picked ? ' <span class="ui-chip">your choice</span>' : ''}
-    <span class="ui-cab-pick"><select data-cab-pick="${i}" aria-label="Choose a minister for ${esc(x.title)}"><option value="">Choose…</option>${B.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}${m.inCabinet ? ' (in cabinet)' : ''} · regard ${esc(m.regard)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="cab-appoint" data-i="${i}" data-title="${esc(x.title)}">Appoint</button></span></li>`).join('')}</ul></div>` : '';
+    <span class="ui-cab-pick"><select class="k-pick" data-cab-pick="${i}" aria-label="Choose a minister for ${esc(x.title)}"><option value="">Choose…</option>${B.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}${m.inCabinet ? ' (in cabinet)' : ''} · regard ${esc(m.regard)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="cab-appoint" data-i="${i}" data-title="${esc(x.title)}">Appoint</button></span></li>`).join('')}</ul></div>` : '';
   // the cabinet table is a row of records: the typed tab, the name and the portfolio, and a print in place of the
   // tab only where the game holds one (members' photographs, off unless the owner turns them on)
   const seatOf = (m) => {
@@ -164,9 +163,9 @@ function leaderPage() {
   const nc = v.nonConfidence;
   const critics = v.government ? `<div class="ui-panel"><h2>The ministry</h2><p>Your party governs: the cabinet is yours to build.</p><a class="ui-btn ui-btn--gold" href="#cabinet">Build your cabinet ›</a></div>`
     : `<div class="ui-panel ui-critics"><h2>Your critics</h2><p class="ui-help">Each critic shadows a minister. How well they do follows their skill and, above all, what they think of you: a critic who resents the leader goes through the motions.</p><ul class="ui-cab-list">${v.critics.map((c, i) => `<li><b>${esc(c.dept)}</b>: ${c.critic ? `<a href="#person/${esc(c.critic.id)}">${esc(c.critic.name)}</a> <span class="ui-chip">${esc(c.critic.heart)}</span> <span class="ui-dim">showing ${esc(c.critic.value)}</span>` : '<i>vacant</i>'}
-      <span class="ui-cab-pick"><select data-critic-pick="${i}" aria-label="Choose the critic for ${esc(c.dept)}"><option value="">Choose…</option>${v.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="leader-critic" data-i="${i}" data-file="${esc(c.file)}">Name</button></span></li>`).join('')}</ul></div>`;
+      <span class="ui-cab-pick"><select class="k-pick" data-critic-pick="${i}" aria-label="Choose the critic for ${esc(c.dept)}"><option value="">Choose…</option>${v.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="leader-critic" data-i="${i}" data-file="${esc(c.file)}">Name</button></span></li>`).join('')}</ul></div>`;
   const oppDay = v.government ? '' : `<div class="ui-panel"><h2>The next opposition day</h2>${v.oppDay ? `<p>Your pick: <b>${esc(v.oppDay.title)}</b>. The party moves on it at its next allotted day.</p>` : '<p class="ui-dim">No pick yet: the House leader will choose from the polls.</p>'}<div class="ui-chips">${v.issues.map((i) => `<button type="button" class="ui-btn ui-btn--small" data-action="leader-oppday" data-id="${esc(i.id)}">${esc(i.title)}</button>`).join('')}</div></div>`;
-  const conf = nc ? `<div class="ui-panel ui-nc"><h2>Move non-confidence</h2>${nc.ok ? `<p>${esc(nc.preview)}</p><button type="button" class="ui-btn ui-btn--gold" data-action="leader-nc">Give notice of the motion</button>` : `<p class="ui-dim">${esc(nc.why)}</p>`}</div>` : '';
+  const conf = nc ? `<div class="ui-panel ui-nc"><h2>Move non-confidence</h2>${nc.ok ? `<p>${esc(nc.preview)}</p><button type="button" class="ui-btn k-stamp" data-action="leader-nc">Give notice of the motion</button>` : `<p class="ui-dim">${esc(nc.why)}</p>`}</div>` : '';
   const chair = `<div class="ui-panel"><h2>The national caucus</h2>${v.chaired ? `<p>You chaired caucus this week (${esc(v.tones.find((t) => t.id === v.chaired)?.label || v.chaired)}).</p>` : `<p class="ui-help">You are in the chair this week. How do you run the room?</p><div class="ui-tray-acts">${v.tones.map((t) => `<button type="button" class="ui-btn" data-action="leader-chair" data-tone="${esc(t.id)}" title="${esc(t.preview)}">${esc(t.label)}</button>`).join('')}</div><ul class="ui-dim">${v.tones.map((t) => `<li><b>${esc(t.label)}:</b> ${esc(t.preview)}</li>`).join('')}</ul>`}</div>`;
   const tour = `<div class="ui-panel"><h2>The leader's tour</h2>${v.toured ? '<p>You are on the road this week.</p>' : `<p class="ui-help">Eight hours: halls, local candidates on the platform, the regional papers.</p><div class="ui-chips">${v.regions.map((r) => `<button type="button" class="ui-btn ui-btn--small" data-action="leader-tour" data-region="${esc(r)}">${esc(REGION_WORD[r] || r)}</button>`).join('')}</div>`}${v.tours.length ? `<ul>${v.tours.map((t) => `<li>${esc(weekOfLabel(t.week))}: ${esc(REGION_WORD[t.region] || t.region)} (${t.won ? 'full halls' : 'thin crowds'})</li>`).join('')}</ul>` : ''}</div>`;
   return `<section class="ui-leader"><header class="ui-pagehead"><p class="ui-kicker"><a href="#career">Career</a></p><h1>${v.pm ? "The Prime Minister's office" : "The leader's office"}</h1><p>In Question Period you open the leaders' round and set the attack line for every question your benches ask: <a href="#qp">Question Period ›</a></p></header>${critics}${conf}${oppDay}${chair}${tour}</section>`;
@@ -181,7 +180,7 @@ function nominationPanel() {
   let pick = '';
   if (d.needsRiding) {
     const all = g().ridingChoices();
-    pick = `<label class="ui-field"><span>The riding</span><select data-nom-riding><option value="">Choose a riding…</option>${Object.entries(all).map(([pv, rs]) => `<optgroup label="${esc(pv)}">${rs.filter((r) => !r.closed).map((r) => `<option value="${esc(r.id)}" ${NOM.rid === r.id ? 'selected' : ''}>${esc(r.name)}${r.holderParty ? ` (${esc(r.holderParty)})` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+    pick = `<label class="ui-field"><span>The riding</span><select class="k-pick" data-nom-riding><option value="">Choose a riding…</option>${Object.entries(all).map(([pv, rs]) => `<optgroup label="${esc(pv)}">${rs.filter((r) => !r.closed).map((r) => `<option value="${esc(r.id)}" ${NOM.rid === r.id ? 'selected' : ''}>${esc(r.name)}${r.holderParty ? ` (${esc(r.holderParty)})` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
   }
   const ready = !d.needsRiding || NOM.rid;
   return `<div class="ui-panel ui-nomdoor"><h2>Seek the nomination</h2><p>${d.riding ? `Run for the House in <b>${esc(d.riding)}</b>.` : 'Run for the House: choose the riding first.'} ${esc(d.closed || d.preview)}</p>${pick}

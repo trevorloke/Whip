@@ -1,6 +1,6 @@
-// The one dialog (ui/kit/dialog.js) and the telegram strip (ui/core.js toast): confirm, cancel and Escape; focus is
-// held inside the sheet and goes back to the control that asked; nothing native is used; strips come one at a time
-// in a lane under the header and are cleared by a route change; armed stamps never widen the page.
+// The one dialog (ui/kit/dialog.js) and the pink slip (ui/core.js toast): confirm, cancel and Escape; focus is
+// held inside the sheet and goes back to the control that asked; nothing native is used; slips come one at a time,
+// are laid on the edge of the rail, wait while a staged moment runs and are cleared by a route change; armed stamps never widen the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -94,7 +94,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('telegram strips: one at a time under the header, queued, read at AA, cleared by a route change; stamps never widen the page', async () => {
+test('pink slips: one at a time on the rail, queued, held back by a staged moment, read at AA, cleared by a route change; stamps never widen the page', async () => {
   const t = await start(390);
   const { page } = t;
   try {
@@ -105,9 +105,12 @@ test('telegram strips: one at a time under the header, queued, read at AA, clear
     await page.waitForSelector('.ui-toast');
     assert.equal(await page.locator('.ui-toast:not(.is-out)').count(), 1, 'one strip on screen at a time');
     assert.match(await page.locator('.ui-toast:not(.is-out)').innerText(), /First telegram/);
-    // the lane hangs under the header, not over the bottom of the page
-    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = (document.querySelector('.ui-wire') || document.querySelector('.pr-plate')).getBoundingClientRect(); return { top: s.top, under: h.bottom, right: s.right, left: s.left }; });
-    assert.ok(pos.top >= Math.min(pos.under, 844) - 1 && pos.top < 500, `the strip hangs under the header (${JSON.stringify(pos)})`);
+    // it is laid on the rail's lower edge, not over the bottom of the page; pink stock with a shadow, typed
+    await page.evaluate(() => Promise.all(document.querySelector('.ui-toast').getAnimations().map((a) => a.finished)));
+    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = document.querySelector('.pr-plate').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('.ui-toast')); return { top: s.top, under: h.bottom, right: s.right, left: s.left, font: cs.fontFamily, bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none', border: cs.borderTopWidth }; });
+    assert.ok(pos.top >= pos.under - 10 && pos.top <= pos.under + 4, `the slip lies on the rail (${JSON.stringify(pos)})`);
+    assert.match(pos.font, /Courier Prime/); assert.equal(pos.shadow, true); assert.equal(pos.border, '0px');
+    const [r0, g0, b0] = pos.bg.match(/\d+/g).map(Number); assert.ok(r0 > g0 + 20 && b0 > 150, `pink stock (${pos.bg})`);
     assert.ok(pos.left >= 0 && pos.right <= 390.5, 'the strip fits the screen');
     for (const look of ['poster', 'night']) {
       await page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', lk === 'night' ? 'lamp' : 'day'); }, look);
@@ -127,7 +130,15 @@ test('telegram strips: one at a time under the header, queued, read at AA, clear
     await page.evaluate(() => { location.hash = '#house'; });
     await page.waitForFunction(() => location.hash === '#house' && !document.querySelector('.ui-toast:not(.is-out)'), null, { timeout: 4000 });
     assert.equal(await page.locator('.ui-toast:not(.is-out)').count(), 0, 'no strip follows the player to the next page');
-    // the close key dismisses a strip
+    // while a staged moment holds the screen a slip waits, and comes when it is over
+    await page.evaluate(async () => { const st = await import(new URL('ui/kit/stage.js', location.href)); st.hold('question-period'); const m = await import(new URL('ui/core.js', location.href)); m.toast('After the bells.', { ms: 20000 }); });
+    await page.waitForTimeout(900);
+    assert.equal(await page.locator('.ui-toast:not(.is-out)').count(), 0, 'nothing is laid on a staged moment');
+    await page.evaluate(async () => { (await import(new URL('ui/kit/stage.js', location.href))).release(); });
+    await page.waitForFunction(() => /After the bells/.test(document.querySelector('.ui-toast:not(.is-out)')?.innerText || ''), null, { timeout: 4000 });
+    await page.click('.ui-toast-x');
+    await page.waitForFunction(() => !document.querySelector('.ui-toast:not(.is-out)'));
+    // the close key dismisses a slip
     await page.evaluate(async () => { const m = await import(new URL('ui/core.js', location.href)); m.toast('Dismiss me.', { ms: 20000 }); });
     await page.click('.ui-toast-x');
     await page.waitForFunction(() => !document.querySelector('.ui-toast:not(.is-out)'));

@@ -20,6 +20,9 @@
 <link rel="stylesheet" href="../ui/styles/boards.css">
 <link rel="stylesheet" href="../ui/styles/desk.css">
 <link rel="stylesheet" href="../ui/styles/motion.css">
+<link rel="stylesheet" href="../ui/styles/stage.css">
+<link rel="stylesheet" href="../ui/styles/material.css">
+<link rel="stylesheet" href="../ui/styles/inputs.css">
 <style>
   /* The gallery is the review surface: every kit piece on its own ground. The page itself is one sheet (g-chrome). */
   :root { --ap-serif: var(--f-read); --ap-sans: var(--f-sans); --ap-news: var(--f-read); --ap-cond: var(--f-sans); --ap-poster: var(--f-sans); --ap-jost: var(--f-sans); }
@@ -94,7 +97,6 @@
 <script type="module">
 import * as A from './index.js';
 import * as F from './fixtures.js';
-import { BADGE_ICONS } from './icons.js';
 import { mountNewscasts } from '../ui/kit/newscast.js';
 import { mountRadios } from '../ui/kit/radio.js';
 
@@ -304,7 +306,7 @@ function render() {
     <h3 class="g-sub">640px</h3><div class="g-grid g-dayg" style="--min:300px">${A.CUT_IDS.map((id) => `<div class="g-cut640"><div style="aspect-ratio:3/2">${A.cut(id)}</div><p class="g-cutname">${id}</p></div>`).join('')}</div>
     <h3 class="g-sub">On newsprint and cartoon paper, night ground</h3><div class="g-grid g-night" style="--min:300px">${['hill-winter', 'press-desks', 'voter-queue', 'arena'].map((id) => `<div><div style="aspect-ratio:3/2">${A.cut(id, { ground: 'newsprint' })}</div><p class="g-cutname">${id}, newsprint</p></div>`).join('')}${['hill-day', 'chamber', 'gas-pump'].map((id) => `<div><div style="aspect-ratio:3/2">${A.cut(id, { ground: 'cartoon' })}</div><p class="g-cutname">${id}, cartoon</p></div>`).join('')}</div>`));
   out.push(section('juice', 'Juice: badges, stamps, meters, diary, chrome, slips', 'Visual juice never moves a number. Everything here shows a value the engine computed.',
-    `<h3 class="g-sub">Badges (every icon; bronze, silver, gold; locked)</h3><div class="g-row">${BADGE_ICONS.map((ic, i) => A.badge({ id: 'b' + i, title: ic.replace(/_/g, ' '), icon: ic, tier: ['bronze', 'silver', 'gold'][i % 3] }, { size: 64 })).join('')}${A.badge({ id: 'lk', title: 'Hidden', icon: 'gavel', tier: 'gold', hidden: true }, { size: 64, earned: false })}${A.badge({ id: 'lk2', title: 'Locked', icon: 'quill', tier: 'silver' }, { size: 64, earned: false })}</div>`
+    `<h3 class="g-sub">Milestone seals (bronze, silver, gold; not yet earned)</h3><div class="g-row">${['bronze', 'silver', 'gold'].map((tier) => A.badge({ id: tier, title: tier, tier }, { size: 64 })).join('')}${A.badge({ id: 'lk', title: 'Hidden', icon: 'gavel', tier: 'gold', hidden: true }, { size: 64, earned: false })}${A.badge({ id: 'lk2', title: 'Locked', icon: 'quill', tier: 'silver' }, { size: 64, earned: false })}</div>`
     + `<h3 class="g-sub">Milestone shelf and toast</h3>${A.badgeShelf(F.MILESTONES.map((m, i) => ({ ...m, earned: i < 4 })), { earnedIds: F.MILESTONES.slice(0, 4).map((m) => m.id) })}<div class="g-toastbox ui-toast ui-toast--milestone" id="g-toast">${A.milestoneToast(F.MILESTONES[2])}</div><button type="button" class="ap-btn" id="g-toast-btn">Slide in a toast</button>`
     + `<h3 class="g-sub">Stamps and seals</h3><div class="g-row g-light">${['FILED', 'SENT', 'PASSED', 'DEFEATED', 'SECRET', 'CONFIRMED', 'DENIED', 'LEAKED'].map((w) => A.stamp(w, { size: 150 })).join('')}${A.stamp('RECEIVED', { kind: 'seal', sub: 'PMO', size: 96 })}${A.stamp('SEALED', { kind: 'embossed', sub: 'House of Commons', size: 96 })}</div>`
     + `<div class="g-card g-stock stock--bond" id="g-stampcard"><b>Press release: heating-oil rebate</b><p>Click to file it.</p><button type="button" class="ap-btn" id="g-stamp-btn">File it</button></div>`

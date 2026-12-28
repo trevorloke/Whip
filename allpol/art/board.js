@@ -24,8 +24,9 @@ const mk = (p) => `sb-m--${esc(p || 'none')}`;
 /** The party's real logo on its white square, or the drawn badge of a party that has no logo. */
 export function partyMark(p, size = 28) {
   if (!p || p === 'vacant' || p === 'OTH' || p === 'IND') return `<span class="sb-logo sb-logo--none" aria-hidden="true" style="--sz:${size}px"></span>`;
+  if (!PARTY[p]) return `<span class="sb-logo sb-logo--none" aria-hidden="true" style="--sz:${size}px"></span>`;
   const l = logo(p, { size });
-  return `<span class="sb-logo" style="--sz:${size}px">${l || emblem(p, PARTY[p]?.emergent ? { size } : { variant: 'flat', size })}</span>`;
+  return `<span class="sb-logo" style="--sz:${size}px">${l || emblem(p, { size })}</span>`;
 }
 const delta = (d, { unit = '', places = 0 } = {}) => {
   if (d == null || Number.isNaN(+d)) return '';
@@ -220,7 +221,7 @@ export function ridingCard({ name = '', prov = '', ballot = [], prev = null, swi
     + `<td class="sb-bal-party">${esc(partyFull(c.party, names))}</td><td class="sb-bal-n">${esc(num(c.votes))}</td><td class="sb-bal-pct"><span class="sb-bal-bar" aria-hidden="true"><i style="width:${(((+c.pct || 0) / top) * 100).toFixed(1)}%"></i></span>${esc(n1(c.pct))}</td></tr>`).join('');
   const sw = swing && win ? Object.entries(swing).filter(([, v]) => v != null && Math.abs(v) >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
   return `<article class="sb-riding${gain ? ' is-gain' : ''}"${id ? ` data-rid="${esc(id)}"` : ''} aria-label="${esc(`${name}${prov ? ` (${prov})` : ''}: ${win ? `${partyFull(win.party, names)} ${gain ? 'gain' : 'win'}` : 'no result'}`)}">`
-    + `<header class="sb-riding-h"><${H}>${glyph('bc_pin', { size: 16, word: '' })}${esc(name)}${prov ? ` <span>${esc(prov)}</span>` : ''}</${H}>${ribbon ? `<p class="sb-ribbon${gain ? ' is-gain' : ''}" style="--m:${markOf(win.party)}">${ribbon}</p>` : ''}</header>`
+    + `<header class="sb-riding-h"><${H}>${esc(name)}${prov ? ` <span>${esc(prov)}</span>` : ''}</${H}>${ribbon ? `<p class="sb-ribbon${gain ? ' is-gain' : ''}" style="--m:${markOf(win.party)}">${ribbon}</p>` : ''}</header>`
     + `<table class="sb-ballot ui-ballot"><thead><tr><th scope="col">Candidate</th><th scope="col">Party</th><th scope="col">Votes</th><th scope="col">Share</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="sb-riding-f">${mp != null && ballot.length > 1 ? `<span data-margin>Margin ${esc(n1(mp))} points${mv ? ` (${esc(num(mv))} votes)` : ''}</span>` : ''}${counted != null ? `<span>${esc(counted)}</span>` : ''}${sw.length ? `<span class="sb-swingline">${glyph('bc_swing', { size: 14, word: 'Swing' })} ${sw.map(([k, v]) => `${esc(partyFull(k, names))} ${v > 0 ? '+' : '−'}${esc(n1(Math.abs(v)))}`).join(' · ')}</span>` : ''}</p></article>`;
 }

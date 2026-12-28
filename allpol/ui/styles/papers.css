@@ -295,14 +295,11 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 .np-obj h3 { margin: 0; font: 800 15px/20px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; }
 .np-obj h3 a { display: flex; gap: 8px; align-items: center; color: inherit; text-decoration: none; }
 .np-obj h3 a::after { content: ''; position: absolute; inset: 0; }
-.np-obj h3 a:focus-visible { outline: none; } .np-obj:focus-within { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.np-obj h3 a:focus-visible { outline: none; } .np-obj:focus-within { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .np-obj-sub { margin: 0; font: 400 13px/18px var(--f-sans); }
 .np-obj-line { margin: 0; font: 500 16px/22px var(--f-read); }
 .np-obj--tv .np-obj-sub { color: var(--s-dim); }
 .np-obj--poll .ap-pollbox { margin: 4px 0 0; max-width: none; }
-/* one highlight colour on the stand: the selected tab and the selected back issue are ink */
-.ui-news .ui-chips .ui-btn.is-on { background: var(--p-ink); color: var(--p-paper); border-color: var(--p-ink); }
-.ui-wire a.ui-wire-label, .ui-wire a.ui-wire-label:visited { color: var(--a-canary); }
 .np-rack .ap-paper .ap-byline, .np-rack .ap-paper .ap-byline i { color: var(--a-ink2); }
 .np-obj--poll .ap-pollbox, .np-obj--poll .ap-pollbox h4, .np-obj--poll .ap-pollbox li { color: var(--a-ink); }
 .np-obj--poll .ap-pollbox .ap-pollbox-date { color: var(--a-ink2); }
@@ -317,9 +314,6 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 /* the briefs under a card's lead are a left-set list, bullets beside their lines */
 .ap-briefs { text-align: left; padding-left: 1.1em; }
 /* the newsstand's own tabs: a row that scrolls, with a fade at the edge to say so */
-.ui-subtabs { flex-wrap: nowrap; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); padding-right: 32px; }
-.ui-subtabs a { scroll-snap-align: start; }
-@media (min-width: 1000px) { .ui-subtabs { flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; padding-right: 2px; } }
 
 /* Repairs: on a phone the papers are one scrolling row of mastheads (with a fade to say there are more), not a stack
    of keys; the clip key sits at the end of the row. */

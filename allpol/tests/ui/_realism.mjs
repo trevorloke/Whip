@@ -13,6 +13,7 @@
  */
 export const PRINTED = [
   ['svg.ap-emblem--logo', "a party's real logo on its white square"],
+  ['svg.ap-emblem--new', "an emerged party's own printed badge: it has no logo to show"],
   ['svg.ap-map, svg.rm-map', 'a printed map (the riding map of election night shows at 1280; the survey now runs at both widths)'],
   ['svg.ap-chamber', 'the printed seating plan of the House'],
   ['svg.ap-hemi', 'the seat count printed as a hemicycle'],
@@ -27,22 +28,12 @@ export const PRINTED = [
  * the batch named).
  */
 export const DRAWN = [
-  { sel: 'svg.ap-icon', what: 'a sticker icon', until: 'V3' },
-  { sel: 'svg.ap-seal', what: 'a drawn seal', until: 'V3' },
-  { sel: 'svg.ap-emblem:not(.ap-emblem--logo), svg.ap-badge', what: 'a drawn badge, rosette or emblem', until: 'V3' },
-  { sel: 'svg.ap-stamp', what: 'a drawn rubber stamp', until: 'V3' },
-  { sel: 'select', kind: 'native', what: "a select that looks like the browser's own", until: 'V3' },
-  { sel: 'input[type="radio"]', kind: 'native', what: "a radio button that looks like the browser's own", until: 'V3' },
-  { sel: 'input[type="checkbox"]', kind: 'native', what: "a check box that looks like the browser's own", until: 'V3' },
-  { sel: 'input[type="range"]', kind: 'native', what: "a range control that looks like the browser's own", until: 'V3' },
   { sel: '.ap-fh-brand svg', what: 'the drawn mark of the forum header', until: 'V4' },
-  { sel: '.ui-dice svg', what: 'the dice on the builder', until: 'V5' },
   { sel: 'svg.ui-hero-art, svg.ui-title-art', what: 'the drawn hero and the drawn title poster', until: 'V6' },
   { sel: '.ui-burst svg', what: 'the sunburst', until: 'V6' },
   { sel: '.ap-speaker', kind: 'part', what: 'the Speaker figure drawn into the seating plan', until: 'V6' },
   { sel: '.ap-meter svg', what: 'a drawn dial or thermometer', until: 'V7' },
   { sel: 'svg.ap-rotary', what: 'the drawn telephone', until: 'V7' },
-  { sel: '.ap-letterhead svg', what: 'the drawn crest of a letterhead', until: 'V7' },
   { sel: 'svg.ap-gossip-orn', what: 'the ornament of the gossip column', until: 'V9' },
   { sel: 'svg.pr-tower', what: 'the drawn tower clock of the wait', until: 'V12' },
   { sel: 'svg.pr-bench', what: 'the drawn bench of the Supreme Court', until: 'V14b' },
@@ -58,6 +49,10 @@ export const GONE = [
   'svg.pl-cut', 'svg.ap-cari:not(.ap-speaker *)', 'svg.ap-cartoon', 'svg.ap-cartoon-head', '.ap-face-img', '.ui-tile', '.pl-tile', '.np-inset', '.pr-frame', '.ap-poster', '.ap-builder',
   // V2: the page's one large picture is on the stage behind it, so no band of its own hangs in the page
   '.ui-hero', '.pr-hero', '.pr-title-pic', '.pr-board-banner', '.pr-office-plate', '.pr-endturn-band',
+  // V3: no sticker icon, drawn seal, drawn badge or drawn stamp; no pictogram in a control; every form control wears
+  // the kit's look (a native-looking one is refused by the survey itself, now that none is on the list above)
+  'svg.ap-icon', 'svg.ap-seal', 'svg.ap-badge', 'svg.ap-stamp', 'svg.ap-emblem:not(.ap-emblem--logo, .ap-emblem--new)', '.ui-dice svg', '.ap-letterhead svg',
+  ':is(button, summary, .ui-tab, .ui-btn, .k-page, .ui-more a) svg:not(svg svg, .ap-emblem--logo, .ap-emblem--new, .ap-mh svg, .ap-np svg)',
 ];
 
 /* istanbul ignore next: runs in the browser */
