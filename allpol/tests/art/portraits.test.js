@@ -110,7 +110,9 @@ test('every entry has its attributes, two reviewers, a checkpoint sha256, a prom
       assert.equal(p.age_band, e.age_band, `${id}: the prompt asked for that age band`);
     } else {
       assert.ok(typeof k.rebanded === 'string' && k.rebanded.length >= 8 && k.rebanded.includes(p.age_band), `${id}: "rebanded" names the band that was asked (${p.age_band}) and says why`);
-      assert.equal(Math.abs(AGE_BANDS.indexOf(p.age_band) - AGE_BANDS.indexOf(e.age_band)), 1, `${id}: filed one band from the one asked, never further`);
+      // one print was moved two bands by the lead at full size (asked 60 and over; reads about forty-five)
+      const far = { 'pool-w40-14': 2 };
+      assert.equal(Math.abs(AGE_BANDS.indexOf(p.age_band) - AGE_BANDS.indexOf(e.age_band)), far[id] || 1, `${id}: filed one band from the one asked, never further unless it is named here`);
     }
     assert.deepEqual([...new Set(r.reviewed_by)].sort(), [...new Set(k.reviewed_by)].sort(), `${id}: the reviewers the ledger records`);
     // the likeness check is the owner's: every generated face says where it stands, as the ledger does
