@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { audit } from './_contrast.mjs';
 import { beats } from '../../ui/december/rules/beats.js';
+import { openVote, stateOf, tally } from '../../ui/december/rules/rules.js';
 import { recordedNight, decemberNight } from '../fixtures/game/count-open.mjs';
 
 const require = createRequire(import.meta.url);
@@ -114,6 +115,33 @@ test('what the page is given has the shape of the direction, Appendix 3, and eve
   assert.doesNotMatch(JSON.stringify(SHAPES), /undefined|NaN|\bpoints toward\b/);
 });
 
+// ------------------------------------------------------------------------------------------------ found when the batch was checked
+test('the first sentence follows the player’s own vote, and counts him in his seat whatever his own card was dealt', () => {
+  const night = decemberNight(REC), line = (how) => { night.declare(how); return `${night.view().line} ${night.view().need}`; };
+  assert.equal(line('away'), 'If nothing changes, the government falls, 136 to 134. You are two short.');
+  assert.equal(line('against'), 'If nothing changes, the government falls, 137 to 134. You are three short.');
+  assert.equal(line('side'), 'If nothing changes, the government falls, 136 to 135. You are one short.');
+  // members of the player's own party who were dealt away, or against it: each of them as the player
+  let tried = 0;
+  for (const [i, x] of REC.votes.entries()) {
+    const some = recordedNight(REC, i), off = openVote(some.H, x.vote).mem.filter((m) => m.m.party === some.H.party && !m.fixed && (m.away || stateOf(m.S, m.band) !== some.side)).slice(0, 2);
+    for (const m of off) {
+      const n = recordedNight(REC, i, { youId: m.id }), t = tally(openVote(n.H, x.vote).mem.map((q) => (q.you ? { ...q, away: false, S: 60 * n.side } : q))), v = n.view(); tried++;
+      if (t.y !== t.n) assert.ok(v.line.includes(`${Math.max(t.y, t.n)} to ${Math.min(t.y, t.n)}`), `${x.vote.id} ${m.id}: ${v.line} but ${t.y} and ${t.n}`); else assert.match(v.line, /it is a tie/);
+    }
+  }
+  assert.ok(tried > 10, String(tried));
+  // an even count that decides it by one vote is told as a tie, in the words that follow the vote too
+  { const n = decemberNight(REC), id = n.view().people[0].id, was = JSON.stringify(n.view()); for (const m of [{}, { k: 'bribe' }, { k: 'promise' }, { k: 'promise', kind: 'money' }]) assert.equal(n.move(id, m).ok, false, 'a call that the rules do not know costs no hours'); assert.equal(JSON.stringify(n.view()), was); }
+  let even = 0;
+  for (const salt of [0, 1, 4]) {
+    const n = decemberNight(REC, { salt }); n.declare('away');
+    while (n.view().phase === 'evening') { for (const p of n.view().people) { n.move(p.id, { k: 'sound' }); n.move(p.id, n.view().people.find((q) => q.id === p.id).moves.find((m) => m.k === 'promise' && m.can) || {}); } n.night(); }
+    const { changed } = n.bells().first; if (/(\d{3}) to \1/.test(changed)) { even++; assert.match(changed, /With you beside your side, it is a tie, (\d{3}) to \1, and the government stands\.$/); }
+  }
+  assert.ok(even > 0, 'a tie was among them');
+});
+
 // ------------------------------------------------------------------------------------------------ the bells, before a browser
 test('the bells: one tick for each block and no other, and no beat gives the final count before the last name', () => {
   for (const [i, x] of REC.votes.entries()) for (const how of ['side', 'away', 'against']) {
@@ -169,7 +197,7 @@ async function stand({ width = 1280, height = width > 1000 ? 800 : 844, touch = 
   await page.goto(`${srv.url}tests/ui/stand/count.html${query}`);
   await page.waitForSelector('html[data-ready="count"]');
   const close = async () => { await browser.close(); await srv.close(); };
-  return { page, problems, close, focus: () => page.evaluate(() => { const e = document.activeElement; return e === document.body ? '' : e.dataset.fk || e.dataset.go || e.id || e.tagName; }), moments: () => page.evaluate(() => stand.seen.filter(([t]) => t === 'moment').map(([, n]) => n)) };
+  return { page, problems, close, url: srv.url, focus: () => page.evaluate(() => { const e = document.activeElement; return e === document.body ? '' : e.dataset.fk || e.dataset.go || e.id || e.tagName; }), moments: () => page.evaluate(() => stand.seen.filter(([t]) => t === 'moment').map(([, n]) => n)) };
 }
 const PRESS = 'a[href], button, summary, input, [role="radio"]';
 const small = (page) => page.evaluate((press) => [...document.querySelectorAll(press)].filter((e) => e.checkVisibility({ checkVisibilityCSS: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.9 || r.height < 43.9).map(([e, r]) => `${e.className} "${e.textContent.slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`), PRESS);
@@ -333,3 +361,5 @@ test('Skip goes to the three lines from the first moment, and what the House dec
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+// ------------------------------------------------------------------------------------------------ found when the batch was checked

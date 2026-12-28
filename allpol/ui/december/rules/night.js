@@ -41,10 +41,10 @@ export function openNight(o) {
   // what the silent count starts from, kept as it was before anybody rang anybody
   const book0 = clone(book), broker0 = clone(broker);
   const setPairs = (C) => { C.pairs = { [side]: 0, [-side]: 0 }; for (const x of C.mem) if (x.away) { const s = R.stateOf(x.S0, x.band); if (s) C.pairs[s] = Math.min(T.pairsEach, C.pairs[s] + 1); } return C; };
-  const C = setPairs(R.openVote(H, v));
+  // the player starts in his seat and with his side, whatever his card would have had him do; the count on paper has him there
+  const seated = (C) => { const y = C.mem.find((x) => x.you); if (y && (y.away || y.S * side <= y.band)) { y.away = false; y.S = y.S0 = side * 60; C.paper = R.tally(C.mem); } return setPairs(C); };
+  const C = seated(R.openVote(H, v));
   const by = new Map(C.mem.map((x) => [x.id, x])), me = C.mem.find((x) => x.you) || null;
-  // the player starts in his seat and with his side, whatever his card would have had him do
-  if (me && (me.away || me.S * side <= me.band)) { me.away = false; me.S = side * 60; }
   const big = R.importance(v) >= 1.5, brokerHours = big ? T.brokerHours.big : T.brokerHours.small;
   const day = o.day || W.addDays(W.mondayOf(v.week), 3), evening = (r) => W.addDays(day, r - T.rounds);
   const rival = { name: o.rival?.name || 'their whip' }, mate = { name: o.mate?.name || 'your whip' };
@@ -170,7 +170,8 @@ export function openNight(o) {
     };
   }
   const clamp = (x, a = 4, b = 96) => Math.round(R.clamp(x, a, b));
-  const own = (t) => ({ with: side > 0 ? t.y : t.n, against: side > 0 ? t.n : t.y });
+  /** The count on paper, seen from the player's side, with his own vote as he means to give it. */
+  const own = (t) => ({ with: (side > 0 ? t.y : t.n) - (n.how === 'side' ? 0 : 1), against: (side > 0 ? t.n : t.y) + (n.how === 'against' ? 1 : 0) });
   function need(m) {
     const short = side > 0 ? 1 - m : -m;
     if (short <= 0) { const spare = side > 0 ? m - 1 : m; return spare === 0 ? 'There is not one vote to spare.' : `You can spare ${W.num(spare)}.`; }
@@ -265,7 +266,7 @@ export function openNight(o) {
       return done(x, m, 0, before, '', `${o.reach.by} has spoken to ${w.him}.`);
     }
     if (H.inv && !H.inv.has(id)) return no('He has a seat at the table, not a price.');
-    if (!R.legal(H, C, x, m, side, book, n.round)) return no('That is not open tonight.');
+    if (T.h[m.k] == null || (m.k === 'promise' && !T.kinds[m.kind]) || !R.legal(H, C, x, m, side, book, n.round)) return no('That is not open tonight.');
     if ((T.h[m.k] ?? 0) > hoursLeft()) return no('There is not enough of the evening left.');
     const z0 = x.S * side, s0 = R.stateOf(z0, x.band), added = R.play(H, C, x, m, side, book, P, n.round, 'you') * side;
     spent = T.h[m.k]; const z = x.S * side, s1 = R.stateOf(z, x.band), up = s1 > s0;
@@ -286,7 +287,7 @@ export function openNight(o) {
   }
   /** The evening is over: the other side has its turn, people talk, and the next evening opens. */
   function night() { useLevel(level); if (n.phase !== 'evening') return no('The evenings are over.'); log.push(['n']); n.spentTonight = 0; closeEvening(); return { ok: true }; }
-  function declare(how) { if (!['side', 'away', 'against'].includes(how)) return no('No such vote.'); if (n.rung) return no('The bells have stopped.'); if (n.phase === 'call') n.phase = 'bells'; n.how = how; log.push(['d', how]); return { ok: true }; }
+  function declare(how) { if (!['side', 'away', 'against'].includes(how)) return no('No such vote.'); if (!me) return no('You have no seat in this House.'); if (n.rung) return no('The bells have stopped.'); if (n.phase === 'call') n.phase = 'bells'; n.how = how; log.push(['d', how]); return { ok: true }; }
   /** The last call: 'home' takes the offer and stays away; 'no' puts the telephone down. */
   function lastCall(how) {
     if (n.phase !== 'call') return no('Nobody is on the line.');
@@ -309,8 +310,7 @@ export function openNight(o) {
   function silent() {
     const hold = [H.book, H.brokerStyle], b = clone(broker0), k = clone(book0);
     H.book = k; H.brokerStyle = b.style;
-    const c = setPairs(R.openVote(H, v)), y = c.mem.find((x) => x.you);
-    if (y && (y.away || y.S * side <= y.band)) { y.away = false; y.S = side * 60; }
+    const c = seated(R.openVote(H, v));
     for (let r = 0; r < T.rounds; r++) {
       deputyEvening(H, c, side, H.party, r, k); if (H.otherParty) deputyEvening(H, c, -side, H.otherParty, r, b.book);
       const he = () => { if (H.otherParty) brokerEvening(H, c, -side, b.book, r, { hours: brokerHours }); };
@@ -378,10 +378,11 @@ export function openNight(o) {
     const lostBy = C.mem.filter((x) => x.pushes.some((p) => p.by === 'you' && p.k !== 'sound') && toward(res.how[x.id]) < toward(wo.how[x.id]));
     const up = movedBy.filter((x) => toward(res.how[x.id]) > 0), off = movedBy.filter((x) => toward(res.how[x.id]) <= 0), sirs = (a) => list(a.map((x) => person(x.id).w.sir));
     const deeds = movedBy.length ? `They ${list([up.length ? `brought ${sirs(up)} to ${up.length > 1 ? 'their' : person(up[0].id).w.his} feet` : '', off.length ? `kept ${sirs(off)} away` : ''].filter(Boolean))}.` : '';
-    const again = `Counted again without your calls, ${M.it} ${wonWo ? M.good : M.bad}, ${score(wo)}.`;
+    const ends = (r) => (tie(r) ? `it is a tie, ${score(r)}, and ${M.it} ${good(r) ? M.good : M.bad}` : `${M.it} ${good(r) ? M.good : M.bad}, ${score(r)}`);
+    const again = `Counted again without your calls, ${ends(wo)}.`, beside = `Your vote did it. With you beside your side, ${ends(withYou)}.`;
     let changed;
-    if (won !== wonWo) changed = how !== 'side' && wonMe === wonWo ? `Your vote did it. With you beside your side, ${M.it} ${wonMe ? M.good : M.bad}, ${score(withYou)}.` : won ? `You did that. ${again}${deeds ? ` ${deeds}` : ''}` : `You did that too. ${again}`;
-    else if (how !== 'side' && wonMe !== won) changed = `Your vote did it. With you beside your side, ${M.it} ${wonMe ? M.good : M.bad}, ${score(withYou)}.`;
+    if (won !== wonWo) changed = how !== 'side' && wonMe === wonWo ? beside : won ? `You did that. ${again}${deeds ? ` ${deeds}` : ''}` : `You did that too. ${again}`;
+    else if (how !== 'side' && wonMe !== won) changed = beside;
     else {
       const d = side * ((res.y - res.n) - (wo.y - wo.n));
       // his own vote, taken away again: did the whole House turn on it
