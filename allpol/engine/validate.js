@@ -3,8 +3,9 @@
 // warn) → ID membership against what was sent → fairness rules (§5.1) → lints (warnings).
 // validate(kind, raw, payload) → { ok, value, errors: [], warnings: [], clamped: [] }
 import { OUTPUT_SCHEMAS, LIMITS, RUBRIC_DIMS, WORLD_WORDS, worldFields } from './gm-schemas.js';
-import { metaLint, realPersonHits, anachronisms, outsideWords, houseStyle, HARD_MISCONDUCT } from './lint.js';
+import { metaLint, realPersonHits, tellsOfDeath, anachronisms, outsideWords, houseStyle, HARD_MISCONDUCT, ILLNESS } from './lint.js';
 import { sentences, stripLead } from './util.js';
+import { addDays } from './time.js';
 
 const words = (t) => String(t ?? '').trim().split(/\s+/).filter(Boolean);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -215,11 +216,14 @@ const undated = (line, towns) => { const m = line.match(TOWN); return m && (m[1]
  * The end of a turn as the game master writes it (world_turn). The desk has already written every one of these pieces, so
  * a field that is not fit to print is simply taken as not written, and the desk's words stand in its place.
  */
-function turnRules(v, payload, out, world) {
+function turnRules(v, payload, out, world, date) {
   const asked = new Set(worldFields(payload?.ctx));
   const sent = JSON.stringify(payload?.ctx ?? {}).toLowerCase();
   const towns = new Set(['Ottawa', ...Object.values(world?.outletById || {}).map((o) => o.city || '')].map(flat));
   const drop = (k, why) => { v[k] = ''; out.warnings.push(`${k}: ${why}; the desk's words stand`); };
+  // a deck says "after a long illness" and leaves the name to its headline, so the parts of a story are read together
+  const story = (k) => { const n = k.match(/^story_\d/)?.[0]; return n ? ['headline', 'deck', 'body'].map((x) => v[`${n}_${x}`]).join(' ') : v[k]; };
+  const lastDay = date ? addDays(date, 6) : null;
   for (const [k, max] of Object.entries(WORLD_WORDS)) {
     let t = v[k].replace(UNSEEN, '').replace(/\*\*|__|^#+\s*/gm, '').trim();
     if (!t) { v[k] = ''; continue; }
@@ -235,7 +239,7 @@ function turnRules(v, payload, out, world) {
     const words2 = outsideWords(t, sent);
     if (words2.length) { drop(k, `says "${words2[0]}"`); continue; }
     // never near a real person, whoever says so and whatever the request spoke of: no fact of the game accuses one
-    const hard = world ? realPersonHits(world, t, { terms: HARD_MISCONDUCT, offices: true, window: 12 }) : [];
+    const hard = world ? [...realPersonHits(world, t, { terms: HARD_MISCONDUCT, offices: true, window: 12 }), ...(tellsOfDeath(world, story(k), lastDay) ? [] : realPersonHits(world, t, { terms: ILLNESS }))] : [];
     if (hard.length) { drop(k, `"${hard[0].term}" beside ${hard[0].name}`); continue; }
     v[k] = t;
   }
@@ -287,7 +291,7 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   if (shape.length) { out.errors.push(...shape); return out; }
   if (kind === 'judge' || kind === 'qp_exchange') judgeRules(v, payload, out, kind);
   else if (kind === 'npc_turn') npcRules(v, payload, out);
-  else if (kind === 'world_turn') turnRules(v, payload, out, world);
+  else if (kind === 'world_turn') turnRules(v, payload, out, world, date);
   else if (kind === 'desk_turn') deskRules(v, payload, out);
   else if (kind === 'compact') compactRules(v, payload, out);
   else if (kind === 'gm_answer') answerRules(v, payload, out);

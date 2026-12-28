@@ -178,12 +178,17 @@ test('world_turn: no wrongdoing is invented next to a real name', async () => {
   assert.equal(v.value.column, '');
   assert.ok(v.value.story_2_body, 'External Affairs is a department');
   for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`, `${real.name} opened the debate on the Criminal Code.`, `${real.name} stole the show.`,
-    `${real.name} forged a deal with Alberta.`, `The answer lies with ${real.name}.`, `The work paid off for ${real.name}.`, `An early vote would be political suicide, ${real.name} was told.`, `${real.name} called the tax an assault on the outports.`, 'The Minister of Justice opened the debate on the Criminal Code.', 'The minister for External Affairs spoke first.', `The town wants drinking water, ${real.name} was told.`]) assert.ok((await check({ column: good })).value.column, good);
+    `${real.name} forged a deal with Alberta.`, `The answer lies with ${real.name}.`, `The work paid off for ${real.name}.`, `An early vote would be political suicide, ${real.name} was told.`, `${real.name} called the tax an assault on the outports.`, 'The Minister of Justice opened the debate on the Criminal Code.', 'The minister for External Affairs spoke first.', `The town wants drinking water, ${real.name} was told.`,
+    // what a fair reporter of 1979 writes, with a name or an office close by
+    'Joe Clark said the last budget had raised taxes by stealth.', 'John Diefenbaker is lying in state in the Hall of Honour, and the Prime Minister stood there for an hour.', 'He was a prisoner of war for three years, and the Minister of Veterans Affairs has his file.', 'William Jarvis, the minister charged with federal-provincial relations, has no date to give.', 'The minister was charged with finding a buyer for Petro-Canada.',
+    'The Prime Minister published conflict of interest guidelines in July.', 'Guards at the Kingston prison walked out, and the Solicitor General did not meet them.', 'Joe Clark has promised a free vote on capital punishment for murder.', 'Peter Lougheed says Albertans feel cheated by the price of oil.', 'Ed Broadbent says the Liberals stole the idea from his own platform.',
+    'Ontario raised the drinking age in January, the premier said.', 'Flora MacDonald read the racist letters and answered every one.', 'David Crombie opened the cancer clinic in Hamilton.', 'The union says the dust at the mill causes cancer, and the minister of health has the report.', 'It is an affair of state, the Prime Minister said, and he meant the menu.']) assert.ok((await check({ column: good })).value.column, good);
 });
 test('world_turn: a sentence that accuses a real person is not printed, whatever word it uses and whoever it is', async () => {
   const kept = [];
   for (const does of ['is corrupt', 'stole the money', 'was arrested', 'is a liar', 'lied to the House', 'took bribes', 'was jailed', 'went to prison', 'had an affair', 'is a criminal', 'was a thief', 'was drunk', 'was charged with theft', 'is under arrest', 'sold heroin',
-    'cheated on his taxes', 'is on the take', 'was caught lying', 'told a lie', 'is guilty of perjury', 'covered up the spill', 'is in a conflict of interest', 'is under investigation', 'takes union money under the table', 'has a drinking problem', 'is seriously ill', 'is cracking up', 'had a heart attack', 'suffered a nervous breakdown', 'slept with an aide', 'left his wife']) if ((await check({ column: `The House met on Tuesday. Joe Clark ${does}, a man on Reid Street said.` })).value.column) kept.push(does);
+    'cheated on his taxes', 'is on the take', 'was caught lying', 'told a lie', 'is guilty of perjury', 'covered up the spill', 'is in a conflict of interest', 'is under investigation', 'takes union money under the table', 'has a drinking problem', 'is seriously ill', 'is cracking up', 'had a heart attack', 'suffered a nervous breakdown', 'slept with an aide', 'left his wife',
+    'steals from the poor box', 'was sent to jail', 'has a criminal record', 'is charged with assault', 'murdered his brother', 'padded his expenses', 'sold his vote', 'took an envelope of cash', 'forged the signature', 'is being investigated by the police', 'has been unfaithful to his wife', 'is on drugs', 'evaded his taxes', 'was charged with drinking and driving', 'was charged with beating his wife']) if ((await check({ column: `The House met on Tuesday. Joe Clark ${does}, a man on Reid Street said.` })).value.column) kept.push(does);
   // the name with a possessive, or a short or common one ("Mr. Fox"), is a name all the same
   for (const line of ["Nobody would talk about Clark's bribes.", 'Bob Rae is corrupt.', 'It was Mr. Rae who stole the money.', 'Francis Fox is a crook.',
     // and so is whoever is meant by the office alone
@@ -197,6 +202,19 @@ test('world_turn: a word the request used of one thing is not thereby allowed be
   const v = await check({ column: 'The auditors say Joe Clark knew about the fraud.', story_1_body: 'The member said that Joe Clark is a crook.', world_desk: 'Auditors look for fraud at the mill in Peterborough.' }, ctx);
   assert.deepEqual([v.value.column, v.value.story_1_body], ['', '']);
   assert.ok(v.value.world_desk, 'the fact itself is about nobody');
+});
+test('world_turn: the story of a death that the game knows may say what the person died of', async () => {
+  const g = await game(), on = (date) => async (over) => (await validate('world_turn', reply(over), { ctx: FULL }, { world: g.world, date })).value;
+  const july = on('1979-07-09'), story = { story_2_headline: 'Claude Wagner, 54, dies in Montreal', story_2_deck: 'The former minister had been in failing health since the spring', story_2_body: 'Senator Claude Wagner, who lost the leadership to Joe Clark in 1976, died in Montreal on Wednesday after a long illness. He was 54.' };
+  const v = await july(story);
+  for (const [k, t] of Object.entries(story)) assert.equal(v[k], t);
+  assert.ok((await on('1979-08-13')({ week_summary: 'John Diefenbaker died of a heart attack at his home in Ottawa on Thursday. He was 83.' })).week_summary);
+  // before the day he is alive, a mention is not the story of a death, and nothing but the cause is let through
+  assert.equal((await on('1979-06-18')({ column: 'Claude Wagner died of leukemia on Wednesday.' })).column, '');
+  assert.ok((await july({ column: 'Claude Wagner died of leukemia on Wednesday.' })).column);
+  assert.equal((await july({ column: 'Claude Wagner once warned them. Joe Clark is seriously ill, and nobody says so.' })).column, '');
+  assert.equal((await july({ column: 'Claude Wagner died on Wednesday. He took bribes, and Joe Clark knew it.' })).column, '');
+  assert.equal((await july({ column: 'Joe Clark died of cancer on Wednesday.' })).column, '', 'who is alive has no story of a death');
 });
 test('world_turn: dates are Canadian and a dash is not punctuation', async () => {
   const v = await check({ week_summary: 'The House rises June 28, 1979, and sits again on October 9. The member for Gander—Twillingate spoke — briefly — on the bill. "We said July 1," said Mr. Clark.' });

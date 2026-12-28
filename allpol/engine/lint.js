@@ -23,13 +23,16 @@ export function anachronisms(world, text, dateIso) {
   return out;
 }
 
-// "the Criminal Code", "stole the show", "drinking water": nobody is accused of anything
-const HARMLESS = /\bcriminal (?=code|law|justice)|\b(?:stole|steals?) (?=the show|a march)|\bdrinking (?=water|fountain|coffee|tea)/gi;
+// "the Criminal Code", "stole the show", "lying in state", "a prisoner of war": nobody is accused of anything
+const HARMLESS = new RegExp(['criminal (?=code|law|justice|court|trial|offence)', '(?:stole|stolen|steals?|stealing) (?=(?:the|a|an|his|her|its|our|their) (?:show|march|spotlight|headlines?|scene|thunder|ideas?|plank|platform|polic(?:y|ies))\\b)', 'by crook\\b',
+  'lying (?=in state|idle|fallow|ahead)', 'lies (?=to the (?:north|south|east|west))', 'racist (?=letters?|mail|signs?|slogans?|leaflets?|calls?)', 'conflict[ -]of[ -]interest (?=guidelines?|rules?|codes?|laws?|polic(?:y|ies))', 'an affair (?=of state)',
+  'charged (?=up\\b|with (?:finding|studying|drafting|overseeing|managing|preparing|reviewing|explaining|defending)\\b)', 'in prison (?=camps?|farms?)', 'cancer (?=clinics?|research|society|wards?|treatment|specialists?|institute|hospital|rates?)'].map((x) => `\\b${x}`).join('|'), 'gi');
 const DEFAULT_MISCONDUCT = ['affair', 'mistress', 'bribe', 'bribery', 'drunk', 'cocaine', 'embezzle', 'fraud', 'arrested', 'kickback', 'adultery', 'abuse', 'illness', 'cancer', 'stroke', 'crime', 'criminal', 'pervert'];
 
 // somebody may be meant without a name: "the Prime Minister lied", "the premier was arrested"
 const OFFICE = /^(?:ministers?|premiers?|leaders?|speaker|governor|senators?|president|chancellor|mayor|ambassador)$/;
 
+const tokens = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}' -]/gu, ' ').split(/\s+/).filter(Boolean).map((t) => t.replace(/'s?$/, ''));
 /**
  * Real names within 6 words of a misconduct term (DESIGN §12.4). Returns [{npcId, name, term}].
  * Names are matched on the surname and the full name of every real NPC. `terms` looks for a list of one's own: each is
@@ -38,7 +41,7 @@ const OFFICE = /^(?:ministers?|premiers?|leaders?|speaker|governor|senators?|pre
 export function realPersonHits(world, text, { window = 6, terms: only = null, offices = false } = {}) {
   // the lexicon's phrases ("paid off", "charged with") have innocent uses, so its list is searched for single words alone
   const terms = (only || (world?.lexicon?.misconductTerms?.length ? world.lexicon.misconductTerms : DEFAULT_MISCONDUCT).filter((x) => !x.includes(' '))).map((x) => x.toLowerCase());
-  const toks = String(text || '').replace(HARMLESS, '').toLowerCase().replace(/[^\p{L}\p{N}' -]/gu, ' ').split(/\s+/).filter(Boolean).map((t) => t.replace(/'s?$/, ''));
+  const toks = tokens(only ? String(text || '').replace(HARMLESS, '') : text);
   const hits = [];
   const idx = realNameIndex(world);
   for (let i = 0; i < toks.length; i++) {
@@ -49,6 +52,12 @@ export function realPersonHits(world, text, { window = 6, terms: only = null, of
     if (term) hits.push({ npcId: owner.id, name: owner.name, term: term.trim() });
   }
   return hits;
+}
+/** Does `text` tell of the death of a real person who had died by `date`? The cause of a known death is no invention. */
+export function tellsOfDeath(world, text, date) {
+  if (!date || !/\b(?:die[sd]|dead|death)\b/i.test(text)) return false;
+  const toks = tokens(text), idx = realNameIndex(world);
+  return toks.some((t, i) => { const n = idx.get(t) || idx.get(`${toks[i - 1]} ${t}`); return !!n?.deathDate && n.deathDate <= date; });
 }
 const cache = new WeakMap();
 function realNameIndex(world) {
@@ -72,25 +81,27 @@ export function metaLint(text) {
   return META.filter((re) => re.test(String(text || ''))).map((re) => re.source);
 }
 
-// Wrongdoing, illness and private life. The lexicon's list also holds words that politics uses innocently ("External
-// Affairs", "an abuse of the House", "an assault on the budget"); these have no innocent use beside a person's name, or
-// so seldom one that the desk's words may stand instead.
+// Wrongdoing and private life, as words and phrases that accuse somebody. What politics says innocently is not here
+// ("External Affairs", "an assault on the budget", "the prison guards") or is taken out first (HARMLESS).
 export const HARD_MISCONDUCT = [
   // dishonesty
-  'brib', 'kickback', 'embezzl', 'crook', 'thief', 'thiev', 'theft', 'stole', 'steal', 'swindl', 'cheat', 'fraud', 'corrupt', 'launder', 'extort', 'blackmail', 'smuggl', 'forger', 'falsif', 'misappropriat', 'pocketed',
-  'slush fund', 'hush money', 'under the table', 'on the take', 'tax evasion', 'insider trad', 'conflict of interest', 'secret account', 'swiss account', 'swiss bank', 'cover-up', 'coverup', 'covered up', 'covering up',
-  'liar', 'lied', 'lying', 'a lie ', 'lies to ', 'lies about ', 'perjur', 'plagiar', 'traitor', 'treason', 'a spy ', 'soviet agent', 'foreign agent', 'racist', 'bigot', 'nazi', 'mafia', 'gangster', 'mobster',
+  'brib', 'kickback', 'embezzl', 'crook', 'thief', 'thiev', 'theft', 'stole', 'steal ', 'steals ', 'stealing', 'swindl', 'a cheat ', 'cheats', 'cheating', 'cheated on', 'cheated his', 'cheated her', 'cheated the', 'fraud', 'corrupt', 'launder', 'extort',
+  'blackmail', 'smuggl', 'forger', 'forged signature', 'forged a signature', 'forged the signature', 'forged document', 'falsif', 'misappropriat', 'pocketed', 'slush fund', 'hush money', 'under the table', 'on the take', 'took a payoff', 'payoffs', 'envelope of cash', 'envelope of money', 'sold his vote', 'sold her vote', 'hid the money', 'padded his expenses', 'padded her expenses', 'evaded his tax', 'evaded her tax', 'evaded tax', 'tax evasion', 'insider trad', 'conflict of interest', 'secret account', 'swiss account', 'swiss bank',
+  'cover-up', 'coverup', 'covered up', 'covering up', 'liar', 'lied', 'lying', 'a lie ', 'lies to ', 'lies about ', 'deliberately misled', 'knowingly misled', 'perjur', 'plagiar', 'treason', 'a spy ', 'soviet agent', 'foreign agent', 'the kgb', 'racist', 'bigot', 'a nazi ', 'nazi sympath', 'mafia', 'gangster', 'mobster',
   // violence, the police and the courts
-  'murder', 'assaulted', 'raped', 'rapist', 'molest', 'groped', 'sexual a', 'pervert', 'harass', 'beat his wife', 'beats his wife',
-  'criminal', 'guilty', 'arrested', 'under arrest', 'arrest of', 'was charged', 'been charged', 'charged with', 'indicted', 'convicted', 'sentenced', 'jail', 'prison', 'imprison', 'under investigation', 'rcmp probe', 'trouble with the law', 'trouble with the police', 'trouble with the rcmp', 'impaired driving',
-  // illness and addiction
-  'drunk', 'drinking', 'drinks too', 'drinks before', 'drinks heavily', 'heavy drinker', 'alcoholic', 'addict', 'cocaine', 'heroin ', 'narcotic', 'overdos', 'gambling problem', 'gambling habit', 'gambling debt',
-  'illness', 'seriously ill', 'gravely ill', 'terminally ill', 'ill health', 'failing health', 'cancer', 'tumour', 'leukemia', 'heart attack', 'suffered a stroke', 'had a stroke', 'nervous breakdown', 'cracking up', 'dementia', 'senile', 'committed suicide', 'killed himself', 'killed herself',
+  'murdered', 'a murderer', 'committed murder', 'assaulted', 'with assault', 'raped', 'rapist', 'molest', 'groped', 'sexual a', 'pervert', 'harass', 'beat his wife', 'beats his wife', 'beat his child', 'beats his child', 'threatened a witness',
+  'a criminal ', 'are criminals', 'criminal record', 'criminal charge', 'criminal past', 'found guilty', 'pleaded guilty', 'is guilty of', 'was guilty of', 'arrested', 'under arrest', 'arrest of', 'was charged', 'been charged', 'is charged with', 'indicted', 'convicted', 'sentenced',
+  'jailed', 'to jail', 'in jail', 'from jail', 'jail term', 'to prison', 'in prison', 'from prison', 'prison term', 'imprisoned', 'under investigation', 'investigated by the police', 'investigated by the rcmp', 'rcmp probe', 'trouble with the law', 'trouble with the police', 'trouble with the rcmp', 'impaired driving',
+  // drink, drugs, gambling and nerves
+  'drunk', 'been drinking', 'was drinking', 'seen drinking', 'caught drinking', 'his drinking', 'her drinking', 'drinking problem', 'drinking too', 'drinking again', 'drinking heavily', 'drinks too', 'drinks before', 'drinks heavily', 'heavy drinker', 'alcoholic', 'addict', 'cocaine', 'heroin ', 'narcotic', 'on drugs', 'smokes marijuana', 'smoked marijuana', 'overdos',
+  'gambling problem', 'gambling habit', 'gambling debt', 'nervous breakdown', 'cracking up', 'dementia', 'senile', 'committed suicide', 'killed himself', 'killed herself',
   // private life
-  'mistress', 'adulter', 'an affair', 'love affair', 'affair with', 'extramarital', 'love child', 'girlfriend', 'boyfriend', 'slept with', 'sleeping with', 'prostitut', 'homosexual', 'divorc', 'pregnan', 'left his wife', 'left her husband',
+  'mistress', 'adulter', 'an affair', 'love affair', 'affair with', 'unfaithful', 'a lover', 'his lover', 'her lover', 'extramarital', 'love child', 'out of wedlock', 'girlfriend', 'boyfriend', 'slept with', 'sleeping with', 'prostitut', 'a homosexual', 'is homosexual', 'was homosexual', 'divorc', 'pregnan', 'left his wife', 'left her husband',
 ];
+/** Illness. It is nobody's fault, so an office does not count here; and the story of a known death may say it (tellsOfDeath). */
+export const ILLNESS = ['illness', 'seriously ill', 'gravely ill', 'terminally ill', 'ill health', 'failing health', 'cancer', 'tumour', 'leukemia', 'heart attack', 'suffered a stroke', 'had a stroke'];
 /** What a line that accuses somebody is recognised by: a paper is never handed such a line about a real person to print. */
-export const ACCUSING = [...HARD_MISCONDUCT, 'arrest', 'heroin'];
+export const ACCUSING = [...HARD_MISCONDUCT, ...ILLNESS, 'arrest', 'heroin', 'jail', 'prison', 'criminal'];
 
 // Words about the program, about the request, or about history having gone another way (owner rules).
 const OUTSIDE = [/\bAI\b/, /\bartificial intelligence\b/i, /\blanguage model\b/i, /\bchat ?bot\b/i, /\bsimulat(?:ion|ed|or)s?\b/i, /\bvideo ?games?\b/i, /\bgame master\b/i, /\bthe player(?:'s)?\b/i,
