@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- A bare stand for the count: the look's style sheets and one script. Nothing of the game is loaded but what the page
+     loads itself. Without a query it is 13 December 1979 in the prepared game.
+     ?vote=0..19 one of the recorded votes · ?salt=3 other luck · ?log=[...] a night that is already partly played ·
+     ?to=house straight to the bells · ?you=away or against -->
+<html lang="en" data-theme="day" data-look="poster">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The count, on its stand</title>
+<base href="../../../">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..600&family=Courier+Prime:wght@400;700&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="art/art.css">
+<link rel="stylesheet" href="ui/styles/app.css">
+<link rel="stylesheet" href="ui/styles/life.css">
+<link rel="stylesheet" href="ui/styles/convention.css">
+<link rel="stylesheet" href="ui/styles/print.css">
+<link rel="stylesheet" href="ui/styles/shell.css">
+<link rel="stylesheet" href="ui/styles/plates.css">
+<link rel="stylesheet" href="ui/styles/studio.css">
+<link rel="stylesheet" href="ui/styles/papers.css">
+<link rel="stylesheet" href="ui/styles/boards.css">
+<link rel="stylesheet" href="ui/styles/desk.css">
+<link rel="stylesheet" href="ui/styles/motion.css">
+<link rel="stylesheet" href="ui/styles/stage.css">
+<link rel="stylesheet" href="ui/styles/material.css">
+<link rel="stylesheet" href="ui/styles/inputs.css">
+</head>
+<body>
+<div id="ui-root"></div>
+<script type="module">
+import { workAt } from './ui/screens/count.js';
+import { gameOf } from './ui/december/rules/night.js';
+import { recordedNight, decemberNight } from './tests/fixtures/game/count-open.mjs';
+const q = new URLSearchParams(location.search), root = document.getElementById('ui-root');
+globalThis.__allpolStrict = true;
+const seen = []; for (const t of ['allpol:scene', 'allpol:moment']) document.addEventListener(t, (e) => seen.push([t.slice(7), e.detail.name, performance.now()]));
+const rec = await (await fetch('tests/fixtures/game/count-house.json')).json();
+const o = { ...(q.has('salt') ? { salt: Number(q.get('salt')) } : {}), ...(q.has('log') ? { log: JSON.parse(q.get('log')) } : {}) };
+const night = q.has('vote') ? recordedNight(rec, Number(q.get('vote')), o) : decemberNight(rec, o);
+if (q.has('you')) night.declare(q.get('you'));
+if (q.get('to') === 'house') { while (night.view().phase === 'evening') night.night(); if (night.view().phase === 'call') night.lastCall('no'); }
+globalThis.stand = { night, seen, rec, page: null, done: null };
+stand.page = await workAt(root, { game: gameOf(night), id: night.view().id, onDone: (b) => { stand.done = b.first; root.innerHTML = '<p class="g-rail" style="padding:24px"><a href="tests/ui/stand/count.html">Again, from the first evening</a></p>'; } });
+document.documentElement.dataset.ready = 'count';
+</script>
+</body>
+</html>

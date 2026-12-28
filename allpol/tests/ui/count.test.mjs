@@ -4,8 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+import { audit } from './_contrast.mjs';
+import { beats } from '../../ui/december/rules/beats.js';
 import { recordedNight, decemberNight } from '../fixtures/game/count-open.mjs';
 
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
 const REC = JSON.parse(readFileSync(new URL('../fixtures/game/count-house.json', import.meta.url), 'utf8'));
 const SHAPES = JSON.parse(readFileSync(new URL('../fixtures/game/count.json', import.meta.url), 'utf8'));
 /** Play the recorded moves of one vote, evening by evening. */
@@ -88,4 +95,181 @@ test('what the page is given has the shape of the direction, Appendix 3, and eve
   const now = decemberNight(REC).view();
   assert.deepEqual(keys(now), keys(v)); assert.deepEqual(keys(now.people[0]), keys(v.people[0])); assert.equal(now.line, 'If nothing changes, the government falls, 136 to 135.');
   assert.doesNotMatch(JSON.stringify(SHAPES), /undefined|NaN|\bpoints toward\b/);
+});
+
+// ------------------------------------------------------------------------------------------------ the bells, before a browser
+test('the bells: one tick for each block and no other, and no beat gives the final count before the last name', () => {
+  for (const [i, x] of REC.votes.entries()) for (const how of ['side', 'away', 'against']) {
+    const night = recordedNight(REC, i); night.declare(how);
+    const b = playOut(x, night), list = beats(b), at = (k) => list.findIndex((q) => q.k === k);
+    const ticks = list.filter((q) => (q.moments || []).some(([m]) => m === 'count-tick'));
+    assert.equal(ticks.length, b.blocks.length); assert.ok(ticks.every((q) => q.k === 'block'));
+    assert.deepEqual(list[0].moments, [['bells']]);
+    const last = at('mine');
+    assert.ok(last > at('you') && at('you') > at('wait') && at('wait') > at('face') && at('speaker') > last, 'the wait stands before the player’s own name, and his name is the last');
+    // the numbers on the tally only grow, they end where the Speaker ends, and no text before the last name says them
+    for (let k = 1; k < list.length; k++) assert.ok(list[k].yeas >= list[k - 1].yeas && list[k].nays >= list[k - 1].nays);
+    assert.deepEqual([list[last].yeas, list[last].nays], [b.yeas, b.nays]);
+    const final = new RegExp(`\\b${b.yeas}\\b.*\\b${b.nays}\\b|\\b${b.nays}\\b.*\\b${b.yeas}\\b`);
+    if (how !== 'away') for (const q of list.slice(0, last)) assert.doesNotMatch(`${q.head} ${q.sub} ${q.note || ''}`, final);
+    // the faces come in the order of how sure the player could be, and each is called before he answers
+    assert.equal(list.filter((q) => q.k === 'call').length, b.faces.length);
+    for (const [k, q] of list.entries()) if (q.k === 'face') { assert.equal(list[k - 1].k, 'call'); assert.equal(list[k - 1].who.id, q.who.id); assert.ok(!('vote' in list[k - 1])); }
+    // two seconds of nothing when a government falls
+    const fall = list.at(-1);
+    assert.equal(fall.k === 'fall', b.falls);
+    if (b.falls) { assert.ok(fall.ms >= 2000); assert.equal(`${fall.head}${fall.sub}${fall.note}`, ''); assert.deepEqual(fall.moments, [['government-falls']]); }
+  }
+});
+
+// ------------------------------------------------------------------------------------------------ the page on its stand
+async function stand({ width = 1280, height = width > 1000 ? 800 : 844, touch = false, reduced = true, query = '', clock = false } = {}) {
+  const srv = await serve(0), browser = await chromium.launch(), problems = [];
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  // the type comes from another server: the page is whole without it
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(String(e)));
+  page.on('requestfailed', (r) => { if (!/net::ERR_ABORTED/.test(r.failure()?.errorText || '')) problems.push(`failed ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/api/')) problems.push(`${r.status()} ${r.url()}`); });
+  if (clock) await page.clock.install();
+  await page.goto(`${srv.url}tests/ui/stand/count.html${query}`);
+  await page.waitForSelector('html[data-ready="count"]');
+  const close = async () => { await browser.close(); await srv.close(); };
+  return { page, problems, close, focus: () => page.evaluate(() => { const e = document.activeElement; return e === document.body ? '' : e.dataset.fk || e.dataset.go || e.id || e.tagName; }), moments: () => page.evaluate(() => stand.seen.filter(([t]) => t === 'moment').map(([, n]) => n)) };
+}
+const PRESS = 'a[href], button, summary, input, [role="radio"]';
+const small = (page) => page.evaluate((press) => [...document.querySelectorAll(press)].filter((e) => e.checkVisibility({ checkVisibilityCSS: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.9 || r.height < 43.9).map(([e, r]) => `${e.className} "${e.textContent.slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`), PRESS);
+/** What holds for every state of the page. */
+async function whole(t, what, width) {
+  const { page } = t;
+  assert.deepEqual(await small(page), [], `${what}: everything one can press is 44 px`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${what}: nothing scrolls sideways`);
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.ct-paper, .ct-band, .ct-first')].filter((e) => e.checkVisibility()).map((e) => [e.className, [...e.querySelectorAll('.k-key')].filter((k) => k.checkVisibility()).length]));
+  for (const [name, n] of keys) assert.ok(n <= 1, `${what}: ${name} has one raised key, not ${n}`);
+  assert.equal(await page.locator('.k-act').count(), 0, `${what}: the red act belongs to the end of the turn`);
+  const a = await audit(page, { bodyText: '.ct-said, .ct-beat-note' });
+  assert.ok(a.checked > (what === 'the bells: fall' ? 0 : 3), `${what}: there is text`);
+  assert.deepEqual(a.failures, [], `${what} at ${width}: contrast`);
+}
+
+for (const width of [1280, 390]) {
+  test(`three evenings, the last call and the bells at ${width}: readable, 44 px, one raised key on a sheet`, { timeout: 240000 }, async () => {
+    const t = await stand({ width, touch: width < 1000 }), { page } = t, phone = width < 1000;
+    const press = async (s) => { await page.locator(s).first().click(); };
+    const name = async (i) => { if (phone && await page.locator('.ct-slip').count()) await press('[data-do=shut]'); await page.locator('.ct-name[data-who]').nth(i).click(); };
+    try {
+      assert.match(await page.locator('.ct-line').textContent(), /^If nothing changes, the government falls, 136 to 135\.$/);
+      const top = await page.locator('.ct-line').boundingBox(); assert.ok(top.y < 180, `the first line of the game stands high on the page (${top.y})`);
+      if (phone) for (const s of ['.ct-line', '.ct-bar', '.ct-names li:nth-child(5)', '.ct-foot']) { const b = await page.locator(s).boundingBox(); assert.ok(b.y + b.height <= 845, `${s} is on the first screen`); }
+      await whole(t, 'the first evening', width);
+      // the first evening is what you find out: asking is the raised key, and the promises wait behind a line
+      await name(0); assert.match(await page.locator('.ct-move.k-key').textContent(), /^Ask him/); assert.equal(await page.locator('.ct-move', { hasText: 'Promise' }).count(), 0);
+      await whole(t, 'a name opened', width);
+      await press('.ct-move.k-key'); assert.match(await page.locator('.ct-said').textContent(), /^“.+”$/); assert.match(await page.locator('.ct-facts').textContent(), /Wants.*What puts him off/);
+      assert.match(await page.locator('.ct-row').first().textContent(), /Wants a day in Bellechasse/);
+      assert.match(await page.locator('.ct-move.k-key').textContent(), /^Promise him a day/);
+      assert.match(await page.locator('.ct-moves li').first().locator('p').textContent(), /Two hours\. (Should|Might) be enough\. You would owe him a day in Bellechasse, by 4 February 1980\. It takes ten hours\./);
+      await press('.ct-more'); await whole(t, 'every move of a name', width);
+      await press('.ct-move.k-key'); assert.match(await page.locator('.ct-iou').textContent(), /I owe Mr\. Paquette.*by 4 February 1980/);
+      if (phone) await press('[data-do=shut]');
+      const five = await page.locator('.ct-foot').textContent(); assert.match(five, /Two hours left tonight/);
+      await press('[data-do=night]');
+      // after the first evening the card prints large only the names that moved
+      assert.match(await page.locator('.ct-kind').textContent(), /^The second evening/);
+      assert.equal(await page.locator('.ct-row:not(.is-quiet)').count(), await page.locator('.ct-row s').count());
+      assert.match(await page.locator('.ct-since').textContent(), /^Since last night /);
+      await whole(t, 'the second evening', width);
+      await press('[data-do=night]'); assert.match(await page.locator('.ct-bill').textContent(), /What it has cost.*out of your own evenings at home/);
+      await whole(t, 'the last evening', width);
+      const dark = await page.evaluate(() => getComputedStyle(document.querySelector('.ct-stage')).getPropertyValue('--night')); assert.equal(Number(dark), 2, 'the lamp is at its lowest');
+      await press('[data-do=night]');
+      if (await page.locator('.ct-call').count()) {
+        await whole(t, 'the telephone', width); await press('[data-do=pick]'); await whole(t, 'the last call', width);
+        assert.match(await page.locator('.ct-call').textContent(), /Gerald Kerr.*Your side would count one empty seat tomorrow, and it would be yours\./); await press('[data-do=refuse]');
+      }
+      // the player's own vote, on the last of the card
+      await whole(t, 'the day of the vote', width);
+      const before = await page.locator('.ct-need').textContent();
+      await press('[data-how=away]'); assert.notEqual(await page.locator('.ct-need').textContent(), before); assert.match(await page.locator('.ct-own-cost').textContent(), /one empty seat/); await whole(t, 'away from your own vote', width);
+      await press('[data-how=side]'); assert.equal(await page.locator('.ct-need').textContent(), before);
+      await press('[data-do=house]');
+      for (const s of ['pause', 'next', 'skip']) { const b = await page.locator(`[data-go=${s}]`).boundingBox(); assert.ok(b.y + b.height <= (phone ? 844 : 800) && b.x >= 0 && b.x + b.width <= width, `${s} is on the first screen`); }
+      await press('[data-go=pause]');
+      for (let i = 0, k = ''; i < 40; i++) {
+        const now = await page.locator('.ct-house').getAttribute('data-k');
+        if (now !== k) await whole(t, `the bells: ${now}`, width);
+        k = now; if (now === 'end') break;
+        await press('[data-go=next]'); if (await page.locator('[data-go=pause][aria-pressed=false]').count()) await press('[data-go=pause]');
+      }
+      const F = await page.evaluate(() => stand.night.bells().first), page3 = await page.locator('.ct-first').textContent();
+      for (const line of [F.result, F.changed, ...F.owe, F.yourVote, F.nearest, F.odds].filter(Boolean)) assert.ok(page3.includes(line), line);
+      await press('[data-go=done]'); assert.deepEqual(await page.evaluate(() => stand.done), F);
+      assert.deepEqual(t.problems, []);
+    } finally { await t.close(); }
+  });
+}
+
+test('a count worked from start to end by keyboard gives what the same moves give, and the focus is never lost', { timeout: 120000 }, async () => {
+  const t = await stand({ width: 1280 }), { page } = t, key = async (k) => { await page.keyboard.press(k); assert.notEqual(await t.focus(), '', `after ${k} the focus is somewhere`); };
+  try {
+    await page.keyboard.press('ArrowDown'); assert.match(await t.focus(), /^n-/);
+    await key('ArrowDown'); await key('ArrowUp'); await key('Enter');
+    assert.equal(await t.focus(), 'm-0', 'opening a name goes to its first move');
+    await key('1'); await key('1');                                              // ask, then promise what he wants
+    await key('Escape'); assert.match(await t.focus(), /^n-/); await key('ArrowDown'); await key('Enter'); await key('1');
+    await key('n'); assert.equal(await t.focus(), 'ct-line', 'a new evening is read from its first line');
+    await key('ArrowDown'); await key('Enter'); await key('1'); await key('n'); await key('n');
+    if (await page.locator('.ct-call').count()) { assert.equal(await t.focus(), 'ct-call-h'); await key('Tab'); await key('Enter'); await key('Tab'); await key('Enter'); }
+    await page.locator('[data-how=side]').focus(); await key('ArrowRight'); assert.equal(await t.focus(), 'v-away'); await key('ArrowLeft'); assert.equal(await t.focus(), 'v-side');
+    await page.locator('[data-do=house]').focus(); await key('Enter');
+    assert.equal(await t.focus(), 'next');
+    for (let i = 0; i < 40 && await page.locator('.ct-band').count(); i++) await key(i % 2 ? 'ArrowRight' : 'Enter');
+    assert.equal(await t.focus(), 'ct-first-h');
+    const { log, first, record } = await page.evaluate(() => ({ log: stand.night.log, first: stand.night.bells().first, record: stand.night.bells().record }));
+    assert.ok(log.filter((e) => e[0] === 'm').length >= 4, JSON.stringify(log));
+    const same = decemberNight(REC, { log }).bells();
+    assert.deepEqual(JSON.parse(JSON.stringify([same.first, same.record])), [first, record]);
+    await key('Tab'); assert.equal(await t.focus(), 'done');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+for (const reduced of [false, true]) {
+  test(`the bells run by themselves, tick once a block and end in the three lines (${reduced ? 'motion reduced' : 'with motion'})`, { timeout: 120000 }, async () => {
+    const t = await stand({ width: 390, touch: true, reduced, clock: true, query: '?to=house&salt=1' }), { page } = t;
+    try {
+      const b = await page.evaluate(() => JSON.parse(JSON.stringify(stand.night.view().phase)));
+      assert.equal(b, 'bells');
+      await page.locator('[data-do=house]').click();
+      const seen = [], say = () => page.evaluate(() => [document.querySelector('.ct-house').dataset.k, document.querySelector('[data-y]')?.textContent, document.querySelector('[data-n]')?.textContent, document.querySelector('[data-out]')?.textContent || '']);
+      let held = null;
+      for (let s = 0; s < 240; s++) {
+        const now = await say(); seen.push(now); if (now[0] === 'end') break;
+        if (now[0] === 'block' && !held) { held = now; await page.locator('[data-go=pause]').click(); await page.clock.runFor(9000); assert.deepEqual(await say(), now, 'Pause holds the count'); await page.locator('[data-go=pause]').click(); }
+        await page.clock.runFor(400);
+      }
+      assert.equal(seen.at(-1)[0], 'end', 'nobody had to press anything');
+      const order = seen.map((x) => x[0]).filter((k, i, a) => k !== a[i - 1]);
+      assert.deepEqual(order.slice(0, 3), ['ring', 'block', 'faces']); assert.deepEqual(order.slice(-6), ['wait', 'you', 'mine', 'speaker', 'fall', 'end']);
+      const V = await page.evaluate(() => { const v = stand.night.bells(); return { y: v.yeas, n: v.nays, blocks: v.blocks.length }; });
+      for (const [k, y, n] of seen.slice(0, seen.findIndex((x) => x[0] === 'mine'))) assert.ok(!(Number(y) === V.y && Number(n) === V.n), `${k}: the final count is not out before the last name`);
+      const at = seen.filter((x) => x[0] === 'fall'); assert.ok(at.length >= 5 && at.every((x) => x[3] === ''), 'two seconds of nothing');
+      const m = await t.moments();
+      assert.equal(m.filter((x) => x === 'bells').length, 1); assert.equal(m.filter((x) => x === 'count-tick').length, V.blocks);
+      assert.ok(m.indexOf('bells') < m.indexOf('count-tick') && m.lastIndexOf('count-tick') < m.indexOf('order') && m.indexOf('order') < m.indexOf('division-result') && m.indexOf('division-result') < m.indexOf('government-falls'), m.join(' '));
+      assert.deepEqual(t.problems, []);
+    } finally { await t.close(); }
+  });
+}
+
+test('Skip goes to the three lines from the first moment, and what the House decided is still heard', { timeout: 60000 }, async () => {
+  const t = await stand({ width: 390, touch: true, query: '?to=house&you=away&salt=2' }), { page } = t;
+  try {
+    await page.locator('[data-do=house]').click(); await page.locator('[data-go=skip]').click();
+    assert.match(await page.locator('.ct-first').textContent(), /You were in the corridor\. Your side counted one empty seat, and it was yours\./);
+    const m = await t.moments(); assert.equal(m.filter((x) => /^(division-result|government-falls)$/.test(x)).length, 1);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
 });
