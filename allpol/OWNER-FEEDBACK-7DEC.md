@@ -84,3 +84,17 @@ What this means for builders:
 - The earlier rules still hold: text is always readable (no black on black, contrast checked), no dead buttons, position-correct forums, English only with French names kept, no online/offline or AI status shown, never remind the player it is alternate history, Canadian date style, and the game books nothing for the player. "Minimal design" now means uncluttered and easy to read, not plain.
 - Pictures: no generated image depicts or resembles a real person, generated images carry no lettering, player-typed text never reaches an image prompt, and a spend cap applies. A generated face is never given to a real person. Every picture or sound that comes from outside (an archive, a library, a sample set) is recorded with its author, source and licence in assets/CREDITS.md, and only public-domain, CC0 or attribution-style licences that allow this use are accepted.
 - Nothing from this work goes to main or the live game until the owner approves. All of it is committed to the branch `realism`.
+
+## Owner note, 28 December: the first music needs work
+
+The owner listened to the first three cues (The Hill, 1979; Wellington Street; The Desk at Night) on the listening page and answered:
+
+> Music needs work
+
+What this means for builders (the lead's reading; the owner's words are the line above):
+
+- The three cues are not accepted. They stay where they are, at the low default level, only so the sound engine can be built and tested against real files. They will be replaced.
+- No batch composes, renders or re-masters a music cue until `allpol/design/realism/MUSIC-DIRECTION.md` exists on the branch `realism`. The lead is reworking how the music is made and the owner will choose between alternatives by ear. Until then AU5, AU6 and AU7 do the engine, wiring and test items of their batch against the cue ids and files that exist, leave the cue-writing items, and report those as waiting. This replaces the earlier instruction to write the remaining cues "in the voicing that passed the tonal checks".
+- The lesson for every sound: the cues passed every measurement (loudness, brightness, harmony) and a person still said no. Do not tune a sound until it passes a gate and call it done. A gate catches a broken file; it does not say a sound is good. A sound is finished when a person has heard it. Until then it plays quietly and is listed as unheard.
+- Effects (AU3, AU4): a real recording with a clean licence beats a synthesised imitation of a real thing, for the same reason a place is a real photograph. Where a recording of the real machine, paper, room or crowd can be found in reasonable time (archive.org, Wikimedia Commons through the lock, the Library of Congress; public domain, CC0 or CC BY; recorded with author, source and licence), use it. Synthesise what a 1979 machine really synthesised, or what cannot be found, and say which is which in the item's record. Every effect is listed on a listening page for the owner before it is turned up.
+- Nothing here changes the rule that the game never imitates an existing theme or recording.
