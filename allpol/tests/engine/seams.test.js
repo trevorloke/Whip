@@ -22,6 +22,7 @@ import { WORD } from '../../engine/rules/asks.js';
 import { level } from '../../engine/rules/level.js';
 import { rulesFor, POSITIONS } from '../../engine/positions/index.js';
 import { datesLine } from '../../engine/views.js';
+import { BAGGAGE } from '../../engine/rules/creation.js';
 import { blankLife } from '../../engine/life.js';
 import { turnId } from '../../engine/morning.js';
 
@@ -187,6 +188,17 @@ test('a fortnight is two weeks, whatever falls inside it: one end, one morning, 
     g.nextWeek();
     assert.equal(g.week, w + 2);
   }
+});
+
+test('something from the past that surfaces in the first week no longer cuts the turn, and is in the paper at the end of it', async () => {
+  const g = await game({ seed: 7, rules: 'new', ...TWO }), s = g.state, week = g.week;
+  const id = Object.keys(BAGGAGE).find((k) => BAGGAGE[k].exposure != null);
+  s.player.liabilities = [{ id, severity: 'major', exposure: 100, storyletsSeen: [30, 60], surfaced: false }]; s.player.protectedUntil = 0;
+  g.useSuggestion();
+  let page = await g.endFortnight(); while (page.pause) page = await g.endFortnight();
+  assert.ok(g.state.log.some((l) => l.week === week && l.type === 'baggage_surfaced'), 'it surfaced in the first week');
+  assert.equal(g.week, week + 1);
+  assert.match(JSON.stringify(g.state.press.feed[g.week].pages), /about the past|PAST CATCHES UP/);
 });
 
 /** A fortnight whose second week holds a day the player has a part in: a vote of confidence on the paper. */

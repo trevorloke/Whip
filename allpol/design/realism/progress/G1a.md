@@ -1,0 +1,66 @@
+Status: done
+
+# G1a: The seams in the engine
+
+## What the player has
+Nothing that can be seen, as the batch asks. Every game plays exactly as it did. Behind it, a game can now be started by the new rules
+(`newGame(world, choices, { rules: 'new' })`): its desk opens, a fortnight ends as one, and nothing is asked of anybody yet.
+
+## What landed
+- **The one question**: `engine/rules/claims.js` `newWeek(state)`, true when `state.player.claims` exists. Also there: the bar of each claim
+  (`BAR`, `CLAIM_BARS`), the list of rules that may move one (`RULES`), the nine that are retired (`RETIRED`), `ruleOf(d)`. In a new game
+  `applyDelta` lets a retired rule move nothing, keeps 35 per cent of the objectives, and writes the rule's name in the ledger.
+- **`engine/steps.js`**: `place(1..7)`, `endOfFortnight`, `ensureAll`, `begin`, `startOver` (a successor), `firstDay`, `keeperOf(id)`,
+  `pauseFor`. In a week the places come in the order 1, 2, 5, 3, 4, 6, 7, where the tested week had them.
+- **`engine/acts.js`** (`act`, `because`, `actsOn`, `KINDS`), in new games only. `deeds.js` takes its reasons from it: `weekActs` writes down
+  promises and calls left waiting, and a deed carries `act {week, k, n, ref}`. Talks and letters to a person are recorded in `api.js`.
+- **`engine/word.js`** (`give, dayFor, due, answer, settle, openTurn, closeTurn, book`), complete, with its numbers in `rules/asks.js`. A word with
+  a `src` is judged here; one without is judged in `conversations.js`, as before.
+- **`engine/forward.js`** `fastForward(state, world, { weeks, stops, keeper, gm, onProgress, onDesk })`. The old button passes today's values.
+- **The other modules of Appendix 3**, each with its functions, a harmless answer and `ensure`; `positions/index.js` `rulesFor(position)` and
+  `positions/mp.js`, filled. The ten other positions have the right shape and nothing in it (G26 to G28). `memberOf` already answers.
+- **`Game`**: every method of Appendix 3, and three more: `bells(id)` (S2 calls it), `paused()` (what a fortnight that stands still waits for,
+  for whoever opens the save there) and `runOn`. `view('sheet')` has S1's keys. `view('desk')` is untouched.
+- **`endFortnight()`** always plays two weeks and gives back the morning page, or `{pause, kind: 'count' or 'day', line, week}`. After a pause it is
+  called again and goes on. The diary stays; no second desk is dealt; `state.desk.half` holds the middle, and it survives a save.
+- **`engine/data.js`** `loadGameData(world)` fills `world.game` (matters, things, december, voices, opening, markedDays, countIssues, keepSeats,
+  missing) only when a new game opens. The files inside `matters/` are named by its own index. Four data files of this batch are there, empty.
+- State added: `count, desk, contests, acts, settings.level`, in every game when it is opened: 302 bytes. `SAVE_VERSION` is 1.
+- Tests: `seams.test.js` (28), `ledger.test.js` (6), a real save from before (`tests/fixtures/saves/before-g1a.allpol`, 83 kB, week 5).
+  `_helpers.js`: `game({ rules: 'new' })`, `asPosition(pos, seed, { rules })`, `fortnights(g, n, each)`.
+
+## Files of others that I changed, each by a line or two
+- `effects.js`: the rule names, and `setBar(state, path, value, reason, rule)` for a bar that is set and not moved. Twelve direct writes in
+  `membership, recordplay, aftermath, defection, elections, office, conventions` go through it, or the ledger would not have seen them.
+- `press.js`: the paper of a turn prints what surfaced in either of its weeks. `activities.js` (stress cuts and the repeat penalty stand behind `newWeek`), `conversations.js` (one filter), `ARCH.md` (two rows).
+- `tests/engine/aides.test.js`: two calls ask `forward.js`, because the run lives there now. What it does is unchanged.
+- `tests/ui/budget.test.mjs` (G2's): the first load has 28 more requests and 75 kB more, the new files. I raised the allowance by exactly
+  that and one for `rules/count.js`, by name. G2 must open the title without the engine; until then the title is that much heavier.
+
+## What I measured
+|Check|Result|
+|---|---|
+|Old engine and new, side by side, new keys left out: a member, seeds 44, 7, 101, 2024, 555, 60 fortnights each|the same state after every fortnight|
+|The same for the ten other positions, 12 fortnights each; and five seeds with nine weeks run on|the same|
+|Target 24, first half: processor time of a turn at the start, old and new, CPUSTART|
+|After twenty game-years|CPULATE|
+|Save after twenty game-years|2,199 to 2,638 kB before, 1 kB more now|
+|Ledger, new rules: two members for 26 fortnights, ten other positions for 5|every line of a claim's bar names a rule on the list, and the lines add up to what the bar moved|
+
+## What I played
+Today's game and this one in the browser, the same clicks for three fortnights at 1280x800 and at 390x844, 52 pages each: PLAYED. The new
+desk and morning of S1 on the engine's own answers: they open, and a fortnight can be ended. With no notice the desk shows an empty card (S1).
+
+## For the next batches
+- **G1b**: nothing is left over for you from this batch. `turn.js` and `continuity.js` need no more edits: fill in your module.
+- **G4**: set `HOLDS_VOTES` in `count.js` to true when `waits()` answers for votes; until then a vote of confidence stops a fortnight as a
+  `day`. `ready()` runs just before the House. `count.word`, `standing` and `shut` are already kept by `word.js`.
+- **G5**: put the hours' work in `claims.resolve`, and name the rule (`rule: 'claims'` or `'tired'`) in each `applyDelta`. `SPENT_ON` in `claimsmodel.js` has the
+  activities of each claim. What the player writes still moves the riding's bar (rule `writing`): the tested week had it silent. Decide it.
+  The paper keeps the old career rounds for other positions; Appendix 3 ends them for any player with claims, and so does the code.
+- **G6**: `asks.deal(state, world, { week })` is told the week that opens. It runs at the end of the fortnight, and on the first day after `twelve.make`.
+  `argue.rooms` names only rooms with something in them. A game that begins again after a death makes a new twelve (`startOver`, `firstDay`).
+- **G9a**: a new rule that moves a claim's bar adds its name to `RULES`, or the ledger test stops it. A by-election does not pass place 6.
+- **G10**: a story from the past that surfaces in the first week no longer cuts the turn. The papers print it (`press.js`, one word), and it is in
+  `state.log` (`baggage_surfaced`): a loss for the page.
+- Hours: about HOURS.

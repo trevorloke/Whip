@@ -574,8 +574,8 @@ export function assembleFeed(state, world, wt, facts = {}) {
       const spPick = i < must.length ? must[i] : sp.length ? sp[(i + state.week) % sp.length] : null;
       if (spPick && !printed.has(spPick.headline) && (spPick.must || i < 2 || (i + state.week) % 2 === 0)) { stories.unshift({ headline: spPick.headline, deck: spPick.deck || null, body: spPick.body, byline: reporterFor(state, world, o.outlet_id, 1), photo: null, tag: 'world', topic: spPick.topic, kicker: spPick.kicker || (spPick.topic === 'leadership' ? 'LEADERSHIP' : 'ELECTION'), long: true }); printed.add(spPick.headline); }
     }
-    // something from the member's past surfaced this week: the riding paper and the tabloid print it (player review)
-    const surfacedNow = state.log.filter((l) => l.week === state.week && l.type === 'baggage_surfaced');
+    // something from the member's past surfaced this turn: the riding paper and the tabloid print it (player review)
+    const surfacedNow = state.log.filter((l) => turnWeeks.includes(l.week) && l.type === 'baggage_surfaced');
     if (surfacedNow.length && (o.kind === 'weekly' || o.kind === 'tabloid')) {
       const lab = BAGGAGE[surfacedNow[0].ref]?.label || 'an old story';
       stories.unshift({ headline: o.kind === 'tabloid' ? `MP'S PAST CATCHES UP` : fr ? 'Le passé du député refait surface' : `Questions for ${surname(p.name)} about the past`, body: [fr ? `Une vieille affaire concernant ${p.name} circule cette semaine dans la circonscription.` : `${p.name}, the member for ${world.ridingById[p.ridingId].name}, faced questions this week about ${lab.charAt(0).toLowerCase()}${lab.slice(1)}. The member's office said there would be a statement.`], byline: null, photo: whoOf(state, world, p.id), tag: 'player' });
