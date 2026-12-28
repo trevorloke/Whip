@@ -331,6 +331,10 @@ test('the newscast: a slide per segment, paused on the first, Previous, Play and
   for (const k of ['open', 'report', 'graphic', 'interview', 'panel', 'close']) assert.match(html, new RegExp(`sb-tv-slide--${k}`));
   assert.match(html, /data-action="tv-play" aria-pressed="false">Play</, 'paused by default: no autoplay');
   assert.match(html, /data-action="tv-prev"/); assert.match(html, /data-action="tv-next"/);
+  // a key that has nowhere to go says so
+  const key = (h, k) => h.match(new RegExp(`<button[^>]*data-action="tv-${k}"[^>]*>`))[0];
+  assert.match(key(html, 'prev'), /aria-disabled="true"/, 'nothing comes before the first segment'); assert.doesNotMatch(key(html, 'next'), /aria-disabled/);
+  assert.match(key(A.newscast({ ...F.NEWSCAST, segments: F.NEWSCAST.segments.slice(0, 1) }), 'next'), /aria-disabled="true"/, 'nor after the only one');
   assert.equal((html.match(/class="sb-pip"/g) || []).length, 6);
   assert.match(html, /<ol class="ui-cast sb-script g-stock stock--canary"/);
   assert.equal((html.match(/class="sb-script-go" data-action="tv-go"/g) || []).length, 6, 'each script item jumps to its slide');

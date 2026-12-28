@@ -10,6 +10,8 @@ function show(cast, i) {
   const k = ((i % n) + n) % n;
   slides.forEach((s, j) => { s.hidden = j !== k; s.classList.toggle('is-on', j === k); });
   cast.dataset.at = String(k);
+  // a key that has nowhere to go says so (it keeps the focus, so it is not taken out of the page)
+  for (const [act, last] of [['tv-prev', 0], ['tv-next', n - 1]]) { const b = cast.querySelector(`[data-action="${act}"]`); if (b) { if (k === last) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); } }
   cast.querySelectorAll('.sb-pip').forEach((p, j) => { if (j === k) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); });
   cast.querySelectorAll('.sb-script > li').forEach((li, j) => { if (j === k) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   // replay the bars on a graphic: they grow each time the slide comes up

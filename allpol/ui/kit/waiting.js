@@ -44,6 +44,8 @@ function headlines(sinceWeek) {
   return { fresh: [...new Set(fresh)], old: [...new Set(old)] };
 }
 
+/** The day of the fortnight on the calendar (0 to 13) after so many milliseconds: a day every two seconds, once through; then the last Sunday stays. */
+export const calendarDay = (ms) => Math.min(13, Math.floor(ms / 2000));
 /**
  * openWaiting({ title, sub }) → { progress({step,label}), ready(go), close() }. One at a time.
  * ready(go): the turn is done; go() runs at once when the player is not playing, else on their click.
@@ -95,9 +97,9 @@ export function openWaiting(o = {}) {
     if (closed) return;
     const sec = Math.floor((Date.now() - t0) / 1000);
     $('elapsed').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    // the days of the fortnight go by: one every two seconds
+    // the days of the fortnight go by, one every two seconds; a long wait ends on the last of them, it does not start again
     const ms = Date.now() - t0;
-    const dayN = Math.floor(ms / 2000) % 14;
+    const dayN = calendarDay(ms);
     try { const dt = new Date(`${isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)}T12:00:00Z`); $('day').textContent = `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getUTCDay()]} ${dt.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][dt.getUTCMonth()]}`; } catch { $('day').textContent = weekOfLabel(startWeek); }
     if (game.on && game.left > 0) { game.left--; const c = el.querySelector('[data-w="left"]'); if (c) c.textContent = String(game.left); if (game.left <= 0) endRound(); }
   }

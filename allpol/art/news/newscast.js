@@ -130,7 +130,7 @@ export function newscast(b = {}, opts = {}) {
   return `<div class="sb-cast" data-newscast data-segs="${segs.length}">`
     + `<section class="ap-tv ap-tv--${esc(key)} sb-tv" aria-label="${esc(`${ctx.show}, ${ctx.network}`)}" tabindex="-1">${ident(broadcastKey(b))}`
     + `<div class="ap-tv-set"><div class="ap-tv-screen sb-tv-screen" aria-live="polite">${slides}${BARS}</div></div>`
-    + `<div class="sb-tv-ctl" role="group" aria-label="Play the newscast"><button type="button" class="ui-btn ui-btn--small" data-action="tv-prev" aria-label="Previous segment">Previous</button><button type="button" class="ui-btn ui-btn--small sb-tv-play" data-action="tv-play" aria-pressed="false">Play</button><button type="button" class="ui-btn ui-btn--small" data-action="tv-next" aria-label="Next segment">Next</button><span class="sb-pips">${pips}</span></div>`
+    + `<div class="sb-tv-ctl" role="group" aria-label="Play the newscast"><button type="button" class="ui-btn ui-btn--small" data-action="tv-prev" aria-label="Previous segment" aria-disabled="true">Previous</button><button type="button" class="ui-btn ui-btn--small sb-tv-play" data-action="tv-play" aria-pressed="false">Play</button><button type="button" class="ui-btn ui-btn--small" data-action="tv-next" aria-label="Next segment"${segs.length > 1 ? '' : ' aria-disabled="true"'}>Next</button><span class="sb-pips">${pips}</span></div>`
     + `</section>${script(b, segs)}</div>`;
 }
 

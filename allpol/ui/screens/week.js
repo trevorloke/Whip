@@ -38,7 +38,9 @@ export function turnEvent(w, s = st()) {
   if (conv) {
     const pn = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[conv.party] || s.parties?.[conv.party]?.name || '';
     const t = conv.kind === 'leadership' ? `The ${pn} leadership convention` : `The ${pn} policy convention`;
-    return { kind: 'convention', plate: conv.party === s.player?.party ? 'event-hq-victory' : 'event-convention-hall', kicker: 'Convention weekend', title: t, deck: `${t}${conv.city ? `, in ${conv.city}` : ''}.`, party: conv.party };
+    const leader = conv.leaderAtVote && conv.leaderAtVote === s.player?.id ? 'You' : conv.leaderName || 'The leader', v = conv.vote;
+    const result = v?.pct == null ? '' : ` ${leader} had the approval of ${v.pct} per cent of the delegates${v.band === 'out' ? ` and ${leader === 'You' ? 'are' : 'is'} out as leader` : ''}.`;
+    return { kind: 'convention', plate: conv.party === s.player?.party ? 'event-hq-victory' : 'event-convention-hall', kicker: 'Convention weekend', title: t, deck: `${t}${conv.host?.name ? `, in ${conv.host.name}` : ''}.${result}`, party: conv.party };
   }
   const C = s.house?.conf || {};
   const budget = (C.history || []).find((h) => h.kind === 'budget' && inTurn(h.week)) || (C.budgets || []).find((b) => inTurn(b.tabled)) || (s.flags?.december_vote_held && inTurn(28) ? { week: 28 } : null);
@@ -66,6 +68,7 @@ function needsYou(w, d) {
   if (w.nextWeekTeaser) return { text: w.nextWeekTeaser, href: '#office', label: 'Plan the turn' };
   return null;
 }
+const LEANS = /^(?:It|He|She|They|This|That|These|Those|Its|His|Her|Their|Both|Each|Neither|Which|But|And|So|Then)\b/, REPORTS = /^(?:Mr|Mrs|Ms|Miss|The (?:minister|government|opposition|leader))\b.*\b(?:says?|said|promises|promised|insists?|answers?)\b/i;
 /** The Commentariat as column heads: each columnist's drawn head and name, the column in roman, one line pulled out. */
 function commentariat(list) {
   const cols = (list || []).filter((c) => c.kind !== 'cartoon' && String(c.text || '').trim()).slice(0, 3);
@@ -75,7 +78,10 @@ function commentariat(list) {
     const by = v?.bylineNpcId ? (() => { try { return who(v.bylineNpcId); } catch { return null; } })() : null;
     const outlet = (W().outlets || []).find((x) => x.id === v?.outlet)?.name || '';
     const paras = String(c.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
-    const pull = paras.flatMap((t) => sentences(t)).slice(1).filter((x) => x.length >= 40 && x.length <= 140 && !/["\d]/.test(x)).sort((a, b) => b.length - a.length)[0] || '';
+    // a line of the columnist's own, without figures, and not the first one, which stands right below it; best one that
+    // needs no sentence before it and does not report what somebody else says
+    const lines = paras.flatMap((t) => sentences(t)).slice(1).filter((x) => x.length >= 40 && x.length <= 140 && !/["\d]/.test(x)).sort((a, b) => b.length - a.length);
+    const pull = lines.find((x) => !LEANS.test(x) && !REPORTS.test(x)) || lines[0] || '';
     return `<article class="np-col">${by ? art.face(by, { size: 'md', frame: 'news' }) : ''}<h3 class="np-col-by">${esc(by?.name || voiceName(c.voice_id) || 'A columnist')}${outlet ? `<span>${esc(outlet)}</span>` : ''}</h3>${pull ? `<blockquote class="np-pull"><p>${esc(pull)}</p></blockquote>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</article>`;
   }).join('')}</div></section>`;
 }
@@ -97,6 +103,8 @@ function wrap(week) {
   const nums = turnNumbers(w.ledger);
   const need = current ? needsYou(w, d) : null;
   const advice = String(w.advice || '').split(/\n+/).filter(Boolean);
+  // back from several weeks away: the summary tells of all of them, the numbers and the ledger of the last one
+  const away = current && !w.turnWeeks ? g().awayReport?.() : null, back = away?.mode === 'ff' && away.to === week && away.weeks.length > 1;
   // an event turn is named first; what the player did in it follows, as on any other turn
   const decks = [ev?.deck, w.summary].filter(Boolean);
   if (!decks.length) decks.push(w.turnWeeks ? 'A working fortnight on the Hill.' : 'A working week on the Hill.');
@@ -105,7 +113,7 @@ function wrap(week) {
   <div class="ui-wrap-first">
   <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1>${decks.map((t) => `<p class="ui-wrap-deck">${esc(t)}</p>`).join('')}</header>
   ${ev ? `${art.plateBand('ui-wrap-band', ev.plate, { ratio: '4:1', alt: '' })}${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
-  ${nums ? `<section class="g-stock stock--bond sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><table class="sb-wrapnums-row"><thead><tr><td></td><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>${nums}</tbody><tfoot><tr><th scope="row" colspan="3">Net movement</th><td>${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</td></tr></tfoot></table></section>` : ''}
+  ${nums ? `<section class="g-stock stock--bond sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : back ? 'last week' : 'week'} in numbers</h2><table class="sb-wrapnums-row"><thead><tr><td></td><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>${nums}</tbody><tfoot><tr><th scope="row" colspan="3">Net movement</th><td>${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</td></tr></tfoot></table></section>` : ''}
   ${peoplePanel(w.people)}
   ${need ? `<aside class="ui-wrap-need" aria-label="Needs you"><p class="ui-kicker">Needs you</p><p>${esc(need.text)}</p><a href="${esc(need.href)}">${esc(need.label)} ›</a></aside>` : ''}
   ${advice.length ? `<aside class="ui-gm-word ui-wrap-gm" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${advice.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}

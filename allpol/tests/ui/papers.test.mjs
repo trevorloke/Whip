@@ -233,6 +233,8 @@ test('the newscast steps with the keyboard, never plays by itself, and sits besi
     let s = await state();
     assert.ok(s.n >= 3, `a newscast of several segments (${s.n})`);
     assert.deepEqual([s.on, s.shown, s.pip, s.li, s.play], [0, 1, 0, 0, 'false'], 'paused on the first slide');
+    const off = () => page.evaluate(() => ['tv-prev', 'tv-next'].map((k) => document.querySelector(`[data-newscast] [data-action="${k}"]`).getAttribute('aria-disabled') === 'true'));
+    assert.deepEqual(await off(), [true, false], 'Previous has nowhere to go from the first slide, and says so');
     await page.waitForTimeout(6500);
     assert.equal((await state()).on, 0, 'no autoplay');
     // keyboard: Tab to Next and press Enter, then Space
@@ -240,6 +242,7 @@ test('the newscast steps with the keyboard, never plays by itself, and sits besi
     await page.keyboard.press('Enter');
     s = await state();
     assert.deepEqual([s.on, s.pip, s.li], [1, 1, 1], 'Next steps one slide; the pip and the script follow');
+    assert.deepEqual(await off(), [false, false]);
     await page.keyboard.press('Space');
     assert.equal((await state()).on, 2);
     await page.focus('[data-newscast] [data-action="tv-prev"]');
@@ -255,6 +258,7 @@ test('the newscast steps with the keyboard, never plays by itself, and sits besi
     await page.focus(`[data-newscast] .sb-pip >> nth=${s.n - 1}`);
     await page.keyboard.press('Enter');
     assert.equal((await state()).on, s.n - 1);
+    assert.deepEqual(await off(), [false, true], 'nor has Next from the last');
     await page.click('[data-newscast] .sb-script-go >> nth=0');
     assert.equal((await state()).on, 0, 'a script item jumps the set to its slide');
     // Play advances and toggles to Pause; Pause stops

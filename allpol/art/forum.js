@@ -29,6 +29,7 @@ const ptag = (who) => (who && who.press ? pressBadge(who) : who && who.party && 
 export function nameTag(who, opts = {}) {
   if (!who) return '';
   const me = who.kind === 'player' ? ' is-me' : '';
+  if (opts.plain) return `<span class="ap-name${me}">${esc(who.name || '')}</span> ${ptag(who)}`; // inside a link of its own
   return `<a class="ap-name${me}" href="#person/${esc(who.id || '')}" data-person="${esc(who.id || '')}">${esc(who.name || '')}</a>${opts.noParty ? '' : ' ' + ptag(who)}`;
 }
 
