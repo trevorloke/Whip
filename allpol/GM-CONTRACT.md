@@ -67,7 +67,7 @@ Base URL: **`/allpol/api/v1`** (same origin).
 
 ### 3.2 SSE stream (API.md)
 
-Events, in order: `meta {request_id, kind, max_tokens, reserved_usd}` → `heartbeat {t}` every 15 s → `progress {phase: "thinking"|"writing"}` → optional `fallback {from, to}` → `delta {text}` (raw JSON text of the model's output, **live-text kinds only**: `qp_exchange`, `npc_turn`) → exactly one of `result` / `refusal` / `error` → `done {request_id, cost_usd, remaining_usd}`.
+Events, in order: `meta {request_id, kind, max_tokens, reserved_usd}` → `heartbeat {t}` every 5 s → `progress {phase: "thinking"|"writing"}` → optional `fallback {from, to}` → `delta {text}` (raw JSON text of the model's output, **live-text kinds only**: `qp_exchange`, `npc_turn`) → exactly one of `result` / `refusal` / `error` → `done {request_id, cost_usd, remaining_usd}`.
 - `result {request_id, kind, stop_reason, valid, errors?, output, served_by, fallback_used, usage}`. `valid:false` ⇒ treat as a refusal.
 - `result`, `refusal` and `error` may also carry `refused_first`, and `error` may carry `upstream`: why the AI service refused (API.md). They are for the owner to read in the browser's network record. The client ignores them and the game never shows them.
 - **Live text.** `delta` carries raw JSON, not the field. `gm.js` runs an incremental extractor that finds the string value of `KIND_SETTINGS[kind].liveField` (`minister_reply`, `reply`) wherever it occurs in the stream, unescapes it as it arrives and calls `onDelta(textSoFar)`. Schemas put that field first, so it starts streaming at once.

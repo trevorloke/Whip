@@ -162,7 +162,7 @@ fails is `valid: false`, as always.
 | Event | Data |
 |---|---|
 | `meta` | `{request_id, kind, max_tokens, reserved_usd}` |
-| `heartbeat` | `{t}` every 15 s (`HEARTBEAT_SECONDS`) until `done` |
+| `heartbeat` | `{t}` every 5 s (`HEARTBEAT_SECONDS`) until `done` |
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
@@ -350,11 +350,11 @@ being touched.
 
 `request_in_flight` means that this player's last call still runs. It carries
 `retry_after_s: 5` and the `retry-after` header, and it is not remembered. The
-server sees that a player has left only when a write to them fails, so after a
-reload or a lost connection it holds the lock for about three more heartbeats
-(about 45 s in local runs), and the reservation of the lost call stays in the
-ledger. For `world_turn` the game waits as told and asks again, for 90 s in all.
-Every other kind goes to the desk at once.
+server sees that a player has left when their stream closes, which takes a
+heartbeat or two to show. It then stops the call and frees the lock (after 6 to
+10 s in local runs), and the reservation of the lost call stays in the ledger.
+For `world_turn` the game waits as told and asks again, for 90 s in all. Every
+other kind goes to the desk at once.
 
 ## Spend accounting
 

@@ -2893,7 +2893,7 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 - Forced `tool_choice` returns a 400 on Opus 5.5. All structured results use **structured outputs** (`output_config.format` with a JSON schema), and every result is validated again in code.
 - Per-turn GM instructions (week, the NPCs present, menus) go in a **mid-conversation `role: "system"` message**. It is an operator channel the player cannot forge, and it keeps the cached prefix intact.
 - Always check `stop_reason`. For `npc_turn`, `world_turn` and `narrate`, enable the server-side refusal fallback (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) and record which model answered. **The judge never falls back**: another model would silently change its calibration (§13.8), and would start with a cold cache. A judge refusal goes to the desk-mode heuristic plus "Hold for GM", and is logged.
-- **Streaming.** The Worker always streams upstream, including for `judge`, and sends an SSE heartbeat every 15 seconds so long thinking pauses don't drop the connection. Text shown live (`reply`, `minister_reply`) comes first in its schema and is parsed incrementally on the client. If final validation fails after the text was shown, the text stays as flavour and has no mechanical effect.
+- **Streaming.** The Worker always streams upstream, including for `judge`, and sends an SSE heartbeat every 5 seconds so long thinking pauses don't drop the connection. Text shown live (`reply`, `minister_reply`) comes first in its schema and is parsed incrementally on the client. If final validation fails after the text was shown, the text stays as flavour and has no mechanical effect.
 - On `max_tokens`, or two schema failures in a row, run the code fallback (§14.6) and refund the hours.
 
 ### 13.3 Output schemas
@@ -3268,7 +3268,7 @@ Claude API (claude-opus-5-5)
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/v1/session` | An anonymous device ID (an email magic link later). Returns an HMAC-signed token (player, tier, 7-day expiry). Turnstile challenge on creation. |
-| POST | `/v1/gm/judge` | Judge and QP kinds; SSE with a 15-second heartbeat, then JSON |
+| POST | `/v1/gm/judge` | Judge and QP kinds; SSE with a 5-second heartbeat, then JSON |
 | POST | `/v1/gm/npc` | SSE: the `reply` field parsed incrementally, then the validated `NpcReply` |
 | POST | `/v1/gm/week` | World turn; SSE progress, then JSON |
 | POST | `/v1/gm/narrate` | SSE text |

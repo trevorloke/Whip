@@ -150,9 +150,13 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       }
     };
     const heartbeat = setInterval(() => { send("heartbeat", { t: Date.now() }); }, cfg.heartbeatMs);
-    // Known a little before the next failed write. Only the plain retry asks for it.
-    let left = false;
-    writer.closed.catch(() => { left = true; });
+    // The closed stream is the first sign that the player has left; a failed write comes one
+    // heartbeat later. Stop here: the host lets a call run on for 30 seconds at most after its
+    // player has gone, and a call that is cut off leaves its lock behind for ten minutes.
+    writer.closed.catch(() => {
+      clientGone = true;
+      ac.abort();
+    });
 
     let started = false;
     let charge = reserved; // unless we learn the real cost, the reservation stands
@@ -211,7 +215,7 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         // more in its plainest form, whatever the cause was. The reservation covers it: one
         // form is refused and free, and the estimate holds the longer of the two.
         const refused = err instanceof Anthropic.APIError && err.status === 400 && !started;
-        if (!refused || clientGone || left || ac.signal.aborted) throw err;
+        if (!refused || clientGone || ac.signal.aborted) throw err;
         refusedFirst = diagnose(err);
         logExtra.form = "plain";
         logExtra.refused_first = refusedFirst.log;
