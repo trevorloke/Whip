@@ -385,3 +385,23 @@ test('a double click opens a card and answers nothing, and so does a key that is
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('E asks before it ends the fortnight, also when everybody has an answer', T, async () => {
+  const t = await sit('chair=0&case=recess');
+  try {
+    await t.key('a'); await t.page.click('[data-dk=take]'); await t.key('Escape');
+    await t.key('e');
+    assert.equal(await ready(t), 'desk', 'one letter does not end a fortnight');
+    assert.match(await t.page.innerText('.dk-over'), /End the fortnight\?[\s\S]*Everybody has an answer\. \d+ hours are not spoken for\./);
+    await t.key('Escape');
+    assert.equal(await title(t), null);
+    await t.key('e'); await t.key('Enter');
+    await t.page.waitForSelector('html[data-ready=morning]');
+    // the red key itself is one stroke
+    await t.open('chair=0&case=recess');
+    await t.key('a'); await t.page.click('[data-dk=take]'); await t.key('Escape');
+    await t.page.click('.dk-end');
+    await t.page.waitForSelector('html[data-ready=morning]');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

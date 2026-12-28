@@ -227,11 +227,12 @@ export const noticeSheet = (s) => over('note', 'What is counted next', `<div cla
 export const nextSheet = (s) => over('note', 'Your next step', `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${esc(dot(s.next?.line))}${esc(dated(s.next?.line, s.next?.day))}</p>${s.next?.who ? `<p>${esc(dot(s.next.who))}</p>` : ''}${(s.next?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
 export const shadowSheet = (s, { avoid } = {}) => over('note dk-over--shadow', esc(s.shadow?.name), `<div class="dk-leaf dk-sheet">${print(s.shadow?.name, { sizes: '150px', avoid })}%T%<p class="dk-big">${esc(dot(s.shadow?.line))}</p><p>${esc(dot(s.shadow?.move))}</p>${(s.shadow?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
 
-/** Before the fortnight ends: with an empty diary it asks once whose folder to take; with somebody unanswered it says who. */
 /** Hours of the fortnight that nobody has a claim on. */
 const free = (s) => num(s.diary?.open) - num(s.diary?.planned);
 /** Does ending the fortnight ask first? When no folder is taken and more than half of the hours are free. */
 export const asksFirst = (s) => !(s.folders || []).some((f) => f.taken) && free(s) > num(s.diary?.open) / 2;
+/** Before the fortnight ends: with an empty diary it asks once whose folder to take ('empty'); with somebody unanswered it
+ *  says who ('left'); with everybody answered the letter E only asks ('ask'). */
 export function endSheet(s, why) {
   const left = (s.six || []).filter((p) => !p.answered && p.trust !== 'Gone'), many = left.length > 1, first = (f) => esc(String(f.aide).split(' ')[0]);
   const waiting = `${esc(andList(left.map((p) => p.name)))} ${many ? 'have' : 'has'} had no answer`;
@@ -242,5 +243,6 @@ export function endSheet(s, why) {
     return over('note dk-over--end', none ? 'The diary is empty' : `${free(s)} hours are not spoken for`, `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${f.length ? `Take ${f.map((x) => `${first(x)}’s`).join(', take ')}, or ${rest}?` : `${cap(rest)}?`}</p>${left.length ? `<p>${waiting}. ${cost}</p>` : ''}${f.length && hasOwn(s) ? `<p>${OVERWRITES}</p>` : ''}
       <div class="dk-choices">${f.map((x) => doit('end-take', `Take ${first(x)}’s, and end the fortnight`, x.id)).join('')}${doit('end-now', `${cap(rest)}, and end the fortnight`)}</div>%F%</div>`);
   }
+  if (why === 'ask') return over('note dk-over--end', 'End the fortnight?', `<div class="dk-leaf dk-sheet">%T%<p>${(s.six || []).length ? 'Everybody has an answer.' : 'Nobody is waiting for an answer.'} ${free(s) > 1 ? `${free(s)} hours are not spoken for.` : free(s) === 1 ? 'One hour is not spoken for.' : 'Every hour is spoken for.'}</p><div class="dk-choices">${doit('end-now', 'End the fortnight')}</div>%F%</div>`);
   return over('note dk-over--end', waiting, `<div class="dk-leaf dk-sheet">%T%<p>${cost}</p><div class="dk-choices">${doit('end-now', 'End the fortnight like that')}</div>%F%</div>`);
 }

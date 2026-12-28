@@ -220,10 +220,11 @@ function attach(root, src) {
   }
   async function change(fn, name) { if (busy) return; busy = true; try { await fn(); moment(name); redraw(); if (up) hold(up.kind, up.id, { quiet: true }); } finally { busy = false; } }
 
-  /** End the fortnight: it asks once if the diary is empty, and says who has had no answer. Then the lamp goes down. */
-  function end() {
+  /** End the fortnight: it asks once if the diary is empty, and says who has had no answer. Then the lamp goes down.
+   *  The red key ends it at one stroke; the letter E, which a hand can fall on, always asks. */
+  function end(byLetter) {
     const left = (s.six || []).some((p) => !p.answered && p.trust !== 'Gone');
-    if (!asked && P.asksFirst(s)) { asked = true; hold('end', 'empty'); } else if (left) hold('end', 'left'); else finish();
+    if (!asked && P.asksFirst(s)) { asked = true; hold('end', 'empty'); } else if (left) hold('end', 'left'); else if (byLetter) { hold('end', 'ask'); by('dk-e-now')?.focus({ preventScroll: true }); } else finish();
   }
   async function finish() {
     if (busy) return;
@@ -248,7 +249,7 @@ function attach(root, src) {
     'rub-hours': (el) => change(() => game.setClaim(el.dataset.id, 0), 'plan-cleared'),
     take: (el) => change(() => game.takeFolder(el.dataset.id), 'plan-set'),
     clear: () => change(() => game.clearDiary(), 'plan-cleared'),
-    end, 'end-now': finish, 'end-take': async (el) => { await change(() => game.takeFolder(el.dataset.id), 'plan-set'); await finish(); },
+    end: () => end(), 'end-now': finish, 'end-take': async (el) => { await change(() => game.takeFolder(el.dataset.id), 'plan-set'); await finish(); },
     close: () => lower(), top: () => scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }), 'run-on': () => open.runOn?.(),
   };
   for (const k of ['phone', 'rooms', 'news', 'drawer', 'house']) go[k] = () => open[k]?.();
@@ -277,7 +278,8 @@ function attach(root, src) {
     }
     const six = order(s.six || []), k = e.key.toLowerCase();
     if (/^[1-6]$/.test(k)) { const p = six[Number(k) - 1]; if (p && p.trust !== 'Gone') { e.preventDefault(); by(`dk-p-${p.id}`)?.focus(); hold('card', p.id); } return; }
-    const press = { 7: 'dk-shadow', n: 'dk-notice', d: 'dk-diary', t: 'dk-phone', r: 'dk-rooms', e: 'dk-end', a: `dk-f-${s.folders?.[0]?.id}`, b: `dk-f-${s.folders?.[1]?.id}` }[k];
+    if (k === 'e') { e.preventDefault(); by('dk-end')?.focus(); end(true); return; }
+    const press = { 7: 'dk-shadow', n: 'dk-notice', d: 'dk-diary', t: 'dk-phone', r: 'dk-rooms', a: `dk-f-${s.folders?.[0]?.id}`, b: `dk-f-${s.folders?.[1]?.id}` }[k];
     const el = by(press);
     if (el) { e.preventDefault(); el.focus(); el.click(); }
   }
