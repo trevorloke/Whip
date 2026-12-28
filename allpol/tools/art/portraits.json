@@ -321,6 +321,447 @@
     "fic25b/fic_bc_deputy_whip-e",
     "fic25b/fic_quebec_deputy_whip-e"
    ]
+  },
+  "player": {
+   "about": "The builder's \"Your photograph\": prints that belong to nobody until a player chooses one. Twenty men and twenty women, five to an age band, filed under the age each face reads as. The id is player-<m or w><band>-<number>.",
+   "prompt_sets": [
+    "player40",
+    "playerfound",
+    "player40b"
+   ],
+   "counts": {
+    "generated": 20,
+    "kept": 12,
+    "deleted": 8,
+    "pending": 157
+   },
+   "kept": [
+    {
+     "id": "player-m40-01",
+     "title": "File print, player set",
+     "candidate": "pl-m40-b",
+     "prompt_set": "player40",
+     "eyes": [
+      0.52,
+      0.42
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m50-01",
+     "title": "File print, player set",
+     "candidate": "pf-09",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.24
+     ],
+     "head": 0.85,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "rebanded": "asked 40 to 49; reads in his fifties",
+     "hair": "brown",
+     "glasses": true,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m60-01",
+     "title": "File print, player set",
+     "candidate": "pf-01",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.45
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "60 and over",
+     "hair": "white",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m60-02",
+     "title": "File print, player set",
+     "candidate": "pf-02",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.55,
+      0.37
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "60 and over",
+     "hair": "bald",
+     "glasses": true,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m60-03",
+     "title": "File print, player set",
+     "candidate": "pf-07",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.43
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "60 and over",
+     "rebanded": "asked 50 to 59; reads in his sixties or older",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m60-04",
+     "title": "File print, player set",
+     "candidate": "pf-08",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.45,
+      0.37
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "60 and over",
+     "rebanded": "asked 50 to 59; reads in his sixties or older",
+     "hair": "grey",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-m60-05",
+     "title": "File print, player set",
+     "candidate": "pl-m60-a",
+     "prompt_set": "player40",
+     "eyes": [
+      0.5,
+      0.34
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "60 and over",
+     "hair": "white",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w40-01",
+     "title": "File print, player set",
+     "candidate": "pf-03",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.52,
+      0.31
+     ],
+     "head": 0.85,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w50-01",
+     "title": "File print, player set",
+     "candidate": "pf-04",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.42,
+      0.33
+     ],
+     "head": 0.8,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w50-02",
+     "title": "File print, player set",
+     "candidate": "pf-06",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.26
+     ],
+     "head": 0.6,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "rebanded": "asked 40 to 49; reads in her fifties",
+     "hair": "brown",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w50-03",
+     "title": "File print, player set",
+     "candidate": "pl-w50-a",
+     "prompt_set": "player40",
+     "eyes": [
+      0.5,
+      0.27
+     ],
+     "head": 0.6,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "brown",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w60-01",
+     "title": "File print, player set",
+     "candidate": "pf-05",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.3
+     ],
+     "head": 1.0,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
+    }
+   ],
+   "deleted": {
+    "pl-m30-a": "curled handlebar moustache and a dark neckcloth: reads as costume, not a 1979 file print",
+    "pl-m30-b": "dark bands across the backdrop, and a present-day cut and frames",
+    "pl-m40-a": "a hand at the glasses and a tilted pose: not an official print",
+    "pl-m50-a": "turned away with the eyes cast down; heavy present-day frames",
+    "pl-w30-a": "reads in her twenties; framed at half length in a present-day blazer",
+    "pl-w30-b": "reads in her twenties; long loose hair and a model's pose",
+    "pl-w40-a": "the backdrop is a wall with a frame, not the plain grey of the set",
+    "pl-w60-a": "turned to the side with the eyes cast down: not an official print"
+   },
+   "pending": [
+    "player40/pl-w40-b",
+    "player40/pl-m50-b",
+    "player40/pl-w50-b",
+    "player40/pl-m60-b",
+    "player40/pl-w60-b",
+    "player40/pl-m30-c",
+    "player40/pl-w30-c",
+    "player40/pl-m40-c",
+    "player40/pl-w40-c",
+    "player40/pl-m50-c",
+    "player40/pl-w50-c",
+    "player40/pl-m60-c",
+    "player40/pl-w60-c",
+    "player40/pl-m30-d",
+    "player40/pl-w30-d",
+    "player40/pl-m40-d",
+    "player40/pl-w40-d",
+    "player40/pl-m50-d",
+    "player40/pl-w50-d",
+    "player40/pl-m60-d",
+    "player40/pl-w60-d",
+    "player40/pl-m30-e",
+    "player40/pl-w30-e",
+    "player40/pl-m40-e",
+    "player40/pl-w40-e",
+    "player40/pl-m50-e",
+    "player40/pl-w50-e",
+    "player40/pl-m60-e",
+    "player40/pl-w60-e",
+    "player40/pl-m30-f",
+    "player40/pl-w30-f",
+    "player40/pl-m40-f",
+    "player40/pl-w40-f",
+    "player40/pl-m50-f",
+    "player40/pl-w50-f",
+    "player40/pl-m60-f",
+    "player40/pl-w60-f",
+    "player40/pl-m30-g",
+    "player40/pl-w30-g",
+    "player40/pl-m40-g",
+    "player40/pl-w40-g",
+    "player40/pl-m50-g",
+    "player40/pl-w50-g",
+    "player40/pl-m60-g",
+    "player40/pl-w60-g",
+    "player40/pl-m30-h",
+    "player40/pl-w30-h",
+    "player40/pl-m40-h",
+    "player40/pl-w40-h",
+    "player40/pl-m50-h",
+    "player40/pl-w50-h",
+    "player40/pl-m60-h",
+    "player40/pl-w60-h",
+    "player40/pl-m30-i",
+    "player40/pl-w30-i",
+    "player40/pl-m40-i",
+    "player40/pl-w40-i",
+    "player40/pl-m50-i",
+    "player40/pl-w50-i",
+    "player40/pl-m60-i",
+    "player40/pl-w60-i",
+    "player40/pl-m30-j",
+    "player40/pl-w30-j",
+    "player40/pl-m40-j",
+    "player40/pl-w40-j",
+    "player40/pl-m50-j",
+    "player40/pl-w50-j",
+    "player40/pl-m60-j",
+    "player40/pl-w60-j",
+    "player40/pl-m30-k",
+    "player40/pl-w30-k",
+    "player40/pl-m40-k",
+    "player40/pl-w40-k",
+    "player40/pl-m50-k",
+    "player40/pl-w50-k",
+    "player40/pl-m60-k",
+    "player40/pl-w60-k",
+    "player40/pl-m30-l",
+    "player40/pl-w30-l",
+    "player40/pl-m40-l",
+    "player40/pl-w40-l",
+    "player40/pl-m50-l",
+    "player40/pl-w50-l",
+    "player40/pl-m60-l",
+    "player40/pl-w60-l",
+    "player40/pl-m30-m",
+    "player40/pl-w30-m",
+    "player40/pl-m40-m",
+    "player40/pl-w40-m",
+    "player40/pl-m50-m",
+    "player40/pl-w50-m",
+    "player40/pl-m60-m",
+    "player40/pl-w60-m",
+    "player40/pl-m30-n",
+    "player40/pl-w30-n",
+    "player40/pl-m40-n",
+    "player40/pl-w40-n",
+    "player40/pl-m50-n",
+    "player40/pl-w50-n",
+    "player40/pl-m60-n",
+    "player40/pl-w60-n",
+    "player40b/pb-m30-a",
+    "player40b/pb-w30-a",
+    "player40b/pb-m40-a",
+    "player40b/pb-w40-a",
+    "player40b/pb-m50-a",
+    "player40b/pb-w50-a",
+    "player40b/pb-m60-a",
+    "player40b/pb-w60-a",
+    "player40b/pb-m30-b",
+    "player40b/pb-w30-b",
+    "player40b/pb-m40-b",
+    "player40b/pb-w40-b",
+    "player40b/pb-m50-b",
+    "player40b/pb-w50-b",
+    "player40b/pb-m60-b",
+    "player40b/pb-w60-b",
+    "player40b/pb-m30-c",
+    "player40b/pb-w30-c",
+    "player40b/pb-m40-c",
+    "player40b/pb-w40-c",
+    "player40b/pb-m50-c",
+    "player40b/pb-w50-c",
+    "player40b/pb-m60-c",
+    "player40b/pb-w60-c",
+    "player40b/pb-m30-d",
+    "player40b/pb-w30-d",
+    "player40b/pb-m40-d",
+    "player40b/pb-w40-d",
+    "player40b/pb-m50-d",
+    "player40b/pb-w50-d",
+    "player40b/pb-m60-d",
+    "player40b/pb-w60-d",
+    "player40b/pb-m30-e",
+    "player40b/pb-w30-e",
+    "player40b/pb-m40-e",
+    "player40b/pb-w40-e",
+    "player40b/pb-m50-e",
+    "player40b/pb-w50-e",
+    "player40b/pb-m60-e",
+    "player40b/pb-w60-e",
+    "player40b/pb-m30-f",
+    "player40b/pb-w30-f",
+    "player40b/pb-m40-f",
+    "player40b/pb-w40-f",
+    "player40b/pb-m50-f",
+    "player40b/pb-w50-f",
+    "player40b/pb-m60-f",
+    "player40b/pb-w60-f",
+    "player40b/pb-m30-g",
+    "player40b/pb-w30-g",
+    "player40b/pb-m40-g",
+    "player40b/pb-w40-g",
+    "player40b/pb-m50-g",
+    "player40b/pb-w50-g",
+    "player40b/pb-m60-g",
+    "player40b/pb-w60-g"
+   ]
   }
  }
 }

@@ -22,14 +22,14 @@ const portraits = all.filter((p) => p.presents);
 
 // The closed vocabulary. A new word in a prompt is added here on purpose, by a person who has read it:
 // plain words for age, hair, clothing, rooms and the look. Never a name of a person, a place, a building or a brand.
-const WORDS = new Set(`a afro and arms at available back backdrop badge bald balding banner bare beard black blazer blouse bobbed bouffant
-bow brown bun canada car cardigan cartoon cat celebrity chairs clean close collar colour combed corduroy crew crowd
+const WORDS = new Set(`a african afro american and arms at available back backdrop badge bald balding banner bare beard black blazer blouse bobbed bouffant
+bow brown bun canada car cardigan cartoon cat celebrity chairs chinese clean close collar colour combed corduroy crew crowd
 curled curly cut dark deformed digital dress drooping empty extra eye face fair famous fashion feathered fifties film
 fingers forties framed full glamour glasses grain grey greying hair hands headshot heavy her his illustration in
-jacket knit knitted lapels large late leather length letters light lined logo long low makeup man meeting metal mm
-model modern moustache muted narrow necklace neckline oak official old olive over panelled parted parting pearl people
+indian jacket knit knitted lapels large late leather length letters light lined logo long low makeup man meeting metal mm
+model modern moustache muted narrow native necklace neckline oak official old olive over panelled parted parting pearl people
 permed person photograph piece pin placard plaid plain plastic politician portrait press reading receding render
-rimmed room safari set shaggy shaven shirt short shoulder shoulders side sideburns sign sixties skin small smartphone
+rimmed room safari set shaggy shaven shirt short shoulder shoulders side sideburns sign sixties skin small south asian smartphone
 smooth soft straight striped stubble studio suit sweater swept table tall teenager temples text the thick thin
 thinning thirties three tie trimmed turtleneck tweed twinset up vest watermark wavy white wide windows wire with woman
 wood wool year young youthful`.split(/\s+/));
@@ -159,6 +159,8 @@ test('no prompt names a person, a place, an outlet or the project', () => {
   for (const p of all) assert.doesNotMatch(p.prompt, /\b(text|letters?|lettering|sign|logo|caption|headline|named?|looks? like|resembl)/, `${p.set}/${p.id}`);
 });
 
+// A word for where a sitter's family comes from stands beside the second "man" or "woman" (batch A7): the model ignores
+// "dark skin" and "brown skin" in a black and white print, and a sheet of forty faces is not balanced without it.
 test('a portrait prompt says age and sex first and twice, and ends with the look', () => {
   const tail = ', 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain';
   const decade = { '30 to 39': 'thirties', '40 to 49': 'forties', '50 to 59': 'fifties', '60 and over': 'sixties' };
@@ -167,7 +169,7 @@ test('a portrait prompt says age and sex first and twice, and ends with the look
     const [first, second, third, fourth] = p.prompt.split(',');
     assert.ok(new RegExp(`^${p.presents} in (his|her) (late )?${decade[p.age_band]}$`).test(first), `${p.id}: opens with age and sex`);
     assert.equal(`${third},${fourth}`, ' headshot, face close-up', `${p.id}: the framing follows the age and sex`);
-    const age = Number((second.match(/a (\d+) year old (man|woman)$/) || [])[1]);
+    const age = Number((second.match(/a (\d+) year old (?:black african |indian |south asian |chinese |native american )?(man|woman)$/) || [])[1]);
     assert.ok(age, `${p.id}: says the age and sex a second time`);
     const [lo, hi] = p.age_band === '60 and over' ? [60, 79] : p.age_band.split(' to ').map(Number);
     assert.ok(age >= lo && age <= hi, `${p.id}: ${age} is in ${p.age_band}`);
