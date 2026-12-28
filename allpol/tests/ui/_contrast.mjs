@@ -8,8 +8,10 @@
 // ancestor paints a background-image, or the glyph box overlaps an <img>, <svg>, <canvas> or <video>, or the text is
 // SVG text, the walker cannot know the ground from the styles, so it samples the pixels of a screenshot taken with
 // all text made transparent and judges the colour against what is really painted under the glyph box (the result is
-// the ratio that 85 per cent of the sampled pixels reach). Text needs 4.5:1; text of 24px and up, or 18.66px and up
-// in bold, needs 3:1. Disabled controls are exempt, as in WCAG.
+// the ratio that 85 per cent of the sampled pixels reach). Running text (BODY_TEXT: the paragraphs a player sits and
+// reads) needs 7:1 at any size; other text needs 4.5:1; other text of 24px and up, or 18.66px and up in bold, needs 3:1.
+// Disabled controls are exempt, as in WCAG. (The second ink reaches 7:1 on a bond sheet and not on pink or manila, so
+// the same floor keeps it out of running text on those two stocks.)
 // Before it measures, audit() calls window.__allpolFreeze() (ui/kit/stage.js) so that nothing on the stage moves and
 // the shot keeps its height while the window is resized; it lets the stage go again when it is done.
 import { inflateSync } from 'node:zlib';
@@ -52,8 +54,10 @@ export function decodePng(buf) {
 }
 
 // ------------------------------------------------------------------------------------------------ the in-page walk
+/** Running text, held to 7:1 (design/STYLE-2.md, section 2): prose, a newspaper's body, Hansard's body, a letter. */
+export const BODY_TEXT = '.ui-prose p, .np-body p, .hs-body p, .ui-letter p';
 /* istanbul ignore next: runs in the browser */
-function walk() {
+function walk(bodyText) {
   const parse = (str) => {
     const m = String(str || '').match(/rgba?\(([^)]+)\)/);
     if (!m) { const c = String(str || '').match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/); return c ? [c[1] * 255, c[2] * 255, c[3] * 255, c[4] == null ? 1 : +c[4]] : null; }
@@ -122,7 +126,8 @@ function walk() {
     if (alpha < 0.02) return;
     const size = svgText ? (rects[0].height || parseFloat(cs.fontSize)) / 1.15 : parseFloat(cs.fontSize);
     const bold = (+cs.fontWeight || 400) >= 700;
-    const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
+    const running = !!bodyText && !svgText && !!el.closest(bodyText);
+    const need = running ? 7 : size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
     let ground = svgText ? null : groundOf(el);
     let how = 'style';
     // a picture shares the glyph box: only pixels can tell which one is on top
@@ -155,15 +160,16 @@ function walk() {
 const NO_TEXT = '*, *::before, *::after { transition: none !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } svg text, svg tspan { fill: transparent !important; stroke: transparent !important; } ::placeholder { color: transparent !important; }';
 
 /**
- * audit(page, { maxHeight, families }) → { overflow, failures, fonts, checked, sampled }. Leaves the page as it found it.
+ * audit(page, { maxHeight, families, bodyText }) → { overflow, failures, fonts, checked, sampled }. Leaves the page as it found it.
+ * `bodyText` is the selector list of running text held to 7:1 (BODY_TEXT unless given; '' for none).
  * With `families` (a list of font family names), `fonts` lists every piece of text whose first font family is not one of them.
  */
-export async function audit(page, { maxHeight = 15000, families = null } = {}) {
+export async function audit(page, { maxHeight = 15000, families = null, bodyText = BODY_TEXT } = {}) {
   const vp = page.viewportSize();
   // the stage is held still and the shot keeps its height while the window is made tall and its pixels are sampled
   // (a page without the hook, like the art gallery, has no stage to hold)
   await page.evaluate(() => { globalThis.__allpolFreeze?.(); });
-  const first = await page.evaluate(walk);
+  const first = await page.evaluate(walk, bodyText);
   const overflow = first.overflow;
   let res = first;
   const needPixels = first.nodes.some((n) => n.how === 'pixels');
@@ -173,7 +179,7 @@ export async function audit(page, { maxHeight = 15000, families = null } = {}) {
     const tall = Math.min(maxHeight, Math.max(vp.height, first.height));
     await page.setViewportSize({ width: vp.width, height: tall });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    res = await page.evaluate(walk);
+    res = await page.evaluate(walk, bodyText);
     const tag = await page.addStyleTag({ content: NO_TEXT });
     png = decodePng(await page.screenshot({ type: 'png', caret: 'hide' }));
     // the colours come back while transitions are still off: a control with a colour transition would otherwise be
