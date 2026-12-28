@@ -112,8 +112,8 @@ test('a slot that the plan fills with a real photograph has no prompt; every oth
   const real = plan.filter((p) => p.how === 'archival').map((p) => p.id);
   assert.ok(real.length > 40);
   for (const id of real) assert.ok(!ids.has(id), `${id} is a real place: a real photograph or nothing`);
-  // the office and its window look out on a real photograph of the Hill; the two pools are lists of their own (batch A13)
-  const without = ['room-mp-office', 'win-dusk', 'win-night', 'win-morning', 'wire-pool', 'tube-stills'];
+  // the office and its window look out on a real photograph of the Hill
+  const without = ['room-mp-office', 'win-dusk', 'win-night', 'win-morning'];
   assert.deepEqual(plan.filter((p) => p.how !== 'archival' && !ids.has(p.id)).map((p) => p.id).sort(), without.sort());
 });
 

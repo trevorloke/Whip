@@ -198,12 +198,6 @@
   "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: Reporters seen from behind pressing forward in a plain corridor, Canada, 1979: microphones and tape recorders held high, a television camera on a shoulder, one hard camera light. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
  },
  {
-  "id": "wire-podium",
-  "family": "wire",
-  "aspect": "3:2",
-  "prompt": "Black and white press photograph, 35mm film, available light, grain, deep blacks, no colour, eye level, plain documentary framing. Subject: An empty lectern with a cluster of microphones in a small press theatre, Canada, 1979: rows of empty chairs, television lights on stands, a plain dark curtain. Any people are small, anonymous and incidental: seen from behind or far away, never facing the camera. Exclude: text, letters, numerals, signs, placards, banners, logos, watermarks, faces, portraits, smartphones, modern cars or anything newer than the year given, cartoon, illustration, painting, render, borders. No real person. No real, recognisable building or landmark."
- },
- {
   "id": "wire-polling-queue",
   "family": "wire",
   "aspect": "3:2",
