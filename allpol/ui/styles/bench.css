@@ -134,11 +134,13 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
   .ct-part[data-part="card"] { left: 412px; top: 34px; width: 494px; transform: rotate(-.5deg); }
   .ct-part[data-part="slip"] { left: 928px; top: 26px; width: 330px; transform: rotate(.6deg); }
   .ct-part[data-part="notes"] { left: 44px; top: 548px; width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
-  .ct-part[data-part="foot"] { left: 928px; bottom: 14px; width: 330px; }
+  .ct-part[data-part="foot"] { left: 44px; top: var(--ft, 716px); width: 344px; }
   .ct-part:is([data-part="slip"], [data-part="foot"]) .ct-paper { background-size: auto, 512px 512px, var(--dk-w) max(var(--dk-h), var(--vh, 800px)); }
-  .ct[data-phase="bells"] .ct-part[data-part="foot"] { bottom: auto; top: 60px; } .ct-foot.is-day { flex-direction: column; align-items: stretch; padding: 18px 20px 20px; gap: 14px; }
+  .ct[data-phase="bells"] .ct-part[data-part="foot"] { left: 928px; top: 60px; width: 330px; } .ct-foot.is-day { flex-direction: column; align-items: stretch; padding: 18px 20px 20px; gap: 14px; }
   .ct-part[data-part="call"] { left: 412px; top: 210px; width: 560px; transform: rotate(-.7deg); }
   .ct-iou { position: relative; margin-top: calc(min(var(--i), 1) * -10px); left: calc(var(--i) * 14px); width: 318px; transform: rotate(calc(-1.4deg + var(--i) * 1.7deg)); }
+  /* what the player's own vote would cost is read on the first screen, under five names */
+  .ct-name .ct-print, .has-faces .ct-noprint { width: 46px; } .ct-own-cost { font-size: 14px !important; line-height: 19px !important; }
   .ct-memo { transform: rotate(-1deg); } .ct-bill { transform: rotate(-.8deg); }
 }
 /* ------------------------------------------------------------------------------------------------ one column */

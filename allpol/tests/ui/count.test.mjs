@@ -394,6 +394,23 @@ test('Skip goes to the three lines from the first moment, and what the House dec
 });
 
 // ------------------------------------------------------------------------------------------------ found when the batch was checked
+test('the key for the night and the price of the player’s own vote are in the window, however long a name’s slip is', { timeout: 240000 }, async () => {
+  const t = await stand({ width: 1280 }), { page } = t;
+  try {
+    for (const [width, height, q] of [[1280, 800, '?vote=0'], [1280, 800, '?vote=13'], [1920, 1080, ''], [1366, 657, '?vote=13']]) {
+      await page.setViewportSize({ width, height }); await page.goto(`${t.url}tests/ui/stand/count.html${q}`); await page.waitForSelector('html[data-ready="count"]');
+      for (let i = 0; i < 6 && await page.locator('[data-do=night]').count(); i++) {
+        const b = await page.evaluate(() => { const box = (s) => document.querySelector(s)?.getBoundingClientRect(), f = box('.ct-foot'), over = [...document.querySelectorAll('.ct-card, .ct-slip, .ct-memo, .ct-iou, .ct-bill')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top; }).map((e) => e.className); return { foot: f.bottom, over }; });
+        assert.ok(b.foot <= height, `${width}x${height}${q}, step ${i}: the key ends at ${Math.round(b.foot)}`); assert.deepEqual(b.over, [], 'and it lies on nothing');
+        if (i % 2 === 0 && await page.locator('.ct-move.k-key').count()) await page.locator('.ct-move.k-key').click(); else await page.locator('[data-do=night]').click();
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(`${t.url}tests/ui/stand/count.html`); await page.waitForSelector('html[data-ready="count"]');
+    await page.locator('[data-how=against]').click(); const c = await page.locator('.ct-own-cost').boundingBox(); assert.ok(c.y + c.height <= 800, `what it costs ends at ${Math.round(c.y + c.height)}`);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
 test('a double click and a held key are one press: they spend nothing twice', { timeout: 120000 }, async () => {
   const t = await stand({ width: 1280 }), { page } = t, log = () => page.evaluate(() => stand.night.log.map((e) => e[0] + (e[2] || '')).join(' '));
   try {
