@@ -875,7 +875,8 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
 /* and the sun comes up on the morning after */
 .dk--am::after { animation: dk-dawn 1s ease-out; } @keyframes dk-dawn { from { opacity: 1; } }
 html.dk-turning::view-transition-old(root), html.dk-turning::view-transition-new(root) { animation-duration: 900ms; }
-html.dk-locked { overflow: hidden; }
+/* under a sheet in the hand a page does not scroll; with the sheet the rule is gone, whoever took it away */
+@media (max-width: 1151px) { html:has(.dk-over) { overflow: hidden; } }
 
 /* ------------------------------------------------------------------------------------------------ the morning after */
 .dk-am h1 { margin: 0 0 13px; font: 600 27px/33px var(--f-read); letter-spacing: -.005em; } .dk-am h1:focus { outline: 0; }

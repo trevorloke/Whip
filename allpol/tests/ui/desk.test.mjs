@@ -329,3 +329,27 @@ test('a print that does not come leaves a card with the initials, and nothing on
     assert.match(await t.page.innerText('.dk-who .is-blank'), /N\. ?H\./);
   } finally { await t.close(); }
 });
+
+// ---- found by the second reader
+const title = (t) => t.page.evaluate(() => document.querySelector('.dk-over h2')?.textContent || null);
+const ready = (t) => t.page.evaluate(() => document.documentElement.dataset.ready);
+
+test('a page that is left with a card open does not hold the next page still', T, async () => {
+  const t = await sit('chair=0', { width: 390 });
+  const moves = () => t.page.evaluate(() => { scrollTo(0, 300); return scrollY; });
+  try {
+    await t.page.tap('.dk-person');
+    await t.page.waitForSelector('.dk-over');
+    await t.page.evaluate(() => scrollTo(0, 0));
+    assert.equal(await t.page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden', 'under a card the desk lies still');
+    // the back key, or a strip of keys: the router draws the next page and says nothing to this one
+    await t.page.evaluate(() => { document.getElementById('ui-main').innerHTML = '<p style="height:4000px">Another page</p>'; });
+    assert.equal(await moves(), 300);
+    // and a window that grows into a desk has no page to hold
+    await t.open('chair=0');
+    await t.page.tap('.dk-person');
+    await t.page.setViewportSize({ width: 1280, height: 700 });
+    assert.notEqual(await t.page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

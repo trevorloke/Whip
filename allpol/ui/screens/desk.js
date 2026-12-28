@@ -174,7 +174,6 @@ function attach(root, src) {
     const el = box.firstElementChild;
     stage.appendChild(el);
     for (const k of stage.children) if (k !== el) k.inert = true;
-    document.documentElement.classList.toggle('dk-locked', !isStage());
     up = { kind, id, el, opener };
     relay();
     const sheet = el.querySelector('.dk-held');
@@ -196,7 +195,6 @@ function attach(root, src) {
     up = null;
     el.remove();
     for (const k of stage.children) k.inert = false;
-    document.documentElement.classList.remove('dk-locked');
     if (!quiet) moment('close-sheet');
     (by(opener) || by('dk-notice'))?.focus({ preventScroll: true });
   }
@@ -293,7 +291,7 @@ function attach(root, src) {
   addEventListener('resize', onSize);
   function leave() {
     document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); cancelAnimationFrame(frame);
-    document.documentElement.classList.remove('dk-locked', 'dk-turning');
+    document.documentElement.classList.remove('dk-turning');
     if (here === me) here = null;
   }
   const me = { redraw, leave, relay, get light() { return light; } };
