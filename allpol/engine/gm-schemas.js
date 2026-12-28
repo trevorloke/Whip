@@ -186,7 +186,7 @@ export const KIND_SETTINGS = {
   judge: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: null, path: 'gm/judge' },
   qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: 'minister_reply', path: 'gm/qp_exchange' },
   npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'reply', path: 'gm/npc_turn' },
-  world_turn: { effort: 'high', maxTokens: 32000, fallback: true, liveField: null, path: 'gm/world_turn' },
+  world_turn: { effort: 'medium', maxTokens: 32000, fallback: true, liveField: null, path: 'gm/world_turn' },
   compact: { effort: 'low', maxTokens: 4000, fallback: false, liveField: null, path: 'gm/compact' },
   gm_answer: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'answer', path: 'gm/gm_answer' },
 };
