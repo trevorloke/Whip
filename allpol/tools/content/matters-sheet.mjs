@@ -67,6 +67,7 @@ function printDue(D, r) {
   const c = D.december.cast[r.who], s = D.byId[c.matter].steps.find((x) => x.id === r.step), w = { ...D.december.fill, ...wordsFor(c.sex, c.call), day: r.day, Day: r.day }, d = s.word.due;
   say(`  ${c.name} holds your word. ${r.date}, ${r.hours} hours.`);
   say(`    "${fill(r.says || d.says[0], w)}"`);
+  say(`    ${w.He} wants ${fill(s.wants, w)}.`); say(`    You give ${fill(s.gives, w)}.`);
   for (const [k, l] of [['kept', 'Keep it'], ['later', 'Ask for another day'], ['broken', `Break it, to ${w.his} face`]]) say(`    ${l.padEnd(24)} ${fill(d[k], w)}`);
 }
 function printFortnight(D, key) {

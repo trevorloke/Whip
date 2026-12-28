@@ -153,6 +153,11 @@ test('December: the oil lasts as long as the word does, and a member is offered 
   for (const l of M.kerr.next) assert.doesNotMatch(l, /children/, l);
 });
 
+test('a word falls due on a day of its own: the card names no other day beside it', () => {
+  // Terry's word came due on a Friday, and his card still asked for "a Saturday"
+  for (const m of matters) for (const s of m.steps) if (s.word.due) for (const k of ['wants', 'gives', 'loses']) assert.doesNotMatch(s[k], /\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b/, `${m.id}.${s.id}.${k}: ${s[k]}`);
+});
+
 test('the desk shows the first sentence of an opening: it is the one that nobody else could say', () => {
   const first = (l) => l.match(/^.*?(?<!\bMrs?|\bDr)[.?!](?=\s|$)/)[0], hook = { macisaac: /Doug Sorensen twice.*one short/, vail: /no member has ever read one/, crowell: /grandmother.*stove/ };
   for (const F of [M.fortnights.vote, M.fortnights.recess]) for (const a of F.asks) if (hook[a.who]) assert.match(first(a.says), hook[a.who], a.says);

@@ -109,7 +109,7 @@
           "They laughed at the airplane too. Not here. But they laughed."
         ],
         "wants": "you at Lily Lake on {day} morning, to say \"go\"",
-        "gives": "a Saturday, the trip home, and your photograph beside it",
+        "gives": "a {day}, the trip home, and your photograph beside it",
         "loses": "There will be Scouts at the lake, and nobody to say \"go\".",
         "good": "It crossed Lily Lake in forty seconds, with a dog after it the whole way.",
         "flat": "It rose four inches, turned around once, and sat down in the reeds. {Name} took a bow.",
