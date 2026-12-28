@@ -32,6 +32,7 @@ const covered = (page) => page.evaluate(() => {
 
 test('the small rules of the desk', () => {
   assert.equal(firstWords('No. The winter port people come Tuesday. I need the hour.'), 'No. The winter port people come Tuesday.');
+  assert.equal(firstWords("There's ten days' oil in Mrs. Doyle's tank. I put the stick in myself."), "There's ten days' oil in Mrs. Doyle's tank.", 'the full stop of a title ends nothing');
   assert.equal(andList(['Zinck', 'MacIsaac', 'Murphy']), 'Zinck, MacIsaac and Murphy');
   for (const [planned, light] of [[0, 'morning'], [70, 'morning'], [80, 'afternoon'], [149, 'afternoon'], [160, 'dusk'], [223, 'dusk'], [224, 'night'], [240, 'night']]) assert.equal(lightFor({ open: 224, planned }), light, `${planned} hours`);
   // the stage is scaled as a whole: a print is the same print at 1920, and the things spread over what is left

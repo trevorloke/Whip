@@ -6,6 +6,7 @@
 // Every paper takes its ground from the light at the place where it lies (class dk-sheet; ui/desk/lay.js sets --x and
 // --y). Controls carry data-dk, never data-act: the page's own listener reads them, and the router passes them by.
 import { esc } from '../../art/index.js';
+import { sentences } from '../../engine/util.js';
 import { deskThing, THINGS } from '../kit/deskset.js';
 import { phaseAt } from '../kit/clock.js';
 import { facePhoto } from './faces.js';
@@ -28,9 +29,8 @@ const he = (p) => (p?.sex === 'f' ? 'she' : 'he');
 /** The first sentence of what somebody says (and the second, where the first is only a word or two): all that stands on
  *  the slip. The card has the rest. */
 export function firstWords(says) {
-  const parts = String(says || '').trim().match(/[^.?!]+[.?!]+(?=\s|$)|[^.?!]+$/g) || [];
   let out = '';
-  for (const p of parts) { out = `${out} ${p.trim()}`.trim(); if (out.split(/\s+/).length >= 4) break; }
+  for (const p of sentences(says)) { out = `${out} ${p.trim()}`.trim(); if (out.split(/\s+/).length >= 4) break; }
   return out;
 }
 
