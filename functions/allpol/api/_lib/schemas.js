@@ -123,6 +123,9 @@ export function validate(schema, value, path = "$", errors = [], depth = 0) {
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+/** Where the object of a reply begins: the first brace with a key after it. A plain reply may put words, even with a brace, before it. */
+const objectStart = (s) => /\{\s*"/.exec(s)?.index ?? s.indexOf("{");
+
 // The fields that are the reply itself, over all kinds. The other fields go with them. A
 // reply whose main fields are all missing or empty is no reply: filling the gaps would give
 // the player an empty fortnight, where the desk can write a full one.
@@ -185,7 +188,7 @@ export function conform(schema, value, repairs = { filled: 0, dropped: 0 }, top 
 
 /**
  * A plain reply as an object that fits the schema where possible. The whole text is tried
- * first, then from the first { to the last } (a code fence, or words around the object).
+ * first, then from the start of the object to the last } (a code fence, or words around it).
  * Throws when neither is JSON. An object whose one key is not the schema's, and holds an
  * object with keys that are, is a wrapped reply: the inner object is used. A reply with none
  * of the schema's keys, or with nothing in its main fields, is not repaired at all: what is
@@ -196,7 +199,7 @@ export function readPlain(schema, text, repairs) {
   try {
     value = JSON.parse(text);
   } catch {
-    value = JSON.parse(text.slice(Math.max(0, text.indexOf("{")), text.lastIndexOf("}") + 1));
+    value = JSON.parse(text.slice(Math.max(0, objectStart(text)), text.lastIndexOf("}") + 1));
   }
   const known = (v) => isObject(v) && Object.keys(v).some((k) => Object.hasOwn(schema.properties, k));
   if (isObject(value) && !known(value)) {
@@ -231,8 +234,7 @@ const MAX_DEPTH = 8;
  */
 export function wholeParts(text) {
   const s = String(text);
-  const start = /\{\s*"/.exec(s); // a plain reply may put words, even with a brace, before the object
-  const from = start ? start.index : s.indexOf("{");
+  const from = objectStart(s);
   if (from < 0) return null;
   const stack = []; // "{" or "[" of every open container
   let i = from;

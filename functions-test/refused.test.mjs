@@ -92,7 +92,7 @@ test("readPlain: a clean reply comes back unchanged", () => {
 
 test("readPlain: a code fence and words around the object are ignored", () => {
   const json = JSON.stringify(NPC, null, 2);
-  for (const text of ["```json\n" + json + "\n```", "```\n" + json + "\n```\n", `Here it is:\n${json}\nThat is all.`, `\uFEFF${json}`]) {
+  for (const text of ["```json\n" + json + "\n```", "```\n" + json + "\n```\n", `Here it is:\n${json}\nThat is all.`, `Here it is {as you asked}:\n${json}`, `\uFEFF${json}`]) {
     assert.deepEqual(read(schemas.NPC_SCHEMA, text), NPC);
   }
 });
