@@ -444,3 +444,26 @@ test('a player who has gone to another page has left the count: no key, no sound
   } finally { await t.close(); }
 });
 
+test('the card and the slip say what is so: fewer names, no names, only one thing left to try, a vote that has been taken', { timeout: 120000 }, async () => {
+  const log = [['m', 'npc_jesse_flis', 'promise', 'seat'], ['m', 'npc_jesse_flis', 'argue', null], ['m', 'npc_jesse_flis', 'sound', null], ['n']];
+  const t = await stand({ width: 1280, query: `?salt=4&log=${encodeURIComponent(JSON.stringify(log))}` }), { page } = t;
+  try {
+    await page.locator('[data-who=npc_jesse_flis]').click(); const slip = () => page.locator('.ct-slip').textContent();
+    assert.match(await slip(), /More you could try \(1\)/); assert.doesNotMatch(await slip(), /There is nothing more to do/);
+    await page.locator('.ct-more').click(); assert.match(await page.locator('.ct-moves .ct-move').textContent(), /^Press him at home$/, 'the line that promises more shows it');
+    const cardOf = (n) => page.evaluate(async (n) => { const { workAt } = await import('/allpol/ui/screens/count.js'), { gameOf } = await import('/allpol/ui/december/rules/night.js'), { decemberNight } = await import('/allpol/tests/fixtures/game/count-open.mjs'); const five = stand.night.view().people.map((p) => p.id); await workAt(document.getElementById('ui-root'), { game: gameOf(decemberNight(stand.rec, { sheet: five.slice(0, n), reach: null })), id: 'x' }); return [...document.querySelectorAll('.ct-rest span')].map((e) => e.textContent).filter(Boolean); }, n);
+    assert.equal((await cardOf(5))[0], 'Five names. Choose one.'); assert.equal((await cardOf(2))[0], 'Two names. Choose one.'); assert.equal((await cardOf(1))[0], 'One name');
+    assert.deepEqual(await cardOf(0), ['Nobody is near enough to a change of mind to be worth a call.']); assert.equal(await page.locator('.ct-slip').count(), 0);
+    // a page opened again after the bells tells the vote again, and asks for no vote that can no longer be given
+    const rung = [['n'], ['n'], ['n'], ['c', 'no'], ['b']];
+    await page.goto(`${t.url}tests/ui/stand/count.html?log=${encodeURIComponent(JSON.stringify(rung))}`); await page.waitForSelector('html[data-ready="count"]');
+    assert.equal(await page.locator('.ct-house').count(), 1); assert.equal(await page.locator('.ct-vote').count(), 0);
+    // paused, Next goes one step on and stays: a slow reader has his own time
+    await page.locator('[data-go=pause]').click(); await page.locator('[data-go=next]').click();
+    assert.equal(await page.locator('[data-go=pause]').getAttribute('aria-pressed'), 'true');
+    // and the keys of the bells stay where the thumb is, on every beat
+    const at = new Set(); for (let i = 0; i < 40 && await page.locator('.ct-band').count(); i++) { at.add(Math.round((await page.locator('[data-go=skip]').boundingBox()).y)); await page.locator('[data-go=next]').click(); }
+    assert.equal(at.size, 1, `Skip stands at ${[...at].join(', ')}`);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

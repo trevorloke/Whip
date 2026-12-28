@@ -17,7 +17,7 @@ import { loadPlates, installPlateErrors } from '../kit/plate.js';
 import { sheet } from '../kit/sheets.js';
 import { face, loadFaces, lostFace } from '../desk/faces.js';
 import { beats } from '../december/rules/beats.js';
-import { cap, hoursOf } from '../december/rules/say.js';
+import { cap, hoursOf, num } from '../december/rules/say.js';
 
 /** The page is the whole window (ui/app.js). */
 export const whole = true;
@@ -80,8 +80,9 @@ function card(v, U) {
     + `<h1 id="ct-line" class="ct-line" tabindex="-1">${esc(v.line).replace(/(\d+ to \d+|\bby [a-z]+(?=\.$))/, '<b>$1</b>')}</h1>`
     + `<p class="ct-need"><b>${esc(v.need)}</b> ${esc(v.guess)}</p>${bar(v.bar)}`
     + (since.length ? `<div class="ct-since"><b>Since last night</b> ${since.map((t) => `<span>${esc(t)}</span>`).join(' ')}</div>` : '')
-    + (day ? `<ul class="ct-names is-last" aria-label="The five names">${v.people.map((p) => `<li class="ct-row is-quiet"><span class="ct-name"><span class="ct-name-who"><b>${esc(p.name)}</b></span><span class="ct-lean is-${esc(p.pen)}"><em>${esc(p.lean)}</em></span></span></li>`).join('')}</ul>`
-      : `${list(loud, v.round === 1 ? 'Five names. Choose one.' : 'The names that moved', true, key)}${list(rest, loud.length ? 'As they were' : 'Nobody has moved', false, loud.length ? '' : key)}`)
+    + (day ? `<ul class="ct-names is-last" aria-label="The names on the card">${v.people.map((p) => `<li class="ct-row is-quiet"><span class="ct-name"><span class="ct-name-who"><b>${esc(p.name)}</b></span><span class="ct-lean is-${esc(p.pen)}"><em>${esc(p.lean)}</em></span></span></li>`).join('')}</ul>`
+      : !v.people.length ? '<p class="ct-rest"><span>Nobody is near enough to a change of mind to be worth a call.</span></p>'
+        : `${list(loud, v.round > 1 ? 'The names that moved' : v.people.length > 1 ? `${cap(num(v.people.length))} names. Choose one.` : 'One name', true, key)}${list(rest, loud.length ? 'As they were' : 'Nobody has moved since', false, loud.length ? '' : key)}`)
     + `${own(v.you)}</section>`;
 }
 /** One name, opened: what is known, and what can be done about it tonight. */
@@ -103,14 +104,14 @@ function slip(v, U) {
   const rest = !U.more ? '' : [...new Set(far.map(head))].map((h) => { const of = far.filter((m) => head(m) === h);
     return `<h3 class="ct-worth">${esc(cap(of.length > 1 ? h.replace(/(hours?)( out|\.)/, '$1 each$2') : h))}</h3><ol class="ct-moves is-rest">${of.map((m) => line(m, near.length + far.indexOf(m), true)).join('')}</ol>`; }).join('');
   const facts = [p.wants && ['Wants', p.wants], p.putsOff && ['What puts him off', p.putsOff], p.seenWith && ['Seen', p.seenWith]].filter(Boolean).map(([k, t]) => [k === 'What puts him off' && p.he === 'she' ? 'What puts her off' : k, t]);
-  return `<section class="ct-slip ct-paper" aria-labelledby="ct-who"><button type="button" class="k-text ct-back" data-do="shut" data-fk="shut">Back to the card</button><p class="ct-slip-hours">${esc(v.hoursLine.replace(/ tonight.*$/, ''))}</p>`
+  return `<section class="ct-slip ct-paper" aria-labelledby="ct-who"><button type="button" class="k-text ct-back" data-do="shut" data-fk="shut">Back to the card</button><p class="ct-slip-hours">${esc(v.hoursLine.replace(/( tonight|,).*$/, ''))}</p>`
     + `<header>${print(p, '132px', U.avoid)}<div><h2 id="ct-who" tabindex="-1">${esc(p.name)}</h2><p>${esc([p.age, p.party, p.place].filter(Boolean).join(', '))}</p><p class="ct-lean is-${esc(p.pen)}"><em>${esc(p.lean)}</em><small>${esc(low(p.sure))}</small></p></div></header>`
     + (U.ringing === p.id ? '<p class="ct-said is-ringing">It is ringing.</p>' : p.said ? `<blockquote class="ct-said">“${esc(p.said)}”</blockquote>` : '')
     + (U.after?.id === p.id && U.after.line ? `<p class="ct-after">${esc(U.after.line)}</p>` : '')
     + (U.after?.id === p.id && U.after.card ? `<p class="ct-after is-card">On the card: ${esc(U.after.card)}</p>` : '')
     + (facts.length ? `<dl class="ct-facts">${facts.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : '')
     + [...p.promised, p.note].filter(Boolean).map((t) => `<p class="ct-note">${esc(t)}</p>`).join('')
-    + (near.length ? `<ol class="ct-moves">${near.map((m, i) => line(m, i)).join('')}</ol>${rest}` : `<p class="ct-note">${v.hoursLeft ? `There is nothing more to do about ${p.he === 'she' ? 'her' : 'him'} tonight.` : 'There is no hour left for it tonight.'}</p>`)
+    + (near.length ? `<ol class="ct-moves">${near.map((m, i) => line(m, i)).join('')}</ol>` : '') + rest + (can.length ? '' : `<p class="ct-note">${!v.hoursLeft ? 'There is no hour left for it tonight.' : p.moves.length ? `What is left to try with ${p.he === 'she' ? 'her' : 'him'} takes longer than you have tonight.` : `There is nothing more to do about ${p.he === 'she' ? 'her' : 'him'} tonight.`}</p>`)
     + (far.length ? `<button type="button" class="k-text ct-more" data-do="more" data-fk="more" aria-expanded="${!!U.more}">${U.more ? 'Fewer' : `More you could try (${far.length})`}</button>` : '') + '</section>';
 }
 /** What lies under the telephone: the whip's word on the first evening, your own promises on the second, the bill on the third. */
@@ -279,6 +280,7 @@ function attach(root, src) {
   here = api;
   hold('office', { phase: 'night' }); moment('lamp-on');
   settle(); draw();
+  if (v.rung) goDown();                                // the bells have rung already: the vote is told again, and nothing on the card is asked twice
   return api;
 }
 
@@ -335,7 +337,7 @@ function chamber(root, b, { avoid, onDone }) {
     q('#ct-first-h').focus({ preventScroll: true });
     scrollTo(0, 0);
   }
-  const go = { pause: () => pause(), next: () => { if (paused) pause(false); clearTimeout(timer); step(); }, skip, done: () => onDone?.() };
+  const go = { pause: () => pause(), next: () => { clearTimeout(timer); step(); }, skip, done: () => onDone?.() };
   const onClick = (e) => { const el = e.target.closest?.('[data-go]'); if (el) go[el.dataset.go]?.(); };
   function onKey(e) {
     if (e.altKey || e.ctrlKey || e.metaKey || over) return;
