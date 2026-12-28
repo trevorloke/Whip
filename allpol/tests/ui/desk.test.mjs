@@ -405,3 +405,16 @@ test('E asks before it ends the fortnight, also when everybody has an answer', T
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('if the fortnight cannot be ended the lamp comes back on, and it can be ended again', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    await t.page.evaluate(() => { const g = globalThis.stand.game, end = g.endFortnight; g.endFortnight = async () => { g.endFortnight = end; throw new Error('the disk is full'); }; });
+    await t.page.click('.dk-end'); await t.page.click('[data-dk=end-now]');
+    await t.page.waitForTimeout(300);
+    assert.deepEqual(await t.page.evaluate(() => [document.querySelector('.dk').classList.contains('is-over'), document.querySelector('.dk-stage').inert]), [false, false]);
+    assert.deepEqual(t.problems.splice(0), ['page error: the disk is full'], 'and nobody hides the mistake');
+    await t.page.click('.dk-end'); await t.page.click('[data-dk=end-now]');
+    await t.page.waitForSelector('html[data-ready=morning]');
+  } finally { await t.close(); }
+});

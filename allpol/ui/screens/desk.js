@@ -233,10 +233,12 @@ function attach(root, src) {
     moment('turn-commit');
     desk.classList.add('is-over');
     stage.inert = true;
+    let next = false;                                    // is there a page to come? if not, the desk is lit again
     try {
       const [result] = await Promise.all([game.endFortnight(), still() ? null : after(900)]);
-      src.onEnd?.(result);
-    } finally { busy = false; if (desk.isConnected && !src.onEnd) { desk.classList.remove('is-over'); stage.inert = false; } }
+      next = !!src.onEnd;
+      await src.onEnd?.(result);
+    } catch (e) { next = false; throw e; } finally { busy = false; if (desk.isConnected && !next) { desk.classList.remove('is-over'); stage.inert = false; redraw(); } }
   }
 
   const go = {
