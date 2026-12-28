@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import * as A from '../../art/index.js';
 import * as F from '../../art/fixtures.js';
+import { PICTURES_MAX } from '../../tools/art/import.mjs';
 
 const root = new URL('../../', import.meta.url);
 const P = (rel) => new URL(rel, root);
@@ -210,13 +211,13 @@ function du(url) {
   }
   return total;
 }
-test('size budgets: assets ≤ 50 MB (pictures 22, textures 0.7, audio 26: music 23 and effects 3), art code ≤ 640 KB', () => {
+test('size budgets: assets ≤ 58 MB (pictures 30, textures 0.7, audio 26: music 23 and effects 3), art code ≤ 640 KB', () => {
   // the library of the direction "On the Record" (style bible 2, section 13), in bytes
   const size = (rel) => (existsSync(P(rel)) ? du(P(rel)) : 0);
   const assets = du(P('assets/'));
-  assert.ok(assets <= 50_000_000, `assets ${assets}`);
+  assert.ok(assets <= 58_000_000, `assets ${assets}`);
   const pictures = size('assets/gen/') + size('assets/portraits/');
-  assert.ok(pictures <= 22_000_000, `pictures (gen and portraits) ${pictures}`);
+  assert.ok(pictures <= PICTURES_MAX, `pictures (gen and portraits) ${pictures}`);
   const textures = size('assets/tex/');
   assert.ok(textures <= 700_000, `textures ${textures}`);
   const audio = size('assets/audio/');

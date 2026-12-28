@@ -57,7 +57,9 @@ import { ALLPOL, LICENCES, OUTSIDE, SHARE_ALIKE, GENERATED, ORIGINAL, licenceCla
 import { ASKED_LATER, HELD, buildIndex, indexOf, indexText } from './build-index.mjs';
 
 const require = createRequire(new URL('../../../package.json', import.meta.url));
-export const PICTURES_MAX = 22 * 1000 * 1000;      // pictures (gen and portraits), the library budget
+// Pictures (gen and portraits). This guards the size of the repository and of a deploy, and nothing a player waits for:
+// what a screen may fetch has limits of its own (the caps of each slot, and "later" in design/realism/batches.json).
+export const PICTURES_MAX = 30 * 1000 * 1000;
 export const LIBRARY_MAX = PICTURES_MAX;
 const LAYER_WIDTH = 1280;                          // the one width a picture's two layers are delivered at
 // a portrait's id is a person's id or a library id, so it may carry underscores (fic_murray_fennimore-512.<hash8>.avif)

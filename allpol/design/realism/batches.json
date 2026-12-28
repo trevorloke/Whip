@@ -191,8 +191,8 @@
    "decoded audio held in memory": "at most 60 MB; buffers of the scene left are released; stems are mono at 32 kHz"
   },
   "library": {
-   "assets total": 50000000,
-   "pictures (gen, portraits)": 22000000,
+   "assets total": 58000000,
+   "pictures (gen, portraits)": 30000000,
    "textures": 700000,
    "music": 23000000,
    "effects": 3000000,
@@ -1865,7 +1865,8 @@
     "goal": "Weak pictures are withdrawn, the library is inside its caps, and the owner has what the decisions need.",
     "items": [
      "A contact sheet of every shipped picture in both looks beside the screen that uses it; withdraw anything that reads as a render, a paste-up or a generated picture.",
-     "Check the caps: pictures 22 MB, textures 0.7 MB, no stage plate over 140,000 bytes; every file name hashed; no binary committed twice in this batch.",
+     "Check the caps: pictures 30 MB, textures 0.7 MB, no stage plate over 140,000 bytes; every file name hashed; no binary committed twice in this batch.",
+     "The WebP copies are fetched only by browsers without AVIF, and they are nearly a third of the library: make each again at quality 60 from its master, keep the smaller file, and look at ten of them at full size.",
      "For the owner: the list of screens that show a fallback plate or no shot; the contact sheet of all library portraits; the count of share-alike pictures and where they are used; the census summary from A12."
     ],
     "files": [

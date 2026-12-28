@@ -384,7 +384,7 @@ Every cue and effect is listed in `assets.json`.
 | A file print | 14 kB at 512, 6 kB at 256 |
 | A music cue | 1.6 MB; one fetched at a time |
 | Decoded audio in memory | 60 MB |
-| Library | assets 44 MB: pictures 22, textures 0.7, music 18, effects 3 |
+| Library | assets 58 MB: pictures 30, textures 0.7, music 23, effects 3 |
 | Repository | no tracked file over 2 MB outside assets, none over 20 MB; no wav, sf2, blend, safetensors, bin, ckpt |
 | Art code | 480 kB from V6 |
 | Tap to feedback | 100 ms |

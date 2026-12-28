@@ -182,7 +182,7 @@ The limit, plainly: the Prime Minister, every party leader and every member in t
 
 - First load: measured and pinned in the first batch; a counted allowance of 14 files until the drawing code is deleted; then under today's. First-load raster 150 kB at any width. No audio before the first gesture.
 - Pictures load per screen: 250 kB ordinary, 1 MB for a staged moment.
-- Library: 44 MB (pictures 22, textures 0.7, music 18, effects 3).
+- Library: 58 MB (pictures 30, textures 0.7, music 23, effects 3).
 - Repository: no tracked file over 2 MB outside assets; no model, soundfont, master or scene file tracked; a binary is committed once.
 - Speed on a phone at 4x throttle: feedback in 100 ms, a screen in 250 ms, the index in 350 ms.
 - Browser tests: 20 minutes at most; the realism checks ride on the contrast walk.
