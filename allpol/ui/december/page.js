@@ -55,10 +55,8 @@ export async function open(root) {
     else if (at === 'morning') { stage.scene('review', { ...winter, phase: 'morning' }); up = await readAt(sheet(), last()); }
     else {
       stage.scene('office', { ...winter, phase: 'night' });
-      const count = G.count(), begun = slot.log.some((e) => e[0] === 'b');
-      up = await workAt(sheet(true), { game: count, id: G.voteId, onDone: () => { G.counted(); go('the morning after'); } });
-      if (begun && !gone) root.querySelector('[data-do="house"]')?.click();     // the bells had rung already: he is in the chamber
-      else if (turned) arrive('.ct-line');
+      up = await workAt(sheet(true), { game: G.count(), id: G.voteId, onDone: () => { G.counted(); go('the morning after'); } });
+      if (turned) arrive('.ct-line');
     }
     if (gone) { up?.leave(); up = null; }
   }

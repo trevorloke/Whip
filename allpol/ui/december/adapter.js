@@ -60,13 +60,15 @@ const REST = {
 const RECORD = { petersen: [6, 9], chan: [5, 8] };
 /** Why somebody trusts you as he does, once you have dealt with him. */
 const WHY = {
-  ernst: { yes: 'you stayed until it was ten minutes long', no: 'you told him no, and not the whip', left: 'you never said whether you were coming' },
+  ernst: { yes: 'you stayed until the speech was ten minutes long', no: 'you told him no, and not the whip', left: 'you never said whether you were coming' },
   burry: { yes: 'you sat down with the man who sells the oil', no: 'you said no while there was still time', left: 'she had to tell Mrs. Doyle why you were not there' },
   zinck: { yes: 'you said “go”', no: 'you said no, and he could plan for that', left: 'he held the launch an hour for you' },
 };
 const DID_NOT_COME = 'you said yes, and did not come';
 /** The two whose own "last time" is not Mrs. Parsons's: what an answer does. What is not said here is the card's own line. */
 const GOES = { keys: { left: true, line: 'If you leave it, she goes for good.' }, spell: { no: true, left: true }, box: { no: true, left: true } };
+/** Which of a step's cards comes after a no to the face; after a silence it is the first one. */
+const AFTER_NO = { spell: 2, father: 1 };
 const FALLS_DUE = ['nothing now. The hours fall due after Christmas, on a day {he} picks', 'nothing now. The hours fall due in the new year, on a day {he} picks'];
 
 // ------------------------------------------------------------------------------------------------ the game
@@ -126,7 +128,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const R = M.returns, how = (p) => result(0, p).how, rank = (p) => R.answers.indexOf(how(p)) * 10 + R.people.indexOf(p), all = [...R.people].sort((a, b) => rank(a) - rank(b));
     return (fell() ? all.filter((p) => M.cast[p].side === 'home') : all.slice(0, 2)).map((p) => {
       const step = M.fortnights.vote.asks.find((x) => x.who === p).step, to = D.stepOf(p, step)[how(p)].to;
-      return how(p) === 'word' ? { who: p, step, due: true, ...R.due[step] } : { step: to, ...R.asks[to], ...(fell() ? M.fortnights.campaign.instead?.[to] || {} : {}) };
+      return how(p) === 'word' ? { who: p, step, due: true, ...R.due[step] } : { step: to, ...R.asks[to], ...(how(p) === 'no' && AFTER_NO[to] ? { says: D.stepOf(p, to).says[AFTER_NO[to]] } : {}), ...(fell() ? M.fortnights.campaign.instead?.[to] || {} : {}) };
     });
   }
   const dealt = [null, null];
@@ -223,7 +225,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
     return {
       id: p.id, who: p.who, name: p.name, sex: p.sex, does: p.does, trust: p.trust, why: p.why, says: p.says, wants: dot(p.wants), gives: dot(p.gives), pays: paysOf(half, p, i), hours: hoursWord(p), day: p.date || null, odds: p.odds, side: p.side, marked: !!p.odds,
       owed: p.due ? `You gave ${p.w.him} your word before the vote. ${p.w.He} has picked the day.` : null, reaches: p.reaches ? { name: M.members.armstrong.name, line: p.reaches[0].line } : null, going: p.going, goes: p.goes, answered: how === 'left' ? 'leave' : how, over: how ? null : overOf(half, p),
-      word: p.evenings ? 'nothing now. He rings the five himself, and he will want you at the next one' : fill(FALLS_DUE[half], p.w),
+      word: p.evenings ? 'nothing now. He phones the five himself, and he will want you at the next one' : fill(FALLS_DUE[half], p.w),
     };
   }
   function desk() {
@@ -294,7 +296,8 @@ export function december(D, slot, { changed = () => {} } = {}) {
   }
   function morning() {
     const half = slot.half, gone = losses(half), l = gone[0] || null, weight = { left: 0, break: 0, yes: 1, keep: 1, word: 2, later: 2, no: 3 };
-    const at = (p) => (gone.some((x) => x.who === p.who) ? -1 : weight[result(half, p.who).how]);   // what is lost first, a no last
+    // what is lost first, a no last. The page has five lines: of six people the last is Mrs. Parsons, whose cards are counted in its first line
+    const told = half && !l?.who && cards(half).length > 5 ? 'parsons' : null, at = (p) => (gone.some((x) => x.who === p.who) ? -1 : p.who === told ? 9 : weight[result(half, p.who).how]);
     const did = cards(half).filter((p) => p.who !== l?.who).sort((a, b) => at(a) - at(b)).map((p) => { const lost = gone.find((x) => x.who === p.who); return { ...deedOf(half, p), more: lost ? `${lost.line} The way back: ${lost.back}` : null }; });
     const all = bets(half), b = all.find((x) => x.aide === slot.desks[half].folder) || all[half ? 0 : 1], [right, of] = tally(b.aide, half + 1);
     const cardsLine = half ? M.morning.association[result(1, 'parsons').how] : null;

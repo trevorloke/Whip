@@ -223,7 +223,7 @@ export function openNight(o) {
   }
   function rivalNext() {
     if (n.phase !== 'evening') return '';
-    return side > 0 ? `${Rival} has been round already tonight. Your side moved it, so you have the last word.` : `${Rival} rings after you do, every evening. ${W.cap(W.hoursOf(brokerHours))}, and the last word.`;
+    return side > 0 ? `${Rival} has been round already tonight. Your side moved it, so you have the last word.` : `${Rival} phones after you do, every evening. ${W.cap(W.hoursOf(brokerHours))}, and the last word.`;
   }
   const VERB = { argue: 'argued with', steady: 'steadied', press: 'leaned on', promise: 'promised something to', favour: 'called in a favour from', fetch: 'tried to bring back', pair: 'paired off' };
   // a real member is never named as one who wavers: he is one of so many of his party
@@ -238,7 +238,7 @@ export function openNight(o) {
     if (n.round === 0) return [];
     const named = n.heard.filter((h) => H.inv.has(h.x.id)), others = n.heard.filter((h) => !H.inv.has(h.x.id));
     const out = [];
-    for (const h of named) out.push(h.x.sounded ? `${person(h.x.id).w.sir} told you that ${Rival} had rung ${person(h.x.id).w.him}.` : `${Rival} has been to see ${person(h.x.id).w.sir}.`);
+    for (const h of named) out.push(h.x.sounded ? `${person(h.x.id).w.sir} told you that ${Rival} had called ${person(h.x.id).w.him}.` : `${Rival} has been to see ${person(h.x.id).w.sir}.`);
     const n2 = {}; for (const h of others) n2[h.x.m.party] = (n2[h.x.m.party] || 0) + 1;
     for (const [p, k] of Object.entries(n2)) { const wd = W.partyWord(p, o.parties); out.push(k === 1 ? `One ${wd.one} says that ${Rival} has been to see him.` : `${W.cap(W.num(k))} ${wd.one}s say that ${Rival} has been to see them.`); }
     if (!out.length) out.push(`Nobody tells you where ${Rival} was last night.`);
@@ -407,8 +407,8 @@ export function openNight(o) {
       // his own vote, taken away again: did the whole House turn on it
       const alone = !!me && how === 'side' && good({ carried: res.y - (side > 0 ? 1 : 0) > res.n - (side < 0 ? 1 : 0) }) !== won;
       const rang = n.used || log.some((e) => e[0] === 'm');
-      changed = !rang ? `You rang nobody, and ${!me ? 'they settled it among themselves' : alone ? 'your own vote settled it' : how === 'side' ? 'it did not turn on your vote' : how === 'away' ? 'your empty seat did not decide it' : 'your own vote did not decide it'}.`
-        : `It ${wonWo ? M.past : M.pastBad} without your calls, ${by1(wo)}. ${deeds || (lostBy.length ? 'They made it no better.' : d === 0 ? 'They did not change one vote.' : d > 0 ? `The margin is ${W.num(d)} better, and not by anybody you rang.` : `The margin is ${W.num(-d)} worse: the other side answered them.`)}${alone ? ' Your own vote settled it.' : ''}`;
+      changed = !rang ? `You phoned nobody, and ${!me ? 'they settled it among themselves' : alone ? 'your own vote settled it' : how === 'side' ? 'it did not turn on your vote' : how === 'away' ? 'your empty seat did not decide it' : 'your own vote did not decide it'}.`
+        : `It ${wonWo ? M.past : M.pastBad} without your calls, ${by1(wo)}. ${deeds || (lostBy.length ? 'They made it no better.' : d === 0 ? 'They did not change one vote.' : d > 0 ? `The margin is ${W.num(d)} better, and not by anybody you phoned.` : `The margin is ${W.num(-d)} worse: the other side answered them.`)}${alone ? ' Your own vote settled it.' : ''}`;
     }
     const owe = made.length ? made.map((p) => { const q = person(p.to); return `You owe ${q.w.sir} ${W.owedBy(p.kind, q.w, W.mondayOf(p.due))}.`; }) : ['You owe nobody anything for it.'];
     if (n.called === 'home' && o.offer) owe.push(how === 'away' ? `${Rival} owes you what he said.` : `You told ${Rival} that you would be at home. He will remember that you were not.`);

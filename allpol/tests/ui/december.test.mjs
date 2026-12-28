@@ -126,6 +126,13 @@ test('the fortnight of the vote has the count in its middle, and the diary stays
   assert.ok(goodSlot(slot)); for (const bad of [null, {}, { ...slot, half: 3 }, { ...slot, desks: [] }, { ...slot, at: 'moon' }]) assert.equal(goodSlot(bad), false);
 });
 
+test('a no and a silence are two different things to the man who comes back', () => {
+  // two places are free in the second fortnight when the government stands: with Evelyn answered, these two take them
+  const back = (how) => { for (let luck = 1; luck < 60; luck++) { const o = played({ luck, said: { burry: 'yes', ernst: how, zinck: how, macisaac: 'yes' }, moves: [[['sound']], [['argue']], [['promise', 1]]] }); if (/stands/.test(o.morning.first.result)) return o.second.six; } return []; };
+  const no = back('no'), left = back('leave'), says = (six, who) => six.find((p) => p.who === who)?.says;
+  for (const who of ['ernst', 'zinck']) { assert.ok(says(no, who) && says(left, who), `${who} comes back`); assert.notEqual(says(no, who), says(left, who), `${who} says the same after a no and after nothing`); }
+});
+
 test('two hundred games: nothing is left blank, the count and the morning say one thing, and the reading is short', T, () => {
   const HOW = ['yes', 'word', 'no', 'leave', null], KINDS = [['sound'], ['argue'], ['promise', 1]], lost = new Set(), stories = new Set();
   let n = 7; const pick = (a) => { n = (Math.imul(n, 1103515245) + 12345) >>> 0; return a[(n >>> 16) % a.length]; };
@@ -138,6 +145,8 @@ test('two hundred games: nothing is left blank, the count and the morning say on
     if (/did not change one vote/.test(o.bells.first.changed)) assert.doesNotMatch(o.morning.first.without, /moved/, `game ${i}`);
     for (const [m, d] of [[o.morning, o.first], [o.last, o.second]]) {
       assert.equal(m.did.length + (m.loss?.who ? 1 : 0), d.six.length, 'nobody is forgotten in the morning');
+      // the page prints five; if there is a sixth, he is the one whose cards the first line has counted already
+      for (const x of m.did.slice(5)) assert.equal(x.who, 'parsons', `game ${i}: what ${x.who} did is never told`);
       if (m.loss) { lost.add(m.loss.label); assert.ok(m.loss.line && m.back?.line, 'a loss has a way back'); }
       stories.add(m.story);
     }
