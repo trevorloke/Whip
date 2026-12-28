@@ -3,11 +3,11 @@
 // index description says its label twice.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getWorld } from '../engine/_helpers.js';
+import { asPosition, getWorld, playTo } from '../engine/_helpers.js';
 import { newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
 import { S, touch } from '../../ui/core.js';
-import { BOARDS, boardDesc, boardName, boardPlain, threadsOf } from '../../ui/forum/boards.js';
+import { BOARDS, boardDesc, boardName, boardPlain, findThread, threadsOf } from '../../ui/forum/boards.js';
 
 async function start(seed = 4) {
   const world = await getWorld();
@@ -54,4 +54,22 @@ test('a game that dissolved Parliament says so on the calendar', async () => {
   const text = JSON.stringify(cal.posts.map((p) => p.body));
   assert.match(text, /Parliament was dissolved/);
   assert.match(text, /does not sit while the campaign is on/);
+});
+
+test('a thread belongs to one board, and its address opens that thread', async () => {
+  // the Business Council's statements once carried the addresses of the House Leader's Thursday statements
+  for (const position of ['business', 'mp', 'mayor']) {
+    const g = await asPosition(position);
+    S.game = g; S.world = g.world;
+    await playTo(g, 20);   // the House sits
+    touch();
+    const home = new Map();
+    for (const id of Object.keys(BOARDS)) for (const t of threadsOf(id)) {
+      assert.ok(!home.has(t.id), `${position}: ${t.id} is on ${home.get(t.id)} and on ${id}`);
+      home.set(t.id, id);
+      assert.equal(findThread(t.id)?.title, t.title, `${position}: ${t.id} of ${id} opens another thread`);
+    }
+    assert.ok(home.size > 150, `${position}: ${home.size} threads`);
+    assert.ok(threadsOf('business').length, `${position}: the House has its business`);
+  }
 });
