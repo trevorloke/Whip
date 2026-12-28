@@ -2571,7 +2571,7 @@
    "slot": "existing",
    "kind": "newspaper picture (baked halftone)",
    "used_in": "News picture: announcements, press conferences, resignations, appointments",
-   "alt": "An empty lectern with microphones in a press theatre",
+   "alt": "A cameraman at a television camera and rows of reporters at a news conference",
    "old_ratio": "3:2",
    "ratio": "3:2",
    "pixel_sizes": [
@@ -2580,16 +2580,16 @@
    ],
    "format": "AVIF, 1-channel, baked 85-line screen at 45 degrees; never scaled by the browser",
    "max_bytes": {
-    "1200": 90000,
+    "1200": 80000,
     "716": 45000
    },
-   "how": "generated",
-   "specification": "podium.blend lectern frame, black-and-white.",
+   "how": "archival",
+   "specification": "The press side of a news conference: cameras and reporters, and nobody at the lectern in the cut.",
    "archival_candidate": null,
    "shows_until_file_exists": "nothing: the layout sets itself without a picture (an all-type lead or cover; the letters column on the editorial page)",
    "art_batch": "A13",
    "note": null,
-   "made": "on this machine with the local model (generation_blocks.local); two reviews",
+   "made": "from the open archives (tools/art/recipes/a13-news.sh), one review",
    "better_with_key": true,
    "fallback": null,
    "optional": true

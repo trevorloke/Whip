@@ -1821,6 +1821,23 @@
           ]
         },
         {
+          "id": "wire-podium",
+          "kind": "picture",
+          "title": "President Nixon's Press Conf.",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2018654096/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's JPEG of its scan at full size. Cut to 4536x3024 px of that copy (from 465,440); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Washington, February 1974: the cameras and the reporters only; the speaker is outside the cut. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "25 February 1974",
+          "files": [
+            "wire-podium-1200.ccc7f575.avif",
+            "wire-podium-716.e7ffc7af.avif"
+          ]
+        },
+        {
           "id": "wire-polling-queue",
           "kind": "picture",
           "title": "Voting in Washington, D.C. (Cardozo High School)",
@@ -1932,7 +1949,7 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 4764x3176 px of that copy (from 1646,295); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "The Library's JPEG of its scan at full size. Cut to 4764x3176 px of that copy (from 1646,295); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
           "date": "29 April 1971",
           "files": [
             "wire-tractor-1200.7503c547.avif",

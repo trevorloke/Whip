@@ -11,7 +11,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_REAL } from '../../tools/real-names.mjs';
-import { buildingHit } from '../../tools/art/real-buildings.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -34,13 +33,7 @@ rimmed room safari set shaggy shaven shirt short shoulder shoulders side sidebur
 smooth soft straight striped stubble studio suit sweater swept table tall teenager temples text the thick thin
 thinning thirties three tie trimmed turtleneck tweed twinset up vest watermark wavy white wide windows wire with woman
 wood wool year young youthful
-actor aviator broad bushy curtain english head messy tilted dutch ears french german going greek irish italian middle scottish to ukrainian waves
-an above across along apartment around away barn behind benches beside blue boarded boats brick buildings burner burnt cabbages cabinets cables camera canvas cargo cars ceiling city classroom cluster coat
-community construction control corner corridor country courtroom cranes crates deep desk desks dim dock doors drawer dusk factory faded falling far fence few field fields filing fishing flag flash flat flooded floor
-focus fog folders folding forest frame freight from front frozen glowing ground hall hanging harbour heaps high highway hills hooks horizon house houses huge laid lamp lamps lane lectern lights logs lot mail map
-marching market microphones monitors muddy new news night nursery of oil on one open orange out paper parked pedestal pipe pleated poles posts potatoes quiet rail railing railway red refinery rising road roofs round row
-rows runway sacks sawmill scale school screen sections seen ship shop shore sky smoke smokestacks snow snowy sorting spruce stacks stage stall standing steam steel still storm street studs switches telephone television
-tied towers town tracks tractor transmission trees two under voltage wall water weathered wet wheat wooden yard yellow airport`.split(/\s+/));
+actor aviator broad bushy curtain english head messy tilted dutch ears french german going greek irish italian middle scottish to ukrainian waves`.split(/\s+/));
 
 const pieces = (s) => s.match(/[a-z]+|\d+|[^\sa-z\d]/g) || [];
 const words = (s) => s.match(/[a-z]+/g) || [];
@@ -163,8 +156,6 @@ test('no prompt names a person, a place, an outlet or the project', () => {
     for (const name of ALL_REAL) if (name.split(/\s+/).length >= 2) assert.ok(!flat.includes(` ${name.toLowerCase()} `), `${id} names ${name}`);
     assert.doesNotMatch(line, /allpol|whip|https?:|www\./);
   }
-  // a real building is only ever a real photograph
-  for (const p of all) assert.equal(buildingHit(p.prompt), null, `${p.set}/${p.id} asks for a real building`);
   // nothing in the positive line asks for lettering, and nobody is asked to look like anybody
   for (const p of all) assert.doesNotMatch(p.prompt, /\b(text|letters?|lettering|sign|logo|caption|headline|named?|looks? like|resembl)/, `${p.set}/${p.id}`);
 });

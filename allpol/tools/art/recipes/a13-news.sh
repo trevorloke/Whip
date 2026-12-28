@@ -14,7 +14,8 @@
 # restrictions on publication". Black and white negatives, the Library's own scaled copy of its scan, about 3600 px on
 # the long side:
 #   a13-loc/<item number>.jpg     https://www.loc.gov/item/<item number>/
-#       (the image service named in the item's record, .../full/pct:N/0/default.jpg)
+#       (the image service named in the item's record, .../full/pct:N/0/default.jpg; two wide negatives, 2017646297 and
+#        2018654096, at .../full/full/0/default.jpg)
 #
 # The subjects and the alternative texts are in design/realism/assets.json, under wire-pool and tube-stills.
 set -euo pipefail
@@ -41,15 +42,17 @@ P
   echo "$WORK/usn$1.json"
 }
 FROM="The Library's own scaled copy of its scan, not the original file."
+FULL="The Library's JPEG of its scan at full size."     # the two wide negatives, which its image service would not scale
+from() { case "$1" in 2017646297|2018654096) echo "$FULL";; *) echo "$FROM";; esac; }
 
-# cut SLOT ITEM CROP PHOTOGRAPHER TITLE DATE SAID: a halftone in the two sizes of a newspaper column
+# cut SLOT ITEM CROP PHOTOGRAPHER TITLE DATE SAID [SUBJECTS]: a halftone in the two sizes of a newspaper column
 cut() {
   want "$1" || return 0
   local x y w h rec; IFS=, read -r x y w h <<<"$3"; rec="$(usn "$2" "$4" "$5" "$6")"
   $TREAT halftone "$DL/a13-loc/$2.jpg" "$WORK/$1-1200.png" --width 1200 --height 800 --crop "$3"
   $TREAT halftone "$DL/a13-loc/$2.jpg" "$WORK/$1-716.png" --width 716 --height 478 --crop "$3"
-  $IMPORT "$WORK/$1-1200.png" "$WORK/$1-716.png" --id "$1" --exact --grey --subjects "$(subjects "$1")" --credit "$rec" --reviewed-by "$WHO" \
-    --changes "$FROM Cut to ${w}x${h} px of that copy (from $x,$y); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). $7"
+  $IMPORT "$WORK/$1-1200.png" "$WORK/$1-716.png" --id "$1" --exact --grey --subjects "${8:-$(subjects "$1")}" --credit "$rec" --reviewed-by "$WHO" \
+    --changes "$(from "$2") Cut to ${w}x${h} px of that copy (from $x,$y); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). $7"
 }
 # still SLOT ITEM CROP PHOTOGRAPHER TITLE DATE SAID: a 640x480 frame in black and white for the television
 still() {
@@ -57,7 +60,7 @@ still() {
   local x y w h rec; IFS=, read -r x y w h <<<"$3"; rec="$(usn "$2" "$4" "$5" "$6")"
   $TREAT grade "$DL/a13-loc/$2.jpg" "$WORK/$1.png" --crop "$3" --width 640 --balance 0 --halation 0.35 --vignette 0
   $IMPORT "$WORK/$1.png" --id "$1" --exact --grey --quality 50 --subjects "$(subjects "$1")" --credit "$rec" --reviewed-by "$WHO" \
-    --changes "$FROM Cut to ${w}x${h} px of that copy (from $x,$y), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). $7"
+    --changes "$(from "$2") Cut to ${w}x${h} px of that copy (from $x,$y), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). $7"
 }
 L='Warren K. Leffler' O="Thomas J. O'Halloran" T='Marion S. Trikosko'
 
@@ -74,6 +77,9 @@ cut wire-parcels 2023630498 143,121,3300,2200 "$T" 'Packages on a conveyor belt 
 cut wire-classroom 2019636701 217,248,3216,2144 "$O" 'Prince George Comm. College Night & Day' '22-23 April 1969' ''
 cut wire-inquiry-room 2025164449 214,145,3180,2120 "$L" 'New Senate Office Building, Washington, D.C. Government Operations Committee hearing room' '27 February 1959' 'It stands for a hearing room, not for a room in Ottawa.'
 cut wire-cell-door 2024640652 445,1190,1896,1264 "$T" 'Prison guard standing by door leading to cells in the D.C. Jail (D.C. Central Detention Facility), Washington, D.C.' '26 July 1967' ''
+
+# The press side of a presidential news conference: the cut ends before the lectern and the speaker.
+cut wire-podium 2018654096 465,440,4536,3024 "$L" "President Nixon's Press Conf." '25 February 1974' 'Washington, February 1974: the cameras and the reporters only; the speaker is outside the cut.' announcement,resignation,appointment,cabinet,press
 
 # ================================================================ the television
 still tube-gallery 2019636791 362,97,2896,2172 "$L" 'WETA - TV' '25 November 1969' 'The control room of a public station in Washington, November 1969.'
