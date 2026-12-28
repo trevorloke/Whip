@@ -1,0 +1,133 @@
+{
+  "id": "win-dusk",
+  "kind": "picture",
+  "title": "The Centre Block at dusk through an office window, a lit desk lamp before it",
+  "files": [
+    {
+      "file": "win-dusk-1280.02bef803.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 15340,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-dusk-640.adf9d16a.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 7015,
+      "cap": 12000,
+      "quality": 58
+    },
+    {
+      "file": "win-dusk-780x975.4b3193bf.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 16819,
+      "cap": 24000,
+      "quality": 58
+    },
+    {
+      "file": "win-dusk-back-1280.4c518ea7.avif",
+      "type": "avif",
+      "layer": "back",
+      "w": 1280,
+      "h": 720,
+      "bytes": 8520,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-dusk-front-1280.e67ec1cd.avif",
+      "type": "avif",
+      "layer": "front",
+      "w": 1280,
+      "h": 720,
+      "bytes": 23132,
+      "cap": 30000,
+      "quality": 58
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.4,
+    0.234
+  ],
+  "avg": "#363833",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.615,
+      0.47
+    ]
+  },
+  "season": null,
+  "hour": "dusk",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/window.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
+  "includes": [
+    {
+      "title": "View of Centre Block Parliament Hill (41319835131).jpg",
+      "author": "Shawn Kent from Halifax, NS, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:View_of_Centre_Block_Parliament_Hill_(41319835131).jpg",
+      "licence": "CC BY",
+      "licence_name": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "changes": "Scaled from 3200x4000 to 1920 px wide by Wikimedia's thumbnailer. Its upper part, coloured back to the blue of the hour, stands behind the window glass and is thrown out of focus by the lens."
+    },
+    {
+      "title": "Wood Table Worn",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+    },
+    {
+      "title": "Painted Plaster Wall",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+    },
+    {
+      "title": "Book Encyclopedia Set 01",
+      "author": "John Malcolm",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A9"
+  ]
+}

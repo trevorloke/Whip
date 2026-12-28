@@ -15,6 +15,10 @@
 //     "tall": { "files": { "780": "<id>-780x975.<hash8>.avif" }, "w": 780, "h": 975, "focal": [0.5, 0.4] },   the 4:5 phone crop (absent when none)
 //     "season": "summer", "hour": "day",                                           tags, or null
 //     "screen": [x, y, w, h],          fractions: the television's screen in the plate (absent when none)
+//     "layers": { "w": 1280, "h": 720, "back": "<id>-back-1280.<hash8>.avif", "front": "<id>-front-1280.<hash8>.avif" },
+//                                      the same picture in two layers, for a few pixels of parallax (absent when none):
+//                                      the front has an alpha channel, and laid on the back it is the picture
+//     "frames": { "<name>": { ... } }  other frames of the same slot (the desk by lamplight), each an entry like this one
 //     "credit": { "author", "source", "licence", "licence_of_our_file", "changes" }
 //   }
 //
@@ -35,16 +39,16 @@ export const indexText = (index) => {
 /** The index for an assets directory, as an object. */
 export function indexOf(assets = path.join(ALLPOL, 'assets')) {
   const items = path.join(assets, 'gen', 'items');
-  const files = {};
+  const files = {}, frames = [];
   const names = existsSync(items) ? readdirSync(items).filter((n) => n.endsWith('.json')).sort() : [];
   for (const n of names) {
     const r = JSON.parse(readFileSync(path.join(items, n), 'utf8'));
     if (!r.reviewed || !r.id) continue;
     const list = (Array.isArray(r.files) ? r.files : []).filter((f) => f && typeof f === 'object');
     const byWidth = (pick) => Object.fromEntries(list.filter(pick).sort((a, b) => a.w - b.w).map((f) => [String(f.w), f.file]));
-    const main = byWidth((f) => f.type !== 'webp' && !f.crop);
+    const main = byWidth((f) => f.type !== 'webp' && !f.crop && !f.layer);
     if (!Object.keys(main).length) continue;
-    const webp = byWidth((f) => f.type === 'webp' && !f.crop);
+    const webp = byWidth((f) => f.type === 'webp' && !f.crop && !f.layer);
     const tall = byWidth((f) => f.type !== 'webp' && f.crop === 'tall');
     const e = { files: main };
     if (Object.keys(webp).length) e.webp = webp;
@@ -52,9 +56,12 @@ export function indexOf(assets = path.join(ALLPOL, 'assets')) {
     if (Object.keys(tall).length && r.tall) e.tall = { files: tall, w: r.tall.w, h: r.tall.h, focal: r.tall.focal || [0.5, 0.5] };
     e.season = r.season || null; e.hour = r.hour || null;
     if (Array.isArray(r.screen)) e.screen = r.screen;
+    const back = list.find((f) => f.layer === 'back'), front = list.find((f) => f.layer === 'front');
+    if (back && front) e.layers = { w: back.w, h: back.h, back: back.file, front: front.file };
     e.credit = { author: r.author, source: r.source, licence: r.licence_name || r.licence, licence_of_our_file: r.licence_of_our_file || null, changes: r.changes };
-    files[r.id] = e;
+    if (r.frame_of) frames.push([r, e]); else files[r.id] = e;
   }
+  for (const [r, e] of frames) if (files[r.frame_of]) (files[r.frame_of].frames ||= {})[r.frame] = e;
   return { v: 1, files };
 }
 
