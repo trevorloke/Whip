@@ -14,7 +14,7 @@
  "seconds": 2.334,
  "loop": null,
  "ch": 1,
- "gain_db": -6,
+ "gain_db": 0,
  "level_class": "foreground",
  "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
  "made_by": "recorded",
@@ -138,8 +138,9 @@
   }
  },
  "heard": {
-  "by": null,
-  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+  "by": "the owner",
+  "on": "2026-12-28",
+  "note": "Kept, on the listening page, which asked to listen for words and to say so if any can be made out."
  },
  "tool": "tools/audio/sfx/build.py",
  "made": "2026-12-28",

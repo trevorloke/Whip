@@ -12,7 +12,7 @@
  "seconds": 1.434,
  "loop": null,
  "ch": 1,
- "gain_db": -3,
+ "gain_db": 0,
  "level_class": "touch",
  "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
  "made_by": "recorded and synthesised",
@@ -58,8 +58,9 @@
   }
  },
  "heard": {
-  "by": null,
-  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+  "by": "the owner",
+  "on": "2026-12-28",
+  "note": "Kept, on the listening page."
  },
  "tool": "tools/audio/sfx/build.py",
  "made": "2026-12-28",

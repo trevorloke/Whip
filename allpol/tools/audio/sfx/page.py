@@ -15,6 +15,13 @@ GROUPS = [
     ('Out of doors', '', 'room-hill-outdoor room-north'),
     ('The office', 'The room itself, played very low under everything else.', 'room-office-day room-office-night bed-clock bed-radiator bed-street rain-on-glass lamp-switch file-drawer hired-handshake-chair'),
 ]
+new = [r for r in R.values() if not (r.get('heard') or {}).get('by')]
+if new:
+    HONEST = (f'{len(new)} of these are new, and nobody has listened to them yet. ' if len(new) < len(R) else 'Nobody has listened to these yet. ') + 'They were checked by measurement only. In the game each new one plays more quietly than here until you have said yes to it.'
+    LEVEL = 'Here they are at the level they will have once you approve them. Set your own volume first with the applause, then leave it alone.'
+else:
+    HONEST = 'You have listened to every one of these and kept them all.'
+    LEVEL = 'In the game they play at the level that you hear on this page. If one of them bothers you there, say which.'
 listed = [i for g in GROUPS for i in g[2].split()]
 assert sorted(listed) == sorted(R), set(listed) ^ set(R)
 style = '<style>\n' + open(os.path.join(here, 'page.css'), encoding='utf-8').read() + '</style>'
@@ -46,8 +53,8 @@ page = f'''<!doctype html>
 <main>
   <h1>The sound effects to hear</h1>
   <p class="lede">{len(R)} sounds: the desk, the machines, the crowds and the rooms.</p>
-  <p class="honest">Nobody has listened to these yet. They were checked by measurement only. In the game each one plays more quietly than here until you have said yes to it.</p>
-  <p>Here they are at the level they will have once you approve them. Set your own volume first with the applause, then leave it alone.</p>
+  <p class="honest">{HONEST}</p>
+  <p>{LEVEL}</p>
 {chr(10).join(out)}
   <section class="style"><h2>Your answers</h2>
     <div class="piece"><label class="q" for="note">Anything else? Which one is wrong, and how?</label><textarea id="note"></textarea></div>

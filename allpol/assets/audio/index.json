@@ -140,7 +140,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "Applause in a hall",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "bed-clock": {
@@ -151,7 +151,7 @@
    "loop_s": 12.128,
    "lufs": -32.0,
    "title": "The clock on the wall",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -163,7 +163,7 @@
    "loop_s": 16.0,
    "lufs": -32.0,
    "title": "The radiator",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -175,7 +175,7 @@
    "loop_s": 25.0,
    "lufs": -32.0,
    "title": "The street through the glass",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -187,7 +187,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "One stroke of a bell",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "camera-shutters": {
@@ -198,7 +198,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "The photographers",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "count-tick": {
@@ -209,7 +209,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A hand counter",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -234,7 +234,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "A hall cheers",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "crowd-groan": {
@@ -245,7 +245,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "A hall takes it badly",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "denied": {
@@ -256,7 +256,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "A knuckle on the desk",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "desk-thump": {
@@ -267,7 +267,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "Members thump their desks",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -292,7 +292,7 @@
    "loop_s": 14.43,
    "lufs": -22.0,
    "title": "The division bells",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -304,7 +304,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "A file drawer",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "flap-board": {
@@ -315,7 +315,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "The results board turns",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -340,7 +340,7 @@
    "loop_s": null,
    "lufs": -30.0,
    "title": "Footsteps in a corridor",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "handset-down": {
@@ -351,7 +351,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "The handset is put down",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "handset-lift": {
@@ -362,7 +362,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "The handset is lifted",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "hired-handshake-chair": {
@@ -373,7 +373,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "A chair pulled up",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "key-press": {
@@ -384,7 +384,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A desk key",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -409,7 +409,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "The desk lamp",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -428,7 +428,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A murmur of approval",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "murmur-shame": {
@@ -439,7 +439,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A murmur against",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "newspaper-thump": {
@@ -450,7 +450,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "The morning paper lands",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "page-turn": {
@@ -461,7 +461,7 @@
    "loop_s": null,
    "lufs": -24.1,
    "title": "A page turns",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -486,7 +486,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A sheet is put down",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "paper-slide": {
@@ -497,7 +497,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A sheet slides out",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -516,7 +516,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "Signing the register",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "pencil-rub": {
@@ -527,7 +527,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "An eraser",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   },
   "pencil-tick": {
@@ -538,7 +538,7 @@
    "loop_s": null,
    "lufs": -26.0,
    "title": "A pencil stroke",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -563,7 +563,7 @@
    "loop_s": 9.6,
    "lufs": -32.0,
    "title": "Rain on the window",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -575,7 +575,7 @@
    "loop_s": 31.0,
    "lufs": -30.0,
    "title": "The chamber",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -587,7 +587,7 @@
    "loop_s": 31.0,
    "lufs": -30.0,
    "title": "The hall",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -599,7 +599,7 @@
    "loop_s": 31.0,
    "lufs": -30.0,
    "title": "The Hill out of doors",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -611,7 +611,7 @@
    "loop_s": 25.0,
    "lufs": -32.0,
    "title": "The newsroom",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -623,7 +623,7 @@
    "loop_s": 31.0,
    "lufs": -30.0,
    "title": "The wind in the North",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -635,7 +635,7 @@
    "loop_s": 17.0,
    "lufs": -30.0,
    "title": "The office by day",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -647,7 +647,7 @@
    "loop_s": 17.0,
    "lufs": -32.0,
    "title": "The office by lamplight",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -659,7 +659,7 @@
    "loop_s": 12.0,
    "lufs": -36.0,
    "title": "A television left on",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -671,7 +671,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "A rubber stamp",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "telephone-ring": {
@@ -682,7 +682,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "The telephone rings",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "teletype-bells": {
@@ -693,7 +693,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "A bulletin on the wire",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "teletype-loop": {
@@ -704,7 +704,7 @@
    "loop_s": 10.839,
    "lufs": -30.0,
    "title": "The wire machine",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "rate": 32000
   },
@@ -716,7 +716,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "The news ident",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "tv-switch-off": {
@@ -727,7 +727,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "The television goes off",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "tv-switch-on": {
@@ -738,7 +738,7 @@
    "loop_s": null,
    "lufs": -20.0,
    "title": "The television comes on",
-   "gain_db": -6,
+   "gain_db": 0,
    "ch": 1
   },
   "typewriter-key": {
@@ -749,7 +749,7 @@
    "loop_s": null,
    "lufs": -24.0,
    "title": "A typewriter key",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1,
    "takes": [
     {
@@ -786,7 +786,7 @@
    "loop_s": null,
    "lufs": -22.0,
    "title": "The carriage goes back",
-   "gain_db": -3,
+   "gain_db": 0,
    "ch": 1
   }
  }

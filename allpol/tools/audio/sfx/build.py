@@ -24,9 +24,27 @@ audio = os.path.normpath(os.path.join(here, '..', '..', '..', 'assets', 'audio')
 S = json.load(open(os.path.join(here, 'sources.json'), encoding='utf-8'))
 CEILING = -3.0
 QUIET = dict(foreground=-6, touch=-3, bed=-3)       # decibels the player takes off a file that nobody has heard
-HEARD = {}                                          # id → dict(by='the owner', on='2026-..', note='...')
+# id → who has heard it, and when. One that is missing here is new: it plays quietly until somebody has listened.
+HEARD = {**{k: dict(by='the owner', on='2026-12-28', note='Kept, on the listening page.') for k in (
+    'key-press paper-slide paper-settle page-turn pencil-tick pencil-rub rubber-stamp denied newspaper-thump telephone-ring handset-lift handset-down '
+    'typewriter-key typewriter-return teletype-loop teletype-bells tv-switch-on tv-switch-off room-tube top-of-the-hour room-newsroom division-bell-loop '
+    'count-tick flap-board pen-scratch camera-shutters bell-toll room-hill-outdoor room-north room-office-day room-office-night bed-clock bed-radiator '
+    'bed-street rain-on-glass lamp-switch file-drawer hired-handshake-chair').split()},
+         **{k: dict(by='the owner', on='2026-12-28', note='Kept, on the listening page, which asked to listen for words and to say so if any can be made out.') for k in (
+    'applause-hall crowd-cheer crowd-groan murmur-approve murmur-shame desk-thump room-chamber room-hall footsteps-corridor').split()}}
+
+def mark_heard():
+    """build.py --heard: write who has heard what (HEARD) into the records, with the level that follows from it. No sound is made."""
+    n = 0
+    for id in E:
+        path = os.path.join(audio, 'items', id + '.json'); r = json.load(open(path, encoding='utf-8')); heard = HEARD.get(id)
+        if not heard: continue
+        r['gain_db'] = 0; r['heard'] = heard; n += 1
+        open(path, 'w', encoding='utf-8').write(json.dumps(r, indent=1, ensure_ascii=False) + '\n')
+    print(f'{n} of {len(E)} effects have been heard')
 
 def main(args):
+    if args == ['--heard']: return mark_heard()
     opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
     work = args[0]; os.makedirs(work, exist_ok=True); store = opt('--sources', os.path.join(work, 'sources')); os.makedirs(store, exist_ok=True)
     only = opt('--only'); only = only.split(',') if only else list(E); ears = json.load(open(opt('--ears'))) if opt('--ears') else {}

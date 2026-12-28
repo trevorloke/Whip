@@ -182,3 +182,13 @@ What this means (the lead's reading). It settles the questions the four designs 
 - **All eleven positions stay open from the first day, as now.** The answer to "only three or four careers" is no. Depth is built in waves, but every position must have something of its own to decide and to lose, and not the member's game with other labels. A design that works only for a member of Parliament scores low.
 - **The start.** The game still begins in June 1979. The player is offered both: play the summer in full, or go straight to the first House vote. A new player who takes the short way casts or influences a counted vote inside twenty minutes.
 - **Whole without the AI.** The game must be complete, and good, with no AI at all. The AI adds voice, judgement and memory. No rule, goal, loss or ending may depend on it.
+
+## Owner note, 28 December (18:06 UTC): the sound effects are heard
+
+The owner listened to all 47 effects on `design/realism/listen-effects.html` and answered "Keep" to every one: the people, the desk, the machines, the House, the rooms, out of doors. The page asked to listen for words in the crowds first of all, and to say so if any could be made out; none was reported.
+
+What this means (the lead's reading):
+
+- Every effect plays at its planned level from now on. It was turned down by 3 to 6 decibels until somebody had heard it.
+- The files are the ones that were heard. Do not build them again without a reason: a newer library already gives a slightly different file. A changed effect counts as new, plays quietly, and goes back to the owner's ear.
+- A new effect starts quiet, as these did (`HEARD` in `tools/audio/sfx/build.py`).
