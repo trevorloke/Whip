@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "about": "Every prompt the local model is ever given (tools/art/localgen.py). Fixed strings: nothing a player types and no name of any real person, place or building is ever here. Form: age and sex first and twice in plain words, then the framing, hair, face and one clothing item, the look last; the negative line carries what a positive prompt cannot exclude. The model drops everything after 77 tokens without saying so, so each line is counted with the model's own tokenizer (\"tokens\", written by localgen.py tokens --write) and held to token_limit, which leaves room for the start and end marks.",
+ "token_limit": 75,
+ "form": {
+  "portrait": "{age words}, headshot, face close-up, {hair}, {lined face where the table says}, {glasses}, {moustache or clean shaven}, {one clothing item}, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+  "age_words": {
+   "about": "Calibrated by looking (batch A3): the model draws men in their fifties too young and anyone called elderly too old, so the words lean against that.",
+   "man": {
+    "30 to 39": "man in his thirties, a 36 year old man",
+    "40 to 49": "man in his forties, a 46 year old man",
+    "50 to 59": "man in his late fifties, a 58 year old man (with: lined face)",
+    "60 and over": "man in his sixties, a 64 year old man (with: lined face)"
+   },
+   "woman": {
+    "30 to 39": "woman in her late thirties, a 38 year old woman",
+    "40 to 49": "woman in her forties, a 46 year old woman",
+    "50 to 59": "woman in her fifties, a 55 year old woman",
+    "60 and over": "woman in her sixties, a 64 year old woman (with: lined face)"
+   }
+  },
+  "negative": "portrait for sitters in their thirties; portrait_older (adds young, youthful, teenager, long hair) for everyone from forty up",
+  "scene": "{subject, one clause}, canada 1979, press photograph, 35mm film, available light, grain, muted colour"
+ },
+ "negative": {
+  "portrait": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, digital, smooth skin, glamour, makeup, cartoon, illustration, render, deformed, extra fingers, hands, fashion model, bare shoulders",
+  "portrait_older": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, digital, smooth skin, glamour, makeup, cartoon, illustration, render, deformed, extra fingers, hands, fashion model, bare shoulders, young, youthful, teenager, long hair",
+  "scene": "text, letters, sign, placard, banner, logo, watermark, people, face, portrait, crowd, modern car, smartphone, cartoon, illustration, render"
+ },
+ "negative_tokens": {
+  "portrait": 50,
+  "portrait_older": 59,
+  "scene": 34
+ },
+ "sets": {
+  "grid16": [
+   {
+    "id": "g-m30-a",
+    "presents": "man",
+    "age_band": "30 to 39",
+    "look": "a",
+    "prompt": "man in his thirties, a 36 year old man, headshot, face close-up, dark collar-length hair, moustache, corduroy jacket and knit tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197900,
+    "tokens": 58
+   },
+   {
+    "id": "g-m30-b",
+    "presents": "man",
+    "age_band": "30 to 39",
+    "look": "b",
+    "prompt": "man in his thirties, a 36 year old man, headshot, face close-up, short brown side-parted hair, clean shaven, suit and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197901,
+    "tokens": 59
+   },
+   {
+    "id": "g-m40-a",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "a",
+    "prompt": "man in his forties, a 46 year old man, headshot, face close-up, thinning brown hair, heavy-rimmed glasses, clean shaven, suit and striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197902,
+    "tokens": 62
+   },
+   {
+    "id": "g-m40-b",
+    "presents": "man",
+    "age_band": "40 to 49",
+    "look": "b",
+    "prompt": "man in his forties, a 46 year old man, headshot, face close-up, dark hair with sideburns, clean shaven, tweed jacket and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197903,
+    "tokens": 57
+   },
+   {
+    "id": "g-m50-a",
+    "presents": "man",
+    "age_band": "50 to 59",
+    "look": "a",
+    "prompt": "man in his late fifties, a 58 year old man, headshot, face close-up, greying side-parted hair, lined face, clean shaven, suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197904,
+    "tokens": 62
+   },
+   {
+    "id": "g-m50-b",
+    "presents": "man",
+    "age_band": "50 to 59",
+    "look": "b",
+    "prompt": "man in his late fifties, a 58 year old man, headshot, face close-up, balding, grey hair at the temples, lined face, heavy-rimmed glasses, clean shaven, suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197905,
+    "tokens": 69
+   },
+   {
+    "id": "g-m60-a",
+    "presents": "man",
+    "age_band": "60 and over",
+    "look": "a",
+    "prompt": "man in his sixties, a 64 year old man, headshot, face close-up, white hair, lined face, clean shaven, suit and narrow tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197906,
+    "tokens": 56
+   },
+   {
+    "id": "g-m60-b",
+    "presents": "man",
+    "age_band": "60 and over",
+    "look": "b",
+    "prompt": "man in his sixties, a 64 year old man, headshot, face close-up, bald, grey moustache, lined face, wire-rimmed glasses, cardigan and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197907,
+    "tokens": 59
+   },
+   {
+    "id": "g-w30-a",
+    "presents": "woman",
+    "age_band": "30 to 39",
+    "look": "a",
+    "prompt": "woman in her late thirties, a 38 year old woman, headshot, face close-up, shoulder-length dark hair, blouse with a collar and blazer, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197908,
+    "tokens": 56
+   },
+   {
+    "id": "g-w30-b",
+    "presents": "woman",
+    "age_band": "30 to 39",
+    "look": "b",
+    "prompt": "woman in her late thirties, a 38 year old woman, headshot, face close-up, short feathered fair hair, large plastic-framed glasses, turtleneck sweater, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197909,
+    "tokens": 60
+   },
+   {
+    "id": "g-w40-a",
+    "presents": "woman",
+    "age_band": "40 to 49",
+    "look": "a",
+    "prompt": "woman in her forties, a 46 year old woman, headshot, face close-up, short brown set hair, tweed jacket, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197910,
+    "tokens": 50
+   },
+   {
+    "id": "g-w40-b",
+    "presents": "woman",
+    "age_band": "40 to 49",
+    "look": "b",
+    "prompt": "woman in her forties, a 46 year old woman, headshot, face close-up, dark permed hair, large glasses, dress with a collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197911,
+    "tokens": 55
+   },
+   {
+    "id": "g-w50-a",
+    "presents": "woman",
+    "age_band": "50 to 59",
+    "look": "a",
+    "prompt": "woman in her fifties, a 55 year old woman, headshot, face close-up, short greying set hair, wool jacket and plain blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197912,
+    "tokens": 54
+   },
+   {
+    "id": "g-w50-b",
+    "presents": "woman",
+    "age_band": "50 to 59",
+    "look": "b",
+    "prompt": "woman in her fifties, a 55 year old woman, headshot, face close-up, greying hair in a bun, glasses, cardigan, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197913,
+    "tokens": 53
+   },
+   {
+    "id": "g-w60-a",
+    "presents": "woman",
+    "age_band": "60 and over",
+    "look": "a",
+    "prompt": "woman in her sixties, a 64 year old woman, headshot, face close-up, short white permed hair, lined face, dark wool jacket, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197914,
+    "tokens": 54
+   },
+   {
+    "id": "g-w60-b",
+    "presents": "woman",
+    "age_band": "60 and over",
+    "look": "b",
+    "prompt": "woman in her sixties, a 64 year old woman, headshot, face close-up, grey set hair, lined face, glasses, knitted cardigan and blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197915,
+    "tokens": 55
+   }
+  ],
+  "compare8": [
+   {
+    "id": "c-m30",
+    "presents": "man",
+    "age_band": "30 to 39",
+    "look": "compare",
+    "prompt": "man in his thirties, a 36 year old man, headshot, face close-up, short brown side-parted hair, clean shaven, suit and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197901,
+    "tokens": 59
+   },
+   {
+    "id": "c-m50a",
+    "presents": "man",
+    "age_band": "50 to 59",
+    "look": "compare",
+    "prompt": "man in his late fifties, a 58 year old man, headshot, face close-up, greying side-parted hair, lined face, clean shaven, suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197904,
+    "tokens": 62
+   },
+   {
+    "id": "c-m50b",
+    "presents": "man",
+    "age_band": "50 to 59",
+    "look": "compare",
+    "prompt": "man in his late fifties, a 58 year old man, headshot, face close-up, balding, grey hair at the temples, lined face, heavy-rimmed glasses, clean shaven, suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197905,
+    "tokens": 69
+   },
+   {
+    "id": "c-m60",
+    "presents": "man",
+    "age_band": "60 and over",
+    "look": "compare",
+    "prompt": "man in his sixties, a 64 year old man, headshot, face close-up, white hair, lined face, clean shaven, suit and narrow tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197906,
+    "tokens": 56
+   },
+   {
+    "id": "c-w30",
+    "presents": "woman",
+    "age_band": "30 to 39",
+    "look": "compare",
+    "prompt": "woman in her thirties, a 35 year old woman, headshot, face close-up, shoulder-length dark hair, plain blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait",
+    "seed": 197908,
+    "tokens": 51
+   },
+   {
+    "id": "c-w40",
+    "presents": "woman",
+    "age_band": "40 to 49",
+    "look": "compare",
+    "prompt": "woman in her forties, a 46 year old woman, headshot, face close-up, short brown set hair, tweed jacket, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197910,
+    "tokens": 50
+   },
+   {
+    "id": "c-w50",
+    "presents": "woman",
+    "age_band": "50 to 59",
+    "look": "compare",
+    "prompt": "woman in her late fifties, a 58 year old woman, headshot, face close-up, short greying set hair, lined face, wool jacket and plain blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197912,
+    "tokens": 58
+   },
+   {
+    "id": "c-w60",
+    "presents": "woman",
+    "age_band": "60 and over",
+    "look": "compare",
+    "prompt": "woman in her sixties, a 64 year old woman, headshot, face close-up, short white permed hair, lined face, dark wool jacket, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_older",
+    "seed": 197914,
+    "tokens": 54
+   }
+  ],
+  "wide": [
+   {
+    "id": "wide-meeting-room",
+    "prompt": "empty wood-panelled meeting room, long oak table, leather chairs, tall windows, canada 1979, press photograph, 35mm film, available light, grain, muted colour",
+    "negative": "scene",
+    "seed": 197990,
+    "width": 1280,
+    "height": 720,
+    "tokens": 39
+   }
+  ]
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "v": 1,
+ "about": "The recipe for photographs of invented people made on this machine (batch A3). tools/art/localgen.py reads it. Weights are .safetensors only, each checked by sha256 before it is read; the hashes are the ones the source's own file record gives and were checked again after the download. A generated picture's credit record takes model, model_licence and checkpoint_sha256 from here, and prompt_hash and seed from the run.json the tool writes.",
+ "store": {
+  "env": "ALLPOL_LOCALGEN_STORE",
+  "default": "/home/user/realism-work/research/downloads",
+  "note": "Weights and configs live outside the repository and are never committed."
+ },
+ "hf_home": "/home/user/realism-work/proto/localgen/hf",
+ "python": "/home/user/realism-work/proto/localgen/.venv/bin/python",
+ "threads": 4,
+ "models": {
+  "portrait": {
+   "family": "sd15",
+   "name": "Realistic Vision V6.0 B1 (noVAE), half-precision single file",
+   "checkpoint": {
+    "repo": "SG161222/Realistic_Vision_V6.0_B1_noVAE",
+    "revision": "9a857a696b9aabbf509073e0aa55ec8200b6ef7d",
+    "dir": "localgen-ckpt-rv60",
+    "file": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+    "bytes": 2132625894,
+    "sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+    "licence": "creativeml-openrail-m",
+    "licence_url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license",
+    "source": "https://huggingface.co/SG161222/Realistic_Vision_V6.0_B1_noVAE"
+   },
+   "vae": {
+    "repo": "stabilityai/sd-vae-ft-mse",
+    "revision": "31f26fdeee1355a5c34592e401dd41e45d25a493",
+    "dir": "localgen-vae-ft-mse",
+    "file": "diffusion_pytorch_model.safetensors",
+    "config_files": [
+     "config.json"
+    ],
+    "bytes": 334643276,
+    "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+    "licence": "mit",
+    "licence_url": "https://opensource.org/license/mit",
+    "source": "https://huggingface.co/stabilityai/sd-vae-ft-mse"
+   },
+   "config": {
+    "repo": "SG161222/Realistic_Vision_V6.0_B1_noVAE",
+    "revision": "9a857a696b9aabbf509073e0aa55ec8200b6ef7d",
+    "dir": "localgen-config-sd15",
+    "files": [
+     "model_index.json",
+     "scheduler/scheduler_config.json",
+     "text_encoder/config.json",
+     "tokenizer/merges.txt",
+     "tokenizer/special_tokens_map.json",
+     "tokenizer/tokenizer_config.json",
+     "tokenizer/vocab.json",
+     "unet/config.json"
+    ]
+   },
+   "settings": {
+    "width": 512,
+    "height": 640,
+    "steps": 16,
+    "guidance": 5.5,
+    "scheduler": "DPM++ 2M Karras (DPMSolverMultistepScheduler, dpmsolver++, use_karras_sigmas)",
+    "dtype": "bfloat16",
+    "seed": "one fixed seed a picture, in tools/art/prompts.local.json"
+   },
+   "credit": {
+    "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+    "model_licence": "creativeml-openrail-m",
+    "licence": "generated on our own machine"
+   }
+  }
+ },
+ "fileprint": {
+  "about": "What tools/art/treat.py fileprint needs for a generated face, set by eye at 256x320 beside the seven real file prints of the direction (people-fileprint-sheet.jpg). The defaults (0.45 and 0.11) are right for real photographs and leave a generated face too sharp and too clean.",
+  "soften": 0.9,
+  "grain": 0.2,
+  "eyes": "0.5,0.38",
+  "head": 1.0,
+  "command": "python3 tools/art/treat.py fileprint IN.png OUT.png --eyes X,Y --head H --soften 0.9 --grain 0.2 (and again with --size 256x320); place --eyes by hand for each keeper"
+ },
+ "measured": {
+  "about": "Batch A3, 28 December, four processors shared with other builders' test suites; every run at low priority under the render lock, so a picture took from 25 to 150 seconds depending on what ran beside it. Judged by looking at every picture. The sheets are outside the repository under /home/user/realism-work/art/sheets/A3-*.jpg.",
+  "chosen": {
+   "checkpoint": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+   "steps": 16,
+   "guidance": 5.5,
+   "size": "512x640",
+   "dtype": "bfloat16",
+   "seconds_a_picture": {
+    "median": 38.6,
+    "fastest": 24.8,
+    "mean": 49.8,
+    "slowest": 148.8,
+    "load": 5.4
+   },
+   "peak_memory_mb": 7722,
+   "memory_that_cannot_be_reclaimed_mb": {
+    "peak": 7296,
+    "while_generating": 5799
+   },
+   "grid16_age_and_sex": "14 of 16 met, 1 borderline (g-w60-b reads about sixty), 1 missed (g-w30-b reads in her twenties)",
+   "grid16_as_file_prints": "13 of 16 pass beside the real prints at 256x320; g-m30-b, g-w30-b and g-w60-b read as modern",
+   "repeatable": "two grid pictures made again from the committed recipe are the same files, byte for byte"
+  },
+  "compared": [
+   {
+    "what": "24 steps against 16, guidance 7, eight briefs (set compare8, same seeds)",
+    "result": "the same faces and the same seven of eight on age and sex; 16 steps is a third faster (30 to 37 s against 52 to 80 s on the same loaded machine) with a slightly harder look that the file-print softening takes out"
+   },
+   {
+    "what": "guidance 5.5 against 7, 24 steps, the same eight briefs",
+    "result": "the same faces and the same hits; 5.5 is a little softer and less crisp, which suits a print, so 5.5 is kept"
+   },
+   {
+    "what": "the first prompt form (the plan's: middle-aged and elderly, the look and 'head and shoulders' last, longer clothing) at 24 steps and guidance 5.5: four test faces and seven of the grid",
+    "result": "age and sex were met in nine of eleven (a man of 36 read under thirty, a man of 55 read in his forties), and most frames were half-length fashion poses; adding 'headshot, face close-up' after the age and sex, shortening the clothing and the calibrated age words fixed the framing and the fifties"
+   },
+   {
+    "what": "a second checkpoint",
+    "result": "not tried: the first misses far fewer than half"
+   }
+  ],
+  "what_the_model_does_not_follow": "hair colour for older women (asked white or grey, often drawn dark), balding and thinning hair, a jacket over the waistcoat. Make two or three candidates for a brief that depends on them and choose by eye."
+ },
+ "trials": {
+  "wide": {
+   "about": "One trial of a wider model for places, as the batch asked: one 1280x720 interior (set wide in prompts.local.json), 24 steps, guidance 5, weights held in bfloat16, the VAE in 32 bits decoding in tiles.",
+   "download": "allowed, about two minutes",
+   "seconds_a_picture": [
+    251.6,
+    186.2
+   ],
+   "peak_memory_mb": [
+    12509,
+    13375
+   ],
+   "memory_that_cannot_be_reclaimed_mb": 9881,
+   "picture": "convinces: an empty panelled room, a long table, leather chairs, a window, no lettering and no people; two chair legs do not bear a close look",
+   "verdict": "Memory passes 10 GB, so by the batch's rule wide generated plates are not part of this plan. The model is not in \"models\" and nothing in the plan may count on it.",
+   "model": {
+    "family": "sdxl",
+    "name": "RealVisXL V5.0, half-precision single file",
+    "checkpoint": {
+     "repo": "SG161222/RealVisXL_V5.0",
+     "revision": "ac93e0dda1f6d448cae19bbfab8c5e720a5e48bc",
+     "dir": "localgen-ckpt-realvisxl50",
+     "file": "RealVisXL_V5.0_fp16.safetensors",
+     "bytes": 6938065488,
+     "sha256": "6a35a7855770ae9820a3c931d4964c3817b6d9e3c6f9c4dabb5b3a94e5643b80",
+     "licence": "openrail++",
+     "licence_url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md",
+     "source": "https://huggingface.co/SG161222/RealVisXL_V5.0"
+    },
+    "config": {
+     "repo": "SG161222/RealVisXL_V5.0",
+     "revision": "ac93e0dda1f6d448cae19bbfab8c5e720a5e48bc",
+     "dir": "localgen-config-sdxl",
+     "files": [
+      "model_index.json",
+      "scheduler/scheduler_config.json",
+      "text_encoder/config.json",
+      "text_encoder_2/config.json",
+      "tokenizer/merges.txt",
+      "tokenizer/special_tokens_map.json",
+      "tokenizer/tokenizer_config.json",
+      "tokenizer/vocab.json",
+      "tokenizer_2/merges.txt",
+      "tokenizer_2/special_tokens_map.json",
+      "tokenizer_2/tokenizer_config.json",
+      "tokenizer_2/vocab.json",
+      "unet/config.json",
+      "vae/config.json"
+     ]
+    },
+    "settings": {
+     "width": 1280,
+     "height": 720,
+     "steps": 24,
+     "guidance": 5.0,
+     "scheduler": "DPM++ 2M Karras",
+     "dtype": "bfloat16"
+    }
+   },
+   "to_repeat": "copy \"model\" into the \"models\" of a recipe file outside the repository as \"wide\", then: LOCALGEN_RECIPE=that.json localgen.py fetch --model wide; LOCALGEN_RECIPE=that.json localgen.py run --model wide --set wide --out DIR"
+  }
+ }
+}
