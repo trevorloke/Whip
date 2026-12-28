@@ -1,0 +1,79 @@
+{
+  "id": "desk-paper-night",
+  "frame_of": "desk-paper",
+  "frame": "night",
+  "kind": "picture",
+  "title": "The light on white paper covering the same desk, in one lamp at night",
+  "files": [
+    {
+      "file": "desk-paper-night-1100.4a00fc7a.avif",
+      "type": "avif",
+      "w": 1100,
+      "h": 500,
+      "bytes": 4408,
+      "cap": 15000,
+      "quality": 86
+    },
+    {
+      "file": "desk-paper-night-1100.c865d85b.webp",
+      "type": "webp",
+      "w": 1100,
+      "h": 500,
+      "bytes": 5538,
+      "cap": 24000,
+      "quality": 90
+    },
+    {
+      "file": "desk-paper-night-390x1500.9a334178.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 390,
+      "h": 1500,
+      "bytes": 2765,
+      "cap": 15000,
+      "quality": 86
+    }
+  ],
+  "w": 1100,
+  "h": 500,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#bfad8d",
+  "tall": {
+    "w": 390,
+    "h": 1500,
+    "focal": [
+      0.5,
+      0.5
+    ]
+  },
+  "season": null,
+  "hour": "night",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (1100x500 at 0,0); a second picture for phones, 390x1500, by its own camera; resized to 1100 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

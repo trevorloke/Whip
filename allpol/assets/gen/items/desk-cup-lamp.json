@@ -1,0 +1,61 @@
+{
+  "id": "desk-cup-lamp",
+  "frame_of": "desk-cup",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "A white cup of black coffee on its saucer, from above, in lamplight",
+  "files": [
+    {
+      "file": "desk-cup-lamp-608.4dd6ca69.avif",
+      "type": "avif",
+      "w": 608,
+      "h": 576,
+      "bytes": 8251,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-cup-lamp-304.c4b83da4.webp",
+      "type": "webp",
+      "w": 304,
+      "h": 288,
+      "bytes": 12766,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 608,
+  "h": 576,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#322c25",
+  "season": null,
+  "hour": "lamp",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 608:576 (608x576 at 0,0); resized to 608 and 304 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

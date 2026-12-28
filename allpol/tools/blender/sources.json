@@ -336,6 +336,60 @@
      "md5": "cbada9bb6c45da61d47794bd4971550d"
     }
    ]
+  },
+  {
+   "id": "walnut_veneer",
+   "title": "Walnut Veneer",
+   "author": "Jenelle van Heerden",
+   "source": "https://polyhaven.com/a/walnut_veneer",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the desk top seen from above",
+   "files": [
+    {
+     "path": "walnut_veneer_diff_4k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/walnut_veneer/walnut_veneer_diff_4k.jpg",
+     "size": 8345790,
+     "md5": "87ff40ee00151386f9db42ee7cd33a9f"
+    },
+    {
+     "path": "walnut_veneer_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/walnut_veneer/walnut_veneer_arm_2k.jpg",
+     "size": 2825925,
+     "md5": "4206792dd08b6bc72b7d2c4341aa8237"
+    }
+   ]
+  },
+  {
+   "id": "leather_red_02",
+   "title": "Leather Red 02",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/leather_red_02",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the desk pad seen from above, dyed green",
+   "files": [
+    {
+     "path": "leather_red_02_coll1_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_red_02/leather_red_02_coll1_2k.jpg",
+     "size": 4160234,
+     "md5": "b027e31de9b4a08114e1e1a706810d2c"
+    },
+    {
+     "path": "leather_red_02_disp_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_red_02/leather_red_02_disp_2k.jpg",
+     "size": 2691783,
+     "md5": "6e11d6c01301cbf5e9b8761a150d183f"
+    },
+    {
+     "path": "leather_red_02_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_red_02/leather_red_02_arm_2k.jpg",
+     "size": 4273943,
+     "md5": "0147f51fbe8f73f079e9fba3e6c46bef"
+    }
+   ]
   }
  ]
 }

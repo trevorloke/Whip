@@ -1,0 +1,61 @@
+{
+  "id": "desk-folder-lamp",
+  "frame_of": "desk-folder",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "A closed manila folder with a blank tab, from above, in lamplight",
+  "files": [
+    {
+      "file": "desk-folder-lamp-876.1e5dfe5e.avif",
+      "type": "avif",
+      "w": 876,
+      "h": 720,
+      "bytes": 7224,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-folder-lamp-438.acacb347.webp",
+      "type": "webp",
+      "w": 438,
+      "h": 360,
+      "bytes": 9474,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 876,
+  "h": 720,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#94754b",
+  "season": null,
+  "hour": "lamp",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 876:720 (876x720 at 0,0); resized to 876 and 438 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

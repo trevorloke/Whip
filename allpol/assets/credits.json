@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 321,
+    "records": 353,
     "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
@@ -34,7 +34,7 @@
     "groups": {
       "photographs": 107,
       "photographs-share-alike": 11,
-      "renders-textures": 21,
+      "renders-textures": 53,
       "generated": 122,
       "music-sound": 60,
       "party-logos": 4,
@@ -2202,6 +2202,1040 @@
           "date": null,
           "files": [
             "canary.webp"
+          ]
+        },
+        {
+          "id": "desk-above",
+          "kind": "picture",
+          "title": "The player's desk from straight above, in low morning sun through a window",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (2640x1200 at 0,0); a second picture for phones, 780x3000, by its own camera; resized to 2640 and 1760 and 880 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-above-2640.475b2325.avif",
+            "desk-above-1760.981c3acd.avif",
+            "desk-above-880.289d1e3d.avif",
+            "desk-above-1760.b9524e87.webp",
+            "desk-above-780x3000.5de94d33.avif"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-above-afternoon",
+          "kind": "picture",
+          "title": "The player's desk from straight above, in the warmer sun of the afternoon",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (2640x1200 at 0,0); a second picture for phones, 780x3000, by its own camera; resized to 2640 and 1760 and 880 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-above-afternoon-2640.24e57822.avif",
+            "desk-above-afternoon-1760.22e04e03.avif",
+            "desk-above-afternoon-880.7793393c.avif",
+            "desk-above-afternoon-1760.96d2cb6b.webp",
+            "desk-above-afternoon-780x3000.099e3356.avif"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-above-dusk",
+          "kind": "picture",
+          "title": "The player's desk from straight above, in blue dusk and a lamp just lit",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (2640x1200 at 0,0); a second picture for phones, 780x3000, by its own camera; resized to 2640 and 1760 and 880 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-above-dusk-2640.c6aa7cd0.avif",
+            "desk-above-dusk-1760.ff1f7845.avif",
+            "desk-above-dusk-880.bc7bfd48.avif",
+            "desk-above-dusk-1760.1b3a3ed3.webp",
+            "desk-above-dusk-780x3000.8e50f604.avif"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-above-night",
+          "kind": "picture",
+          "title": "The player's desk from straight above, in one lamp at night",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (2640x1200 at 0,0); a second picture for phones, 780x3000, by its own camera; resized to 2640 and 1760 and 880 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-above-night-2640.d73e31e4.avif",
+            "desk-above-night-1760.87bf4581.avif",
+            "desk-above-night-880.394da987.avif",
+            "desk-above-night-1760.4e57f709.webp",
+            "desk-above-night-780x3000.e0d28b4b.avif"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-cup",
+          "kind": "picture",
+          "title": "A white cup of black coffee on its saucer, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 608:576 (608x576 at 0,0); resized to 608 and 304 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-cup-608.c33d9bf4.avif",
+            "desk-cup-304.738338a4.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-cup-lamp",
+          "kind": "picture",
+          "title": "A white cup of black coffee on its saucer, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 608:576 (608x576 at 0,0); resized to 608 and 304 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-cup-lamp-608.4dd6ca69.avif",
+            "desk-cup-lamp-304.c4b83da4.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-diary",
+          "kind": "picture",
+          "title": "A ruled desk diary lying open, nothing written in it, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 888:616 (888x616 at 0,0); resized to 888 and 444 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-diary-888.1816f615.avif",
+            "desk-diary-444.0b92bb2c.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-diary-lamp",
+          "kind": "picture",
+          "title": "A ruled desk diary lying open, nothing written in it, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 888:616 (888x616 at 0,0); resized to 888 and 444 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-diary-lamp-888.04fc8067.avif",
+            "desk-diary-lamp-444.63b2b097.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-drawer",
+          "kind": "picture",
+          "title": "The front of a desk drawer with its brass pull, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 880:288 (880x288 at 0,0); resized to 880 and 440 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-drawer-880.8964ead4.avif",
+            "desk-drawer-440.ecd5d206.webp"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-drawer-lamp",
+          "kind": "picture",
+          "title": "The front of a desk drawer with its brass pull, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 880:288 (880x288 at 0,0); resized to 880 and 440 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-drawer-lamp-880.1dcd7cd6.avif",
+            "desk-drawer-lamp-440.6a57b7e7.webp"
+          ],
+          "includes": [
+            {
+              "title": "Walnut Veneer",
+              "author": "Jenelle van Heerden",
+              "source": "https://polyhaven.com/a/walnut_veneer",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-folder",
+          "kind": "picture",
+          "title": "A closed manila folder with a blank tab, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 876:720 (876x720 at 0,0); resized to 876 and 438 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-folder-876.33cbfe3a.avif",
+            "desk-folder-438.eb96db47.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-folder-lamp",
+          "kind": "picture",
+          "title": "A closed manila folder with a blank tab, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 876:720 (876x720 at 0,0); resized to 876 and 438 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-folder-lamp-876.1e5dfe5e.avif",
+            "desk-folder-lamp-438.acacb347.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-keys",
+          "kind": "picture",
+          "title": "Three keys on a ring with a worn leather tab, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 460:344 (460x344 at 0,0); resized to 460 and 230 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-keys-460.0a7571f7.avif",
+            "desk-keys-230.ad1e0558.webp"
+          ],
+          "includes": [
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-keys-lamp",
+          "kind": "picture",
+          "title": "Three keys on a ring with a worn leather tab, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 460:344 (460x344 at 0,0); resized to 460 and 230 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-keys-lamp-460.7c7b22b1.avif",
+            "desk-keys-lamp-230.6a51aa2b.webp"
+          ],
+          "includes": [
+            {
+              "title": "Leather Red 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/leather_red_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-newspaper",
+          "kind": "picture",
+          "title": "A folded newspaper with no words on it, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 536:360 (536x360 at 0,0); resized to 536 and 268 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-newspaper-536.65850061.avif",
+            "desk-newspaper-268.c5e0f651.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-newspaper-lamp",
+          "kind": "picture",
+          "title": "A folded newspaper with no words on it, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 536:360 (536x360 at 0,0); resized to 536 and 268 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-newspaper-lamp-536.5040c5ec.avif",
+            "desk-newspaper-lamp-268.aa16544b.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-paper",
+          "kind": "picture",
+          "title": "The light on white paper covering the same desk, in low morning sun through a window",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (1100x500 at 0,0); a second picture for phones, 390x1500, by its own camera; resized to 1100 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-paper-1100.31d6df68.avif",
+            "desk-paper-1100.c60344f4.webp",
+            "desk-paper-390x1500.f34eaa6e.avif"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-paper-afternoon",
+          "kind": "picture",
+          "title": "The light on white paper covering the same desk, in the warmer sun of the afternoon",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (1100x500 at 0,0); a second picture for phones, 390x1500, by its own camera; resized to 1100 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-paper-afternoon-1100.b8fd7109.avif",
+            "desk-paper-afternoon-1100.398f908b.webp",
+            "desk-paper-afternoon-390x1500.07df2388.avif"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-paper-dusk",
+          "kind": "picture",
+          "title": "The light on white paper covering the same desk, in blue dusk and a lamp just lit",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (1100x500 at 0,0); a second picture for phones, 390x1500, by its own camera; resized to 1100 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-paper-dusk-1100.25342350.avif",
+            "desk-paper-dusk-1100.3bfd713b.webp",
+            "desk-paper-dusk-390x1500.c2827157.avif"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-paper-night",
+          "kind": "picture",
+          "title": "The light on white paper covering the same desk, in one lamp at night",
+          "author": "AllPol project",
+          "source": "tools/blender/above.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (1100x500 at 0,0); a second picture for phones, 390x1500, by its own camera; resized to 1100 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-paper-night-1100.4a00fc7a.avif",
+            "desk-paper-night-1100.c865d85b.webp",
+            "desk-paper-night-390x1500.9a334178.avif"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-plate",
+          "kind": "picture",
+          "title": "A small blank brass plate on two screws, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-448.f88c9221.avif",
+            "desk-plate-224.f9678e12.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-plate-cracked",
+          "kind": "picture",
+          "title": "A small blank brass plate, cracked across, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-cracked-448.9bc3e050.avif",
+            "desk-plate-cracked-224.a153784c.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-plate-cracked-lamp",
+          "kind": "picture",
+          "title": "A small blank brass plate, cracked across, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-cracked-lamp-448.7432bae8.avif",
+            "desk-plate-cracked-lamp-224.30f256a4.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-plate-gone",
+          "kind": "picture",
+          "title": "Two screw holes and a paler patch where a plate was, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Computed by script; no outside image. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-gone-448.e210d68b.avif",
+            "desk-plate-gone-224.8458f4a3.webp"
+          ]
+        },
+        {
+          "id": "desk-plate-gone-lamp",
+          "kind": "picture",
+          "title": "Two screw holes and a paler patch where a plate was, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Computed by script; no outside image. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-gone-lamp-448.3ba22fbb.avif",
+            "desk-plate-gone-lamp-224.09603745.webp"
+          ]
+        },
+        {
+          "id": "desk-plate-lamp",
+          "kind": "picture",
+          "title": "A small blank brass plate on two screws, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-plate-lamp-448.3c241fd8.avif",
+            "desk-plate-lamp-224.8c2502fe.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-print-back",
+          "kind": "picture",
+          "title": "The back of a photograph lying on its face, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 312:376 (312x376 at 0,0); resized to 312 and 156 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-print-back-312.83c07116.avif",
+            "desk-print-back-156.ee70a4da.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-print-back-lamp",
+          "kind": "picture",
+          "title": "The back of a photograph lying on its face, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 312:376 (312x376 at 0,0); resized to 312 and 156 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-print-back-lamp-312.0c41029c.avif",
+            "desk-print-back-lamp-156.8b37caf1.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-tag",
+          "kind": "picture",
+          "title": "A small blank manila tag on a string, from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 280:124 (280x124 at 0,0); resized to 280 and 140 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-tag-280.d3ced30c.avif",
+            "desk-tag-140.74d3bd4d.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-tag-lamp",
+          "kind": "picture",
+          "title": "A small blank manila tag on a string, from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 280:124 (280x124 at 0,0); resized to 280 and 140 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-tag-lamp-280.d6d586b6.avif",
+            "desk-tag-lamp-140.539ca4db.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-telephone",
+          "kind": "picture",
+          "title": "A black dial telephone from above, in daylight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 1008:852 (1008x852 at 0,0); resized to 1008 and 504 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-telephone-1008.2fd78811.avif",
+            "desk-telephone-504.ba0f6fc0.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
+          ]
+        },
+        {
+          "id": "desk-telephone-lamp",
+          "kind": "picture",
+          "title": "A black dial telephone from above, in lamplight",
+          "author": "AllPol project",
+          "source": "tools/blender/above_things.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Modelled, lit and rendered by script. Cropped to 1008:852 (1008x852 at 0,0); resized to 1008 and 504 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "desk-telephone-lamp-1008.60033187.avif",
+            "desk-telephone-lamp-504.879c7895.webp"
+          ],
+          "includes": [
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "What the gloss reflects, and part of the light."
+            }
           ]
         },
         {

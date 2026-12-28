@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The desk set, laid out for looking</title>
+<base href="../../../">
+<link rel="stylesheet" href="ui/styles/material.css">
+<!-- A stand, not a screen of the game: the surface, the loose things in their places and eight sheets of paper with the
+     light on them, to judge the pictures of ui/kit/deskset.js together. ?light=morning|afternoon|dusk|night
+     &bare (the surface alone) &nowarm (do not fetch the other lights) &things (the twelve things, large, on leather and on wood) &paper (the light on paper alone) -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0b08}
+body{position:relative;overflow:hidden;font:400 13.5px/18px "Courier Prime","Courier New",monospace;--d-desk:#1E3A2B}
+#desk{position:absolute;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
+#stage>*{position:absolute}
+.dk-sheet{color:var(--dk-ink);background-color:var(--dk-paper-c);background-image:var(--dk-paper);background-repeat:no-repeat;background-size:var(--dk-w) var(--dk-h);background-position:calc(-1*var(--x,0px)) calc(-1*var(--y,0px));box-shadow:var(--dk-sh);padding:10px 12px}
+.dk-sheet i{font-style:normal;color:var(--dk-ink2)}
+.print{padding:7px 7px 9px;width:128px;height:160px}
+.print img{display:block;width:114px;height:144px;object-fit:cover;filter:grayscale(1)}
+.print b{position:absolute;inset:7px 7px 9px;background:var(--dk-paper) no-repeat calc(-1*var(--x,0px) - 7px) calc(-1*var(--y,0px) - 7px)/var(--dk-w) var(--dk-h);mix-blend-mode:multiply}
+.over{background:none!important;box-shadow:none!important;padding:0}
+nav{position:fixed;right:10px;bottom:8px;z-index:9;font:600 12px/18px Archivo,Arial,sans-serif;background:#17140F;padding:4px 10px}
+nav a{color:#F0EADC;margin-left:10px}nav a[aria-current]{color:#E2B13C}
+.half{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+.half>div{height:400px;display:grid;place-items:center;position:relative;overflow:hidden}
+@media (max-width:599px){html,body{height:auto}body{overflow:visible;height:2300px}#desk{position:absolute;inset:0 0 auto;height:2300px}#stage{width:100%;height:2300px}.wide{display:none}}
+</style>
+</head>
+<body>
+<div id="desk"></div>
+<nav aria-label="Light"></nav>
+<script type="module">
+import { loadPlates, installPlateErrors } from './ui/kit/plate.js';
+import { DESK_LIGHTS, THINGS, deskTop, deskThing, deskVars, deskWarm } from './ui/kit/deskset.js';
+const q = new URLSearchParams(location.search), desk = document.getElementById('desk'), nav = document.querySelector('nav');
+let light = DESK_LIGHTS.includes(q.get('light')) ? q.get('light') : 'morning';
+installPlateErrors(document); await loadPlates();
+const faces = await fetch('assets/portraits/index.json').then((r) => r.json()).then((j) => Object.values(j.portraits || {}).map((p) => Object.values(p.files || {})[0]).filter(Boolean), () => []);
+const phone = () => innerWidth < 600;
+const sheet = (x, y, w, h, turn, html, cls = '') => `<div class="dk-sheet ${cls}" style="left:${x}px;top:${y}px;width:${w}px;${h ? `height:${h}px;` : ''}transform:rotate(${turn}deg)">${html}</div>`;
+const print = (i, x, y, t) => sheet(x, y, 128, 160, t, (faces[i] ? `<img alt="" src="assets/portraits/${faces[i]}">` : '<img alt="">') + '<b></b>', 'print');
+const thing = (n, x, y, t = 0) => { const h = deskThing(n, light); return h && `<div class="wide" style="left:${x}px;top:${y}px;transform:rotate(${t}deg)">${h}</div>`; };
+function scene() {
+  if (phone()) return sheet(150, 150, 226, 0, .6, 'If nothing changes, the government falls, <b>136 to 135</b>. Thursday 13 December.<br><i>Next step: deputy whip.</i>')
+    + [0, 1, 2, 3].map((i) => print(i, 18 + (i % 2) * 190, 330 + (i >> 1) * 330, [-1.4, 1, .8, -1][i]) + sheet(24 + (i % 2) * 182, 500 + (i >> 1) * 330, 160, 0, [.7, -.8, -.5, .9][i], '<b>Dorothy Zinck</b><br>Nine of us are writing about the eighteen cents.<br><i>13 hours</i>')).join('')
+    + sheet(20, 1040, 350, 300, -.4, 'The fortnight of 3 December 1979<br>224 hours. None is spoken for.') + sheet(20, 1420, 350, 420, .3, 'A sheet that lies across the end of the picture.') + sheet(20, 1900, 350, 200, -.3, '<i>A sheet below it.</i>');
+  return thing('telephone', 24, 236, -5) + thing('cup', 1036, 596) + thing('folder', 780, 440, 2) + thing('diary', 354, 508, -.6) + thing('keys', 1096, 330, 8) + thing('print-back', 640, 100, 4)
+    + thing('plate', 424, 24) + thing('plate-cracked', 634, 24) + thing('plate-gone', 86, 560) + thing('drawer', 336, 772 - THINGS.drawer.h + 28)
+    + sheet(424, 126, 200, 0, -.8, 'If nothing changes, the government falls, <b>136 to 135</b>. Thursday 13 December.<br><i>Next step: deputy whip.</i>')
+    + print(0, 400, 292, -1.6) + print(1, 556, 304, 1.2) + print(2, 712, 270, -.7)
+    + sheet(858, 252, 176, 0, 1.1, '<b>Dorothy Zinck</b><br>Nine of us are writing about the eighteen cents.<br><i>13 hours</i>')
+    + sheet(884, 126, 176, 0, -1.2, '<b>Gerald Murphy</b><br>Put your name to the amendment. That is all.<br><i>6 hours</i>')
+    + sheet(1040, 498, 184, 0, 1.4, '<b>Joan Theriault</b><br>They are closing the ward at Christmas.<br><i>11 hours</i>')
+    + sheet(806, 640, 190, 0, -1, '<b>Karen Doyle</b><br>I would see Zinck, MacIsaac and Murphy.')
+    + thing('newspaper', 60, 640, -3) + '<div class="dk-sheet over" style="left:74px;top:645px;width:208px;text-align:center;font:700 18px/20px Georgia,serif;transform:rotate(-3deg)"><span style="font-weight:400;font-size:14px;line-height:26px">The Evening Paper</span><br>Budget night Tuesday; both sides count 137</div>' + thing('tag', 1200, 440, 12)
+    + `<div class="dk-sheet over" style="left:372px;top:548px;width:180px;line-height:22px;transform:rotate(-.6deg)">The fortnight of<br>3 December 1979<br>224 hours.</div>`;
+}
+function draw(previous) {
+  document.documentElement.dataset.look = light === 'dusk' || light === 'night' ? 'night' : 'poster';
+  desk.style.cssText = deskVars(light);
+  const S = Math.max(innerWidth / 1760, innerHeight / 800), s = phone() ? 1 : Math.min(innerWidth / 1280, innerHeight / 800);
+  if (q.has('things')) {
+    document.body.style.overflow = 'auto'; desk.style.height = 'auto'; desk.style.bottom = 'auto';
+    desk.innerHTML = `<div hidden>${deskTop(light)}</div><div class="half">${Object.keys(THINGS).map((n, i) => `<div style="background:${i % 2 ? 'url(assets/tex/wood-walnut.webp) 0 0/512px' : 'url(assets/tex/leather-green.webp) 0 0/340px'}"><div style="transform:scale(${Math.min(1.8, 400 / (THINGS[n].w + 60), 380 / (THINGS[n].h + 60))})">${deskThing(n, light) || `<span style="color:#fff">${n}</span>`}</div></div>`).join('')}</div>`;
+  } else {
+    desk.innerHTML = deskTop(light, { previous }) + (q.has('bare') ? '' : `<div id="stage" style="${phone() ? '' : `transform:scale(${s})`}">${q.has('paper') ? '' : scene()}</div>`);
+    if (q.has('paper')) desk.innerHTML += `<div class="dk-sheet" style="position:absolute;inset:0;${phone() ? '' : 'background-size:100% 100%'}"></div>`;
+    // the picture covers the window and the stage fits in it, both from the upper left: the light on paper follows the picture
+    if (!phone()) { desk.style.setProperty('--dk-w', `${1760 * S / s}px`); desk.style.setProperty('--dk-h', `${800 * S / s}px`); }
+    for (const e of desk.querySelectorAll('#stage .dk-sheet')) { e.style.setProperty('--x', `${e.offsetLeft}px`); e.style.setProperty('--y', `${e.offsetTop}px`); }
+  }
+  nav.innerHTML = DESK_LIGHTS.map((l) => `<a href="${location.pathname}?light=${l}"${l === light ? ' aria-current="true"' : ''} data-l="${l}">${l}</a>`).join('');
+}
+nav.addEventListener('click', (e) => { const l = e.target.dataset.l; if (!l) return; e.preventDefault(); const was = light; light = l; draw(was); });
+addEventListener('resize', () => draw());
+draw(); if (!q.has('nowarm')) deskWarm(light);
+</script>
+</body>
+</html>

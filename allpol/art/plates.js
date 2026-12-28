@@ -16,7 +16,7 @@ export function setLiveResolver() { /* live art is off */ }
 let SLOTS = new Map();
 let FILES = new Map();
 let BASE = 'assets/';
-const RATIOS = { '16:9': '16 / 9', '4:3': '4 / 3', '3:2': '3 / 2', '1:1': '1 / 1', '2:1': '2 / 1', '3:1': '3 / 1', '4:1': '4 / 1', '5:1': '5 / 1', '6:1': '6 / 1', '3:4': '3 / 4', '4:5': '4 / 5' };
+const RATIOS = { '16:9': '16 / 9', '4:3': '4 / 3', '3:2': '3 / 2', '11:5': '11 / 5', '1:1': '1 / 1', '2:1': '2 / 1', '3:1': '3 / 1', '4:1': '4 / 1', '5:1': '5 / 1', '6:1': '6 / 1', '3:4': '3 / 4', '4:5': '4 / 5' };
 const FAMILIES = new Set(['plate', 'wire', 'ink']);
 const TINTS = { plate: '#2B2A26', wire: '#8E897C', ink: '#E9E2CF' };
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -84,6 +84,14 @@ export const MORE_SLOTS = [
     ['tube-airfield', 'Small aeroplanes on a runway beyond a turning propeller'],
     ['tube-suburb', 'Cars on a curving street of new houses'],
   ].map(([id, alt]) => S({ id, aspect: '4:3', alt, use: 'A still behind the newscast', optional: true })),
+  // the player's desk from straight above, asked for by ui/kit/deskset.js alone and never by plate(): the surface and the
+  // light on paper hold the morning (frames: afternoon, dusk, night), the loose things the day (frame: lamp)
+  ...[['above', "The player's desk from straight above: a green leather pad on walnut, a lamp, a pen and spectacles"], ['paper', 'The light that falls on paper on that desk'],
+    ['telephone', 'A black dial telephone'], ['keys', 'A ring of keys with a leather tab'], ['cup', 'A cup of black coffee on its saucer'], ['folder', 'A closed manila folder'],
+    ['diary', 'A desk diary lying open, nothing written in it'], ['plate', 'A small blank brass plate on two screws'], ['plate-cracked', 'The same brass plate, cracked across'],
+    ['plate-gone', 'Two screw holes and a paler patch where a plate was'], ['print-back', 'A photograph lying on its face'], ['drawer', 'The front of a desk drawer with its brass pull'],
+    ['newspaper', 'A folded newspaper with no words on it'], ['tag', 'A small blank manila tag on a string'],
+  ].map(([k, alt]) => S({ id: `desk-${k}`, aspect: k === 'above' || k === 'paper' ? '11:5' : '1:1', camera: 'desk', optional: true, alt, use: "The player's desk (ui/kit/deskset.js)", hour: k === 'above' || k === 'paper' ? 'morning' : 'day' })),
   S({ id: 'favicon-32', aspect: '1:1', camera: null, optional: true, alt: '', use: 'The browser tab' }),
 ];
 

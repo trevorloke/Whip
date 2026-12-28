@@ -1,0 +1,70 @@
+{
+  "id": "desk-keys-lamp",
+  "frame_of": "desk-keys",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "Three keys on a ring with a worn leather tab, from above, in lamplight",
+  "files": [
+    {
+      "file": "desk-keys-lamp-460.7c7b22b1.avif",
+      "type": "avif",
+      "w": 460,
+      "h": 344,
+      "bytes": 7330,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-keys-lamp-230.6a51aa2b.webp",
+      "type": "webp",
+      "w": 230,
+      "h": 172,
+      "bytes": 8460,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 460,
+  "h": 344,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#120b05",
+  "season": null,
+  "hour": "lamp",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 460:344 (460x344 at 0,0); resized to 460 and 230 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Leather Red 02",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/leather_red_02",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

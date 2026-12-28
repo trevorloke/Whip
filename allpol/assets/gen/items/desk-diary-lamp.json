@@ -1,0 +1,61 @@
+{
+  "id": "desk-diary-lamp",
+  "frame_of": "desk-diary",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "A ruled desk diary lying open, nothing written in it, from above, in lamplight",
+  "files": [
+    {
+      "file": "desk-diary-lamp-888.04fc8067.avif",
+      "type": "avif",
+      "w": 888,
+      "h": 616,
+      "bytes": 5766,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-diary-lamp-444.63b2b097.webp",
+      "type": "webp",
+      "w": 444,
+      "h": 308,
+      "bytes": 8258,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 888,
+  "h": 616,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#958673",
+  "season": null,
+  "hour": "lamp",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 888:616 (888x616 at 0,0); resized to 888 and 444 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

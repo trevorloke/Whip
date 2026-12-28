@@ -1,0 +1,59 @@
+{
+  "id": "desk-print-back",
+  "kind": "picture",
+  "title": "The back of a photograph lying on its face, from above, in daylight",
+  "files": [
+    {
+      "file": "desk-print-back-312.83c07116.avif",
+      "type": "avif",
+      "w": 312,
+      "h": 376,
+      "bytes": 1972,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-print-back-156.ee70a4da.webp",
+      "type": "webp",
+      "w": 156,
+      "h": 188,
+      "bytes": 3168,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 312,
+  "h": 376,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#9c9993",
+  "season": null,
+  "hour": "day",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 312:376 (312x376 at 0,0); resized to 312 and 156 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "desk-newspaper-lamp",
+  "frame_of": "desk-newspaper",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "A folded newspaper with no words on it, from above, in lamplight",
+  "files": [
+    {
+      "file": "desk-newspaper-lamp-536.5040c5ec.avif",
+      "type": "avif",
+      "w": 536,
+      "h": 360,
+      "bytes": 6142,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-newspaper-lamp-268.aa16544b.webp",
+      "type": "webp",
+      "w": 268,
+      "h": 180,
+      "bytes": 7166,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 536,
+  "h": 360,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#81715b",
+  "season": null,
+  "hour": "lamp",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 536:360 (536x360 at 0,0); resized to 536 and 268 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

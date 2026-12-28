@@ -19,6 +19,7 @@
 //                        for object-position.
 //   --tall-crop, --tall-focal   the same for the 4:5 phone crop of slots that have one (--tall-size 780x975 and
 //                        --tall-cap for a slot the plan does not list)
+//   --tall-source file   the phone's picture is a picture of its own (another camera on the same scene), whole, at --tall-size
 //   --aspect a:b  --widths 1920,1280,640  --caps 140000,70000,24000  --quality 42  --webp 1280|none
 //                        default: what design/realism/assets.json lists for the id
 //   --grey               one channel (file prints, halftones)
@@ -141,6 +142,7 @@ function parseArgs(argv) {
     else if (a === '--focal') o.focal = nums(argv[++i]);
     else if (a === '--tall-crop') o.tallCrop = nums(argv[++i]);
     else if (a === '--tall-focal') o.tallFocal = nums(argv[++i]);
+    else if (a === '--tall-source') o.tallSource = argv[++i];
     else if (a === '--tall-size') o.tallSize = String(argv[++i]).split('x').map(Number);
     else if (a === '--tall-cap') o.tallCap = Number(argv[++i]);
     else if (a === '--aspect') o.aspect = argv[++i];
@@ -258,7 +260,7 @@ export async function importPicture(o, log = console.log) {
   } else {
     if (o.sources.length !== 1) throw new Error('one source at a time (several only with --exact)');
     const tallPlan = o.tallSize ? { w: o.tallSize[0], h: o.tallSize[1], cap: o.tallCap || null } : plan.tall;
-    if ((o.tallCrop || o.tallFocal) && !tallPlan) throw new Error(`${o.id}: this slot has no phone crop in the plan; give --tall-size 780x975`);
+    if ((o.tallCrop || o.tallFocal || o.tallSource) && !tallPlan) throw new Error(`${o.id}: this slot has no phone crop in the plan; give --tall-size 780x975`);
     if (!widths.length) throw new Error(`${o.id}: no widths known for this slot; give --widths`);
     let input = readFileSync(o.sources[0]);
     let m = await sharp(input).metadata();
@@ -276,16 +278,19 @@ export async function importPicture(o, log = console.log) {
       if (w === fits[0]) { main = { w, h, focal, box }; avgBuf = e.buf; }
     }
     if (webpW && format === 'avif') {
-      const w = fits.includes(webpW) ? webpW : fits.filter((x) => x <= webpW)[0] || fits[fits.length - 1];
-      const e = await encode(sharp, () => prep(input, box, w), 'webp', capOf(w) ? Math.round(capOf(w) * 1.6) : null, quality);
+      const asked = o.webp > 0 && o.webp < Math.max(...fits);                // a fallback asked for by name may have a width of its own
+      const w = fits.includes(webpW) || asked ? webpW : fits.filter((x) => x <= webpW)[0] || fits[fits.length - 1];
+      const wCap = capOf(w) || (asked ? capOf(Math.max(...fits)) : null);
+      const e = await encode(sharp, () => prep(input, box, w), 'webp', wCap ? Math.round(wCap * 1.6) : null, quality);
       if (!e) throw new Error(`${o.id}: the WebP fallback at ${w} px cannot be brought under its cap`);
-      made.push({ type: 'webp', w, h: (await sharp(e.buf).metadata()).height, cap: capOf(w) ? Math.round(capOf(w) * 1.6) : null, ...e });
+      made.push({ type: 'webp', w, h: (await sharp(e.buf).metadata()).height, cap: wCap ? Math.round(wCap * 1.6) : null, ...e });
     }
-    if (tallPlan && (o.tallCrop || o.tallFocal)) {
-      const t = cutBox(m.width, m.height, tallPlan.w / tallPlan.h, o.tallCrop, o.tallFocal || o.focal);
+    if (tallPlan && (o.tallCrop || o.tallFocal || o.tallSource)) {
+      const from = o.tallSource ? readFileSync(o.tallSource) : input, fm = o.tallSource ? await sharp(from).metadata() : m;
+      const t = cutBox(fm.width, fm.height, tallPlan.w / tallPlan.h, o.tallCrop, o.tallFocal || (o.tallSource ? null : o.focal));
       if (t.box.width < tallPlan.w) log(`${o.id}: the phone crop is ${t.box.width} px wide, under ${tallPlan.w}: made at its own size (nothing is upscaled)`);
       const w = Math.min(tallPlan.w, t.box.width);
-      const e = await encode(sharp, () => prep(input, t.box, w), format, tallPlan.cap, quality);
+      const e = await encode(sharp, () => prep(from, t.box, w), format, tallPlan.cap, quality);
       if (!e) throw new Error(`${o.id}: the phone crop cannot be brought under ${tallPlan.cap} bytes`);
       const h = (await sharp(e.buf).metadata()).height;
       made.push({ type: format, w, h, cap: tallPlan.cap, crop: 'tall', ...e });
@@ -314,7 +319,7 @@ export async function importPicture(o, log = console.log) {
   }));
   const did = [];
   if (main && main.box) did.push(`cropped to ${aspect} (${main.box.width}x${main.box.height} at ${main.box.left},${main.box.top})`);
-  if (tall) did.push(`a second ${tall.w}x${tall.h} crop for phones`);
+  if (tall) did.push(o.tallSource ? `a second picture for phones, ${tall.w}x${tall.h}, by its own camera` : `a second ${tall.w}x${tall.h} crop for phones`);
   if (made.some((f) => f.layer)) did.push('the same picture in two layers, back and front');
   if (grey) did.push('converted to one channel');
   did.push(exact ? `encoded as ${NAMES[format]} at its baked size` : `resized to ${[...new Set(made.filter((f) => !f.crop && !f.layer).map((f) => f.w))].join(' and ')} px wide and encoded as ${[...new Set(made.map((f) => NAMES[f.type]))].join(' and ')}`);

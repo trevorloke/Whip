@@ -1,0 +1,124 @@
+{
+  "id": "desk-above-afternoon",
+  "frame_of": "desk-above",
+  "frame": "afternoon",
+  "kind": "picture",
+  "title": "The player's desk from straight above, in the warmer sun of the afternoon",
+  "files": [
+    {
+      "file": "desk-above-afternoon-2640.24e57822.avif",
+      "type": "avif",
+      "w": 2640,
+      "h": 1200,
+      "bytes": 126303,
+      "cap": 260000,
+      "quality": 54
+    },
+    {
+      "file": "desk-above-afternoon-1760.22e04e03.avif",
+      "type": "avif",
+      "w": 1760,
+      "h": 800,
+      "bytes": 48596,
+      "cap": 60000,
+      "quality": 54
+    },
+    {
+      "file": "desk-above-afternoon-880.7793393c.avif",
+      "type": "avif",
+      "w": 880,
+      "h": 400,
+      "bytes": 14026,
+      "cap": 40000,
+      "quality": 54
+    },
+    {
+      "file": "desk-above-afternoon-1760.96d2cb6b.webp",
+      "type": "webp",
+      "w": 1760,
+      "h": 800,
+      "bytes": 75044,
+      "cap": 96000,
+      "quality": 80
+    },
+    {
+      "file": "desk-above-afternoon-780x3000.099e3356.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 3000,
+      "bytes": 87515,
+      "cap": 130000,
+      "quality": 54
+    }
+  ],
+  "w": 2640,
+  "h": 1200,
+  "focal": [
+    0.2,
+    0.2
+  ],
+  "avg": "#564b32",
+  "tall": {
+    "w": 780,
+    "h": 3000,
+    "focal": [
+      0.5,
+      0.5
+    ]
+  },
+  "season": null,
+  "hour": "afternoon",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 11:5 (2640x1200 at 0,0); a second picture for phones, 780x3000, by its own camera; resized to 2640 and 1760 and 880 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Walnut Veneer",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+    },
+    {
+      "title": "Leather Red 02",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/leather_red_02",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk pad seen from above, dyed green; lit, coloured and photographed there."
+    },
+    {
+      "title": "Round Spectacles",
+      "author": "Sean Buckley",
+      "source": "https://polyhaven.com/a/round_spectacles",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

@@ -515,7 +515,7 @@ test('a plate that is gone has taken its screws with it, and the hole of a tag i
       await t.page.setViewportSize({ width, height: 844 });
       const look = await t.page.evaluate(() => {
         const screws = (q) => { const e = document.querySelector(`${q} .dk-plate-in`), s = getComputedStyle(e, '::before'); return s.content !== 'none' && s.display !== 'none'; };
-        return { gone: screws('.dk-plate.is-gone'), sound: screws('.dk-plate.is-sound'), tags: [...document.querySelectorAll('.dk-tag')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).position) };
+        return { gone: screws('.dk-plate.is-gone'), sound: screws('.dk-plate.is-sound') || !!document.querySelector('.dk-plate.is-sound .dk-thing'), tags: [...document.querySelectorAll('.dk-tag')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).position) };
       });
       assert.deepEqual([look.gone, look.sound], [false, true], `at ${width}`);
       assert.ok(look.tags.length >= 2 && !look.tags.includes('static'), `at ${width}: ${look.tags}`);

@@ -174,10 +174,13 @@ function attach(root, src) {
       stage.style.setProperty('--s', s.toFixed(5)); stage.style.setProperty('--vw', `${Math.ceil(view.clientWidth / s)}px`);
       const end = (k, room) => { const el = q(`[data-part="${k}"]`); return el.childElementCount ? el.offsetTop + el.offsetHeight + room : 0; };
       // the hours and the key lie at the foot of the window, under the notes: a long slip or a long card never pushes them out of it
-      const lies = q('[data-part="foot"]'), night = v.phase === 'evening', at = Math.max(innerHeight / s - 14 - lies.offsetHeight, end('notes', 14)); stage.style.setProperty('--ft', `${Math.floor(at)}px`);
+      const lies = q('[data-part="foot"]'), night = v.phase === 'evening';
+      // and where the telephone leaves the notes too little room above the key, they lie over the foot of it, by as much as they need
+      stage.style.setProperty('--up', '0px'); stage.style.setProperty('--up', `${night ? Math.ceil(Math.min(170, Math.max(0, end('notes', 14) - (innerHeight / s - 14 - lies.offsetHeight)))) : 0}px`);
+      const at = Math.max(innerHeight / s - 14 - lies.offsetHeight, end('notes', 14)); stage.style.setProperty('--ft', `${Math.floor(at)}px`);
       const low = Math.max(end('card', 18), end('notes', 18), end('slip', 18), night ? at + lies.offsetHeight + 14 : 0), h = Math.max(STAGE.h, innerHeight / s, low);
       stage.style.setProperty('--vh', `${Math.ceil(h)}px`); stage.style.setProperty('--wh', `${Math.ceil(Math.max(STAGE.h, innerHeight / s))}px`); view.style.height = `${Math.floor(h * s)}px`;
-    } else { for (const k of ['--s', '--vw', '--vh', '--wh', '--ft']) stage.style.removeProperty(k); view.style.height = ''; }
+    } else { for (const k of ['--s', '--vw', '--vh', '--wh', '--ft', '--up']) stage.style.removeProperty(k); view.style.height = ''; }
     const at = [...stage.querySelectorAll('.ct-paper')].map((el) => { let x = 0, y = 0; for (let e = el; e && e !== stage; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [el, x, y]; });
     for (const [el, x, y] of at) { el.style.setProperty('--x', `${x}px`); el.style.setProperty('--y', `${y}px`); }
   }

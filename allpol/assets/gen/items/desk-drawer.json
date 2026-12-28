@@ -1,0 +1,68 @@
+{
+  "id": "desk-drawer",
+  "kind": "picture",
+  "title": "The front of a desk drawer with its brass pull, in daylight",
+  "files": [
+    {
+      "file": "desk-drawer-880.8964ead4.avif",
+      "type": "avif",
+      "w": 880,
+      "h": 288,
+      "bytes": 9642,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-drawer-440.ecd5d206.webp",
+      "type": "webp",
+      "w": 440,
+      "h": 144,
+      "bytes": 7540,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 880,
+  "h": 288,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#68452d",
+  "season": null,
+  "hour": "day",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Modelled, lit and rendered by script. Cropped to 880:288 (880x288 at 0,0); resized to 880 and 440 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Walnut Veneer",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top seen from above; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "What the gloss reflects, and part of the light."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

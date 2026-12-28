@@ -1,0 +1,48 @@
+{
+  "id": "desk-plate-gone",
+  "kind": "picture",
+  "title": "Two screw holes and a paler patch where a plate was, in daylight",
+  "files": [
+    {
+      "file": "desk-plate-gone-448.e210d68b.avif",
+      "type": "avif",
+      "w": 448,
+      "h": 168,
+      "bytes": 3259,
+      "cap": 40000,
+      "quality": 62
+    },
+    {
+      "file": "desk-plate-gone-224.8458f4a3.webp",
+      "type": "webp",
+      "w": 224,
+      "h": 84,
+      "bytes": 7726,
+      "cap": 64000,
+      "quality": 90
+    }
+  ],
+  "w": 448,
+  "h": 168,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#796951",
+  "season": null,
+  "hour": "day",
+  "how": "procedural",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/above_things.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "Computed by script; no outside image. Cropped to 448:168 (448x168 at 0,0); resized to 448 and 224 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A23"
+  ]
+}

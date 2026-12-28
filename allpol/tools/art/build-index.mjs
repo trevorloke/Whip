@@ -38,7 +38,9 @@ import { MORE_SLOTS } from '../../art/plates.js';
  * Pictures the lead asked for after the plan was written. Each is recorded, checked and credited, and stays out of the
  * index until the slot list names its id: then run this script again and the game has it.
  */
-export const ASKED_LATER = Object.freeze(['hill-spring', 'hill-winter-day', 'title-hill-spring']);
+export const ASKED_LATER = Object.freeze(['hill-spring', 'hill-winter-day', 'title-hill-spring',
+  // the player's desk from straight above, the light on paper there, and the loose things (ui/kit/deskset.js)
+  'desk-above', 'desk-paper', 'desk-telephone', 'desk-keys', 'desk-cup', 'desk-folder', 'desk-diary', 'desk-plate', 'desk-plate-cracked', 'desk-plate-gone', 'desk-print-back', 'desk-drawer', 'desk-newspaper', 'desk-tag']);
 /**
  * Finished pictures that wait for a change in another chain's file: name the id here, and say above it what it waits
  * for. When that has landed, take the id out and run this script. Nothing waits today.

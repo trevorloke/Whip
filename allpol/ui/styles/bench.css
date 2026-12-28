@@ -133,7 +133,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
   .ct-part[data-part="phone"] { left: 34px; top: 222px; transform: rotate(-4deg); }
   .ct-part[data-part="card"] { left: 412px; top: 34px; width: 494px; transform: rotate(-.5deg); }
   .ct-part[data-part="slip"] { left: 928px; top: 26px; width: 330px; transform: rotate(.6deg); }
-  .ct-part[data-part="notes"] { left: 44px; top: 548px; width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
+  .ct-part[data-part="notes"] { left: 44px; top: calc(548px - var(--up, 0px)); width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
   .ct-part[data-part="foot"] { left: 44px; top: var(--ft, 716px); width: 344px; }
   .ct-part:is([data-part="slip"], [data-part="foot"]) .ct-paper { background-size: auto, 512px 512px, var(--dk-w) max(var(--dk-h), var(--vh, 800px)); }
   .ct[data-phase="bells"] .ct-part[data-part="foot"] { left: 928px; top: 60px; width: 330px; } .ct-foot.is-day { flex-direction: column; align-items: stretch; padding: 18px 20px 20px; gap: 14px; }
