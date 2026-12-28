@@ -297,7 +297,13 @@ function chamber(root, b, { avoid, onDone }) {
     if (!on) wait(rest);
   }
   /** To the end at once. What the House decided is still heard. */
-  function skip() { if (over) return; const last = list.filter((x) => x.k === 'speaker' || x.k === 'fall').at(-1); if (i < list.indexOf(last)) for (const [m, d] of last.moments) moment(m, d); end(); }
+  function skip() {
+    if (over) return;
+    const last = list.filter((x) => x.k === 'speaker' || x.k === 'fall').at(-1), first = list.find((x) => x.tick);
+    if (first && i < list.indexOf(first)) for (const [m, d] of first.moments) moment(m, d); // only a count stops the bells
+    if (i < list.indexOf(last)) for (const [m, d] of last.moments) moment(m, d);
+    end();
+  }
   function end() {
     if (over) return;
     over = true; clearTimeout(timer);

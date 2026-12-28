@@ -55,6 +55,6 @@ export function beats(b) {
   }
   // the Speaker reads it; and when a government falls there is nothing at all for two seconds
   put('speaker', { pic: 'place-commons-chair', ms: 4200, moments: [['division-result', { own: b.won, won: b.won }]], head: b.speaker[0], sub: b.speaker[1], note: '', yeas: b.yeas, nays: b.nays });
-  if (b.falls) put('fall', { pic: 'place-commons', ms: 2200, moments: [['government-falls']], head: '', sub: '', note: '' });
+  if (b.falls) put('fall', { pic: 'place-commons', ms: 2200, moments: [['government-falls', { own: b.won, won: b.won }]], head: '', sub: '', note: '' });
   return out;
 }

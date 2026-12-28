@@ -118,7 +118,7 @@ test('the bells: one tick for each block and no other, and no beat gives the fin
     // two seconds of nothing when a government falls
     const fall = list.at(-1);
     assert.equal(fall.k === 'fall', b.falls);
-    if (b.falls) { assert.ok(fall.ms >= 2000); assert.equal(`${fall.head}${fall.sub}${fall.note}`, ''); assert.deepEqual(fall.moments, [['government-falls']]); }
+    if (b.falls) { assert.ok(fall.ms >= 2000); assert.equal(`${fall.head}${fall.sub}${fall.note}`, ''); assert.deepEqual(fall.moments, [['government-falls', { own: b.won, won: b.won }]]); }
   }
 });
 
@@ -310,6 +310,7 @@ test('Skip goes to the three lines from the first moment, and what the House dec
     await page.locator('[data-do=house]').click(); await page.locator('[data-go=skip]').click();
     assert.match(await page.locator('.ct-first').textContent(), /You were in the corridor\. Your side counted one empty seat, and it was yours\./);
     const m = await t.moments(); assert.equal(m.filter((x) => /^(division-result|government-falls)$/.test(x)).length, 1);
+    assert.deepEqual(m.slice(m.indexOf('bells')), ['bells', 'count-tick', m.at(-1)], 'the bells stop when the vote is skipped: only a count stops them');
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
