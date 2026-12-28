@@ -83,6 +83,13 @@ test('only invented people stand on the card with a want or a price, and nobody 
   }
 });
 
+test('every name on the card that has a print has one of the pool that may carry that surname, and no two share one', async () => {
+  const { FACES } = await import('../../ui/december/rules/faces.js'), read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
+  const prints = read('../../assets/portraits/index.json').portraits, fams = Object.entries(read('../../tools/art/portraits.json').name_families);
+  assert.equal(new Set(Object.values(FACES)).size, Object.keys(FACES).length);
+  for (const [name, id] of Object.entries(FACES)) { const last = name.replace(/^\S+ /, ''), fam = fams.find(([, list]) => Array.isArray(list) && list.includes(last))?.[0]; assert.ok(prints[id]?.set === 'pool' && prints[id].names.includes(fam), `${name}: ${id}`); }
+});
+
 test('what the page is given has the shape of the direction, Appendix 3, and every string is ready to print', () => {
   const keys = (o) => Object.keys(o).sort();
   const v = SHAPES.count;
