@@ -371,6 +371,36 @@ test('blocked or broken audio never becomes a page error', { timeout: 180000 }, 
   }
 });
 
+test('the desk with the real files: its beds are on, a key, the stamp and the lamp sound, the takes of a key go round, and the House is entered to footsteps', { timeout: 120000 }, async () => {
+  const t = await open();
+  try {
+    const { page, asked, errors, probe, until, stage } = t;
+    const got = (f) => asked.some((u) => u.includes(`assets/audio/${f}?v=`));
+    await page.keyboard.press('Shift');
+    await until((q) => plays(q, HILL), 'the title theme');
+    await stage('hold', 'office', { phase: 'morning', season: 'winter', weather: 'rain' });
+    const BEDS = ['room-office-day', 'bed-clock', 'bed-street', 'bed-radiator', 'rain-on-glass'];
+    let p = await until((q) => q.roomsOn.length === 5, 'the five beds of a wet winter morning at the desk', 30000);
+    assert.deepEqual([...p.roomsOn].sort(), [...BEDS].sort());
+    const from = p.shots, press = [INDEX.sfx['key-press'], ...INDEX.sfx['key-press'].takes];
+    for (let i = 0; i < press.length; i++) { await stage('moment', 'press'); await until((q) => q.shots === from + i + 1, `press ${i + 1}`); await wait(200); }
+    for (const e of press) assert.ok(got(e.file), `${e.file}: each take is heard in its turn`);
+    for (const m of ['stamp', 'lamp-on', 'open-sheet', 'plan-set']) await stage('moment', m);
+    p = await until((q) => q.shots >= from + press.length + 4, 'the stamp, the lamp, a sheet and the pencil');
+    await until((q) => q.musicBus === 1, 'the music is back after the stamp');
+    await stage('hold', 'house', DAYLIGHT);
+    p = await until((q) => q.roomsOn.length === 1 && q.roomsOn[0] === 'room-chamber', 'the chamber', 30000);
+    await until(() => got(INDEX.sfx['footsteps-corridor'].file), 'footsteps on the way in');
+    await wait(1200); const steps = (await probe()).shots;
+    await stage('hold', 'office', DAYLIGHT); await wait(600); await stage('hold', 'house', DAYLIGHT); await wait(1200);
+    assert.equal((await probe()).shots, steps, 'and not again within three minutes');
+    p = await probe();
+    assert.ok(p.peak <= CAP, `decoded audio held never passed 60 MB (peak ${mb(p.peak)} MB)`); assert.equal(p.errors, 0);
+    console.log(`the desk: ${BEDS.length} beds, ${steps} effects, peak ${mb(p.peak)} MB decoded`);
+    assert.deepEqual(errors, []);
+  } finally { await t.close(); }
+});
+
 // ---------------------------------------------------------------------------------------------- the stand-in library
 test('effects and rules: the music dips 9 dB under a foreground effect and to nothing under words, and comes back; the switches are separate; a fall is two seconds of silence and then the theme', { timeout: 120000 }, async () => {
   const library = standIn({
