@@ -167,7 +167,7 @@
         { "manner": "sly", "says": "Put me down as \"probably\". It sounds better than it is." },
         { "manner": "tired", "says": "I've had two hours' sleep and a letter from home. Not tonight." },
         { "manner": "funny", "says": "I'm with you, up to the neck. The head is still talking." },
-        { "manner": "preaching", "says": "I've prayed on it. I got the engaged signal." }
+        { "manner": "preaching", "says": "I've prayed on it. I got the busy signal." }
       ]
     },
     "count.favour": {
@@ -317,7 +317,7 @@
       "about": "A marked day came off.", "by": "page",
       "lines": [
         { "manner": "dry", "claim": "file", "says": "The room was full by ten past, and nobody left before the end. The clerk checked twice." },
-        { "manner": "blunt", "claim": "association", "says": "They came, they ate, they paid. {Name} counted the money on the bonnet of the car." },
+        { "manner": "blunt", "claim": "association", "says": "They came, they ate, they paid. {Name} counted the money on the hood of the car." },
         { "manner": "warm", "claim": "riding", "says": "They kept you there an hour after it was over. Somebody's grandmother has your scarf." },
         { "manner": "formal", "claim": "house", "says": "You asked one question. The witness answered it, and then asked for a glass of water." },
         { "manner": "sly", "claim": "caucus", "says": "{Name} says that you did not look at your notes once. {He} looked at them for you." },

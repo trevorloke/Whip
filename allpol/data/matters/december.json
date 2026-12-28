@@ -375,7 +375,7 @@
       "promise_hold": "I'd signed already. You could have kept that one in your pocket.",
       "promise_near": "I like the truck. I want to see underneath it.",
       "promise_no": "I have one of those.",
-      "press_yes": "You got to my mother-in-law. I'll be out of town.",
+      "press_yes": "You got to my mother-in-law. Nobody gets to my mother-in-law. All right.",
       "press_no": "They rang. I put them on hold. I believe they're still there.",
       "door": "He says to try him in the new year, and to bring a warranty.",
       "heard": "Gerald Kerr had him to supper, and let him order.",
@@ -407,7 +407,7 @@
   },
   "morning": {
     "vote": {
-      "about": "The first three lines. {tally} is the count, the larger number first. {without} is the count if you had done nothing. {member} is the one whose move made the difference, as you speak of him. {offer} is what he wanted.",
+      "about": "The first three lines. {tally} is the count, the larger number first. {without} is the count if you had done nothing, the larger number first here too, so that every page says a count the same way. {member} is the one whose move made the difference, as you speak of him. {offer} is what he wanted.",
       "stands": {
         "result": "The government stands, {tally}.",
         "changed": ["Without you it fell, {without}. {member} was the difference.", "Take away your telephone, and it falls, {without}. It was {member}."],

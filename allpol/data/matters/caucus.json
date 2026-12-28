@@ -54,16 +54,16 @@
         "id": "spell", "size": "long", "day": null, "place": "away", "thing": null, "side": null,
         "says": [
           "How do you spell \"resign\"? I'd have asked Ida.",
-          "I've written my riding two lines. It took all day. Read them before I post them.",
+          "I've written my riding two lines. It took all day. Read them before I mail them.",
           "I'm no use up there. I can say that much without a speech."
         ],
-        "wants": "you to come and talk to {him} before {he} posts the letter",
+        "wants": "you to come and talk to {him} before {he} mails the letter",
         "gives": "a day, the trip, and something better to say than \"don't\"",
         "loses": "The letter is stamped. It is on {his} hall table.",
         "yes": { "did": "{Name} lit the stove with the letter. {He} says it caught on the first match.", "to": "wharf" },
         "word": { "did": "{Name} has put the letter behind the clock until you come.", "to": "spell" },
-        "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then posted the letter.", "to": null },
-        "left": { "did": "{Name} posted the letter on Monday, and went out to paint the boat.", "to": null }
+        "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then mailed the letter.", "to": null },
+        "left": { "did": "{Name} mailed the letter on Monday, and went out to paint the boat.", "to": null }
       },
       {
         "id": "january", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,

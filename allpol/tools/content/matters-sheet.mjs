@@ -99,7 +99,7 @@ function december(D) {
   for (const l of M.kerr.next) say(`  next     ${fill(l, v)}`);
   for (const k of ['says', 'offer', 'no', 'yes']) say(`  last call, ${k}: ${M.kerr.last_call[k]}`);
   say(''); say('---- THE MORNING AFTER THE VOTE');
-  const g = { ...M.fill, ...wordsFor('f', 'Mrs. Armstrong'), tally: '136 to 135', without: '135 to 136', member: 'Mrs. Armstrong', offer: M.members.armstrong.offer.project, date: '10 March 1980', by: 'one', chance: 'one chance in four' };
+  const g = { ...M.fill, ...wordsFor('f', 'Mrs. Armstrong'), tally: '136 to 135', without: '136 to 135', member: 'Mrs. Armstrong', offer: M.members.armstrong.offer.project, date: '10 March 1980', by: 'one', chance: 'one chance in four' };
   for (const k of ['stands', 'falls', 'nearest', 'owe', 'odds']) { const x = M.morning.vote[k]; for (const [q, l] of Object.entries(typeof x === 'string' ? { '': x } : x)) for (const z of [].concat(l)) say(`  ${`${k} ${Array.isArray(x) ? '' : q}`.padEnd(18)} ${fill(z, g)}`); }
   for (const k of ['vote', 'recess', 'campaign']) for (const s of M.morning.stories[k]) say(`  story, ${JSON.stringify(s.when)}: ${fill(s.says, g)}`);
   say(''); say('---- LAST TIME I ASK, AND WHOEVER GOES');
@@ -123,6 +123,7 @@ function matters(D, sex) {
   for (const m of D.matters) {
     say(''); say(`==== ${m.id} (${m.claim}): ${m.who.does}, ${m.who.manner} ====`); say(`  Holds: ${fill(m.holds.says, w)}`);
     for (const s of m.steps) {
+      w.day = w.Day = s.day ? s.day[0].toUpperCase() + s.day.slice(1) : 'Thursday';
       say(''); say(`  -- ${s.id} (${s.size}${s.day ? `, ${s.day}` : ''}, ${s.place}${s.thing ? `; ${D.things[s.thing].name}, for ${s.side}` : ''})`);
       for (const l of s.says) say(`    "${fill(l, w)}"`);
       say(`    ${w.He} wants ${fill(s.wants, w)}.`); say(`    You give ${fill(s.gives, w)}.`); say(`    [loses] ${fill(s.loses, w)}`);
@@ -135,7 +136,7 @@ function matters(D, sex) {
   for (const t of Object.values(D.things)) say(`  [both told yes: ${t.name}] ${t.both}`);
 }
 function voices(D) {
-  const w = { ...D.december.fill, ...wordsFor('m', 'Mr. Lunn'), day: 'Thursday', Day: 'Thursday', member: 'Mr. Truax', place: 'Welland', other: 'Mr. Kerr', without: '134 to 135', end: 'the bill is lost by two', thing: 'the wharf' };
+  const w = { ...D.december.fill, ...wordsFor('m', 'Mr. Lunn'), day: 'Thursday', Day: 'Thursday', member: 'Mr. Truax', place: 'Welland', other: 'Mr. Kerr', without: '136 to 135', end: 'the bill is lost by two', thing: 'the wharf' };
   for (const [k, v] of Object.entries(D.voices)) { say(''); say(`== ${k}. ${v.about}`); for (const l of v.lines) say(`  ${l.manner.padEnd(10)} ${v.by === 'person' ? `"${fill(l.says, w)}"` : fill(l.says, w)}`); }
 }
 
