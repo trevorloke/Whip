@@ -91,7 +91,7 @@ export function person(p, i, light, { avoid } = {}) {
   const said = going ? p.going : firstWords(p.says);
   return `<div class="dk-who${p.answered ? ' is-answered' : ''}${going ? ' is-going' : ''}">
     <button type="button" class="dk-person" data-dk="card" data-id="${esc(p.id)}" data-focus-key="dk-p-${esc(p.id)}" aria-keyshortcuts="${i + 1}">${pic}
-      <span class="dk-slip dk-sheet"><b>${esc(p.name)}</b> <span class="dk-said">${esc(said)}</span>${p.answered ? '' : ` <span class="dk-hours">${esc(p.owed ? 'You gave your word' : p.hours || '')}</span>`}</span>
+      <span class="dk-slip dk-sheet"><b>${esc(p.name)}</b> <span class="dk-said">${esc(said)}</span>${p.answered ? '' : ` <span class="dk-hours">${esc(p.owed ? `You gave your word${p.hours ? `: ${p.hours}` : ''}` : p.hours || '')}</span>`}</span>
     </button>
     ${p.answered ? `<button type="button" class="dk-mark dk-sheet" data-dk="rub" data-id="${esc(p.id)}" data-focus-key="dk-r-${esc(p.id)}" aria-label="${esc(`${p.name}: ${pencilled(p)} Rub it out`)}"><span class="dk-pencil">${esc(pencilled(p))}</span> <u>Rub out</u></button>` : ''}
   </div>`;
@@ -157,6 +157,8 @@ export const endKey = () => '<button type="button" class="k-act dk-end" data-dk=
 // ------------------------------------------------------------------------------------------------ what opens
 const over = (kind, label, body, foot = '') => `<div class="dk-over dk-over--${kind}" role="dialog" aria-modal="true" aria-labelledby="dk-over-t"><div class="dk-veil" data-dk="close"></div><div class="dk-held" tabindex="-1">${body.replace('%T%', () => `<h2 id="dk-over-t">${label}</h2>`).replace('%F%', () => `<div class="dk-foot">${foot}<button type="button" class="k-text dk-close" data-dk="close" data-focus-key="dk-close">Put it down</button></div>`)}</div></div>`;
 
+/** Whoever has asked for the last time is lost by a no and by a silence, and every place that offers one says so. */
+const forGood = (p) => (p.going ? `${he(p)} goes for good` : '');
 /** The answers to an ask, and what each of them costs. The hours are the shape's; the rest are the rules of B4, in words. */
 export function answersFor(p, sheet) {
   if (p.owed) {
@@ -166,8 +168,8 @@ export function answersFor(p, sheet) {
   const out = (sheet?.six || []).find((x) => x.answered === 'word' && x.id !== p.id);
   return [['yes', 'Yes', `${p.hours || 'the hours'}${p.day ? `, ${p.day}` : ''}`],
     ['word', 'My word', out ? `it is out already, to ${out.name}: one in a fortnight` : `nothing now; the same hours in two fortnights, on a day ${he(p)} picks`, !!out],
-    ['no', `No, to ${his(p)} face`, `one hour; ${he(p)} thinks a little less of you`],
-    ['leave', 'Leave it', `nothing; ${he(p)} finds out in the morning, and minds more`]];
+    ['no', `No, to ${his(p)} face`, `one hour; ${forGood(p) || `${he(p)} thinks a little less of you`}`],
+    ['leave', 'Leave it', `nothing; ${forGood(p) || `${he(p)} finds out in the morning, and minds more`}`]];
 }
 
 /** The card: the print turned to you, three lines, four answers. */
@@ -197,7 +199,7 @@ export function folderSheet(f, sheet, { rubHours = false } = {}) {
     const p = by.get(id);
     if (!p) return '';
     const on = f.taken && p.answered === how;
-    return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(p.name)}</span>${how === 'yes' ? ` <i>${esc(p.hours || '')}</i>` : ' <i>one hour</i>'}${on ? rub('rub', id, p.name) : ''}</li>`;
+    return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(p.name)}</span>${how === 'yes' ? ` <i>${esc(p.hours || '')}</i>` : ` <i>one hour${p.going ? `; ${forGood(p)}` : ''}</i>`}${on ? rub('rub', id, p.name) : ''}</li>`;
   };
   const claim = (h) => { const id = `claim:${h.claim}`, on = f.taken && inDiary.has(id); return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(h.label)}</span> <i>${esc(h.hours)} hours</i>${on && rubHours ? rub('rub-hours', h.claim, h.label) : ''}</li>`; };
   return over('folder', `${esc(f.aide)}’s folder`, `<div class="dk-open"><span class="dk-manila" aria-hidden="true"></span><div class="dk-leaf dk-sheet">
@@ -236,13 +238,16 @@ export const asksFirst = (s) => !(s.folders || []).some((f) => f.taken) && free(
 export function endSheet(s, why) {
   const left = (s.six || []).filter((p) => !p.answered && p.trust !== 'Gone'), many = left.length > 1, first = (f) => esc(String(f.aide).split(' ')[0]);
   const waiting = `${esc(andList(left.map((p) => p.name)))} ${many ? 'have' : 'has'} had no answer`;
-  const cost = `Left like that, ${many ? 'they find' : `${left[0] ? he(left[0]) : 'he'} finds`} out in the morning, and ${many ? 'mind' : 'minds'} it more than a no.`;
+  // three kinds of silence: a word that is due is broken, whoever asked for the last time goes, the rest mind it
+  const due = left.filter((p) => p.owed), going = left.filter((p) => !p.owed && p.going), rest = left.filter((p) => !p.owed && !p.going), names = (a) => andList(a.map((p) => p.name));
+  const minds = !rest.length ? '' : `Left like that, ${rest.length === left.length ? (many ? 'they' : he(left[0])) : names(rest)} ${rest.length > 1 ? 'find' : 'finds'} out in the morning, and ${rest.length > 1 ? 'mind' : 'minds'} it more than a no.`;
+  const cost = [due.length ? `<p class="dk-warn">${esc(`You gave ${names(due)} your word. With no answer it is broken.`)}</p>` : '', going.length ? `<p class="dk-warn">${esc(`${names(going)} ${going.length > 1 ? 'go' : 'goes'} for good.`)}</p>` : '', minds ? `<p>${esc(minds)}</p>` : ''].join('');
   const doit = (what, label, id) => `<button type="button" class="k-text" data-dk="${what}"${id ? ` data-id="${esc(id)}"` : ''} data-focus-key="dk-e-${esc(id || 'now')}">${label}</button>`;
   if (why === 'empty') {
-    const f = s.folders || [], none = !num(s.diary?.planned) && !(s.diary?.lines || []).length, rest = none ? 'leave it empty' : 'leave them as rest';
-    return over('note dk-over--end', none ? 'The diary is empty' : `${free(s)} hours are not spoken for`, `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${f.length ? `Take ${f.map((x) => `${first(x)}’s`).join(', take ')}, or ${rest}?` : `${cap(rest)}?`}</p>${left.length ? `<p>${waiting}. ${cost}</p>` : ''}${f.length && hasOwn(s) ? `<p>${OVERWRITES}</p>` : ''}
-      <div class="dk-choices">${f.map((x) => doit('end-take', `Take ${first(x)}’s, and end the fortnight`, x.id)).join('')}${doit('end-now', `${cap(rest)}, and end the fortnight`)}</div>%F%</div>`);
+    const f = s.folders || [], none = !num(s.diary?.planned) && !(s.diary?.lines || []).length, asRest = none ? 'leave it empty' : 'leave them as rest';
+    return over('note dk-over--end', none ? 'The diary is empty' : `${free(s)} hours are not spoken for`, `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${f.length ? `Take ${f.map((x) => `${first(x)}’s`).join(', take ')}, or ${asRest}?` : `${cap(asRest)}?`}</p>${left.length ? `<p>${waiting}.</p>${cost}` : ''}${f.length && hasOwn(s) ? `<p>${OVERWRITES}</p>` : ''}
+      <div class="dk-choices">${f.map((x) => doit('end-take', `Take ${first(x)}’s, and end the fortnight`, x.id)).join('')}${doit('end-now', `${cap(asRest)}, and end the fortnight`)}</div>%F%</div>`);
   }
   if (why === 'ask') return over('note dk-over--end', 'End the fortnight?', `<div class="dk-leaf dk-sheet">%T%<p>${(s.six || []).length ? 'Everybody has an answer.' : 'Nobody is waiting for an answer.'} ${free(s) > 1 ? `${free(s)} hours are not spoken for.` : free(s) === 1 ? 'One hour is not spoken for.' : 'Every hour is spoken for.'}</p><div class="dk-choices">${doit('end-now', 'End the fortnight')}</div>%F%</div>`);
-  return over('note dk-over--end', waiting, `<div class="dk-leaf dk-sheet">%T%<p>${cost}</p><div class="dk-choices">${doit('end-now', 'End the fortnight like that')}</div>%F%</div>`);
+  return over('note dk-over--end', waiting, `<div class="dk-leaf dk-sheet">%T%${cost}<div class="dk-choices">${doit('end-now', 'End the fortnight like that')}</div>%F%</div>`);
 }

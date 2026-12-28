@@ -419,3 +419,31 @@ test('if the fortnight cannot be ended the lamp comes back on, and it can be end
     await t.page.waitForSelector('html[data-ready=morning]');
   } finally { await t.close(); }
 });
+
+test('what somebody costs is said the same way everywhere: who goes for good, and a word that is due', T, async () => {
+  const t = await sit('chair=0&case=recess');
+  try {
+    await t.page.click('.dk-who.is-going button');
+    const rows = await t.page.locator('.dk-answer').allInnerTexts();
+    assert.match(rows[2], /one hour; he goes for good/); assert.match(rows[3], /nothing; he goes for good/);
+    assert.match(rows[1], /two fortnights/, 'your word still holds him');
+    await t.key('Escape');
+    // the last question names him, and what the others do
+    await t.key('1'); await t.key('1');
+    await t.page.waitForSelector('.dk-mark');
+    await t.key('e'); await t.key('Escape'); await t.key('e');
+    const end = await t.page.innerText('.dk-over');
+    assert.match(end, /Keith Murphy goes for good\./); assert.match(end, /find out in the morning, and mind it more than a no\./);
+    // a word that is due: its hours stand on the slip, and leaving it is breaking it
+    await t.open('chair=0&case=debts');
+    assert.match(await t.page.innerText('.dk-who >> nth=0'), /You gave your word: 10 hours/);
+    await t.key('e'); await t.key('Escape'); await t.key('e');
+    assert.match(await t.page.innerText('.dk-over'), /You gave Duncan McCallum and Sandy MacRury your word\. With no answer it is broken\./);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+  // a folder that says no to him says what that is
+  const { folderSheet } = await import('../../ui/desk/pieces.js'), more = read('tests/fixtures/game/more.json').sheets.recess;
+  const gary = { ...more.folders[0], yes: ['ask:burry'], no: ['ask:murphy', 'ask:crowell'] };
+  const no = folderSheet(gary, more).split('A polite no, for you')[1].split('</ul>')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(no, /Keith Murphy one hour; he goes for good Rev\. Peter Crowell one hour/);
+});
