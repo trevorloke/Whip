@@ -166,6 +166,17 @@ test('treat.py: the grade keeps the size and bakes no grain, the file print is a
   // no grain is baked: a flat patch of sky stays flat
   const patch = await statsOf(sharp(path.join(dir, 'g.png')).extract({ left: 40, top: 150, width: 24, height: 4 }).greyscale());
   assert.ok(patch.channels[0].stdev < 1.5, `grain is a live layer and is not baked (deviation ${patch.channels[0].stdev.toFixed(2)})`);
+  // --crop cuts the frame before it is graded; a crop that leaves the frame is refused
+  run('grade', src, path.join(dir, 'gc.png'), '--crop', '100,0,640,360');
+  const gc = await sharp(path.join(dir, 'gc.png')).metadata();
+  assert.deepEqual([gc.width, gc.height], [640, 360], 'the graded file is the crop');
+  const out = spawnSync(PY, ['-I', T, 'grade', src, path.join(dir, 'x.png'), '--crop', '400,300,640,360'], { encoding: 'utf8' });
+  assert.notEqual(out.status, 0); assert.match(out.stderr, /lies outside/);
+  // --balance 0 leaves a blue sky blue: the default pulls the frame's average half-way to grey, which takes blue out of it
+  run('grade', src, path.join(dir, 'gb.png'), '--balance', '0');
+  const blueOver = async (f) => { const s = await sharp(path.join(dir, f)).extract({ left: 40, top: 60, width: 200, height: 120 }).stats(); return s.channels[2].mean - s.channels[0].mean; };
+  const [kept, pulled] = [await blueOver('gb.png'), await blueOver('g.png')];
+  assert.ok(kept > pulled + 4, `with --balance 0 the sky keeps its blue (blue over red ${kept.toFixed(1)} against ${pulled.toFixed(1)})`);
 
   for (const [size, w, h] of [['512x640', 512, 640], ['256x320', 256, 320]]) {
     const out = path.join(dir, `fp-${w}.png`);

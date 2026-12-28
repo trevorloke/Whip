@@ -2,7 +2,7 @@
 """The three picture treatments (style bible 2, section 6.1). Paths are arguments; nothing is read from the
 directory a picture sits in. Run with -I when the picture is a download.
 
-  python3 -I tools/art/treat.py grade     IN OUT.png [--width W] [--grain 0] [--vignette 0.15] [--halation 0.55]
+  python3 -I tools/art/treat.py grade     IN OUT.png [--crop x,y,w,h] [--width W] [--balance 0.5] [--grain 0] [--vignette 0.15] [--halation 0.55]
   python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04] [--grain 0.11] [--soften 0.45]
   python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--pitch 5] [--angle 45] [--paper '#D9D2BE']
 
@@ -10,6 +10,9 @@ grade      The colour slide: one grade for every place, whatever its source. Lev
            common saturation bring the sources together; then halation, a little softness, the stock's three curves
            (blacks that never reach black, warm highlights, slate-blue shadows), muted dyes and a slight fall-off of
            light. Grain is a live layer in the game and is not baked (it doubles a plate's size): --grain is 0.
+           --balance (default 0.5) is how far the average colour is pulled to grey: lower it for a frame that is
+           mostly one colour by nature (a wide blue sky, a red chamber), or the balance paints a cast over it.
+           --crop cuts the frame first (source pixels), so the levels and the fall-off belong to the picture used.
 fileprint  The file print: every portrait becomes the same object. A 4:5 crop with the eyes on the upper third
            (--eyes: the point between the eyes, as fractions of the source; --head: the height of the crop as a
            fraction of the source's height), panchromatic grey, one tone curve, light grain, a white border of 4 per
@@ -21,9 +24,11 @@ halftone   A newspaper cut: a 45-degree round-dot screen worked out at four time
            85-line screen on a cut about 2.8 inches wide baked at 1200). One channel, white paper: the page's stock
            shows through when the picture is multiplied over it. --paper bakes a flat stock colour in instead.
 
+A source that carries a colour profile other than sRGB (Adobe RGB from a camera) is converted to sRGB as it is read.
 Output is PNG (lossless): tools/art/import.mjs does the encoding. Needs numpy and Pillow only.
 """
 import argparse
+import io
 import sys
 
 import numpy as np
@@ -47,10 +52,33 @@ def blur(a, sigma):
     return out[pad:-pad, pad:-pad]
 
 
-def load(path, width=None):
+def to_srgb(im):
+    """A photograph that carries another colour profile (many cameras write Adobe RGB) is brought to sRGB first,
+    so its colours are the photographer's and not a duller reading of the same numbers."""
+    icc = im.info.get('icc_profile')
+    if not icc or im.mode not in ('RGB', 'RGBA', 'L'):
+        return im
+    try:
+        from PIL import ImageCms
+        src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+        if 'srgb' in (ImageCms.getProfileDescription(src) or '').lower():
+            return im
+        out = ImageCms.profileToProfile(im.convert('RGB'), src, ImageCms.createProfile('sRGB'), outputMode='RGB')
+        out.info.pop('icc_profile', None)
+        return out
+    except Exception:  # noqa: BLE001  (an unreadable profile: the numbers are taken as sRGB, as before)
+        return im
+
+
+def load(path, width=None, crop=None):
     im = Image.open(path)
     im.load()
-    im = im.convert('RGB')
+    im = to_srgb(im).convert('RGB')
+    if crop:
+        x, y, w, h = [int(round(v)) for v in crop]
+        if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > im.width or y + h > im.height:
+            raise SystemExit('%s is %dx%d: the crop %d,%d,%d,%d lies outside it' % (path, im.width, im.height, x, y, w, h))
+        im = im.crop((x, y, x + w, y + h))
     if width and width != im.width:
         if width > im.width:
             raise SystemExit('%s is %d px wide: it is not enlarged to %d' % (path, im.width, width))
@@ -73,14 +101,14 @@ def save(a, path, grey=False):
 
 
 # ---------------------------------------------------------------- the colour slide
-def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15):
+def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15, balance=0.5):
     h, w, _ = a.shape
     rng = np.random.default_rng(seed)
     # 1. bring every source to the same starting point: levels, half-way grey-world balance, common saturation
     lo, hi = np.percentile(luma(a), [0.6, 99.4])
     a = np.clip((a - lo) / max(hi - lo, 1e-3), 0, 1)
     means = a.reshape(-1, 3).mean(0)
-    a = np.clip(a * (1 + 0.5 * (means.mean() / np.maximum(means, 1e-3) - 1))[None, None, :], 0, 1)
+    a = np.clip(a * (1 + balance * (means.mean() / np.maximum(means, 1e-3) - 1))[None, None, :], 0, 1)
     L = luma(a)[..., None]
     sat = np.abs(a - L).mean()
     a = np.clip(L + (a - L) * np.clip(0.085 / max(sat, 1e-3), 0.55, 1.25), 0, 1)
@@ -203,6 +231,8 @@ def main(argv=None):
     g.add_argument('--width', type=int); g.add_argument('--grain', type=float, default=0.0)
     g.add_argument('--vignette', type=float, default=0.15); g.add_argument('--halation', type=float, default=0.55)
     g.add_argument('--seed', type=int, default=1979)
+    g.add_argument('--crop', help='x,y,w,h in source pixels: the part to grade (cut before anything is measured)')
+    g.add_argument('--balance', type=float, default=0.5, help='how far to pull the average colour to grey (0 to 1)')
     f = sub.add_parser('fileprint')
     f.add_argument('src'); f.add_argument('dst')
     f.add_argument('--eyes', required=True, help='x,y of the point between the eyes, fractions of the source')
@@ -217,7 +247,7 @@ def main(argv=None):
     o = ap.parse_args(argv)
 
     if o.mode == 'grade':
-        out = grade(load(o.src, o.width), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette)
+        out = grade(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette, balance=o.balance)
         save(out, o.dst)
     elif o.mode == 'fileprint':
         im = Image.open(o.src)
