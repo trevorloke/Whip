@@ -221,3 +221,14 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **The surface of the desk is going to be 1760 by 800 units** at its widest (it was 1280). The first 1280 do not move. If A23's wide pictures are not in yet, the leather fills the rest.
 - **One voice for the numbers.** The notice, the whip's card, the bells and the morning page say the same count in the same order: the side that wins first.
 - **Faces that fit.** S1 has given every person of the two fortnights one print from the pool. Take that table; do not deal them again.
+
+## The small end-of-turn request is on this branch, and the desk's picture grows (28 December, 18:45 UTC)
+
+- **The end of a turn (commit 1b87659).** The desk writes the whole turn first and the game is saved; then the game master is asked once, for at most 20 short texts, and what comes back
+  is laid over the desk's words. `engine/turnwords.js` (`tellTurn`, `askTurn`, `layTurn`) and `engine/deeds.js` are new; so are `ui/kit/people.js` and the panel "What they did about it" in the
+  review of the turn. **G1a:** both modules you wait for are here. **S1, S2, S3:** rebase onto it before your last run of the suites; no file of yours is in it.
+- `tests/ui/budget.test.mjs`: the byte cap of the first load is 90,000 higher, counted, because of those modules. A module that the title page can reach counts against it. Keep the new screens
+  out of the first load: import them when their address is opened, as S1 does. G2 brings both caps down.
+- `ui/screens/week.js`: the key to the next turn no longer pulls back a player who has gone elsewhere while the game saves.
+- **The sound effects are heard**, all 47 kept (see the owner's notes). They play at their planned level now.
+- **A23, S1, S2, S4: `design/DESK.md` has changed.** The wide pictures of the desk are 1760 by 800 units, the first 1280 as they are; `newspaper` and `tag` are new; the crack of the plate has its place.
