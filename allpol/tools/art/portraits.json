@@ -47,6 +47,16 @@
    "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
    "what": "Review two of the player set's fifth sheet of nine (A7-review2-part5.jpg), on the terms of the first; a correction asked for: the skin in the print as dark as in the picture. Likeness to real people was not judged. All nine kept.",
    "date": "2026-12-28"
+  },
+  {
+   "name": "The owner",
+   "what": "Likeness review of the finished prints on two contact sheets, 28 December 2026: \"Faces are fine\". None recalls a real person.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "The owner",
+   "what": "Likeness review of the finished prints on two contact sheets, 28 December 2026: \"Faces are fine\". None recalls a real person.",
+   "date": "2026-12-28"
   }
  ],
  "sets": {
@@ -81,9 +91,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_claudette_vachon",
@@ -103,9 +114,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_ray_dubchak",
@@ -125,9 +137,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_anne_marie_kostecki",
@@ -147,9 +160,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_doug_inkster",
@@ -169,9 +183,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_phil_garneau",
@@ -191,9 +206,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_sandy_macrury",
@@ -213,9 +229,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_ted_wozniak",
@@ -235,9 +252,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     },
     {
      "id": "fic_dorothy_ames",
@@ -257,9 +275,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A5)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "passed"
     }
    ],
    "deleted": {
@@ -384,9 +403,10 @@
      "complexion": 5,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -407,9 +427,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -430,9 +451,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -453,9 +475,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -476,9 +499,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -499,9 +523,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -522,9 +547,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -545,9 +571,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -568,9 +595,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -591,9 +619,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -615,9 +644,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -638,9 +668,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -661,9 +692,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -684,9 +716,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -707,9 +740,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -730,9 +764,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -753,9 +788,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -776,9 +812,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -799,9 +836,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -822,9 +860,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -845,9 +884,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -869,9 +909,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -892,9 +933,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -915,9 +957,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -938,9 +981,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -961,9 +1005,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -984,9 +1029,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1007,9 +1053,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1030,9 +1077,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1053,9 +1101,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1076,9 +1125,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1099,9 +1149,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1122,9 +1173,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1145,9 +1197,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1168,9 +1221,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1191,9 +1245,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1214,9 +1269,10 @@
      "complexion": 2,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1237,9 +1293,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1260,9 +1317,10 @@
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     },
     {
@@ -1283,9 +1341,10 @@
      "complexion": 4,
      "reviewed_by": [
       "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+      "The owner"
      ],
-     "owner_likeness_review": "pending",
+     "owner_likeness_review": "passed",
      "tone": "face"
     }
    ],

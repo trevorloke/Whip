@@ -114,3 +114,14 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **`tests/ui/realism.test.mjs`: prints that belong to nobody are named, not guessed.** The test that opens each person's file for their print now skips
   the sets `pool` and `player`. Any other set is taken to be people with a name, and must show in their files. A batch that adds another set of stock
   prints adds its name there; do not narrow the test to the sets that exist today.
+
+## The owner has checked the first 49 faces (28 December, 08:55 UTC)
+
+- **"Faces are fine": the owner's likeness review is `passed` for the forty of the player's sheet and the nine invented reporters.** It is in the ledger, in
+  every record and in the credits. The pictures did not change by a byte.
+- **A11:** new faces start at `"pending"` again. Leave one contact sheet of only the new ones, each with its id, as A7 did
+  (`/home/user/realism-work/art/sheets/A11-OWNER-contact.jpg`). The lead sends it to the owner. Pool prints count as new faces.
+- **Art lane, from V1b:** twenty new slots are in `MORE_SLOTS` in `art/plates.js`, because `tests/art/prompts.test.js` ties the manifest's ids to
+  `tools/art/prompts.json`. The next art batch that adds pictures checks the ids against the manifest and `MORE_SLOTS` together, or gives the
+  twenty their prompts and moves them into the manifest.
+- **V1b asked:** `tests/art/hygiene.test.js` is green on `realism` since commit 9c49012.

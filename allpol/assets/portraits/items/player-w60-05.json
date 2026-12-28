@@ -9,7 +9,7 @@
   "glasses": false,
   "facial_hair": "none",
   "complexion": 3,
-  "owner_likeness_review": "pending",
+  "owner_likeness_review": "passed",
   "files": [
     {
       "file": "player-w60-05-512.e22c551e.avif",
@@ -57,6 +57,7 @@
   "reviewed": true,
   "reviewed_by": [
     "Art builder (batch A7)",
-    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+    "The owner"
   ]
 }

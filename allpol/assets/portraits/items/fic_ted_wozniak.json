@@ -9,7 +9,7 @@
   "glasses": false,
   "facial_hair": "moustache",
   "complexion": 2,
-  "owner_likeness_review": "pending",
+  "owner_likeness_review": "passed",
   "files": [
     {
       "file": "fic_ted_wozniak-512.75f79c9e.avif",
@@ -57,6 +57,7 @@
   "reviewed": true,
   "reviewed_by": [
     "Art builder (batch A5)",
-    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+    "The owner"
   ]
 }
