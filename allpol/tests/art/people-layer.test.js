@@ -48,7 +48,7 @@ test('every record is of a real person in the game, under an accepted licence, a
     assert.equal(rec.placed, false, f);
     for (const n of fileNames(rec)) assert.ok(!existsSync(path.join(DIR, n)), `${n} is not in the repository`);
     assert.ok([true, false, null].includes(rec.living), `${f}: living, dead or not known`);
-    assert.doesNotMatch(rec.identity, /^name match/, `${f}: tied to the person by more than a name`);
+    assert.doesNotMatch(rec.identity, /to be confirmed/, `${f}: tied to the person by more than a name or a category`);
   }
 });
 

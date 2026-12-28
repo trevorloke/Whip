@@ -70,8 +70,8 @@ def why_not(entry, checked):
         return 'the census names no photograph'
     if b.get('licence') not in ACCEPTED:
         return 'licence not accepted: %s' % b.get('licence_stated')
-    if str(b.get('identity', '')).startswith('name match'):
-        return 'tied to the person by a name match only'
+    if str(b.get('identity', '')).endswith('to be confirmed by a person'):
+        return 'tied to the person by no more than a name match or a category'
     seen = entry.get('seen') or {}
     if seen.get('shows') != 'one person' or seen.get('kind') != 'photograph':
         return 'nobody has recorded that it is a photograph of one person'
@@ -169,7 +169,7 @@ def self_test():
     check(why_not({'id': 'npc_x', 'best': best, 'seen': seen}, set()) is None, 'a clean entry is placed')
     check('no photograph' in why_not({'id': 'npc_x'}, set()), 'no photograph, no print')
     check('nobody has recorded' in why_not({'id': 'npc_x', 'best': best}, set()), 'an unseen picture is left out')
-    check('name match' in why_not({'id': 'npc_x', 'best': dict(best, identity='name match only (the name is in the file title)'), 'seen': seen}, set()), 'a name match is left out')
+    check('name match' in why_not({'id': 'npc_x', 'best': dict(best, identity='name match only (the name is in the file title): to be confirmed by a person'), 'seen': seen}, set()), 'a name match is left out')
     tc = dict(best, basis={'check': 'basis to be checked'})
     check('to be checked' in why_not({'id': 'npc_x', 'best': tc, 'seen': seen}, set()), 'an unchecked basis is left out')
     check(why_not({'id': 'npc_x', 'best': tc, 'seen': seen}, {'npc_x'}) is None, 'a checked basis is placed')

@@ -1,0 +1,39 @@
+{
+  "id": "npc_john_turner",
+  "kind": "person",
+  "person": "John Turner",
+  "how": "archival",
+  "title": "John Turner (39436619124) (cropped).jpg",
+  "author": "Gage Skidmore from Peoria, AZ, United States of America",
+  "source": "https://commons.wikimedia.org/wiki/File:John_Turner_(39436619124)_(cropped).jpg",
+  "date": "Taken on 7 February 2018, 13:44",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "licence_of_our_file": "CC BY-SA 2.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_john_turner-512.avif",
+    "npc_john_turner-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1735x2430",
+  "year": 2018,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "a crop; what it was cut from is not stated as a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY-SA 2.0",
+    "usage_terms": "Creative Commons Attribution-Share Alike 2.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "John Turner"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

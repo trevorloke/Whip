@@ -1,0 +1,39 @@
+{
+  "id": "npc_john_crosbie",
+  "kind": "person",
+  "person": "John Crosbie",
+  "how": "archival",
+  "title": "Crosbie 1983.jpg",
+  "author": "Alasdairroberts",
+  "source": "https://commons.wikimedia.org/wiki/File:Crosbie_1983.jpg",
+  "date": "1983-06-11",
+  "licence": "CC BY",
+  "licence_name": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "licence_of_our_file": "CC BY 3.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_john_crosbie-512.avif",
+    "npc_john_crosbie-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1500x2250",
+  "year": 1983,
+  "in_period": true,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY 3.0",
+    "usage_terms": "Creative Commons Attribution 3.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Own work"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

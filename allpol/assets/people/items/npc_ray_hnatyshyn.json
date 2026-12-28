@@ -1,0 +1,39 @@
+{
+  "id": "npc_ray_hnatyshyn",
+  "kind": "person",
+  "person": "Ray Hnatyshyn",
+  "how": "archival",
+  "title": "Canadian Governor General Ray Hnatyshyn greeted by NORAD deputy commander-in-chief LGEN Robert W. Morton (cropped).jpg",
+  "author": "J. Carol Floyd",
+  "source": "https://commons.wikimedia.org/wiki/File:Canadian_Governor_General_Ray_Hnatyshyn_greeted_by_NORAD_deputy_commander-in-chief_LGEN_Robert_W._Morton_(cropped).jpg",
+  "date": "1991-01-14",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_ray_hnatyshyn-512.avif",
+    "npc_ray_hnatyshyn-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "786x1004",
+  "year": 1991,
+  "in_period": false,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "a crop of a picture of several people (by its title or source)",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "https://catalog.archives.gov/id/6471661"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

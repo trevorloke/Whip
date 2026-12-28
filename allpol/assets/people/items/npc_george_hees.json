@@ -1,0 +1,39 @@
+{
+  "id": "npc_george_hees",
+  "kind": "person",
+  "person": "George Hees",
+  "how": "archival",
+  "title": "George Hees, M.P.jpg",
+  "author": "Community Archives",
+  "source": "https://commons.wikimedia.org/wiki/File:George_Hees,_M.P.jpg",
+  "date": "1972-01-01",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_george_hees-512.avif",
+    "npc_george_hees-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1152x1704",
+  "year": 1972,
+  "in_period": true,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC0",
+    "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "https://www.flickr.com/photos/cabhc/39572624434/"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

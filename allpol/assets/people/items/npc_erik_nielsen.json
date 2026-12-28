@@ -1,0 +1,39 @@
+{
+  "id": "npc_erik_nielsen",
+  "kind": "person",
+  "person": "Erik Nielsen",
+  "how": "archival",
+  "title": "Erik Nielsen portrait 1958.jpg",
+  "author": "Arthur Roy",
+  "source": "https://commons.wikimedia.org/wiki/File:Erik_Nielsen_portrait_1958.jpg",
+  "date": "circa 1958date QS:P,+1958-00-00T00:00:00Z/9,P1480,Q5727902",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_erik_nielsen-512.avif",
+    "npc_erik_nielsen-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "819x1147",
+  "year": 1958,
+  "in_period": false,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Library and Archives Canada"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

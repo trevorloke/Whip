@@ -1,0 +1,39 @@
+{
+  "id": "npc_pierre_trudeau",
+  "kind": "person",
+  "person": "Pierre Trudeau",
+  "how": "archival",
+  "title": "Prime Minister Pierre Trudeau of Cananda, Jimmy Carter, Margaret Trudeau and Rosalynn Carter at State Visit arrival... - NARA - 173758 (cropped).jpg",
+  "author": "Unknown authorUnknown author or not provided",
+  "source": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Pierre_Trudeau_of_Cananda,_Jimmy_Carter,_Margaret_Trudeau_and_Rosalynn_Carter_at_State_Visit_arrival..._-_NARA_-_173758_(cropped).jpg",
+  "date": "Taken on 21 February 1977",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_pierre_trudeau-512.avif",
+    "npc_pierre_trudeau-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1883x1362",
+  "year": 1977,
+  "in_period": true,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "a crop of a picture of several people (by its title or source)",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "U.S. National Archives and Records Administration"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

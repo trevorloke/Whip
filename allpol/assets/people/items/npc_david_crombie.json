@@ -1,0 +1,39 @@
+{
+  "id": "npc_david_crombie",
+  "kind": "person",
+  "person": "David Crombie",
+  "how": "archival",
+  "title": "Burgemeester David Crombie van Toronto biedt geschenk aan de stad Amsterdam aan , Bestanddeelnr 927-4876.jpg",
+  "author": "Hans Peters for Anefo",
+  "source": "https://commons.wikimedia.org/wiki/File:Burgemeester_David_Crombie_van_Toronto_biedt_geschenk_aan_de_stad_Amsterdam_aan_,_Bestanddeelnr_927-4876.jpg",
+  "date": "1974-10-02",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_david_crombie-512.avif",
+    "npc_david_crombie-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "3665x2426",
+  "year": 1974,
+  "in_period": true,
+  "living": true,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC0",
+    "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "http://proxy.handle.net/10648/ac56b076-d0b4-102d-bcf8-003048976d84"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

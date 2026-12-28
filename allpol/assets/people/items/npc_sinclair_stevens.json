@@ -1,0 +1,39 @@
+{
+  "id": "npc_sinclair_stevens",
+  "kind": "person",
+  "person": "Sinclair Stevens",
+  "how": "archival",
+  "title": "Sinclair Stevens photo by Djuradj Vujcic.jpg",
+  "author": "Djuradj Vujcic",
+  "source": "https://commons.wikimedia.org/wiki/File:Sinclair_Stevens_photo_by_Djuradj_Vujcic.jpg",
+  "date": "2013-09-18",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_sinclair_stevens-512.avif",
+    "npc_sinclair_stevens-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "652x730",
+  "year": 2013,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY 2.0",
+    "usage_terms": "Creative Commons Attribution 2.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Own work"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

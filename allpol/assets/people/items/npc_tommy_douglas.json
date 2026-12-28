@@ -1,0 +1,39 @@
+{
+  "id": "npc_tommy_douglas",
+  "kind": "person",
+  "person": "Tommy Douglas",
+  "how": "archival",
+  "title": "TommyDouglas-c1971.jpg",
+  "author": "Themightyquill",
+  "source": "https://commons.wikimedia.org/wiki/File:TommyDouglas-c1971.jpg",
+  "date": "circa 1971date QS:P,+1971-00-00T00:00:00Z/9,P1480,Q5727902",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "licence_of_our_file": "CC BY-SA 3.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_tommy_douglas-512.avif",
+    "npc_tommy_douglas-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1320x1745",
+  "year": 1971,
+  "in_period": true,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY-SA 3.0",
+    "usage_terms": "Creative Commons Attribution-Share Alike 3.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Own work"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

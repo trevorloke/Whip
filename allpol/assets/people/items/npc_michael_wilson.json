@@ -1,0 +1,39 @@
+{
+  "id": "npc_michael_wilson",
+  "kind": "person",
+  "person": "Michael Wilson",
+  "how": "archival",
+  "title": "Diplomat Michael Wilson.png",
+  "author": "(Photo by Air Force Master Sgt. Mike R. Smith, National Guard Bureau) (Released)",
+  "source": "https://commons.wikimedia.org/wiki/File:Diplomat_Michael_Wilson.png",
+  "date": "2009-03-24",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_michael_wilson-512.avif",
+    "npc_michael_wilson-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "627x852",
+  "year": 2009,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "National Guard Bureau"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

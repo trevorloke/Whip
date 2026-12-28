@@ -1,0 +1,39 @@
+{
+  "id": "npc_jean_drapeau",
+  "kind": "person",
+  "person": "Jean Drapeau",
+  "how": "archival",
+  "title": "Jean Drapeau, 1954.jpg",
+  "author": "Unknown authorUnknown author",
+  "source": "https://commons.wikimedia.org/wiki/File:Jean_Drapeau,_1954.jpg",
+  "date": "1954",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_jean_drapeau-512.avif",
+    "npc_jean_drapeau-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "804x1052",
+  "year": 1954,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Bibliothèque et Archives nationales du Québec"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

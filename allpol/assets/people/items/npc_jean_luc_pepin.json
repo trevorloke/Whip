@@ -1,0 +1,39 @@
+{
+  "id": "npc_jean_luc_pepin",
+  "kind": "person",
+  "person": "Jean-Luc Pépin",
+  "how": "archival",
+  "title": "Jean-Luc Pepin portrait 1968 (edited).jpg",
+  "author": "National Film Board of Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Jean-Luc_Pepin_portrait_1968_(edited).jpg",
+  "date": "1968date QS:P571,+1968-00-00T00:00:00Z/9",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_jean_luc_pepin-512.avif",
+    "npc_jean_luc_pepin-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "883x1177",
+  "year": 1968,
+  "in_period": true,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "via Library and Archives Canada"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

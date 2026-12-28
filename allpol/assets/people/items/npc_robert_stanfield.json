@@ -1,0 +1,39 @@
+{
+  "id": "npc_robert_stanfield",
+  "kind": "person",
+  "person": "Robert Stanfield",
+  "how": "archival",
+  "title": "Robert Lorne Stanfield portrait 1960.jpg",
+  "author": "Nova Scotia House of Assembly",
+  "source": "https://commons.wikimedia.org/wiki/File:Robert_Lorne_Stanfield_portrait_1960.jpg",
+  "date": "1960",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_robert_stanfield-512.avif",
+    "npc_robert_stanfield-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1824x2304",
+  "year": 1960,
+  "in_period": false,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "https://legcat.gov.ns.ca/record=b1058540~S5"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

@@ -13,7 +13,8 @@ OUT_DIR    a directory OUTSIDE the repository (the build uses /home/user/realism
 --no-search  leave the text search out (step 3, second half). It is most of the waiting: the search service often
            answers "too busy". Everyone left that way is marked as not asked in full, and a later run fills it in.
 --items    also write a credit record, and no image, for every person whose best photograph is under an accepted
-           licence as stated and is tied to the person by Wikipedia, Wikidata or the person's own Commons category:
+           licence as stated and is tied to the person by Wikipedia, Wikidata, or the person's own Commons category
+           together with the file's title:
            DIR/<npc id>.json (the build passes assets/people/items).
 --review   a JSON file of what a person saw in the previews, {"npc_x": {"shows": "one person", "kind": "photograph",
            "note": "..."}}; it is copied into the entries.
@@ -79,7 +80,7 @@ NOT_A_PORTRAIT = re.compile(
     r'signature|autograph|\bgrave|tomb|headstone|gravestone|cemetery|plaque|statue|\bbust\b|monument|memorial|coat of arms|\barms of\b|'
     r'\bmap\b|logo|\bflag\b|election|results|diagram|chart|letter\b|document|book cover|\bcover\b|building|school|airport|'
     r'street|avenue|\bpark\b|bridge|\bstamp\b|\bcoin\b|medal|painting|caricature|cartoon|drawing|sketch|engraving|poster|'
-    r'\bsign\b|house of|residence|birthplace|library|hospital|\.pdf|\.svg|\.ogg|\.webm|\.djvu|\.tif{1,2}$', re.I)
+    r'\bcent(re|er)\b|\bstation\b|ambigram|escutcheon|funeral|parkway|highway|\bstar for\b|\bjury\b|\bsign\b|house of|residence|birthplace|library|hospital|\.pdf|\.svg|\.ogg|\.webm|\.djvu|\.tif{1,2}$', re.I)
 WIRE = re.compile(r'\b(UPI|United Press International|Associated Press|AP ?Wirephoto|AP Photo|Wirephoto|Bettmann|Reuters|Canadian Press|CP Photo|wire ?photo)\b', re.I)
 ARCHIVE = re.compile(r'archives?\b|archief|biblioth[eè]que|library and|library of|national film board|office national du film|museum|mus[ée]e|anefo|flickr commons|fonds', re.I)
 GOVERNMENT = re.compile(r'government of|gouvernement|province of|crown|office of the|department of|minist(ry|ère)|house of commons|parliament|senate of|state department|white house|u\.s\. |united states|executive office', re.I)
@@ -479,12 +480,33 @@ def group_guess(f, marks):
     return {'guess': g, 'cropped': cropped, 'several_named': several, 'cut_from': parent}
 
 
-def identity(how):
+PLAIN_WORDS = set('portrait photograph photo cropped crop edited retouched headshot official prime minister premier speaker senator governor general '
+                  'the hon honourable honorable right mp m p mla pc of canada canadian politician in at by and circa c ca jpg'.split())
+
+
+def title_names(title, p):
+    """Does the file title name this person? The first name and the surname, or the surname with nothing but plain words
+    and numbers. A file in someone's category is often of a building, a spouse or a colleague."""
+    bare = re.sub(r'^File:|\.[A-Za-z]+$', '', title)
+    ways = [fold(bare).split(), fold(re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', bare)).split()]      # "Flora MacDonald", "JoeClark"
+    for n in {plain_name(p), re.sub(r'\s*\([^)]*\)\s*$', '', p['wiki']).strip()}:
+        parts = [w for w in fold(n).split() if w not in ('sr', 'jr')]
+        for words in ways:
+            if len(parts) < 2 or parts[-1] not in words:
+                continue
+            if parts[0] in words or all(w in PLAIN_WORDS or w == parts[-1] or re.search(r'\d', w) for w in words):
+                return True
+    return False
+
+
+def identity(how, named_in_title=True):
     labels = ' | '.join(how)
     if 'Wikipedia' in labels or 'Wikidata' in labels:
         return 'named as this person by Wikipedia or Wikidata'
+    if 'category' in labels and named_in_title:
+        return "in the person's Commons category, and named in the file title"
     if 'category' in labels:
-        return "in the person's Commons category"
+        return "in the person's Commons category, but the file title does not name them: to be confirmed by a person"
     if 'title' in labels:
         return 'name match only (the name is in the file title): to be confirmed by a person'
     return 'name match only (the name is in the description): to be confirmed by a person'
@@ -506,9 +528,9 @@ def left_out(f):
     return None
 
 
-def score(f, how, died_year):
-    ident = identity(how)
-    s = 40 if ident.startswith('named') else 30 if ident.startswith('in the') else 8 if 'title' in ident else 0
+def score(f, how, died_year, p):
+    ident = identity(how, title_names(f['title'], p))
+    s = 40 if ident.startswith('named') else 30 if ident.endswith('in the file title') else 10 if ident.startswith('in the') else 8 if 'title' in ident else 0
     y = f.get('year')
     if y and died_year and y > died_year:
         y = None          # a date after the person's death is the date of a scan or an upload
@@ -522,10 +544,12 @@ def score(f, how, died_year):
     title = re.sub(r'^File:|\.[A-Za-z]+$', '', f['title'])
     if SEVERAL.search(CROPPED.sub('', title)) and not CROPPED.search(title):
         s -= 15
+    elif title.count(',') >= 2 and not CROPPED.search(title):
+        s -= 15           # a list of names
     return round(s, 2)
 
 
-def brief(f, how, marks, died_year):
+def brief(f, how, marks, died_year, p):
     y = f.get('year')
     note = None
     if y and died_year and y > died_year:
@@ -536,7 +560,7 @@ def brief(f, how, marks, died_year):
         'in_period': bool(y and not note and PERIOD[0] <= y <= PERIOD[1]),
         'licence_stated': f['licence_stated'], 'licence': f['licence'], 'licence_url': f['licence_url'], 'usage_terms': f['usage_terms'],
         'size': '%sx%s' % (f['width'], f['height']), 'width': f['width'], 'height': f['height'], 'mime': f['mime'],
-        'found_by': how, 'identity': identity(how), 'group': group_guess(f, marks), 'basis': basis(f, marks),
+        'found_by': how, 'identity': identity(how, title_names(f['title'], p)), 'group': group_guess(f, marks), 'basis': basis(f, marks),
         'personality_rights_notice': bool((marks or {}).get('personality_rights_notice')) or 'personality' in (f.get('restrictions') or '').lower(),
         'preview_url': f.get('preview_url'),
     }
@@ -555,28 +579,35 @@ def judge(p, found, how, marks_by_title):
         if why:
             out.append({'title': t, 'reason': why, 'licence_stated': f.get('licence_stated'), 'size': '%sx%s' % (f.get('width'), f.get('height')), 'year': f.get('year'), 'source_page': f.get('source_page')})
         else:
-            usable.append((score(f, how[t], dy), t))
+            usable.append((score(f, how[t], dy, p), t))
     usable.sort(key=lambda x: (-x[0], x[1]))
     return usable, out
 
 
 def entry(p, wp, wd, found, how, searched, marks_by_title, review):
+    living_basis = "the game's own record (data/people-1979.json, read from Wikipedia in December 2026)"
+    if p['living'] is None and (wd or {}).get('died'):       # the game's record is silent and Wikidata gives a date
+        p = dict(p, living=False, died=p.get('died') or wd['died'])
+        living_basis = 'a date of death on Wikidata'
     dy = year_of_death(p)
     usable, out = judge(p, found, how, marks_by_title)
-    briefs = [brief(found[t], how[t], marks_by_title.get(t) or {}, dy) for _, t in usable[:5]]
-    confirmed = [b for b in briefs if not b['identity'].startswith('name match')]
+    briefs = [brief(found[t], how[t], marks_by_title.get(t) or {}, dy, p) for _, t in usable[:5]]
+    confirmed = [b for b in briefs if not b['identity'].endswith('to be confirmed by a person')]
     best = confirmed[0] if confirmed else None
+    own = [o for o in out if not identity(how[o['title']]).startswith('name match')]      # the person's, not a namesake's
     failed = [k for k, v in searched.items() if (isinstance(v, str) and v.startswith('failed')) or (isinstance(v, list) and any(': failed' in x for x in v))]
     if best:
         result = 'found'
-    elif briefs:
-        result = 'a candidate by name only: to be confirmed by a person'
-    elif any('wire-service' in o['reason'] or 'very small' in o['reason'] for o in out):
+    elif any(not b['identity'].startswith('name match only (the name is in the description)') for b in briefs):
+        result = 'a candidate only: to be confirmed by a person'
+    elif any('wire-service' in o['reason'] or 'very small' in o['reason'] for o in own):
         result = 'none usable: found only wire-service or very small files, which are left out'
-    elif any(o['reason'].startswith('licence not accepted') for o in out):
+    elif any(o['reason'].startswith('licence not accepted') for o in own):
         result = 'none found under an accepted licence'
     else:
         result = 'none found'
+    if result.startswith('none') and briefs:
+        result += ' (the name is in the description of other pictures)'
     if failed and not best:
         result += ' (incomplete: %s could not be asked)' % ', '.join(failed)
     by_lic = {}
@@ -585,7 +616,7 @@ def entry(p, wp, wd, found, how, searched, marks_by_title, review):
     e = {
         'id': p['id'], 'name': p['name'], 'wiki': p['wiki'], 'rank': p['rank'], 'why': p['why'], 'office': p['office'], 'party': p.get('party'),
         'living': p['living'], 'born': p.get('born'), 'died': p.get('died'),
-        'living_basis': "the game's own record (data/people-1979.json, read from Wikipedia in December 2026)",
+        'living_basis': living_basis,
         'wikidata': wp.get('wikidata'), 'wikidata_date_of_death': (wd or {}).get('died'),
         'commons_category': (wd or {}).get('category'), 'searched': searched,
         'counts': {'files_seen': len(found), 'usable_as_stated': len(usable), 'usable_by_licence': by_lic,
@@ -639,7 +670,7 @@ def write_json(path, value):
 
 
 def summary(entries):
-    c = {'people': len(entries), 'found': 0, 'by_name_only': 0, 'none': 0, 'incomplete': 0, 'asked_in_full': 0,
+    c = {'people': len(entries), 'found': 0, 'candidate_only': 0, 'none': 0, 'incomplete': 0, 'asked_in_full': 0,
          'best_by_licence': {}, 'best_by_date': {'1968 to 1985': 0, 'before 1968': 0, 'after 1985': 0, 'not stated': 0},
          'best_basis_to_be_checked': 0, 'best_share_alike': 0, 'best_crop_of_several': 0, 'best_any_crop': 0, 'best_personality_notice': 0,
          'living': {'living': 0, 'dead': 0, 'not known': 0}, 'found_living': 0, 'found_dead': 0}
@@ -651,7 +682,7 @@ def summary(entries):
         c['asked_in_full'] += bool(e.get('asked_in_full'))
         b = e.get('best')
         if not b:
-            c['by_name_only' if e['result'].startswith('a candidate') else 'none'] += 1
+            c['candidate_only' if e['result'].startswith('a candidate') else 'none'] += 1
             continue
         c['found'] += 1
         c['found_living' if e['living'] is True else 'found_dead'] += 1
@@ -716,9 +747,16 @@ def self_test():
     check(basis(dict(f, credit='Own work', licence='CC BY-SA'), page_marks('{{self|cc-by-sa-4.0}}'))['check'] == AS_STATED, "an author's own licence is as stated")
     check(basis(f, page_marks('{{PD-US-1978-89}}'))['kind'] == 'status in the United States only', 'a United States basis is named')
     check(group_guess(f, m)['guess'].startswith('a crop of a picture of several'), 'a crop of a group is guessed from its source')
-    check(identity(['the Commons category of the person']).startswith('in the'), 'identity by category')
+    check(identity(['the Commons category of the person']).endswith('in the file title'), 'identity by category')
+    who = {'name': 'René Lévesque', 'wiki': 'René Lévesque'}
+    check(title_names('File:Rene Levesque 1977.jpg', who) and title_names('File:Lévesque portrait 1977 (cropped).jpg', who) and title_names('File:ReneLevesque.jpg', who), 'a title that names the person')
+    check(not title_names('File:Corinne Coté-Lévesque - 1980.jpg', who) and not title_names('File:Mulroney 1983.jpg', who), "a relative's or a colleague's picture is not the person's")
+    check(identity(['the Commons category of the person'], False).endswith('to be confirmed by a person'), 'the category alone is not enough')
+    check('not a portrait' in left_out(dict(f, title='File:Peter Example Centre 1.jpg')), 'a building named for a person is not a portrait')
     check(identity(['a search for the name (the name is in the title)']).startswith('name match only'), 'identity by name only')
     check(fold('René Lévesque') == 'rene levesque', 'names are compared without accents')
+    check(title_names('File:1994-03-23 Flora MacDonald-001.jpg', {'name': 'Flora MacDonald', 'wiki': 'Flora MacDonald (politician)'}), 'a name with a capital inside it')
+    f = dict(f, title='File:%s 1979 (cropped).jpg' % plain_name(ps[0]))
     e = entry(dict(ps[0]), {'wikidata': 'Q1'}, {'category': 'X', 'died': None}, {f['title']: dict(f, source_page='https://commons.wikimedia.org/wiki/File:A', date_stated='1979', licence_url='', preview_url='')},
               {f['title']: ['the Commons category of the person']}, {'category': 'ok'}, {f['title']: m}, {})
     r = item_record(e, '2026-12-28')

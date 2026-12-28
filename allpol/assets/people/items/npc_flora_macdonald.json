@@ -1,0 +1,39 @@
+{
+  "id": "npc_flora_macdonald",
+  "kind": "person",
+  "person": "Flora MacDonald",
+  "how": "archival",
+  "title": "1994-03-23 Flora MacDonald-001.jpg",
+  "author": "Frank O'Connor; Belleville Intelligencer",
+  "source": "https://commons.wikimedia.org/wiki/File:1994-03-23_Flora_MacDonald-001.jpg",
+  "date": "1994-03-23",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_flora_macdonald-512.avif",
+    "npc_flora_macdonald-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "664x1101",
+  "year": 1994,
+  "in_period": false,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC0",
+    "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "This media is available from the Community Archives of Belleville and Hastings County. In instances where copyright restrictions do not apply, photographs are shared on Flickr. The copyright for these images has either expired or is held by the Archives. This tag does not indicate the copyright stat"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

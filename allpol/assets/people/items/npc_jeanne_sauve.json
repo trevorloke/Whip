@@ -1,0 +1,39 @@
+{
+  "id": "npc_jeanne_sauve",
+  "kind": "person",
+  "person": "Jeanne Sauvé",
+  "how": "archival",
+  "title": "Jeanne Sauvé 1984 Ottawa Canada.jpg",
+  "author": "proacguy1 from Montreal, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Jeanne_Sauv%C3%A9_1984_Ottawa_Canada.jpg",
+  "date": "1984",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_jeanne_sauve-512.avif",
+    "npc_jeanne_sauve-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1400x2000",
+  "year": 1984,
+  "in_period": true,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY 2.0",
+    "usage_terms": "Creative Commons Attribution 2.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "[https://www.flickr.com/photos/43312810@N04/4460251743/ Jeanne Sauv� 1984 Ottawa Canada] Uploaded by Skeezix1000"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

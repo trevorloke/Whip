@@ -1,0 +1,39 @@
+{
+  "id": "npc_rene_levesque",
+  "kind": "person",
+  "person": "René Lévesque",
+  "how": "archival",
+  "title": "René Lévesque, 18 octobre 1960.jpg",
+  "author": "Yves Beauchamp",
+  "source": "https://commons.wikimedia.org/wiki/File:Ren%C3%A9_L%C3%A9vesque,_18_octobre_1960.jpg",
+  "date": "1960-10-18",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_rene_levesque-512.avif",
+    "npc_rene_levesque-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "802x1147",
+  "year": 1960,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "This image is available from Bibliothèque et Archives nationales du Québec under the reference number 4338973"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

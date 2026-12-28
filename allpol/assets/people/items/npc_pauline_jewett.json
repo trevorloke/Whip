@@ -1,0 +1,39 @@
+{
+  "id": "npc_pauline_jewett",
+  "kind": "person",
+  "person": "Pauline Jewett",
+  "how": "archival",
+  "title": "Pauline Jewett.jpg",
+  "author": "BC NDP History Group",
+  "source": "https://commons.wikimedia.org/wiki/File:Pauline_Jewett.jpg",
+  "date": "not stated",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_pauline_jewett-512.avif",
+    "npc_pauline_jewett-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1994x2676",
+  "year": null,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY 2.0",
+    "usage_terms": "Creative Commons Attribution 2.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Flickr"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

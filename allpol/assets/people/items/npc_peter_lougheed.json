@@ -1,0 +1,39 @@
+{
+  "id": "npc_peter_lougheed",
+  "kind": "person",
+  "person": "Peter Lougheed",
+  "how": "archival",
+  "title": "Peter Lougheed - University of Alberta Football - 1947 - UAA-1972-058-1105.jpg",
+  "author": "University of Alberta",
+  "source": "https://commons.wikimedia.org/wiki/File:Peter_Lougheed_-_University_of_Alberta_Football_-_1947_-_UAA-1972-058-1105.jpg",
+  "date": "1947",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_peter_lougheed-512.avif",
+    "npc_peter_lougheed-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1444x2649",
+  "year": 1947,
+  "in_period": false,
+  "living": false,
+  "identity": "in the person's Commons category, and named in the file title",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC0",
+    "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Archive.org University of Alberta Archives, UAA-1972-058-1105, Football Team, September 1947"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

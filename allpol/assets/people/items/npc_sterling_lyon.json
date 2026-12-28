@@ -1,0 +1,39 @@
+{
+  "id": "npc_sterling_lyon",
+  "kind": "person",
+  "person": "Sterling Lyon",
+  "how": "archival",
+  "title": "Sterling Lyon (cropped).jpg",
+  "author": "NJ the Greek",
+  "source": "https://commons.wikimedia.org/wiki/File:Sterling_Lyon_(cropped).jpg",
+  "date": "2008-12-16 07:02:54",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_sterling_lyon-512.avif",
+    "npc_sterling_lyon-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1079x1440",
+  "year": 2008,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "a crop; what it was cut from is not stated as a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "CC BY-SA 4.0",
+    "usage_terms": "Creative Commons Attribution-Share Alike 4.0",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "Own work"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

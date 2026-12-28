@@ -1,0 +1,39 @@
+{
+  "id": "npc_john_diefenbaker",
+  "kind": "person",
+  "person": "John Diefenbaker",
+  "how": "archival",
+  "title": "John G. Diefenbaker.jpg",
+  "author": "Gar Lunney",
+  "source": "https://commons.wikimedia.org/wiki/File:John_G._Diefenbaker.jpg",
+  "date": "1957date QS:P571,+1957-00-00T00:00:00Z/9",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_john_diefenbaker-512.avif",
+    "npc_john_diefenbaker-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1266x1596",
+  "year": 1957,
+  "in_period": false,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "via Library and Archives Canada • High Quality Copy"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}

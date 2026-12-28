@@ -1,0 +1,39 @@
+{
+  "id": "npc_john_buchanan",
+  "kind": "person",
+  "person": "John Buchanan",
+  "how": "archival",
+  "title": "John Buchanan portrait 1973.jpg",
+  "author": "Nova Scotia House of Assembly",
+  "source": "https://commons.wikimedia.org/wiki/File:John_Buchanan_portrait_1973.jpg",
+  "date": "1973",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": "",
+  "licence_of_our_file": "Public domain",
+  "changes": "None yet: no file of this photograph is in the repository. If it is ever placed: cut to 4:5 about the head, made monochrome with one tone curve, resized; no retouching.",
+  "files": [
+    "npc_john_buchanan-512.avif",
+    "npc_john_buchanan-256.avif"
+  ],
+  "placed": false,
+  "size_of_source": "1434x1912",
+  "year": 1973,
+  "in_period": true,
+  "living": false,
+  "identity": "named as this person by Wikipedia or Wikidata",
+  "group": "no sign of a crop or a group",
+  "cut_from": null,
+  "basis": "the page text was not read",
+  "basis_check": "basis to be checked",
+  "basis_stated": {
+    "licence": "Public domain",
+    "usage_terms": "Public domain",
+    "templates": [],
+    "permission": "",
+    "source": "",
+    "credit": "https://legcat.gov.ns.ca/record=b1058546~S5"
+  },
+  "personality_rights_notice": false,
+  "census": "2026-12-28"
+}
