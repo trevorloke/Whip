@@ -42,13 +42,16 @@ Nothing that can be seen, as the batch asks. Every game plays exactly as it did.
 |---|---|
 |Old engine and new, side by side, new keys left out: a member, seeds 44, 7, 101, 2024, 555, 60 fortnights each|the same state after every fortnight|
 |The same for the ten other positions, 12 fortnights each; and five seeds with nine weeks run on|the same|
-|Target 24, first half: processor time of a turn at the start, old and new, CPUSTART|
-|After twenty game-years|CPULATE|
+|Target 24, first half: processor time of a turn, five seeds, two runs each, the two engines by turns; at the start|107.5 ms before, 106.6 ms now (0.99; by seed 0.96 to 1.04)|
+|The same after twenty game-years|125.9 ms before, 125.4 ms now (1.00; by seed 0.94 to 1.05)|
 |Save after twenty game-years|2,199 to 2,638 kB before, 1 kB more now|
+|Both full suites on the rebased tree (S1, S2, S3 in it)|engine, content, art and audio 1,081 of 1,081; browser 215 of 215|
 |Ledger, new rules: two members for 26 fortnights, ten other positions for 5|every line of a claim's bar names a rule on the list, and the lines add up to what the bar moved|
 
 ## What I played
-Today's game and this one in the browser, the same clicks for three fortnights at 1280x800 and at 390x844, 52 pages each: PLAYED. The new
+Today's game and this one in the browser, the same clicks for three fortnights at 1280x800 and at 390x844, 52 pages each: every word
+is the same, but for the front page's "Most applauded this week" at 1280. That one is not of this batch: both versions give both answers, by how
+often a board was drawn before it was read (`ui/forum/boards.js`, the page counter in a post's id decides its applause). Somebody should mend it. The new
 desk and morning of S1 on the engine's own answers: they open, and a fortnight can be ended. With no notice the desk shows an empty card (S1).
 
 ## For the next batches
@@ -63,4 +66,6 @@ desk and morning of S1 on the engine's own answers: they open, and a fortnight c
 - **G9a**: a new rule that moves a claim's bar adds its name to `RULES`, or the ledger test stops it. A by-election does not pass place 6.
 - **G10**: a story from the past that surfaces in the first week no longer cuts the turn. The papers print it (`press.js`, one word), and it is in
   `state.log` (`baggage_surfaced`): a loss for the page.
-- Hours: about HOURS.
+- **The bytes of the first load are 6,400 under the cap.** Whoever fills a module before G2 has landed will reach it; G2 first, if it can be.
+- While the second suite ran, S1's check and A21 landed: S1's own pages, and pictures. After the last rebase I ran the 143 tests of those files
+  and of this batch: all passed. A new game reads S3's files. Hours: about two of building, one and a half of testing and waiting in the queue.
