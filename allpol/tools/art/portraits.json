@@ -340,10 +340,10 @@
     "player40b"
    ],
    "counts": {
-    "generated": 59,
-    "kept": 31,
-    "deleted": 28,
-    "pending": 40
+    "generated": 67,
+    "kept": 38,
+    "deleted": 29,
+    "pending": 32
    },
    "kept": [
     {
@@ -367,6 +367,28 @@
      ],
      "owner_likeness_review": "pending",
      "tone": 0.2
+    },
+    {
+     "id": "player-m30-02",
+     "title": "File print, player set",
+     "candidate": "pb-m30-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.51,
+      0.38
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
     },
     {
      "id": "player-m40-01",
@@ -449,6 +471,28 @@
      "hair": "dark",
      "glasses": false,
      "facial_hair": "moustache",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
+    },
+    {
+     "id": "player-m40-05",
+     "title": "File print, player set",
+     "candidate": "pb-m40-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.42,
+      0.36
+     ],
+     "head": 0.8,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
       "Art builder (batch A7)"
@@ -544,6 +588,28 @@
      ],
      "owner_likeness_review": "pending",
      "tone": 0.2
+    },
+    {
+     "id": "player-m50-05",
+     "title": "File print, player set",
+     "candidate": "pb-m50-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.52,
+      0.51
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
     },
     {
      "id": "player-m60-01",
@@ -680,6 +746,28 @@
      "tone": 0.5
     },
     {
+     "id": "player-m60-08",
+     "title": "File print, player set",
+     "candidate": "pb-m60-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.51,
+      0.36
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "60 and over",
+     "hair": "white",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
+    },
+    {
      "id": "player-w30-01",
      "title": "File print, player set",
      "candidate": "pl-w30-d",
@@ -769,6 +857,28 @@
      "tone": 0.5
     },
     {
+     "id": "player-w30-05",
+     "title": "File print, player set",
+     "candidate": "pb-w30-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.6,
+      0.34
+     ],
+     "head": 0.8,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
+    },
+    {
      "id": "player-w40-01",
      "title": "File print, player set",
      "candidate": "pf-03",
@@ -811,6 +921,28 @@
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending"
+    },
+    {
+     "id": "player-w40-03",
+     "title": "File print, player set",
+     "candidate": "pb-w40-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.52,
+      0.24
+     ],
+     "head": 0.8,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
     },
     {
      "id": "player-w50-01",
@@ -946,6 +1078,28 @@
      "tone": 0.5
     },
     {
+     "id": "player-w50-07",
+     "title": "File print, player set",
+     "candidate": "pb-w50-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.53,
+      0.3
+     ],
+     "head": 0.76,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.5
+    },
+    {
      "id": "player-w60-01",
      "title": "File print, player set",
      "candidate": "pf-05",
@@ -1062,17 +1216,10 @@
     "player40b/pb-m30-b": "a tilted head before a draped cloth, and present-day frames",
     "player40b/pb-m50-b": "an actor's close-up in shirtsleeves, with a maker's marks on the frames",
     "player40b/pb-m60-a": "a striped cloth like a flag behind him",
-    "player40b/pb-w40-b": "a present-day zipped jacket and narrow frames, with the edge of a wall"
+    "player40b/pb-w40-b": "a present-day zipped jacket and narrow frames, with the edge of a wall",
+    "player40b/pb-w60-c": "a tilted head on a near-white ground, and a shirt with a broken print on it"
    },
    "pending": [
-    "player40b/pb-m30-c",
-    "player40b/pb-w30-c",
-    "player40b/pb-m40-c",
-    "player40b/pb-w40-c",
-    "player40b/pb-m50-c",
-    "player40b/pb-w50-c",
-    "player40b/pb-m60-c",
-    "player40b/pb-w60-c",
     "player40b/pb-m30-d",
     "player40b/pb-w30-d",
     "player40b/pb-m40-d",
