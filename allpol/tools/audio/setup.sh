@@ -16,7 +16,8 @@ fi
 PY=/usr/bin/python3.12
 $PY -c "import numpy, scipy.signal; print('python ok: numpy', numpy.__version__, 'scipy', scipy.__version__)"
 for f in /usr/share/sounds/sf2/FluidR3_GM.sf2 /usr/share/sounds/sf2/MuseScore_General_Full.sf2; do [ -s "$f" ] && echo "soundfont ok: $f" || { echo "MISSING $f"; exit 1; }; done
-ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libmp3lame && echo "ffmpeg ok: libmp3lame" || { echo "ffmpeg has no libmp3lame"; exit 1; }
+encoders="$(ffmpeg -hide_banner -encoders 2>/dev/null || true)"
+case "$encoders" in *libmp3lame*) echo "ffmpeg ok: libmp3lame";; *) echo "ffmpeg has no libmp3lame"; exit 1;; esac
 # Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0): the piano that leads every cue. 310 MB to fetch, 1.2 GB unpacked.
 # Without it render.py falls back to the MuseScore piano and says so; the records would then name that soundfont.
 SAL_DIR="${SALAMANDER_DIR:-/opt/soundfonts/salamander}"
