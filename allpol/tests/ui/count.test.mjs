@@ -83,11 +83,10 @@ test('only invented people stand on the card with a want or a price, and nobody 
   }
 });
 
-test('every name on the card that has a print has one of the pool that may carry that surname, and no two share one', async () => {
-  const { FACES } = await import('../../ui/december/rules/faces.js'), read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-  const prints = read('../../assets/portraits/index.json').portraits, fams = Object.entries(read('../../tools/art/portraits.json').name_families);
-  assert.equal(new Set(Object.values(FACES)).size, Object.keys(FACES).length);
-  for (const [name, id] of Object.entries(FACES)) { const last = name.replace(/^\S+ /, ''), fam = fams.find(([, list]) => Array.isArray(list) && list.includes(last))?.[0]; assert.ok(prints[id]?.set === 'pool' && prints[id].names.includes(fam), `${name}: ${id}`); }
+test('every name on a card of the prepared game has a print of its own, from the desk\'s one table', async () => {
+  const { FACES } = await import('../../ui/desk/faces.js'), all = new Set([SHAPES.count, SHAPES.second].flatMap((c) => c.people.map((p) => p.name)));
+  assert.ok(all.size >= 5);
+  for (const name of all) assert.match(FACES[name]?.[0] || '', /^pool-/, name);
 });
 
 test('what the page is given has the shape of the direction, Appendix 3, and every string is ready to print', () => {

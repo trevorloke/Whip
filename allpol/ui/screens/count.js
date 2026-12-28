@@ -14,7 +14,7 @@ import { deskTop, deskThing, deskVars } from '../kit/deskset.js';
 import { moment, hold, release } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
 import { sheet } from '../kit/sheets.js';
-import { face, loadFaces, lostFace } from '../december/rules/faces.js';
+import { face, loadFaces, lostFace } from '../desk/faces.js';
 import { beats } from '../december/rules/beats.js';
 import { cap, hoursOf } from '../december/rules/say.js';
 
