@@ -340,10 +340,9 @@
     "player40b"
    ],
    "counts": {
-    "generated": 76,
-    "kept": 45,
-    "deleted": 31,
-    "pending": 4
+    "generated": 80,
+    "kept": 47,
+    "deleted": 33
    },
    "kept": [
     {
@@ -433,6 +432,49 @@
      ],
      "owner_likeness_review": "pending",
      "tone": 0.5
+    },
+    {
+     "id": "player-m30-05",
+     "title": "File print, player set",
+     "candidate": "pb-m30-h",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.49,
+      0.38
+     ],
+     "head": 1.0,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": 0.2
+    },
+    {
+     "id": "player-m30-06",
+     "title": "File print, player set",
+     "candidate": "pb-m30-i",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.56,
+      0.38
+     ],
+     "head": 0.86,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)"
+     ],
+     "owner_likeness_review": "pending"
     },
     {
      "id": "player-m40-01",
@@ -1373,14 +1415,11 @@
     "player40b/pb-w40-b": "a present-day zipped jacket and narrow frames, with the edge of a wall",
     "player40b/pb-w60-c": "a tilted head on a near-white ground, and a shirt with a broken print on it",
     "player40b/pb-m30-e": "a smudge of moustache on one side of the lip only",
-    "player40b/pb-m30-f": "hair in short twists and narrow present-day frames"
+    "player40b/pb-m30-f": "hair in short twists and narrow present-day frames",
+    "player40b/pb-m30-j": "a groomed short beard and a present-day suit",
+    "player40b/pb-m30-k": "a flag-like cloth behind him, present-day frames and cut"
    },
-   "pending": [
-    "player40b/pb-m30-h",
-    "player40b/pb-m30-i",
-    "player40b/pb-m30-j",
-    "player40b/pb-m30-k"
-   ]
+   "pending": []
   }
  }
 }
