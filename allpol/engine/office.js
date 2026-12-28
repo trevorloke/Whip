@@ -226,32 +226,41 @@ const INDUSTRY = F({
 const STREETS = F({ en: ['Elm Street', 'the Second Concession', 'King Street', 'Victoria Avenue', 'Church Street', 'Mill Road', 'Water Street', 'the Base Line'], fr: ['rue Principale', 'le rang Saint-Joseph', 'rue de l\'Église', 'boulevard Saint-Laurent', 'rue Notre-Dame', 'le chemin du Roy'] });
 const VILLAGES = F({ Atlantic: ['Port Hood', 'Cape Sable', 'Grand Bank', 'Petit-de-Grat'], Quebec: ['Saint-Félix', 'Sainte-Anne', 'Lac-aux-Sables', 'Saint-Ours'], Ontario: ['Ballinafad', 'Mount Forest', 'Glen Morris', 'Elmvale'], Prairies: ['Elbow', 'Carievale', 'Wynyard', 'Vulcan'], BC: ['Lumby', 'Port Edward', 'Salmo', 'Hagensborg'], North: ['Fort Providence', 'Carmacks', 'Rae', 'Mayo'] });
 const isUrban = (r) => ['urban', 'suburban'].includes(r?.setting);
-// {kind, when(r), subject(c), body(c), fix, stakes}: c = {who, Who, sur, title, street, town, village, plant, n}
+// {kind, when(r, state), subject(c), body(c), fix, stakes}: c = {who, Who, sur, title, street, town, village, plant, n,
+// m, ago(n), prime, vote}. What a letter says about the season, the price of money or the member's vote is read from the
+// calendar and the record: the mail never complains of a vote that was not cast, nor of a spring flood at Christmas.
+const MONTHS = F(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+/** The last recorded vote the member cast in the four weeks before now, in the words a constituent would use, or null. */
+export function lastVoteCast(state) {
+  const d = [...(state.house?.divisions || [])].reverse().find((x) => x.week <= state.week && x.week >= state.week - 4 && ['yea', 'nay'].includes(x.playerVote) && x.short);
+  return d ? { how: d.playerVote === 'yea' ? 'for' : 'against', on: d.short } : null;
+}
+const inTerm = (m) => [8, 9, 10, 1].includes(m);
 const REQUESTS = F([
   { kind: 'pension', g: 'f', subject: (c) => `${c.Who}'s pension cheque has stopped`, body: (c) => `${c.title} ${c.sur} of ${c.street}, ${c.town}, has had no Old Age Security cheque for two months, since a change of address the department says it never received.`, fix: 'casework', stakes: 2 },
   { kind: 'immigration', subject: (c) => `The ${c.sur} family's sponsorship is stuck`, body: (c) => `The ${c.sur}s run the corner store on ${c.street}. The mother's sponsorship has sat at the visa office in Rome for a year, and the father has stopped sleeping.`, fix: 'call', stakes: 3 },
   { kind: 'ui', g: 'm', subject: (c) => `A UI claim refused: laid off at ${c.plant}`, body: (c) => `${c.Who} was laid off at ${c.plant} and told he quit. His foreman says he did not, in writing.`, fix: 'casework', stakes: 2 },
   { kind: 'passport', subject: (c) => `${c.Who} needs a passport by Friday`, body: (c) => `${c.Who} flies to a funeral overseas on Saturday; the passport office has lost the application and the photographs.`, fix: 'call', stakes: 1 },
   { kind: 'veterans', g: 'm', subject: (c) => `${c.Who}'s disability pension review`, body: (c) => `${c.Who} was at Dieppe. He has waited fourteen months for the review of his disability pension, and his wife writes the letters now.`, fix: 'letter', stakes: 3 },
-  { kind: 'farm', when: (r) => !isUrban(r), subject: (c) => `Farm Credit is calling the ${c.sur} loan`, body: (c) => `A young couple on the ${c.sur} place outside ${c.village} face foreclosure with interest rates climbing and the crop not yet in.`, fix: 'call', stakes: 3 },
+  { kind: 'farm', when: (r) => !isUrban(r), subject: (c) => `Farm Credit is calling the ${c.sur} loan`, body: (c) => `A young couple on the ${c.sur} place outside ${c.village} face foreclosure, with money at ${c.prime} per cent and the crop ${c.m >= 5 && c.m <= 9 ? 'not yet in' : 'sold for less than it cost'}.`, fix: 'call', stakes: 3 },
   { kind: 'post', when: (r) => !isUrban(r), subject: (c) => `The post office in ${c.village} may close`, body: (c) => `Canada Post is reviewing the post office in ${c.village}. The township council wants you on side, and the postmistress has been there thirty-one years.`, fix: 'visit', stakes: 4 },
-  { kind: 'grant', subject: (c) => `A Canada Works grant for the ${c.town} arena`, body: (c) => `The arena board in ${c.town} wants a letter of support for a Canada Works application: a new roof, and eleven jobs for the winter.`, fix: 'letter', stakes: 2 },
+  { kind: 'grant', subject: (c) => `A Canada Works grant for the ${c.town} arena`, body: (c) => `The arena board in ${c.town} wants a letter of support for a Canada Works application: a new roof, and eleven jobs for the ${c.m >= 2 && c.m <= 6 ? 'summer' : 'winter'}.`, fix: 'letter', stakes: 2 },
   { kind: 'tax', subject: (c) => `Revenue Canada has reassessed ${c.Who}`, body: (c) => `${c.Who}, a contractor on ${c.street}, has been reassessed for three years and cannot get a call back from the district office.`, fix: 'casework', stakes: 2 },
-  { kind: 'complaint', subject: (c) => `An angry letter from ${c.Who} about your vote`, body: (c) => `${c.Who}, a party member for thirty years, writes in pen, hard enough to tear the page, about how you voted.`, fix: 'visit', stakes: 1 },
+  { kind: 'complaint', when: (r, s) => !!lastVoteCast(s), subject: (c) => `An angry letter from ${c.Who} about your vote`, body: (c) => `${c.Who}, a party member for thirty years, writes in pen, hard enough to tear the page. You voted ${c.vote.how} ${c.vote.on}. "Whom were you thinking of?"`, fix: 'visit', stakes: 1 },
   { kind: 'layoff', subject: (c) => `Layoff notices at ${c.plant}`, body: (c) => `${c.n} people at ${c.plant} have their notices. The local wants to know whether there is a federal program, and whether their member will come and say so at the gate.`, fix: 'visit', stakes: 4 },
   { kind: 'wharf', when: (r) => !isUrban(r) && ['Atlantic', 'BC'].includes(r?.region), subject: (c) => `The government wharf at ${c.village} is falling in`, body: (c) => `The wharf at ${c.village} lost another section in the last storm. Small Craft Harbours says it is on a list; the fishermen say the list is older than the wharf.`, fix: 'letter', stakes: 3 },
   { kind: 'licence', when: (r) => !isUrban(r) && ['Atlantic', 'BC', 'Quebec'].includes(r?.region), subject: (c) => `${c.Who} has lost a fishing licence`, body: (c) => `${c.Who} missed the renewal while in hospital, and Fisheries has given the licence to the next name on the list.`, fix: 'call', stakes: 3 },
   { kind: 'branchline', when: (r) => !isUrban(r) && r?.region === 'Prairies', subject: (c) => `CN wants to abandon the line to ${c.village}`, body: (c) => `The Canadian Transport Commission hears CN's application to abandon the branch line to ${c.village} next month. Without it, the elevator closes.`, fix: 'visit', stakes: 4 },
-  { kind: 'graincars', when: (r) => !isUrban(r) && r?.region === 'Prairies', subject: (c) => `No grain cars for ${c.village}`, body: (c) => `The elevator at ${c.village} has been full since September and the Wheat Board has sent no cars. ${c.Who} has a quota and nowhere to put it.`, fix: 'call', stakes: 2 },
+  { kind: 'graincars', when: (r) => !isUrban(r) && r?.region === 'Prairies', subject: (c) => `No grain cars for ${c.village}`, body: (c) => `The elevator at ${c.village} has been full since ${c.ago(2)} and the Wheat Board has sent no cars. ${c.Who} has a quota and nowhere to put it.`, fix: 'call', stakes: 2 },
   { kind: 'french', when: (r) => r?.language !== 'anglophone' || r?.region === 'Quebec', subject: (c) => `No service in French at the ${c.town} office`, body: (c) => `${c.Who} was told at the federal office in ${c.town} to come back with someone who speaks English.`, fix: 'letter', stakes: 2 },
-  { kind: 'student', subject: (c) => `${c.Who}'s student loan has not come`, body: (c) => `${c.Who} is in second year and the Canada Student Loan has not come. Tuition was due on the first.`, fix: 'casework', stakes: 1 },
+  { kind: 'student', subject: (c) => (inTerm(c.m) ? `${c.Who}'s student loan has not come` : `The bank is calling in ${c.Who}'s student loan`), body: (c) => (inTerm(c.m) ? `${c.Who} is in second year and the Canada Student Loan has not come. Tuition was due on the first.` : `${c.Who} finished in the spring and is still looking for work. The bank wants the first payment on the Canada Student Loan now.`), fix: 'casework', stakes: 1 },
   { kind: 'customs', subject: (c) => `Customs held ${c.Who}'s truck`, body: (c) => `${c.Who}'s truck has sat at the border for four days over a form that nobody can find. There is a load of produce in the back.`, fix: 'call', stakes: 2 },
   { kind: 'housing', when: isUrban, subject: (c) => `CMHC turned down the ${c.street} co-op`, body: (c) => `The housing co-op on ${c.street} has its land and its members, and a letter from CMHC saying no without saying why.`, fix: 'letter', stakes: 3 },
   { kind: 'noise', when: isUrban, subject: (c) => `Aircraft noise over ${c.street}`, body: (c) => `A petition with four hundred names from ${c.street} and the streets around it, about the new flight path and the five-forty-five departure.`, fix: 'letter', stakes: 2 },
-  { kind: 'citizenship', subject: (c) => `${c.Who}'s citizenship ceremony keeps being put off`, body: (c) => `${c.Who} passed the test in the spring. The ceremony has been postponed three times, and the job offer depends on it.`, fix: 'call', stakes: 1 },
+  { kind: 'citizenship', subject: (c) => `${c.Who}'s citizenship ceremony keeps being put off`, body: (c) => `${c.Who} passed the test in ${c.ago(4)}. The ceremony has been postponed three times, and the job offer depends on it.`, fix: 'call', stakes: 1 },
   { kind: 'smallbiz', subject: (c) => `A small business loan for ${c.sur}'s Hardware`, body: (c) => `${c.sur}'s Hardware on ${c.street} has been turned down by the Federal Business Development Bank. Three jobs, and the only hardware store in ${c.town}.`, fix: 'call', stakes: 2 },
-  { kind: 'band', when: (r) => !isUrban(r), subject: () => 'A letter from the band council', body: (c) => `The chief and council near ${c.village} write about a housing allocation from Indian Affairs that was promised in March and has not come.`, fix: 'visit', stakes: 3 },
-  { kind: 'flood', when: (r) => !isUrban(r), subject: (c) => `Spring flood claims in ${c.village}`, body: (c) => `The river came up into the basements of ${c.village} in April. The disaster assistance forms went to Ottawa and did not come back.`, fix: 'casework', stakes: 2 },
+  { kind: 'band', when: (r) => !isUrban(r), subject: () => 'A letter from the band council', body: (c) => `The chief and council near ${c.village} write about a housing allocation from Indian Affairs that was promised in ${c.ago(3)} and has not come.`, fix: 'visit', stakes: 3 },
+  { kind: 'flood', when: (r) => !isUrban(r), subject: (c) => `Flood claims in ${c.village}`, body: (c) => `${c.m >= 4 && c.m <= 9 ? `The river came up into the basements of ${c.village} ${c.m <= 6 ? 'this spring' : 'in April'}` : `The ${c.ago(2)} storm put water in the basements of ${c.village}`}. The disaster assistance forms went to Ottawa and did not come back.`, fix: 'casework', stakes: 2 },
 ]);
 export const HANDLE = F({
   staff: { label: 'Give it to the riding staffer', hours: 0, note: 'Free; how well it goes depends on the staffer.' },
@@ -271,7 +280,8 @@ function constituent(world, r, rng, gender = null) {
   const sur = rng.pick(lasts);
   return { who: `${first} ${sur}`, sur, gender: g, title: g === 'f' ? (lang === 'fr' ? 'Madame' : 'Mrs.') : (lang === 'fr' ? 'Monsieur' : 'Mr.') };
 }
-function newRequests(state, world, rng) {
+/** The week's mail from the riding (exported for the tests). */
+export function newRequests(state, world, rng) {
   const o = state.player.office;
   const r = riding(state, world);
   const n = rng.int(1, isUrban(r) ? 3 : 2);
@@ -280,14 +290,15 @@ function newRequests(state, world, rng) {
   o.requestKinds = seen.slice(-40);
   const recent = new Set([...seen.map((x) => x.kind), ...o.requests.filter((x) => x.status === 'open').map((x) => x.kind)]);
   const lang = r?.language === 'francophone' ? 'fr' : 'en';
+  const month = Number(state.date.slice(5, 7));
   for (let i = 0; i < n; i++) {
-    const pool = REQUESTS.filter((t) => !recent.has(t.kind) && (!t.when || t.when(r)));
+    const pool = REQUESTS.filter((t) => !recent.has(t.kind) && (!t.when || t.when(r, state)));
     if (!pool.length) break;
     const t = rng.pick(pool);
     const id = `req_${state.week}_${i}`;
     if (o.requests.some((x) => x.id === id)) continue;
     const who = constituent(world, r, rng, t.g || null);
-    const c = { ...who, Who: who.who, street: rng.pick(STREETS[lang].filter((x) => !isUrban(r) || !/Concession|Base Line|Mill Road|rang|chemin/.test(x))), town: place(r).trim(), village: rng.pick(VILLAGES[r?.region] || VILLAGES.Ontario), plant: rng.pick((INDUSTRY[r?.region] || INDUSTRY.Ontario)[isUrban(r) ? 'urban' : 'rural']), n: rng.int(4, 40) * 10 };
+    const c = { ...who, Who: who.who, street: rng.pick(STREETS[lang].filter((x) => !isUrban(r) || !/Concession|Base Line|Mill Road|rang|chemin/.test(x))), town: place(r).trim(), village: rng.pick(VILLAGES[r?.region] || VILLAGES.Ontario), plant: rng.pick((INDUSTRY[r?.region] || INDUSTRY.Ontario)[isUrban(r) ? 'urban' : 'rural']), n: rng.int(4, 40) * 10, m: month, ago: (k) => MONTHS[(month - 1 - k + 12) % 12], prime: Math.round((state.economy?.weekly?.prime ?? 12.5) * 4) / 4, vote: lastVoteCast(state) };
     recent.add(t.kind);
     o.requestKinds.push({ week: state.week, kind: t.kind });
     o.requests.push({ id, kind: t.kind, subject: t.subject(c), text: t.body(c), who: t.kind === 'band' ? null : { name: c.who, role: '', gender: c.gender }, best: t.fix, stakes: t.stakes, week: state.week, due: state.week + 3, status: 'open' });

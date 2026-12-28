@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, text } from './_helpers.js';
-import { travelFor } from '../../engine/office.js';
+import { travelFor, newRequests, lastVoteCast } from '../../engine/office.js';
+import { rngFrom } from '../../engine/rng.js';
 
 test('an MP has one riding staffer and one Hill staffer, and can hire, manage and replace them', async () => {
   const g = await game();
@@ -25,6 +26,40 @@ test('the staff propose a schedule; it is never booked until the player accepts 
   assert.ok(o.proposal.plan.length > 0);
   assert.ok(g.answerProposal(true).ok);
   assert.ok(g.state.player.hours.plan.length > 0);
+});
+
+test('the office mail knows the season and the record: no complaint about a vote that was not cast, no flood out of season', async () => {
+  const g = await game({ seed: 3 });
+  const { state, world } = g, o = state.player.office;
+  const date = state.date, seen = new Map();
+  const deal = (month, n = 60) => {
+    state.date = `1980-${String(month).padStart(2, '0')}-14`;
+    for (let i = 0; i < n; i++) {
+      o.requests = []; o.requestKinds = [];
+      newRequests(state, world, rngFrom(state.seed, 'mail', month, i));
+      for (const q of o.requests) { const l = seen.get(q.kind) || []; l.push({ month, text: `${q.subject}. ${q.text}` }); seen.set(q.kind, l); }
+    }
+  };
+  state.house.divisions = [];
+  for (let m = 1; m <= 12; m++) deal(m);
+  assert.equal(lastVoteCast(state), null);
+  assert.ok(!seen.has('complaint'), 'nobody is angry about a vote before there is one');
+  assert.ok(seen.size >= 10, `the mail is as varied as before (${seen.size} kinds)`);
+  for (const [kind, letters] of seen) for (const { month, text: t } of letters) {
+    assert.ok(!/undefined|NaN|\[object/.test(t), `${kind}: ${t}`);
+    if (/Tuition was due/.test(t)) assert.ok([8, 9, 10, 1].includes(month), `${kind} in month ${month}: ${t}`);
+    if (/in April/.test(t)) assert.ok(month >= 5 && month <= 9 || kind !== 'flood', `${kind} in month ${month}: ${t}`);
+    if (/not yet in/.test(t)) assert.ok(month >= 5 && month <= 9, `${kind} in month ${month}: ${t}`);
+  }
+  // a vote was cast a fortnight ago: now there is something to be angry about, and the letter says what
+  const vote = (week, how, short) => state.house.divisions.push({ id: `D-${week}`, week, title: short, short, playerVote: how });
+  vote(state.week - 6, 'nay', 'the Liberal motion on energy prices');
+  seen.clear(); deal(11);
+  assert.ok(!seen.has('complaint'), 'nor about a vote of last season');
+  vote(state.week - 2, 'yea', 'Bill C-7, the Freedom of Information bill'); vote(state.week - 1, 'absent', 'the Liberal motion on unemployment');
+  deal(11, 200);
+  assert.ok(seen.get('complaint')?.every((x) => x.text.includes('You voted for Bill C-7, the Freedom of Information bill.')), seen.get('complaint')?.[0]?.text);
+  state.date = date;
 });
 
 test('constituent requests arrive and can be handled; written pieces get both staffers\' notes, oral ones do not', async () => {
