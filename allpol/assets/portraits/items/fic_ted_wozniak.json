@@ -28,6 +28,17 @@
       "bytes": 5322,
       "cap": 6500,
       "quality": 58
+    },
+    {
+      "file": "fic_ted_wozniak-cut-240.cb45c216.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 7078,
+      "cap": 9000,
+      "quality": 42,
+      "from": "fic_ted_wozniak-512.75f79c9e.avif"
     }
   ],
   "w": 512,
@@ -48,7 +59,7 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt fic25b/fic_ted_wozniak-e of tools/art/prompts.local.json (generated picture sha256 ff47a28eb1b5678c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt fic25b/fic_ted_wozniak-e of tools/art/prompts.local.json (generated picture sha256 ff47a28eb1b5678c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",

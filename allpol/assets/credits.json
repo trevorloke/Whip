@@ -2614,11 +2614,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25/fic_anne_marie_kostecki-c of tools/art/prompts.local.json (generated picture sha256 badd4318dfd0c4a5). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25/fic_anne_marie_kostecki-c of tools/art/prompts.local.json (generated picture sha256 badd4318dfd0c4a5). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_anne_marie_kostecki-512.1988d06d.avif",
-            "fic_anne_marie_kostecki-256.353564a0.avif"
+            "fic_anne_marie_kostecki-256.353564a0.avif",
+            "fic_anne_marie_kostecki-cut-240.e4f08fdd.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2641,11 +2642,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25/fic_claudette_vachon-a of tools/art/prompts.local.json (generated picture sha256 68e4794f80d72299). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25/fic_claudette_vachon-a of tools/art/prompts.local.json (generated picture sha256 68e4794f80d72299). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_claudette_vachon-512.6d96567b.avif",
-            "fic_claudette_vachon-256.007c55b0.avif"
+            "fic_claudette_vachon-256.007c55b0.avif",
+            "fic_claudette_vachon-cut-240.74a74cc6.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2668,11 +2670,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25b/fic_dorothy_ames-d of tools/art/prompts.local.json (generated picture sha256 31fb6e4c9630286b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25b/fic_dorothy_ames-d of tools/art/prompts.local.json (generated picture sha256 31fb6e4c9630286b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_dorothy_ames-512.f8403911.avif",
-            "fic_dorothy_ames-256.49ad9684.avif"
+            "fic_dorothy_ames-256.49ad9684.avif",
+            "fic_dorothy_ames-cut-240.903404d1.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2695,11 +2698,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25/fic_doug_inkster-b of tools/art/prompts.local.json (generated picture sha256 28e9f5a851061ec2). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25/fic_doug_inkster-b of tools/art/prompts.local.json (generated picture sha256 28e9f5a851061ec2). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_doug_inkster-512.61112c23.avif",
-            "fic_doug_inkster-256.dcb0ae7d.avif"
+            "fic_doug_inkster-256.dcb0ae7d.avif",
+            "fic_doug_inkster-cut-240.a37a9342.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2722,11 +2726,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25/fic_murray_fennimore-b of tools/art/prompts.local.json (generated picture sha256 0b7f605ac2dfe255). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25/fic_murray_fennimore-b of tools/art/prompts.local.json (generated picture sha256 0b7f605ac2dfe255). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_murray_fennimore-512.ed09f134.avif",
-            "fic_murray_fennimore-256.4ed82404.avif"
+            "fic_murray_fennimore-256.4ed82404.avif",
+            "fic_murray_fennimore-cut-240.f27cc475.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2749,11 +2754,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25b/fic_phil_garneau-d of tools/art/prompts.local.json (generated picture sha256 4d173812f215eb9b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25b/fic_phil_garneau-d of tools/art/prompts.local.json (generated picture sha256 4d173812f215eb9b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_phil_garneau-512.9c5bf215.avif",
-            "fic_phil_garneau-256.ef2fe80c.avif"
+            "fic_phil_garneau-256.ef2fe80c.avif",
+            "fic_phil_garneau-cut-240.4222e0e2.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2776,11 +2782,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25b/fic_ray_dubchak-d of tools/art/prompts.local.json (generated picture sha256 4c8a14a2fe55a473). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25b/fic_ray_dubchak-d of tools/art/prompts.local.json (generated picture sha256 4c8a14a2fe55a473). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_ray_dubchak-512.f707c825.avif",
-            "fic_ray_dubchak-256.8e5ec5fd.avif"
+            "fic_ray_dubchak-256.8e5ec5fd.avif",
+            "fic_ray_dubchak-cut-240.84e775fb.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2803,11 +2810,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25/fic_sandy_macrury-a of tools/art/prompts.local.json (generated picture sha256 5211e595bc64e0af). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25/fic_sandy_macrury-a of tools/art/prompts.local.json (generated picture sha256 5211e595bc64e0af). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_sandy_macrury-512.0436ee54.avif",
-            "fic_sandy_macrury-256.93f3864c.avif"
+            "fic_sandy_macrury-256.93f3864c.avif",
+            "fic_sandy_macrury-cut-240.85651e18.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",
@@ -2830,11 +2838,12 @@
           "licence_class": "generated on our own machine",
           "licence_url": null,
           "our_file": null,
-          "changes": "Depicts no real person. Prompt fic25b/fic_ted_wozniak-e of tools/art/prompts.local.json (generated picture sha256 ff47a28eb1b5678c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Depicts no real person. Prompt fic25b/fic_ted_wozniak-e of tools/art/prompts.local.json (generated picture sha256 ff47a28eb1b5678c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
           "date": "2026",
           "files": [
             "fic_ted_wozniak-512.75f79c9e.avif",
-            "fic_ted_wozniak-256.6da11c2d.avif"
+            "fic_ted_wozniak-256.6da11c2d.avif",
+            "fic_ted_wozniak-cut-240.cb45c216.avif"
           ],
           "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
           "model_licence": "creativeml-openrail-m",

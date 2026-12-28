@@ -3,6 +3,7 @@
 //
 //   node tools/art/portraits.mjs build --run DIR [--set fictional] [--only id,id] [--assets <dir>]
 //   node tools/art/portraits.mjs index [--check] [--assets <dir>]
+//   node tools/art/portraits.mjs cuts [--assets <dir>]
 //   node tools/art/portraits.mjs check [--assets <dir>]
 //   node tools/art/portraits.mjs sheet --out SHEET.jpg [--run DIR] [--set fictional] [--cols 6] [--size 256] [--plain]
 //   node tools/art/portraits.mjs review --name "A. Reviewer" [--set fictional] [--only id,id] [--delete id,id --why "reason"]
@@ -22,6 +23,8 @@
 //                  in the print as it is in the picture; every new portrait takes it)
 //       "for_pool": [{ ...an entry as in "kept", "taken_out": "why" }],   (a good print that left a full cell of this
 //                  set to make room; it keeps its reviews, is not built, and is A11's to take into the pool set)
+//                  (pool set only: "from_player": "<the id it had there>" on a kept entry that came from that list; its
+//                  candidate is counted under the player set, which generated it)
 //       "deleted": { "<candidate>": "why" }, "without": { "<id>": "why this person has no print" },
 //       "pending": ["<prompt set>/<candidate>"] } } }       (prompts of a queued job whose picture is not made yet)
 //
@@ -41,6 +44,11 @@
 //             ...}}
 //         "enabled" is true only when there is at least one portrait, every record carries two different reviewers
 //         and the ledger's "library" says "on". The owner's one word: set "library" to "off" and run this again.
+//             A portrait with a byline cut also has "cut": {"file","w","h"}: one halftone, shown at half its width.
+// cuts    The byline cuts, after build: for each authored press person, and for every print of the pool (the game gives
+//         one to a weekly's editor or a phone-in host), the delivered 512x640 print inside its border as a baked halftone,
+//             assets/portraits/<id>-cut-240.<hash8>.avif
+//         A cut is remade only when its print has changed. Then the index is rebuilt.
 // check   Everything wrong with the library, as plain sentences; exit 1 when there is anything.
 // review  Records a reviewer's pass in the ledger: the name is added to every kept portrait of the set (or to the
 //         ids given with --only, the ones on the reviewer's sheet); the ids given with --delete are moved to the
@@ -57,8 +65,8 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALLPOL, GENERATED, problems as recordProblems } from '../credits/lib.mjs';
-import { importPicture, checkFiles } from './import.mjs';
+import { ALLPOL, GENERATED, pretty, problems as recordProblems } from '../credits/lib.mjs';
+import { importPicture, checkFiles, hash8 } from './import.mjs';
 
 const require = createRequire(new URL('../../../package.json', import.meta.url));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -75,6 +83,10 @@ export const COMPLEXIONS = [1, 2, 3, 4, 5];
 export const LIKENESS = ['pending', 'passed'];
 /** The delivered sizes and their byte caps (one-channel AVIF). */
 export const SIZES = [{ w: 512, h: 640, cap: 26000 }, { w: 256, h: 320, cap: 6500 }];
+/** The byline cut: a halftone baked at twice the width it is shown at (120 CSS px), never resized by the browser. */
+export const CUT = { w: 240, h: 300, pitch: 4, cap: 9000, quality: 42 };
+const PRESS_KINDS = ['reporter', 'media'];
+const CUT_NOTE = ' A byline cut: the same print, inside its border, as a baked halftone.';
 export const QUALITY = 58;       // measured: about 11 kB at 512x640 and 5 kB at 256x320, grain kept
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -127,12 +139,13 @@ export function portraitIndexOf(assets = path.join(ALLPOL, 'assets'), { on = lib
   for (const { rec: r } of readPortraitRecords(assets)) {
     if (!has(r.id) || /^npc_/.test(r.id)) continue;
     const list = (Array.isArray(r.files) ? r.files : []).filter((f) => f && typeof f === 'object' && f.type !== 'webp');
-    const files = Object.fromEntries(list.slice().sort((a, b) => a.w - b.w).map((f) => [String(f.w), f.file]));
+    const cut = list.find((f) => f.layer === 'cut');
+    const files = Object.fromEntries(list.filter((f) => !f.layer).sort((a, b) => a.w - b.w).map((f) => [String(f.w), f.file]));
     if (!Object.keys(files).length) continue;
     if (!two(r.reviewed_by)) reviewed = false;
     const e = {};
     for (const k of ATTRS) e[k] = r[k] === undefined ? null : r[k];
-    Object.assign(e, { files, w: r.w, h: r.h, avg: r.avg || null, credit: { author: r.author, licence: r.licence_name || r.licence } });
+    Object.assign(e, { files, w: r.w, h: r.h, avg: r.avg || null, ...(cut ? { cut: { file: cut.file, w: cut.w, h: cut.h } } : {}), credit: { author: r.author, licence: r.licence_name || r.licence } });
     portraits[r.id] = e;
   }
   const ids = Object.keys(portraits).sort();
@@ -164,9 +177,10 @@ export async function checkPortraits({ assets = path.join(ALLPOL, 'assets'), led
     problems.push(...attributeProblems(rec, name), ...recordProblems(rec, `portraits/items/${name}.json`));
     if (!LIKENESS.includes(rec.owner_likeness_review)) problems.push(`${name}: owner_likeness_review is one of ${LIKENESS.join(', ')}`);
     if (rec.licence !== GENERATED) problems.push(`${name}: a library portrait is generated on our own machine; a photograph of a real person belongs to the people layer`);
-    const sizes = (Array.isArray(rec.files) ? rec.files : []).map((f) => `${f.w}x${f.h}`).sort().join(' ');
+    const sizes = (Array.isArray(rec.files) ? rec.files : []).filter((f) => !f.layer).map((f) => `${f.w}x${f.h}`).sort().join(' ');
     if (sizes !== SIZES.map((s) => `${s.w}x${s.h}`).sort().join(' ')) problems.push(`${name}: delivered as ${sizes || 'nothing'}, not 512x640 and 256x320`);
   }
+  problems.push(...cutProblems(recs));
   const files = await checkFiles(assets, 'portraits');
   problems.push(...files.problems);
   const sharp = require('sharp');
@@ -183,6 +197,68 @@ export async function checkPortraits({ assets = path.join(ALLPOL, 'assets'), led
   if (!existsSync(indexFile)) problems.push('assets/portraits/index.json is missing: run node tools/art/portraits.mjs index');
   else if (readFileSync(indexFile, 'utf8') !== want) problems.push('assets/portraits/index.json is not what tools/art/portraits.mjs index writes: run it');
   return { problems, total: files.total, files: files.count, portraits: recs.length };
+}
+
+/** The ids whose records should carry a byline cut: the authored press people, and every print of the pool (a weekly's editor holds one). */
+export function wantsCut(recs, peopleFile = path.join(ALLPOL, 'data', 'npcs-fictional.json')) {
+  const press = new Set(read(peopleFile).people.filter((p) => PRESS_KINDS.includes(p.kind)).map((p) => p.id));
+  return recs.map((r) => r.rec).filter((r) => r.set === 'pool' || press.has(r.id)).map((r) => r.id);
+}
+
+function cutProblems(recs) {
+  const p = [];
+  const want = new Set(wantsCut(recs));
+  for (const { rec } of recs) {
+    const cuts = (Array.isArray(rec.files) ? rec.files : []).filter((f) => f.layer);
+    if (!want.has(rec.id)) { if (cuts.length) p.push(`${rec.id}: a byline cut belongs to the press and the pool only`); continue; }
+    if (cuts.length !== 1 || cuts[0].layer !== 'cut' || cuts[0].w !== CUT.w || cuts[0].h !== CUT.h) { p.push(`${rec.id}: one byline cut at ${CUT.w}x${CUT.h}: run node tools/art/portraits.mjs cuts`); continue; }
+    if (cuts[0].from !== printOf(rec).file) p.push(`${rec.id}: the byline cut was made from an earlier print: run node tools/art/portraits.mjs cuts`);
+  }
+  return p;
+}
+const printOf = (rec) => rec.files.find((f) => !f.layer && f.w === SIZES[0].w);
+
+/** Bake the byline cuts: each is a halftone of the person's own delivered print, inside its white border. */
+export async function buildCuts({ assets = path.join(ALLPOL, 'assets'), ledger = LEDGER, log = console.log } = {}) {
+  const sharp = require('sharp');
+  const py = python();
+  if (!py) throw new Error('the halftone needs python3 with numpy and Pillow (SETUP.md section 8)');
+  const recs = readPortraitRecords(assets);
+  const want = new Set(wantsCut(recs));
+  const dir = path.join(assets, 'portraits');
+  const tmp = mkdtempSync(path.join(tmpdir(), 'cuts-'));
+  let made = 0;
+  try {
+    for (const { name, rec } of recs) {
+      const old = rec.files.filter((f) => f.layer);
+      const print = printOf(rec);
+      if (want.has(rec.id) ? old.length === 1 && old[0].from === print.file && old[0].w === CUT.w && old[0].h === CUT.h && existsSync(path.join(dir, old[0].file)) : !old.length) continue;
+      for (const f of old) rmSync(path.join(dir, f.file), { force: true });
+      rec.files = rec.files.filter((f) => !f.layer);
+      rec.changes = rec.changes.replace(CUT_NOTE, '');
+      if (want.has(rec.id)) {
+        // the border is 20 px of the 512 px print; what is left is trimmed to 4:5 at the foot
+        const src = path.join(tmp, `${rec.id}.png`), out = path.join(tmp, `${rec.id}-cut.png`);
+        await sharp(readFileSync(path.join(dir, print.file))).extract({ left: 22, top: 22, width: 468, height: 585 }).toColourspace('srgb').png().toFile(src);
+        const r = spawnSync(py, ['-I', path.join(HERE, 'treat.py'), 'halftone', src, out, '--width', String(CUT.w), '--pitch', String(CUT.pitch)], { encoding: 'utf8' });
+        if (r.status !== 0) throw new Error(`treat.py halftone failed for ${rec.id}: ${r.stderr || r.stdout}`);
+        let buf = null, quality = CUT.quality;
+        for (; quality >= 30; quality -= 4) { buf = await sharp(readFileSync(out)).toColourspace('b-w').avif({ quality, effort: 6, chromaSubsampling: '4:2:0' }).toBuffer(); if (buf.length <= CUT.cap) break; }
+        if (buf.length > CUT.cap) throw new Error(`${rec.id}: the byline cut cannot be brought under ${CUT.cap} bytes`);
+        const m = await sharp(buf).metadata();
+        const file = `${rec.id}-cut-${CUT.w}.${hash8(buf)}.avif`;
+        writeFileSync(path.join(dir, file), buf);
+        rec.files.push({ file, type: 'avif', layer: 'cut', w: m.width, h: m.height, bytes: buf.length, cap: CUT.cap, quality, from: print.file });
+        rec.changes += CUT_NOTE;
+        made++;
+        log(`${file}  ${m.width}x${m.height}  ${buf.length} bytes`);
+      }
+      writeFileSync(path.join(dir, 'items', `${name}.json`), pretty(rec));
+    }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  const idx = buildPortraitIndex({ assets, ledger });
+  log(`assets/portraits/index.json: ${idx.count} portraits, ${want.size} with a byline cut (${made} made now); now run: node tools/credits/build.mjs`);
+  return { made, total: want.size };
 }
 
 /** A python that has numpy and Pillow (the treatment needs both), or null. PYTHON names one to try first. */
@@ -222,7 +298,8 @@ export function ledgerProblems(set, name, run = null) {
     if (!Array.isArray(k.eyes) || k.eyes.length !== 2 || !(k.head > 0 && k.head <= 1)) p.push(`${name}/${k.id}: eyes [x, y] and head (0 to 1) place the crop`);
     if (k.tone !== undefined && k.tone !== 'face') p.push(`${name}/${k.id}: tone is "face", or is left out`);
     if (k.rebanded !== undefined && (name === 'fictional' || !has(k.rebanded))) p.push(`${name}/${k.id}: only a print of the player or pool set is filed under another age band, and "rebanded" says why`);
-    if (!has(k.prompt_set) || (Array.isArray(set.prompt_sets) && !set.prompt_sets.includes(k.prompt_set))) p.push(`${name}/${k.id}: prompt_set names one of the set's prompt sets`);
+    if (k.from_player !== undefined && (name !== 'pool' || !/^player-/.test(String(k.from_player)))) p.push(`${name}/${k.id}: only the pool takes a print from the player set, and "from_player" is the id it had there`);
+    if (k.from_player === undefined && (!has(k.prompt_set) || (Array.isArray(set.prompt_sets) && !set.prompt_sets.includes(k.prompt_set)))) p.push(`${name}/${k.id}: prompt_set names one of the set's prompt sets`);
     if (run && k.prompt_set === run.set && !run.pictures.some((x) => x.id === k.candidate)) p.push(`${name}/${k.id}: the candidate ${k.candidate} is not in the run`);
   }
   for (const k of set.for_pool || []) {
@@ -242,7 +319,7 @@ export async function buildPortraits({ run: runDir, set: setName = 'fictional', 
   if (!py) throw new Error('the file-print treatment needs python3 with numpy and Pillow (SETUP.md section 8)');
   const { set } = ledgerSet(ledgerFile, setName);
   const run = read(path.join(runDir, 'run.json'));
-  if (!(set.prompt_sets || []).includes(run.set)) throw new Error(`the run in ${runDir} is of the prompt set ${run.set}; the ledger's ${setName} was reviewed from ${(set.prompt_sets || []).join(', ')}`);
+  if (!(set.prompt_sets || []).includes(run.set) && !set.kept.some((k) => k.from_player && k.prompt_set === run.set)) throw new Error(`the run in ${runDir} is of the prompt set ${run.set}; the ledger's ${setName} was reviewed from ${(set.prompt_sets || []).join(', ')}`);
   const bad = ledgerProblems(set, setName, run);
   if (bad.length) throw new Error(bad.join('\n'));
   const recipe = read(path.join(HERE, 'localgen.json'));
@@ -389,6 +466,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const r = buildPortraitIndex({ assets, ledger, check: a.includes('--check') });
       if (a.includes('--check')) { console.log(r.same ? `assets/portraits/index.json is up to date (${r.count} portraits, enabled ${r.enabled})` : 'assets/portraits/index.json is out of date: run node tools/art/portraits.mjs index'); process.exit(r.same ? 0 : 1); }
       console.log(`assets/portraits/index.json: ${r.count} portrait${r.count === 1 ? '' : 's'}, enabled ${r.enabled}${r.same ? ' (unchanged)' : ''}`);
+    } else if (a[0] === 'cuts') {
+      await buildCuts({ assets, ledger });
     } else if (a[0] === 'check') {
       const r = await checkPortraits({ assets, ledger });
       for (const p of r.problems) console.log(p);
@@ -401,7 +480,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const r = await sheet({ out: opt('--out') && path.resolve(opt('--out')), run: opt('--run') && opt('--run').split(',').map((d) => path.resolve(d)).join(','), set: opt('--set', 'fictional'), assets, ledger, cols: Number(opt('--cols', 6)), size: Number(opt('--size', 256)), plain: a.includes('--plain'), title: opt('--title', '') });
       console.log(`sheet ${r.out}: ${r.count} prints`);
     } else {
-      console.error('usage: node tools/art/portraits.mjs build --run DIR | index [--check] | check | sheet --out FILE [--run DIR] | review --name NAME [--delete id,id --why REASON]');
+      console.error('usage: node tools/art/portraits.mjs build --run DIR | index [--check] | cuts | check | sheet --out FILE [--run DIR] | review --name NAME [--delete id,id --why REASON]');
       process.exit(2);
     }
   } catch (e) { console.error(e.message); process.exit(1); }

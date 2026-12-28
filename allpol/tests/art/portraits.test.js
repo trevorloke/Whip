@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import {
   LEDGER, SETS, PRESENTS, AGE_BANDS, HAIR, FACIAL_HAIR, COMPLEXIONS, LIKENESS, SIZES, ageBand, attributeProblems, ledgerProblems,
-  readPortraitRecords, portraitIndexOf, portraitIndexText, checkPortraits, libraryOn, recordReview,
+  readPortraitRecords, portraitIndexOf, portraitIndexText, checkPortraits, libraryOn, recordReview, CUT, wantsCut,
 } from '../../tools/art/portraits.mjs';
 import { hash8 } from '../../tools/art/import.mjs';
 import { GENERATED, problems as recordProblems, pretty } from '../../tools/credits/lib.mjs';
@@ -133,6 +133,40 @@ test('the player\'s contact sheet: at least five prints in every cell, and at le
   }
 });
 
+test('the pool: twelve prints to a cell at most, and every one filed by what it shows', () => {
+  const pool = Object.entries(index.portraits).filter(([, e]) => e.set === 'pool');
+  const cells = [];
+  for (const sex of PRESENTS) for (const band of AGE_BANDS) {
+    const cell = pool.filter(([, e]) => e.presents === sex && e.age_band === band);
+    assert.ok(cell.length <= 12, `${sex}, ${band}: ${cell.length} prints`);
+    for (const [id] of cell) assert.match(id, new RegExp(`^pool-${sex[0]}${band.slice(0, 2)}-\\d\\d$`), `${id}: its id says its cell`);
+    cells.push(cell.length);
+  }
+  assert.ok(Object.keys(index.portraits).length <= 161 + 2, 'the plan\'s 161, and two more on the player\'s sheet');
+  console.log(`pool: ${pool.length} prints; men ${cells.slice(0, 4).join(', ')}; women ${cells.slice(4).join(', ')}`);
+});
+
+test('byline cuts: one baked halftone for each press person and each print of the pool, made from the print delivered today', async () => {
+  const want = new Set(wantsCut(records));
+  for (const p of fictional) if (['reporter', 'media'].includes(p.kind) && index.portraits[p.id]) assert.ok(want.has(p.id), `${p.id} is press`);
+  for (const [id, e] of Object.entries(index.portraits)) {
+    if (!want.has(id)) { assert.equal(e.cut, undefined, `${id}: no byline cut`); continue; }
+    assert.ok(e.cut, `${id}: run node tools/art/portraits.mjs cuts`);
+    assert.deepEqual([e.cut.w, e.cut.h], [CUT.w, CUT.h]);
+    const buf = readFileSync(path.join(ASSETS, 'portraits', e.cut.file));
+    assert.ok(buf.length <= CUT.cap, `${id}: ${buf.length} bytes`);
+    const m = await sharp(buf).metadata();
+    assert.deepEqual([m.width, m.height], [CUT.w, CUT.h]);
+    assert.equal(byId[id].files.find((f) => f.layer === 'cut').from, e.files['512'], `${id}: made from this print`);
+    // dots: ink and paper, not a smooth grey
+    assert.ok((await sharp(buf).greyscale().stats()).channels[0].stdev > 45, `${id}: a halftone`);
+  }
+});
+
+test('all the portraits together stay under 3,500,000 bytes', async () => {
+  assert.ok((await checkPortraits({ assets: ASSETS })).total < 3500000);
+});
+
 test('every print is delivered at 512x640 and 256x320 as a one-channel AVIF under its cap, named with the hash of its bytes', async () => {
   const c = await checkPortraits({ assets: ASSETS });
   assert.deepEqual(c.problems, []);
@@ -176,14 +210,20 @@ test('the ledger accounts for every generated candidate, and no picture is given
     for (const c of pending) assert.ok(written.includes(c), `${name}: the pending candidate ${c} is a prompt`);
     const generated = written.filter((c) => !pending.includes(c));
     assert.ok(generated.length > 0, `${name}: its prompt sets exist`);
-    const kept = set.kept.map((k) => `${k.prompt_set}/${k.candidate}`);
+    // a print the player set gave to the pool is counted where it was generated, and is on that set's list
+    for (const k of set.kept.filter((x) => x.from_player)) {
+      const was = (ledger.sets.player.for_pool || []).find((x) => x.id === k.from_player);
+      assert.ok(was && was.candidate === k.candidate && was.prompt_set === k.prompt_set, `${name}/${k.id}: ${k.from_player} was put by for the pool`);
+    }
+    const own = set.kept.filter((k) => !k.from_player);
+    const kept = own.map((k) => `${k.prompt_set}/${k.candidate}`);
     const deleted = Object.keys(set.deleted).map(full);
     assert.equal(new Set(kept).size, kept.length, `${name}: no candidate is kept twice`);
     // "for_pool": good prints that left a full cell of the player set to make room; the pool batch takes them
     const pool = (set.for_pool || []).map((k) => `${k.prompt_set}/${k.candidate}`);
     assert.deepEqual([...kept, ...deleted, ...pool].sort(), generated.slice().sort(), `${name}: every generated candidate is kept, deleted with a reason, or put by for the pool`);
     for (const k of set.for_pool || []) assert.ok(!byId[k.id], `${name}/${k.id}: put by for the pool, so not in the library`);
-    assert.deepEqual(set.counts, { generated: generated.length, kept: kept.length, deleted: deleted.length, ...(pool.length ? { for_pool: pool.length } : {}), ...(pending.length ? { pending: pending.length } : {}) }, `${name}: the counts`);
+    assert.deepEqual(set.counts, { generated: generated.length, kept: set.kept.length, deleted: deleted.length, ...(pool.length ? { for_pool: pool.length } : {}), ...(pending.length ? { pending: pending.length } : {}) }, `${name}: the counts`);
     for (const why of Object.values(set.deleted)) assert.ok(typeof why === 'string' && why.length >= 8, `${name}: a deleted candidate says why`);
     for (const k of set.kept) {
       assert.ok(!/^npc_/.test(k.id));
@@ -253,6 +293,11 @@ test('in a scratch library: one review switches the library off, a real person i
     assert.ok(ledgerProblems({ kept: [k('pool-m40-01', 'c1'), k('pool-m40-02', 'c1')], deleted: {} }, 'pool').some((p) => /given to two portraits/.test(p)));
     assert.ok(ledgerProblems({ kept: [k('pool-m40-01', 'c1')], deleted: { c1: 'reads too young' } }, 'pool').some((p) => /also on the deleted list/.test(p)));
     assert.ok(ledgerProblems({ kept: [k('npc_joe_clark', 'c1')], deleted: {} }, 'pool').some((p) => /real person/.test(p)));
+    // the pool may take a print the player set put by; it says so, and only the pool may
+    const lent = { ...k('pool-m40-01', 'c1'), prompt_set: 'another', from_player: 'player-m40-09' };
+    assert.deepEqual(ledgerProblems({ prompt_sets: ['p'], kept: [lent], deleted: {} }, 'pool'), []);
+    assert.ok(ledgerProblems({ prompt_sets: ['p'], kept: [{ ...lent, from_player: undefined }], deleted: {} }, 'pool').some((p) => /prompt_set names one/.test(p)));
+    assert.ok(ledgerProblems({ prompt_sets: ['p'], kept: [{ ...lent, id: 'player-m40-01' }], deleted: {} }, 'player').some((p) => /only the pool takes/.test(p)));
     // a print of the player or pool set may be filed under the band it reads as; an authored person's never is
     assert.deepEqual(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), age_band: '50 to 59', rebanded: 'asked 40 to 49; reads in his fifties' }], deleted: {} }, 'player'), []);
     assert.ok(ledgerProblems({ kept: [{ ...k('fic_someone', 'c1'), rebanded: 'asked 40 to 49; reads older' }], deleted: {} }, 'fictional').some((p) => /rebanded/.test(p)));

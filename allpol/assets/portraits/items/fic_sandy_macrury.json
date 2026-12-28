@@ -28,6 +28,17 @@
       "bytes": 5396,
       "cap": 6500,
       "quality": 58
+    },
+    {
+      "file": "fic_sandy_macrury-cut-240.85651e18.avif",
+      "type": "avif",
+      "layer": "cut",
+      "w": 240,
+      "h": 300,
+      "bytes": 7425,
+      "cap": 9000,
+      "quality": 42,
+      "from": "fic_sandy_macrury-512.0436ee54.avif"
     }
   ],
   "w": 512,
@@ -48,7 +59,7 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt fic25/fic_sandy_macrury-a of tools/art/prompts.local.json (generated picture sha256 5211e595bc64e0af). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt fic25/fic_sandy_macrury-a of tools/art/prompts.local.json (generated picture sha256 5211e595bc64e0af). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size. A byline cut: the same print, inside its border, as a baked halftone.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
