@@ -399,7 +399,7 @@
   },
   "kerr": {
     "name": "Gerald Kerr", "sex": "m", "does": "counts for the other side", "style": "steady",
-    "about": "He rings them after you. He is courteous, and he keeps his word.",
+    "about": "He phones them after you. He is courteous, and he keeps his word.",
     "next": ["He is taking {member} to supper tomorrow.", "He has asked after {member}'s family, one at a time, by name.", "He has sat down beside {member} twice today, and said nothing.", "He has {member}'s home number, and he waits until the supper dishes are done."],
     "last_call": {
       "says": "Gerald Kerr. You sound tired. You could have a cold tomorrow. People do, in December.",
@@ -436,12 +436,16 @@
       "left": "All sixty-one cards are at Keith Smeltzer's house."
     },
     "stories": {
-      "about": "One line that names the story of the fortnight. The first whose 'when' is true is used. vote: stands or falls. you: turned (the result changed), worked (it did not) or idle (you rang nobody). A name with an answer or a list of answers: what you told that person.",
+      "about": "One line that names the story of the fortnight. The first whose 'when' is true is used. vote: stands or falls. you: turned (the result changed), worked (it did not), idle (you phoned nobody), against (you voted against your own side) or away (you were not in your chair). A name with an answer or a list of answers: what you told that person.",
       "vote": [
         { "when": { "vote": "stands", "you": "turned", "burry": "left" }, "says": "You found the government its one vote. Nobody found Mrs. Doyle until Friday." },
         { "when": { "vote": "stands", "you": "turned", "burry": "yes" }, "says": "On Wednesday you got an old woman her oil. On Thursday you got a government its vote." },
         { "when": { "vote": "stands", "you": "turned", "ernst": "yes" }, "says": "You sat up with a widower, and between the two of you the government is still there." },
         { "when": { "vote": "stands", "you": "turned" }, "says": "The whip was one short. You were the one with the telephone." },
+        { "when": { "vote": "falls", "you": "against" }, "says": "You stood up with the other side, and the government fell. Nobody sat with you at supper." },
+        { "when": { "vote": "stands", "you": "against" }, "says": "You stood up with the other side, and the government is still there. So is your whip." },
+        { "when": { "vote": "falls", "you": "away" }, "says": "The government fell on Thursday. Your chair was empty when it did." },
+        { "when": { "vote": "stands", "you": "away" }, "says": "The government is still there. On Thursday your chair was empty." },
         { "when": { "vote": "stands", "burry": "yes" }, "says": "The House got through Thursday without you. Mrs. Doyle would not have." },
         { "when": { "vote": "stands", "ernst": "yes" }, "says": "Mr. Ernst got as far as Ida, and the government got its vote, in that order." },
         { "when": { "vote": "stands", "zinck": "yes", "you": "idle" }, "says": "You said \"go\" at a lake on Saturday. On Thursday somebody else saved the government." },

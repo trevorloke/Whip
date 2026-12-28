@@ -126,6 +126,15 @@ test('the fortnight of the vote has the count in its middle, and the diary stays
   assert.ok(goodSlot(slot)); for (const bad of [null, {}, { ...slot, half: 3 }, { ...slot, desks: [] }, { ...slot, at: 'moon' }]) assert.equal(goodSlot(bad), false);
 });
 
+test('whoever stands up against his own side, or is not in his chair, reads that first in the morning', () => {
+  const seen = new Set();
+  for (const [own, line] of [['against', /^You stood up with the other side/], ['away', /chair was empty/]]) for (let luck = 1; luck <= 30; luck++) {
+    const m = played({ luck, own, said: { macisaac: 'yes', burry: 'yes' }, moves: [[['sound']], [['argue']], [['promise', 1]]] }).morning;
+    assert.match(m.story, line, `${own}, luck ${luck}`); assert.ok(m.first.yourVote); seen.add(m.story);
+  }
+  assert.equal(seen.size, 4, 'and it says whether the government is still there');
+});
+
 test('a word that is given a taken day is broken, and the morning says who had the day', () => {
   let n = 0;
   for (let luck = 1; luck < 40 && !n; luck++) {

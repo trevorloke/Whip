@@ -280,12 +280,12 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const names = (l) => l.includes('{member}'), ok = (l) => (names(l) ? who.length === 1 : true);
     const line = r.vote ? V.your_vote : r.changed ? pick([...V.changed.filter(ok), ...(V.changed.some(ok) ? [] : [`Without you it ${fell() ? 'stood' : 'fell'}, {without}. You did that.`])], 'changed') : !r.rang ? V.idle
       : (better && [V.same[0], V.same[1]].find((l, i) => ok(l) && (i || roll('line', 'same').chance(0.5)))) || (fell() ? V.same[1] : 'Without you it was {without}, and it still stood.');
-    const seat = r.how === 'against' ? 'You stood up against your own side. They will name it for years.' : r.how !== 'away' ? null : slot.log.some((e) => e[0] === 'c' && e[1] === 'home') ? M.kerr.last_call.yes : 'You were in the corridor when your name was called.';
+    const seat = r.how === 'against' ? 'Your own side will remember that vote for years.' : r.how !== 'away' ? null : slot.log.some((e) => e[0] === 'c' && e[1] === 'home') ? M.kerr.last_call.yes : 'You were in the corridor when your name was called.';
     return { result: dot(fill(V.result, g)), changed: r.changed || r.vote, without: fill(line, g), yourVote: seat };
   }
   /** The first line whose conditions are true. */
   function story(half) {
-    const you = () => { const r = vote().record; return r.changed || r.vote ? 'turned' : r.rang ? 'worked' : 'idle'; };
+    const you = () => { const r = vote().record; return r.how !== 'side' ? r.how : r.changed || r.vote ? 'turned' : r.rang ? 'worked' : 'idle'; };
     const is = (k, v) => (k === 'vote' ? v === (fell() ? 'falls' : 'stands') : k === 'you' ? v === you() : v === 'gone' ? losses(half).some((x) => x.who === k) : cards(half).some((p) => p.who === k) && [].concat(v).includes({ keep: 'yes', break: 'left', later: 'no' }[result(half, k).how] || result(half, k).how));
     return fill(M.morning.stories[keyOf(half)].find((s) => Object.entries(s.when).every(([k, v]) => is(k, v))).says, base);
   }
