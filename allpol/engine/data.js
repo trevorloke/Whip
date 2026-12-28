@@ -18,6 +18,12 @@ export const CONTENT_FILES = ['ridings.json', 'npcs-mps.json', 'npcs-core.json',
   'calendar-1979.json', 'anchors-1979.json', 'branch-cards.json', 'event-templates.json', 'arcs.json', 'cards.json', 'storylets.json',
   'outlets.json', 'templates-text.json', 'canned-lines.json', 'factpack-1979.json', 'lexicon.json', 'issues-1979.json',
   'provinces.json', 'cities.json', 'milestones.json', 'cartoon-captions.json', 'world-1979-1984.json', 'parties.json', 'pollsters.json', 'calendar-1979-1990.json'];
+/**
+ * The files of the new rules, named once: they come with a game that plays by them (loadGameData), never with the title
+ * and never with a game that does not. One that is absent counts as empty. The files of the matters are named by their
+ * own index, data/matters/index.json, so that a batch adds one without touching this list.
+ */
+export const GAME_FILES = Object.freeze({ index: 'matters/index.json', voices: 'voices.json', opening: 'opening.json', markedDays: 'marked-days.json', countIssues: 'count-issues.json', keepSeats: 'keep-seats.json' });
 // Files the fixture mini-world provides when CONTENT's are absent (the rest are derived from SOURCE files).
 const FIXTURE_OK = new Set(['npcs-fictional.json', 'names.json', 'archetypes.json', 'calendar-1979.json', 'anchors-1979.json', 'branch-cards.json',
   'event-templates.json', 'arcs.json', 'cards.json', 'storylets.json', 'outlets.json', 'templates-text.json', 'canned-lines.json',
@@ -74,7 +80,35 @@ export async function loadWorld(opts = {}) {
   sources['cartoon-scenes.json'] = scenes ? 'assets' : 'missing';
   if (!scenes && fallbackBase) { scenes = await read(joinUrl(fallbackBase, 'cartoon-scenes.json')); if (scenes) sources['cartoon-scenes.json'] = 'fixture'; }
   files['cartoon-scenes.json'] = scenes;
-  return buildWorld(files, sources);
+  const world = buildWorld(files, sources);
+  // where the files came from, for the ones that come later (never listed, never saved)
+  Object.defineProperty(world, '_loadedWith', { value: { base, fetchImpl: opts.fetchImpl, raw: opts.raw }, enumerable: false });
+  return world;
+}
+
+const list = (x, ...keys) => { if (Array.isArray(x)) return x; for (const k of keys) if (Array.isArray(x?.[k])) return x[k]; return []; };
+/** What the new rules read from the data, when none of it is there. */
+const noGameData = () => ({ loaded: false, index: {}, matters: [], things: {}, december: null, voices: {}, opening: {}, markedDays: [], countIssues: {}, keepSeats: [], missing: [] });
+/**
+ * Load the files of the new rules into world.game, once. {index, matters (all of them, in the index's order), things,
+ * december, voices, opening, markedDays, countIssues, keepSeats, missing (the files that were not there)}.
+ */
+export async function loadGameData(world, opts = {}) {
+  if (world.game?.loaded) return world.game;
+  const from = { ...(world._loadedWith || {}), ...opts };
+  const base = from.base || new URL('../data/', import.meta.url).href;
+  const read = await makeReader(from);
+  const G = noGameData();
+  const get = async (f) => { const j = from.raw && f in from.raw ? from.raw[f] : await read(joinUrl(base, f)); if (j == null) G.missing.push(f); return j; };
+  const files = Object.fromEntries(await Promise.all(Object.entries(GAME_FILES).map(async ([k, f]) => [k, await get(f)])));
+  Object.assign(G, { index: files.index || {}, voices: files.voices || {}, opening: files.opening || {}, countIssues: files.countIssues || {}, markedDays: list(files.markedDays, 'days'), keepSeats: list(files.keepSeats, 'ridings') });
+  const inside = async (f) => (f ? get(`matters/${f}`) : null);
+  const [things, december, ...lists] = await Promise.all([inside(G.index.things), inside(G.index.december), ...list(G.index, 'files').map(inside)]);
+  G.things = things?.things || {}; G.december = december || null;
+  G.matters = lists.flatMap((x) => list(x, 'matters'));
+  G.missing.sort(); G.loaded = true;
+  world.game = G;
+  return G;
 }
 
 // ------------------------------------------------------------------ helpers
@@ -98,6 +132,7 @@ const WOMEN_1979 = ['Flora MacDonald', 'Pauline Jewett', 'Margaret Mitchell', 'M
 export function buildWorld(files, sources = {}) {
   const W = {
     meta: { sources, dataVersion: 'engine-derived@2', warnings: [] },
+    game: noGameData(),          // the files of the new rules (loadGameData): empty until a game plays by them
     economySource: files['economy-1979.json'] || null,
     machinery: files['machinery-1979.json'] || null,
     people: files['people-1979.json'] || null,

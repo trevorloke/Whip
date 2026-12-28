@@ -1,0 +1,4 @@
+{
+  "about": "The days that somebody marks in the player's diary: a hearing, a supper, a ride-along (GAME-DIRECTION.md B4 and B9). Read by the engine through engine/data.js loadGameData. Empty until the people who ask are built.",
+  "days": []
+}

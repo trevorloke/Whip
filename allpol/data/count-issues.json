@@ -1,0 +1,5 @@
+{
+  "about": "What each matter before the House touches: which axes of a member's views, and which kinds of riding gain or lose by it, with a short reason (GAME-DIRECTION.md B5). Read by engine/count.js through engine/data.js loadGameData. Empty until the count is built.",
+  "issues": {},
+  "bills": {}
+}
