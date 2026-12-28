@@ -46,15 +46,19 @@ export async function open(root) {
     root.innerHTML = own ? '' : '<main class="ui-whole" id="ui-main"></main>';
     return own ? root : root.firstElementChild;
   }
+  /** The key that brought him to this page is gone: the focus goes to its first line. */
+  const arrive = (sel) => { const el = root.querySelector(sel); if (!el) return; el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); };
+  let shown = false;
   async function show() {
-    const at = slot.at;
-    if (at === 'desk') { hour(); up = await sitAt(sheet(), { game: G.game, open: { phone: slips, drawer }, acts, onEnd: show }); }
+    const at = slot.at, turned = shown; shown = true;
+    if (at === 'desk') { hour(); up = await sitAt(sheet(), { game: G.game, open: { phone: slips, drawer }, acts, onEnd: show }); if (turned && !gone) arrive('h1'); }
     else if (at === 'morning') { stage.scene('review', { ...winter, phase: 'morning' }); up = await readAt(sheet(), last()); }
     else {
       stage.scene('office', { ...winter, phase: 'night' });
       const count = G.count(), begun = slot.log.some((e) => e[0] === 'b');
       up = await workAt(sheet(true), { game: count, id: G.voteId, onDone: () => { G.counted(); go('the morning after'); } });
       if (begun && !gone) root.querySelector('[data-do="house"]')?.click();     // the bells had rung already: he is in the chamber
+      else if (turned) arrive('.ct-line');
     }
     if (gone) { up?.leave(); up = null; }
   }
@@ -85,8 +89,9 @@ export async function open(root) {
     const el = e.target.closest?.('[data-dk], [data-do], [data-go]'); if (!el || !root.contains(el)) return;
     const d = el.dataset; record.add(d.dk || d.do || d.go, [d.id || d.who, d.how || d.k, d.kind].filter(Boolean).join(' '));
   };
+  const onKey = (e) => { if (/^[0-9a-z]$/i.test(e.key) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) record.add('key', e.key); };
   const onFault = (e) => record.add('error', String(e.reason?.stack || e.error?.stack || e.reason || e.message || e.type).slice(0, 600));
-  root.addEventListener('click', onPress, true);
+  root.addEventListener('click', onPress, true); document.addEventListener('keydown', onKey, true);
   addEventListener('error', onFault); addEventListener('unhandledrejection', onFault);
   function broken(e) { console.error(e); record.add('error', String(e?.stack || e).slice(0, 600)); }
 
@@ -97,7 +102,7 @@ export async function open(root) {
     leave() {
       if (gone) return;
       gone = true; up?.leave(); up = null; stage.release(); dealFaces(null);
-      root.removeEventListener('click', onPress, true); removeEventListener('error', onFault); removeEventListener('unhandledrejection', onFault);
+      root.removeEventListener('click', onPress, true); document.removeEventListener('keydown', onKey, true); removeEventListener('error', onFault); removeEventListener('unhandledrejection', onFault);
       delete root.dataset.route; root.innerHTML = '';
     },
   };

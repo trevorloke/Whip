@@ -313,7 +313,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
   const whoOf = (id) => String(id).replace(/^ask:/, '');
   const game = {
     desk,
-    answer(id, how) { say(whoOf(id), how === 'leave' ? 'left' : how); changed(); },
+    answer(id, how) { if (how === 'word' && Object.entries(slot.desks[slot.half].said).some(([w, h]) => h === 'word' && w !== whoOf(id))) return; say(whoOf(id), how === 'leave' ? 'left' : how); changed(); },
     settleWord(id, how) { say(whoOf(id), how); changed(); },
     takeFolder(id) {
       const f = folder(slot.half, F(slot.half).folders.find((x) => x.aide === id)), d = slot.desks[slot.half];
