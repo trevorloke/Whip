@@ -11,6 +11,7 @@ import { partyWord } from './parties.js';
 import { weekStart, longDate } from './time.js';
 import { cap1, lowerKeep, lowerOpen, sentences, stopped, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
+import { itsOwn } from './phrases.js';
 import { SOCRED_DEAL } from './rules/balance.js';
 import { rngFrom } from './rng.js';
 import { act, because as becauseOf } from './acts.js';
@@ -140,9 +141,9 @@ function saidBy(text, mine, end) {
   while (own.length && words(`${own[own.length - 1]} ${out.join(' ')}`).length <= 20) out.unshift(own.pop());
   return spoken(out.join(' '));
 }
-/** What somebody answered on a board, without the sentences in which they take up somebody else's words. */
-export const answered = (text, max) => { const own = ownWords(text); return spoken(own.length ? own.join(' ') : text, max); };
-const ownWords = (text) => sentences(String(text || '')).filter((x) => !/["“”]/.test(x));
+/** What somebody answered on a board (a post of press.forum), without the sentences in which they take up somebody else's words. */
+export const answered = (f, max) => { const own = ownWords(f); return spoken(own.length ? own.join(' ') : f.text, max); };
+const ownWords = (f) => sentences(String(f.text || '')).filter((x) => !/["“”]/.test(x)).map((x) => (f.prevNpcId ? itsOwn(x) : x)).filter(Boolean);
 // what a caller wants (conversations.js chooseOpeners gives the purpose as a stage direction), now and afterwards
 const CALLS = { 'has the committee\'s week': 'has the committee\'s plans for the week', 'sounds you out over coffee': 'wants to sound you out over coffee', 'checks in before the week': 'wants a word before the week begins', 'worries about the donor list': 'is worried about the donor list', 'calls for comment on a story': 'wants your comment on a story', 'checks the legislature\'s week': 'wants a word about the week in the legislature' };
 /** "checks in before the week" as a reason to call: "wants a word before the week begins". */
@@ -257,7 +258,7 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
   for (const f of state.press?.forum?.[wk] || []) if (f.playerPost && f.npcId) {
     const post = (state.playerPosts?.weeks?.[wk] || []).find((x) => x.id === f.postId);
     // whoever only repeated the post comes after those who answered it
-    add(f.npcId, 'board', ownWords(f.text).length ? 4.5 : 2, ({ he }) => ({ did: 'answered what you wrote on the board', because: [`${he} wrote: "${answered(f.text)}"`, post ? `you wrote: "${spoken(post.text)}"` : null].filter(Boolean) }));
+    add(f.npcId, 'board', ownWords(f).length ? 4.5 : 2, ({ he }) => ({ did: 'answered what you wrote on the board', because: [`${he} wrote: "${answered(f)}"`, post ? `you wrote: "${spoken(post.text)}"` : null].filter(Boolean) }));
   }
   for (const a of (state.player.office?.lobby?.ledger || []).filter((x) => x.week === wk && x.dir === 'in' && x.how)) {
     const ask = (state.player.office.lobby.asks || []).find((x) => x.name === a.name && x.ask === a.ask);

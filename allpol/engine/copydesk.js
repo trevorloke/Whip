@@ -13,6 +13,7 @@ import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, str
 import { liveRecord, youDid, cameOff } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
+import { ANSWER, ANSWER_PLAIN } from './phrases.js';
 import { institutionTopics } from './institutions.js';
 import { announcedRate } from './bank.js';
 import { recordHints, recordAdvice, recordTopic, recordForumPost } from './recordplay.js';
@@ -805,13 +806,6 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   });
   return slots;
 }
-// How a poster takes up the post before (the desk's answers; the live GM writes its own): by name, quoting a clause.
-const ANSWER = {
-  agree: ['{prev} is right, and I would go further: "{q}" should be the first line of everything we say on this.', 'I agree with {prev}. "{q}" is the sentence; now we need the figure that goes with it.', '{prev} writes "{q}" Yes. And the people at home have been saying it longer than we have.', 'Picking up from {prev}: "{q}" is fair, as far as it goes. It does not yet say who does the work.', '{prev} has put it better than the leader\'s office managed all week: "{q}"'],
-  rebut: ['{prev} writes "{q}" I have heard that sentence from that side of the House before, and it was not true then either.', 'With respect to {prev}: "{q}" is a slogan. Show me the vote that backs it.', '{prev} says "{q}" Then why did the member\'s own front bench vote the other way?', 'I read {prev}\'s post twice. "{q}" Fine words. Nobody at home can spend them.', '{prev} would have us believe "{q}" The record says otherwise, and the record is printed.'],
-  ask: ['{prev} writes "{q}" Is that on the record, and can I use the name?', 'A question for {prev}, since the post invites one: "{q}" By when, and at what cost?', '{prev} says "{q}" My readers will want to know who disagrees. Somebody always does.', 'I have {prev}\'s line in my notebook: "{q}" What is the number behind it?'],
-  minister: ['{prev} asks a fair question, and I will answer it plainly.', 'To {prev}\'s question: the government has a position, and I will give it to you on the record.', '{prev} knows I cannot comment on every rumour in the Gallery. On the substance, though:', 'I will take {prev}\'s question, since nobody else on this side will.'],
-};
 const ANSWER_FIXED = Object.values(ANSWER).flat().flatMap((t) => sentences(t)).filter((x) => !/[{}]/.test(x));
 // the openers of desk posts: they introduce a post and are never the thing an answer quotes
 const OPENER_RE = /(?:^|\s)(?:Speaking as one of the people who has to defend this at home:|I will say here what I said in the lobby\.|Before Wednesday's caucus, a thought\.|Not for the Gallery, but:|Members opposite will not like this\.|From across the floor:|Let me put our case plainly\.|I have listened to a week of this\.|One observation, and then I will leave it\.|From the Gallery, for what it is worth:|A reporter's question, since nobody answered it in the scrum:|What I could not fit in tomorrow's paper:|For the record, before the spin sets:|A reporter's note:|Filed an hour ago, and here is what would not fit:|From the government side:|Let me say what the minister cannot:|Before the opposition writes the headline:|Speaking for nobody but myself and my constituents:|The government will not like this:|Our side has been saying this for months:|One question for the Treasury benches:|A word from the back row\.|Off the top, and then I will listen:|For what a backbencher's view is worth:|For the record, from this side:|A plain word to the Treasury benches:|Notes from the foyer:|Between deadlines:)/g;
@@ -833,7 +827,7 @@ export function answerLead(state, world, slot, prevText, body = '') {
   const key = `${slot.slot_id}|${slot.npc_id}|${S_WK(state)}`;
   const kind = slot.minister ? 'minister' : slot.role === 'reporter' ? 'ask' : !prevP ? 'ask' : prevP === mineP ? 'agree' : 'rebut';
   const pool = (ANSWER[kind] || ANSWER.agree).filter((t) => q || !t.includes('{q}'));
-  const t = pk(pool.length ? pool : [`${slot.prev} has a point, though I would put it differently.`, `I take ${slot.prev}'s point, and I want to add to it.`, `${slot.prev} is right about the problem and, I think, wrong about the cure.`], key, 'ans');
+  const t = pk(pool.length ? pool : ANSWER_PLAIN, key, 'ans');
   return t.replace(/\{prev\}/g, slot.prev).replace('{q}', q || '');
 }
 const S_WK = (state) => state.week || 0;

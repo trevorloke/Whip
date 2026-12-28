@@ -390,7 +390,7 @@ function replySlot(state, world, T) {
     const post = last((state.playerPosts?.weeks?.[wk] || []).filter((x) => all.some((f) => f.postId === x.id)));
     if (!post) continue;
     const there = all.filter((f) => f.postId === post.id), f = last(there);
-    const before = there.slice(0, -1).map((x) => `${card(state, world, x.npcId).name}: "${answered(x.text, 40)}"`);
+    const before = there.slice(0, -1).map((x) => `${card(state, world, x.npcId).name}: "${answered(x, 40)}"`);
     return { wk, slotId: f.slotId, npcId: f.npcId, threadId: post.threadId, ask: { slot: 'reply_1', ...personFor(state, world, f.npcId), title: clean(post.title, 160), post: clean(post.text), ...(before.length ? { before } : {}) } };
   }
   return null;
@@ -461,7 +461,7 @@ export function layTurn(state, world, plan, out) {
     if (post) post.body = [got('reply_1')];
     // the page quotes what stands on the board
     const x = f && (wrap.people || []).find((y) => onBoard(y, f.npcId));
-    if (x) { x.because = x.because.map((b) => (theirWords(b) ? `${b.split(' wrote: ')[0]} wrote: "${answered(f.text)}"` : b)); x.text = deedText(x); }
+    if (x) { x.because = x.because.map((b) => (theirWords(b) ? `${b.split(' wrote: ')[0]} wrote: "${answered(f)}"` : b)); x.text = deedText(x); }
   }
   // a person's line opens with the name, as it stands on the page; one that opens otherwise is about somebody else
   (wrap.people || []).forEach((x, i) => { const t = got(`person_${i + 1}`); if (t && t.startsWith(x.name)) { x.text = t; used++; } });

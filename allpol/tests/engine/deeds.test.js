@@ -6,6 +6,7 @@ import { game, asPosition, getWorld } from './_helpers.js';
 import { weekDeeds, tellPeople, whoIs, cardLine } from '../../engine/deeds.js';
 import { applyReply, buildMenus } from '../../engine/conversations.js';
 import { settleLocalPeople } from '../../engine/creation.js';
+import { answerLead } from '../../engine/copydesk.js';
 import { card, relOf } from '../../engine/npc.js';
 import { wordCount } from '../../engine/util.js';
 
@@ -263,6 +264,24 @@ test('whoever answered on a board is quoted in words of their own, not in the on
   sound(list);
   assert.match(of(a).because[0], / wrote: "Good\. I will back it in regional caucus if you bring it there\."$/);
   assert.match(of(b).because[0], / wrote: "Taking up 'every marina loses its summer'\."$/, 'who said nothing else is quoted as it stands');
+});
+
+test('an answer that first takes up the speaker before it is quoted for what it says itself', async () => {
+  const g = await game({ seed: 7 });
+  const s = g.state, w = g.world, [a, b] = [s.player.people.president, s.player.people.treasurer];
+  (s.playerPosts ||= { weeks: {} }).weeks = { [s.week]: [{ id: 'p1', title: 'The canal', text: 'The canal earns its keep. If the Lift Lock closes, every marina loses its summer.' }] };
+  const own = 'My mail on the canal is running about two to one.', quote = (lead, prevNpcId = a) => {
+    s.press.forum = { [s.week]: [{ playerPost: true, postId: 'p1', npcId: b, prevNpcId, text: `${lead} ${own}`.trim() }] };
+    return people(s, w, weekDeeds(s, w)).find((x) => x.id === b).because[0].replace(/^.*? wrote: /, '');
+  };
+  assert.equal(quote("I take Terry Nylander's point, and I want to add to it."), `"${own}"`);
+  // every opening the desk has for it, whether there is a sentence to quote or not
+  for (const role of ['colleague', 'rival', 'reporter', 'minister']) for (const prevText of ['The gate leaks and the walls are going, and the season is ten weeks long.', '']) for (let i = 0; i < 24; i++) {
+    const lead = answerLead(s, w, { slot_id: `F1-${i}`, npc_id: b, prev: 'Terry Nylander', prev_npc_id: a, role, minister: role === 'minister', topic: 'the canal' }, prevText);
+    assert.equal(quote(lead), `"${own}"`, lead);
+  }
+  // to the player's own post the same words are an answer
+  assert.equal(quote('Fine words.', null), `"Fine words. ${own}"`);
 });
 
 test('two people answered a post: the page gives both answers, and the post once at most', async () => {

@@ -51,3 +51,16 @@ export function pruneUsed(state) {
   const B = book(state), wk = state.week || 0;
   for (const [k, w] of Object.entries(B)) if (wk - w > PHRASES.keepWeeks) delete B[k];
 }
+
+// How a poster takes up the post before (the desk's answers; the live GM writes its own): by name, quoting a clause.
+export const ANSWER = {
+  agree: ['{prev} is right, and I would go further: "{q}" should be the first line of everything we say on this.', 'I agree with {prev}. "{q}" is the sentence; now we need the figure that goes with it.', '{prev} writes "{q}" Yes. And the people at home have been saying it longer than we have.', 'Picking up from {prev}: "{q}" is fair, as far as it goes. It does not yet say who does the work.', '{prev} has put it better than the leader\'s office managed all week: "{q}"'],
+  rebut: ['{prev} writes "{q}" I have heard that sentence from that side of the House before, and it was not true then either.', 'With respect to {prev}: "{q}" is a slogan. Show me the vote that backs it.', '{prev} says "{q}" Then why did the member\'s own front bench vote the other way?', 'I read {prev}\'s post twice. "{q}" Fine words. Nobody at home can spend them.', '{prev} would have us believe "{q}" The record says otherwise, and the record is printed.'],
+  ask: ['{prev} writes "{q}" Is that on the record, and can I use the name?', 'A question for {prev}, since the post invites one: "{q}" By when, and at what cost?', '{prev} says "{q}" My readers will want to know who disagrees. Somebody always does.', 'I have {prev}\'s line in my notebook: "{q}" What is the number behind it?'],
+  minister: ['{prev} asks a fair question, and I will answer it plainly.', 'To {prev}\'s question: the government has a position, and I will give it to you on the record.', '{prev} knows I cannot comment on every rumour in the Gallery. On the substance, though:', 'I will take {prev}\'s question, since nobody else on this side will.'],
+};
+// the same with nothing to quote
+export const ANSWER_PLAIN = ['{prev} has a point, though I would put it differently.', 'I take {prev}\'s point, and I want to add to it.', '{prev} is right about the problem and, I think, wrong about the cure.'];
+const TAKES_UP = new RegExp(`^(?:${[...Object.values(ANSWER).flat(), ...ANSWER_PLAIN].flatMap((t) => sentences(t.replace('{q}', 'q.'))).filter((x) => !x.includes('"')).map((x) => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{prev}', "\\p{Lu}[\\p{L}.'’ -]*")).join('|')})(?:\\s+|$)`, 'u');
+/** A sentence of an answer without the words that take up the post before it: they are about that post. '' when it holds nothing else. */
+export const itsOwn = (sentence) => sentence.replace(TAKES_UP, '');
