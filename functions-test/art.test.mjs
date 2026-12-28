@@ -5,6 +5,9 @@
 //   caps  - all keys, three pictures a day site-wide, two per player
 //   off   - all keys, ART_LIVE = "off"
 //   nokey - no provider key at all
+// Every server but "off" is started with ART_LIVE = "on": wrangler.toml ships the kill switch off, and these tests
+// are about what the endpoint does when it is on. The ports (8911 to 8915, inspectors 9911 to 9915) stay clear of
+// the ones the game's own test servers use.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -93,12 +96,12 @@ const freshRiding = () => { const i = rideN++; return { region: REGIONS[i % 8], 
 before(async () => {
   mock = await startMockArtProviders();
   const bases = { GEMINI_BASE_URL: `${mock.url}/gemini`, OPENAI_BASE_URL: `${mock.url}/openai`, XAI_BASE_URL: `${mock.url}/xai` };
-  const common = { TOKEN_SECRET, ANTHROPIC_API_KEY: "fake-anthropic-key-for-art-SECRET", ALLOW_LOCALHOST: "true", LOCK_VERIFY_MS: "30", ...bases };
-  servers.main = startWrangler("main", 8811, { ...common, ...KEYS });
-  servers.xai = startWrangler("xai", 8812, { ...common, XAI_API_KEY: KEYS.XAI_API_KEY, ART_DAILY_USD: "0.13" });
-  servers.caps = startWrangler("caps", 8813, { ...common, ...KEYS, ART_DAILY_IMAGES: "3", ART_PLAYER_DAILY_IMAGES: "2" });
-  servers.off = startWrangler("off", 8814, { ...common, ...KEYS, ART_LIVE: "off" });
-  servers.nokey = startWrangler("nokey", 8815, { ...common });
+  const common = { TOKEN_SECRET, ANTHROPIC_API_KEY: "fake-anthropic-key-for-art-SECRET", ALLOW_LOCALHOST: "true", LOCK_VERIFY_MS: "30", ART_LIVE: "on", ...bases };
+  servers.main = startWrangler("main", 8911, { ...common, ...KEYS });
+  servers.xai = startWrangler("xai", 8912, { ...common, XAI_API_KEY: KEYS.XAI_API_KEY, ART_DAILY_USD: "0.13" });
+  servers.caps = startWrangler("caps", 8913, { ...common, ...KEYS, ART_DAILY_IMAGES: "3", ART_PLAYER_DAILY_IMAGES: "2" });
+  servers.off = startWrangler("off", 8914, { ...common, ...KEYS, ART_LIVE: "off" });
+  servers.nokey = startWrangler("nokey", 8915, { ...common });
   await Promise.all(Object.values(servers).map(waitReady));
 });
 

@@ -229,8 +229,10 @@ its small limit, never the production key.
 The game already has a drawn picture in every slot and can show committed art.
 Live art adds pictures that cannot be made ahead (the player's riding as a place,
 a host hall, a trip destination, news scenery) from Google Gemini, OpenAI or xAI.
-Each picture is made once and then served to every player. Nothing happens until
-at least one key is set, and the page never mentions it either way.
+Each picture is made once and then served to every player. Live art ships switched
+off (`ART_LIVE = "off"` in `wrangler.toml`): nobody reviews a picture made during
+play, so none is made unless you turn it on. Nothing happens until the switch is on
+and at least one key is set, and the page never mentions it either way.
 
 **7.1 Keys.** Create an API key with each provider you want to use (billing must
 be on: image models have no free tier), with a low monthly spend limit at the
@@ -250,7 +252,7 @@ then xAI; news scenes try OpenAI, then Gemini, then xAI.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ART_LIVE` | `on` | `off` is the kill switch: every request gets the committed or drawn picture |
+| `ART_LIVE` | `off` | The switch for live art. It ships `off`: every request gets the committed picture or its fallback. Set it to `on` to let the server make pictures during play |
 | `ART_DAILY_USD` | 2.00 | Live art spend per day, all players |
 | `ART_MONTHLY_USD` | 20.00 | Live art spend per month, all players |
 | `ART_DAILY_IMAGES` | 60 | New pictures per day, all players |
