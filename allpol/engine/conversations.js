@@ -153,6 +153,10 @@ const GENERIC_ASKS = [
   { id: 'A-caucus-backing', label: 'Back their point in caucus', test: { docs: ['caucus_speech', 'caucus_submission'], n: 1 }, dueIn: 2 },
   { id: 'A-attend-vote', label: 'Be in your seat for the next division', test: { attend: true }, dueIn: 2 },
 ];
+// Who can take up what: a caucus has members of the House and of the Senate; a division and a member's cases are the House's.
+// And who would ask: a point in caucus and a vote are asked for by people of the player's own party, not by an editor or a clerk.
+const FITS = { 'D-support-post': ['mp'], 'D-trade-cases': ['mp'], 'A-caucus-backing': ['mp', 'senator'], 'A-attend-vote': ['mp'] };
+const fits = (state, x, own = true) => !FITS[x.id] || (own && FITS[x.id].includes(state.player.position || 'mp'));
 /** Menus for an exchange: intents filtered by code; deals pre-filtered to ones the NPC's utility accepts; asks. */
 export function buildMenus(state, world, thread) {
   const n = card(state, world, thread.npcId);
@@ -174,8 +178,9 @@ export function buildMenus(state, world, thread) {
     if (party === 'SC' && state.week >= 20 && !state.house.deal.SC.closed) {
       for (const [id, t] of Object.entries(SOCRED_DEAL.terms)) if (!state.house.deal.SC.terms.includes(id)) deals.push({ id, label: t.label, terms: t.label, socred: true });
     }
-    for (const d of GENERIC_DEALS) if (reg > -20 && party === state.player.party && !thread.dealsAccepted.includes(d.id)) deals.push({ id: d.id, label: d.label, terms: d.terms });
-    for (const a of GENERIC_ASKS) if (!state.player.promises.some((p) => p.to === thread.npcId && p.askId === a.id && p.status === 'open')) asks.push({ id: a.id, label: a.label });
+    for (const d of GENERIC_DEALS) if (fits(state, d) && reg > -20 && party === state.player.party && !thread.dealsAccepted.includes(d.id)) deals.push({ id: d.id, label: d.label, terms: d.terms });
+    const own = party === state.player.party && !/clerk/.test(n?.role || '');
+    for (const a of GENERIC_ASKS) if (fits(state, a, own) && !state.player.promises.some((p) => p.to === thread.npcId && p.askId === a.id && p.status === 'open')) asks.push({ id: a.id, label: a.label });
   }
   const menus = { intents, deals: deals.slice(0, 4), asks: asks.slice(0, 3) };
   thread.menusOffered = [...menus.deals.map((d) => d.id), ...menus.asks.map((a) => a.id)];
@@ -241,7 +246,9 @@ export function applyReply(state, world, threadId, playerText, reply, { exchange
   a.used = round(a.used + 1, 2);
   if (exchangeNo > 1) p.hours.talkHours = (p.hours.talkHours || 0) + hours;
   t.exchanges.push({ who: p.id, text: playerText, week: state.week });
-  t.exchanges.push({ who: t.npcId, text: reply.reply, week: state.week, mood: reply.mood, intent: reply.intent, desk });
+  // the matter that was offered or asked goes on the record: the words alone do not always say it, and the turn in review must (deeds.js)
+  const item = reply.deal?.menu_id || reply.asks?.menu_id;
+  t.exchanges.push({ who: t.npcId, text: reply.reply, week: state.week, mood: reply.mood, intent: reply.intent, desk, ...(item ? { item } : {}) });
   t.lastWeek = state.week;
   if (mentionsAgainstLeader(state, world, playerText)) t.againstLeader = true;
   noteScene(state, t.npcId);

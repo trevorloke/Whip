@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, asPosition, getWorld } from './_helpers.js';
 import { weekDeeds, tellPeople, whoIs, cardLine } from '../../engine/deeds.js';
+import { applyReply, buildMenus } from '../../engine/conversations.js';
 import { settleLocalPeople } from '../../engine/creation.js';
 import { card, relOf } from '../../engine/npc.js';
 import { wordCount } from '../../engine/util.js';
@@ -107,14 +108,33 @@ test('the editor who led on the player has a reason: the piece, that nobody else
   await g.endWeek();
   const list = g.state.lastWrap.people, x = list.find((y) => y.kind === 'press');
   assert.ok(x, list.map((y) => y.text).join('\n'));
-  assert.match(x.did, /^put you on the front page of The Peterborough Examiner$/);
-  assert.equal(x.because[0], 'your press release gave the paper something to print, and no other paper had it');
-  assert.match(x.because[1], /^the line the paper used: "(?:A hundred and forty families|They have heard rumours)/);
+  assert.match(x.did, /(?:front page|lead story) of The Peterborough Examiner$/);
+  assert.match(x.because[0], /your press release/); assert.match(x.because[0], /no other paper|to itself/);
+  assert.match(x.because[1], /: "(?:A hundred and forty families|They have heard rumours)/);
   sound(list);
   // a front page about something else than a piece says what the story is, and quotes no headline: another may stand there in the end
   const lead = { tag: 'player', headline: 'Hollis makes maiden speech in the Commons', byline: { name: 'Ann Bell' }, body: ['Peg Hollis rose in the House of Commons this week.'] };
   const [deed] = weekDeeds(g.state, g.world, { pages: [{ outlet: { id: 'O-globe', name: 'The Globe and Mail' }, lead }] }).filter((y) => y.kind === 'press');
   assert.deepEqual(deed.because, ['the story: Hollis makes maiden speech in the Commons']);
+});
+
+test('an editor who leads on the player turn after turn is not told of in the same words', async () => {
+  for (const weeks of [1, 2]) {
+    const g = await game({ seed: 7, settings: { turnWeeks: weeks } });
+    const s = g.state, w = g.world, seen = [], line = 'Three hundred families in this city live on the wages of one plant.';
+    s.player.docs.d1 = { id: 'd1', kind: 'press_release', week: 2, status: 'applied', title: 'The plant', text: line };
+    for (let turn = 1; turn <= 6; turn++) {
+      s.week = turn * weeks;
+      const lead = { tag: 'player', docId: 'd1', line, headline: 'Hollis speaks up for the plant', byline: { name: 'Dale Henderson' }, body: ['The member spoke.'] };
+      const [x] = people(s, w, weekDeeds(s, w, { pages: [{ outlet: { id: 'O-globe', name: 'The Globe and Mail' }, lead }] }).filter((y) => y.kind === 'press'));
+      sound([x]);
+      // the facts are there every time: the front page, the piece, that nobody else had it, and the line
+      assert.match(x.text, /(?:front page|lead story) of The Globe and Mail/); assert.match(x.text, /press release/); assert.match(x.text, /no other paper|to itself/i); assert.ok(x.text.includes(`"${line}"`));
+      seen.push([x.did, ...x.because]);
+    }
+    assert.equal(new Set(seen.map((x) => x.join(' '))).size, 6, JSON.stringify(seen));
+    for (let i = 1; i < seen.length; i++) assert.ok(!seen[i].some((x) => seen[i - 1].includes(x)), `no sentence stands twice running: ${seen[i - 1]} / ${seen[i]}`);
+  }
 });
 
 test('a talk: how it ended, with the words that were said', async () => {
@@ -131,9 +151,73 @@ test('a talk: how it ended, with the words that were said', async () => {
     sound([p]);
   }
   assert.equal(seen.size, 8, 'every ending reads differently');
-  // a quotation inside what was said does not break the sentence
-  const p = say('no_change', 'How can I help?', 'You asked "How can I help". Put it in writing.');
-  assert.ok(p.because.some((x) => x.includes('\'How can I help\'')), p.because.join(' | '));
+  // a quotation inside what was said does not break the sentence, and one of the player's own words is not handed back
+  assert.match(say('no_change', 'How can I help?', 'My people say "wait and see". Put it in writing.').because[0], / said to you: "My people say 'wait and see'\. Put it in writing\."$/);
+  assert.match(say('no_change', 'How can I help?', 'You asked "How can I help". Put it in writing.').because[0], / said to you: "Put it in writing\."$/);
+  assert.match(say('no_change', 'How can I help?', '"How can I help"?').because[0], / said to you: "'How can I help'\?"$/, 'who said nothing else is quoted as it stands');
+});
+
+test('an offer and a request: the page says what they are, by the rules or in the person\'s own words, and that comes before what the player said', async () => {
+  const g = await game({ seed: 7 });
+  const s = g.state, w = g.world, npc = s.player.people.president;
+  let n = 0;
+  // the talk goes through the game's own bookkeeping, so what is told is what is on the record
+  const talk = (reply) => {
+    for (;;) { // an offer that was taken at once is a deal, and is told as one
+      s.threads = { [`tk${++n}`]: { id: `tk${n}`, channel: 'phone', npcId: npc, openedWeek: s.week, lastWeek: s.week, status: 'open', topic: 'the week', dealsAccepted: [], promises: [], exchanges: [] } };
+      const r = applyReply(s, w, `tk${n}`, 'I can give you two evenings for the membership drive. I want the marina owners asked first.', { perception: null, deal: null, asks: null, mood: 'neutral', ...reply });
+      if (!r.deal?.accepted) return people(s, w, weekDeeds(s, w)).find((x) => x.id === npc);
+      relOf(s, npc).memory = [];
+      assert.ok(n < 200);
+    }
+  };
+  const small = 'You say "I want the marina owners asked first". Perhaps. Before I answer, there is something I need from you. There\'s a small thing I\'d like your help with, while we\'re talking.';
+  for (const [id, words] of [['A-event', /asked you to appear at one of (?:his|her) events/], ['A-caucus-backing', /asked you to back (?:his|her) point in caucus/], ['A-attend-vote', /asked you to be in your seat for the next division/]]) {
+    const x = talk({ intent: 'wants_something', asks: { menu_id: id }, reply: small });
+    sound([x]);
+    assert.match(x.text, words); assert.match(x.text, /waiting for your answer/);
+    assert.match(x.text, /(?:He|She) said to you: "(?:[^"]* )?There's a small thing I'd like your help with, while we're talking\."/);
+    assert.doesNotMatch(x.text, /You say 'I want/, 'the player\'s own words are not handed back');
+  }
+  const scratch = 'You asked "Who pays". I think there is an arrangement to be made here. Let\'s make this simple. You scratch mine, I\'ll scratch yours.';
+  for (const [id, words] of [['D-support-post', /put in a word for you with the whip/], ['D-trade-cases', /two of your oldest cases/], ['D-joint-release', /joint statement/]]) {
+    const x = talk({ intent: 'offers_deal', deal: { menu_id: id, terms_text: null }, reply: scratch });
+    sound([x]);
+    assert.match(x.text, /made you an offer/); assert.match(x.text, words);
+  }
+  // a line that names its own matter is quoted, and no second matter is put beside it
+  const whip = talk({ intent: 'offers_deal', deal: { menu_id: 'D-joint-release', terms_text: null }, reply: 'Cover two House duties for me and I\'ll find you a committee seat you actually want.' });
+  assert.match(whip.text, /said to you: "Cover two House duties for me and I'll find you a committee seat you actually want\."/);
+  assert.doesNotMatch(whip.because.join(' '), /joint statement/);
+  // a talk from a game kept before the matter was on the record
+  s.threads = { old: { id: 'old', channel: 'phone', npcId: npc, openedWeek: s.week, lastWeek: s.week, status: 'open', topic: 'the week', dealsAccepted: [], promises: [], exchanges: [{ who: s.player.id, text: 'How can I help?', week: s.week }, { who: npc, text: small, week: s.week, intent: 'wants_something', mood: 'neutral' }] } };
+  const old = people(s, w, weekDeeds(s, w)).find((x) => x.id === npc);
+  sound([old]);
+  assert.match(old.text, /asked something of you/); assert.match(old.text, /There's a small thing I'd like your help with/);
+});
+
+test('however a talk ended, the page gives the other person\'s words before the player\'s', async () => {
+  const g = await game({ seed: 7 });
+  const s = g.state, w = g.world, npc = s.player.people.president;
+  for (const intent of ['no_change', 'warmer', 'cooler', 'refuses', 'ends_meeting', 'will_leak']) {
+    s.threads = { t1: { id: 't1', channel: 'phone', npcId: npc, openedWeek: s.week, lastWeek: s.week, status: 'open', topic: 'the plant', dealsAccepted: [], promises: [], exchanges: [{ who: s.player.id, text: 'I will be in my seat for the vote. I want ten minutes with the Minister of Industry about the plant before the House rises.', week: s.week }, { who: npc, text: 'I will not give you an answer today that I might have to take back on Wednesday. It depends on the count, and I have not finished counting.', week: s.week, intent, mood: 'neutral' }] } };
+    const x = people(s, w, weekDeeds(s, w)).find((y) => y.id === npc);
+    sound([x]);
+    assert.match(x.text, /said to you: "I will not give you an answer today/, `${intent}: ${x.text}`);
+  }
+});
+
+test('nobody is offered or asked in a talk for what a position cannot give', async () => {
+  for (const [position, deals, asks] of [['mp', ['D-support-post', 'D-trade-cases', 'D-joint-release'], ['A-event', 'A-caucus-backing', 'A-attend-vote']], ['senator', ['D-joint-release'], ['A-event', 'A-caucus-backing']], ['staffer', ['D-joint-release'], ['A-event']], ['mayor', ['D-joint-release'], ['A-event']], ['lobbyist', ['D-joint-release'], ['A-event']], ['media', [], []]]) {
+    const g = await asPosition(position, 5);
+    const s = g.state, npcId = Object.keys(g.world.npcs).find((id) => g.world.npcs[id].party === s.player.party && /mp/i.test(g.world.npcs[id].kind || '') && id !== s.player.id) || Object.keys(g.world.npcs).find((id) => g.world.npcs[id].party === s.player.party && id !== s.player.id);
+    const m = buildMenus(s, g.world, { id: 't0', npcId, channel: 'phone', dealsAccepted: [], exchanges: [] });
+    assert.deepEqual(m.deals.map((x) => x.id).filter((x) => !deals.includes(x)), [], `${position}: ${m.deals.map((x) => x.id)}`);
+    assert.deepEqual(m.asks.map((x) => x.id), asks, position);
+  }
+  // an editor has no caucus, and does not ask for a vote
+  const g = await game({ seed: 5 }), m = buildMenus(g.state, g.world, { id: 't0', npcId: g.state.player.people.local_editor, channel: 'phone', dealsAccepted: [], exchanges: [] });
+  assert.deepEqual(m.asks.map((x) => x.id), ['A-event']);
 });
 
 test('a rival for the nomination is one only to somebody who holds a seat or seeks one', async () => {
@@ -173,8 +257,33 @@ test('whoever answered on a board is quoted in words of their own, not in the on
   ] };
   const list = people(s, w, weekDeeds(s, w)), of = (id) => list.find((x) => x.id === id);
   sound(list);
-  assert.match(of(a).because[1], / wrote: "Good\. I will back it in regional caucus if you bring it there\."$/);
-  assert.match(of(b).because[1], / wrote: "Taking up 'every marina loses its summer'\."$/, 'who said nothing else is quoted as it stands');
+  assert.match(of(a).because[0], / wrote: "Good\. I will back it in regional caucus if you bring it there\."$/);
+  assert.match(of(b).because[0], / wrote: "Taking up 'every marina loses its summer'\."$/, 'who said nothing else is quoted as it stands');
+});
+
+test('two people answered a post: the page gives both answers, and the post once at most', async () => {
+  const g = await game({ seed: 7 });
+  const s = g.state, w = g.world, [a, b] = [s.player.people.president, s.player.people.treasurer];
+  // a post as long as the ones people write
+  const post = 'The canal earns its keep. If the Lift Lock closes for a season, every marina from here to Kirkfield loses its summer. I would rather pay for the repair than for the closing, and I will say so in caucus.';
+  (s.playerPosts ||= { weeks: {} }).weeks = { [s.week]: [{ id: 'p1', title: 'The canal', text: post }] };
+  s.press.forum = { [s.week]: [
+    { playerPost: true, postId: 'p1', npcId: a, text: 'Bring me the figures before Thursday and I will sit beside you when you ask the question.' },
+    { playerPost: true, postId: 'p1', npcId: b, text: 'The repair costs more than the marinas earn in ten summers, and somebody in caucus will have to say that too.' },
+  ] };
+  const list = people(s, w, weekDeeds(s, w)).filter((x) => x.kind === 'board');
+  sound(list);
+  assert.equal(list.length, 2);
+  assert.match(list[0].text, /wrote: "Bring me the figures before Thursday and I will sit beside you when you ask the question\."/);
+  assert.match(list[1].text, /wrote: "The repair costs more than the marinas earn in ten summers, and somebody in caucus will have to say that too\."/);
+  assert.ok(list.filter((x) => x.text.includes('The canal earns its keep.')).length <= 1, 'the player knows the post');
+  assert.notEqual(list[0].did, list[1].did);
+  // one who said nothing but the player's own sentence comes after those who answered
+  s.press.forum[s.week].unshift({ playerPost: true, postId: 'p1', npcId: s.player.people.deputy_whip, text: 'I read what Peg Hollis wrote: "The canal earns its keep."' });
+  assert.deepEqual(people(s, w, weekDeeds(s, w)).filter((x) => x.kind === 'board').map((x) => x.id), [a, b]);
+  s.press.forum[s.week].splice(1, 2);
+  const [only] = people(s, w, weekDeeds(s, w)).filter((x) => x.kind === 'board');
+  assert.match(only.text, /wrote: "I read what Peg Hollis wrote: 'The canal earns its keep\.'"(?: You wrote: "|$)/, 'and is quoted as it stands, with one full stop');
 });
 
 test('nothing happened: the list is empty, and nobody is made up to fill it', async () => {

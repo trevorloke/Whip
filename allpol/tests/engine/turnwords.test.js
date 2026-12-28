@@ -218,6 +218,20 @@ test('what the page quotes from a board stands on that board', async () => {
   }
 });
 
+test('two people of the page answered the same post, and the second answer is about to be written: both have a reason in the request', async () => {
+  const g = await twoWeeks({ seed: 7 }), calls = gmWith(g, () => null);
+  post(g);
+  // the third answer goes (the hook runs between the desk's turn and the request), so the last on the board is the second on the page
+  g.autosave = async () => { const f = g.state.press.forum; for (const k of Object.keys(f)) f[k] = f[k].filter((x) => !x.playerPost || x.order < 2); return null; };
+  await g.endWeek();
+  const { ctx } = turnCalls(calls)[0].payload, both = ctx.people.filter((x) => /your post on the board|what you wrote on the board/.test(x.did));
+  assert.equal(both.length, 2, ctx.people.map((x) => x.did).join(' | '));
+  assert.ok(both[0].because.some((b) => / wrote: "/.test(b) && !b.startsWith('you ')), 'the first is quoted');
+  assert.equal(both[1].see, 'reply_1');
+  assert.deepEqual(both[1].because.map((b) => b.split('"')[0]), ['you wrote: '], both[1].because.join(' | '));
+  for (const x of ctx.people) assert.ok(x.because.length >= 1 && x.because.every(Boolean), x.name);
+});
+
 test('the page and the front page name the same line, and a front page of the first week is not taken for a story of the last', async () => {
   const play = async (before) => {
     const g = await twoWeeks({ seed: 11 }), calls = gmWith(g, () => null);
@@ -229,11 +243,11 @@ test('the page and the front page name the same line, and a front page of the fi
     g.autosave = async () => { if (before) before(g.state); return null; };
     await g.endWeek();
     const { ctx } = turnCalls(calls)[0].payload;
-    return { ctx, line, x: ctx.people.find((y) => y.because.some((b) => /^the line the paper used/.test(b))), front: g.state.press.feed[2].pages.find((y) => y.outlet.id === 'O-globe').lead };
+    return { ctx, line, x: ctx.people.find((y) => /The Globe and Mail$/.test(y.did)), front: g.state.press.feed[2].pages.find((y) => y.outlet.id === 'O-globe').lead };
   };
   const { ctx, line, x, front } = await play();
   assert.equal(front.tag, 'player');
-  assert.ok(x.because.includes(`the line the paper used: "${line}"`), x.because.join('\n'));
+  assert.ok(x.because.some((b) => b.endsWith(`: "${line}"`)), x.because.join('\n'));
   const st = ctx.stories.find((y) => y.slot === x.see);
   assert.equal(st.paper, 'The Globe and Mail');
   assert.equal(st.quotes[0], line, 'the story opens on the line that the page names');

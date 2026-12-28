@@ -10,6 +10,7 @@ import { roleOf, ministerTitle } from './who.js';
 import { weekStart, longDate } from './time.js';
 import { cap1, lowerKeep, lowerOpen, sentences, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
+import { SOCRED_DEAL } from './rules/balance.js';
 import { rngFrom } from './rng.js';
 import { act, because as becauseOf } from './acts.js';
 import { newWeek } from './rules/claims.js';
@@ -129,8 +130,18 @@ export function spoken(text, max = 30) {
   if (words(t).length > max) t = `${truncWords(t, max).replace(/[\s,;:…]+$/, '')}...`;
   return t.replace(/"([^"]*)"/g, '\'$1\'').replace(/"/g, '\'');
 }
+const bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** What somebody said in a talk, without the sentences that only hand the player's own words back; `end`: the last of it, where an offer or a request stands. */
+function saidBy(text, mine, end) {
+  const own = sentences(String(text || '')).filter((x) => !/^\p{L}+\?$/u.test(x) && !(x.match(/["“][^"“”]+["”]/g) || []).some((q) => bare(mine).includes(bare(q))));
+  if (!own.length || !end) return spoken(own.length ? own.join(' ') : text);
+  const out = [own.pop()];
+  while (own.length && words(`${own[own.length - 1]} ${out.join(' ')}`).length <= 20) out.unshift(own.pop());
+  return spoken(out.join(' '));
+}
 /** What somebody answered on a board, without the sentences in which they take up somebody else's words. */
-export const answered = (text, max) => { const own = sentences(String(text || '')).filter((x) => !/["“”]/.test(x)); return spoken(own.length ? own.join(' ') : text, max); };
+export const answered = (text, max) => { const own = ownWords(text); return spoken(own.length ? own.join(' ') : text, max); };
+const ownWords = (text) => sentences(String(text || '')).filter((x) => !/["“”]/.test(x));
 // what a caller wants (conversations.js chooseOpeners gives the purpose as a stage direction), now and afterwards
 const CALLS = { 'has the committee\'s week': 'has the committee\'s plans for the week', 'sounds you out over coffee': 'wants to sound you out over coffee', 'checks in before the week': 'wants a word before the week begins', 'worries about the donor list': 'is worried about the donor list', 'calls for comment on a story': 'wants your comment on a story', 'checks the legislature\'s week': 'wants a word about the week in the legislature' };
 /** "checks in before the week" as a reason to call: "wants a word before the week begins". */
@@ -143,6 +154,15 @@ const ENDED = {
   offers_deal: [6, () => 'made you an offer and is waiting for your answer'], wants_something: [6, () => 'asked something of you and is waiting for your answer'], will_leak: [6.5, () => 'would not promise to keep your talk private'],
   no_change: [5, (his) => `has not made up ${his} mind about you`],
 };
+// what an offer or a request was, by its name on the books (conversations.js GENERIC_DEALS and GENERIC_ASKS)
+const OFFERED = {
+  'D-support-post': (he, him, his) => `${he} would put in a word for you with the whip, and you would back ${him} on ${his} file in caucus`,
+  'D-trade-cases': (he, him) => `${he} would get two of your oldest cases moving, and you would owe ${him} a favour`,
+  'D-joint-release': () => 'a joint statement next week on a matter the two of you share, with both names on it',
+};
+const ASKED = { 'A-event': (his) => `asked you to appear at one of ${his} events`, 'A-caucus-backing': (his) => `asked you to back ${his} point in caucus`, 'A-attend-vote': () => 'asked you to be in your seat for the next division' };
+/** The desk has lines that name a matter of their own ("Cover two House duties for me and ..."): what is on the books is not put beside them. */
+const namesItself = (world, x) => (world.cannedLines || []).some((l) => { const head = String(l.text).split('{')[0].trim(); return l.intent === x.intent && (l.archetype || 'any') !== 'any' && head.length > 12 && x.text.includes(head); });
 /** Why a note to somebody who does not know the player had no answer (coldmail.js coldRelevance). */
 const coldWhy = (why, he) => (why.includes('rude') ? 'it was not a civil note' : why.includes('too short') ? 'it was only a line, and did not say enough to answer' : !why.includes('issue') ? 'it did not say which matter it was about' : `${he} does not know you yet, and the mail is long`);
 function talkDeeds(state, world, wk) {
@@ -154,7 +174,6 @@ function talkDeeds(state, world, wk) {
     const said = (t.exchanges || []).filter((x) => x.week === wk && x.text);
     const mine = [...said].reverse().find((x) => x.who === state.player.id && !x.aide), theirs = [...said].reverse().find((x) => x.who === t.npcId && !x.staff);
     const forYou = [...said].reverse().find((x) => x.who === state.player.id && x.aide);
-    const words0 = [mine && `you said to ${him}: "${spoken(mine.text)}"`, theirs && `${he} said to you: "${spoken(theirs.text)}"`].filter(Boolean);
     if (t.coldAnswer?.week === wk) {
       const note = [...(t.exchanges || [])].find((x) => x.who === state.player.id);
       const wrote = note && `you wrote to ${him}: "${spoken(note.text)}"`;
@@ -165,10 +184,15 @@ function talkDeeds(state, world, wk) {
     }
     if (!theirs || t.channel === 'scrum') continue;
     if (!mine && forYou) { out.push({ ...person, weight: 3, did: 'has heard from your office, and not from you', because: [`${he} left this word for you: "${spoken(theirs.text)}"`, `${forYou.aide.name} answered in your name`] }); continue; }
+    // what the other person said comes first: the player knows what the player said
+    const table = ['offers_deal', 'wants_something'].includes(theirs.intent);
+    const words0 = [`${he} said to you: "${saidBy(theirs.text, mine?.text, table)}"`, mine && `you said to ${him}: "${spoken(mine.text)}"`].filter(Boolean);
     const deal = (relOf(state, t.npcId).memory || []).find((m) => m.wk === wk && /^(?:made a deal with you|agreed terms with you): /.test(m.what || ''));
     if (deal) { out.push({ ...person, weight: 8, did: 'has a deal with you', because: [`the two of you settled on this: ${lowerOpen(deal.what.replace(/^[^:]+: /, '').trim())}`, ...(/^made a deal/.test(deal.what) ? [`you owe ${him} a favour for it`] : []), ...words0] }); continue; }
     const [weight, did] = ENDED[theirs.intent] || ENDED.no_change;
-    out.push({ ...person, weight, did: did(his), because: words0 });
+    const item = table && !namesItself(world, theirs) ? theirs.item : null, price = SOCRED_DEAL.terms[item];
+    const offer = price ? `${his} price: ${lowerOpen(price.label)}` : OFFERED[item]?.(he, him, his);
+    out.push({ ...person, weight, did: ASKED[item] ? `${ASKED[item](his)}, and is waiting for your answer` : did(his), because: [offer, ...words0].filter(Boolean) });
   }
   return out;
 }
@@ -198,6 +222,7 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
   for (const m of moves) if (m.action === 'undermine_rival' && m.target === p.id) add(m.npc_id, 'move', 6, ({ he }) => ({ did: 'has been talking you down in the lobby', because: [(p.position || 'mp') === 'mp' ? `${he} is after the same promotion as you` : `${he} counts you as a rival`] }));
   // who printed the player: the writer of a page that leads on the player, with the line that was quoted
   const stories = state.press?.playerStories?.[wk] || [];
+  const turn = Math.floor(wk / (state.settings?.turnWeeks ?? 2));
   for (const pg of pages) {
     const by = pg.lead?.byline;
     if (pg.lead?.tag !== 'player' || !by?.name || by.id === p.id) continue;
@@ -207,7 +232,7 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
     // the line that the story opens on, or the first of the player's sentences in it
     const line = pg.lead.line || st?.quote || (doc ? (pg.lead.body || []).join(' ').match(/"([^"]{20,})"/)?.[1] : null);
     const known = by.id ? personOf(state, world, by.id, 'press') : null;
-    out.push({ ...(known || { kind: 'press', id: null, name: by.name, gender: null, real: !!by.real, who: `of ${paper}`, card: '', wants: '' }), kind: 'press', weight: 6, outletId: pg.outlet?.id || pg.outlet, did: `put you on the front page of ${paper}`, because: [what ? `your ${what} gave the paper something to print${st || stories.length ? '' : ', and no other paper had it'}` : `the story: ${spoken(pg.lead.headline, 16)}`, line ? `the line the paper used: "${spoken(line)}"` : null].filter(Boolean) });
+    out.push({ ...(known || { kind: 'press', id: null, name: by.name, gender: null, real: !!by.real, who: `of ${paper}`, card: '', wants: '' }), kind: 'press', weight: 6, outletId: pg.outlet?.id || pg.outlet, did: `${FRONT.did[turn % 3]} ${paper}`, because: [what ? FRONT[st || stories.length ? 'shared' : 'alone'][(turn + Math.floor(turn / 3)) % 3](what) : `the story: ${spoken(pg.lead.headline, 16)}`, line ? `${FRONT.line[(turn * 2) % 3]}: "${spoken(line)}"` : null].filter(Boolean) });
   }
   for (const s of sources) if (s.npcId) add(s.npcId, 'source', Math.abs(s.regard || 0) >= 2 ? 6.5 : 4.5, ({ he }) => ({ did: s.how === 'faithful' ? 'has read your piece and has no complaint' : 'has read your piece and is not pleased', because: [QUOTED[s.how] || QUOTED.invented, s.said ? `${he} wrote to you: "${spoken(s.said)}"` : null].filter(Boolean) }));
   for (const o of objectives) {
@@ -223,7 +248,8 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
   // the boards: whoever answered the player's own post there
   for (const f of state.press?.forum?.[wk] || []) if (f.playerPost && f.npcId) {
     const post = (state.playerPosts?.weeks?.[wk] || []).find((x) => x.id === f.postId);
-    add(f.npcId, 'board', 4.5, ({ he }) => ({ did: 'answered what you wrote on the board', because: [post ? `you wrote: "${spoken(post.text)}"` : null, `${he} wrote: "${answered(f.text)}"`].filter(Boolean) }));
+    // whoever only repeated the post comes after those who answered it
+    add(f.npcId, 'board', ownWords(f.text).length ? 4.5 : 2, ({ he }) => ({ did: 'answered what you wrote on the board', because: [`${he} wrote: "${answered(f.text)}"`, post ? `you wrote: "${spoken(post.text)}"` : null].filter(Boolean) }));
   }
   for (const a of (state.player.office?.lobby?.ledger || []).filter((x) => x.week === wk && x.dir === 'in' && x.how)) {
     const ask = (state.player.office.lobby.asks || []).find((x) => x.name === a.name && x.ask === a.ask);
@@ -237,6 +263,13 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
   for (const o of state.openersNext || []) if (o.kind !== 'callback') add(o.from, 'next', o.kind === 'whip' ? 3.5 : 3, ({ he }) => ({ did: 'has left word at your office', because: [`${he} ${wantsOf(o.purpose)}`] }));
   return out.map(({ ref, ...x }) => ({ ...x, week: wk, ...fromActs(state, wk, { ...x, ref }) }));
 }
+// an editor may lead on the player turn after turn: the wordings go round, and the facts in them are the same
+const FRONT = {
+  did: ['put you on the front page of', 'made you the lead story of', 'gave you the front page of'],
+  alone: [(what) => `your ${what} gave the paper something to print, and no other paper had it`, (what) => `no other paper had printed your ${what}`, (what) => `the paper had your ${what} to itself`],
+  shared: [(what) => `your ${what} gave the paper something to print`, (what) => `there was news in your ${what}`, (what) => `the paper had nothing stronger than your ${what}`],
+  line: ['the line the paper used', 'the paper quoted this', 'the words that were printed'],
+};
 // a call that nobody returned: the caller has done with it, unless there is a new letter from the same person
 const GIVEN_UP = 'will not be the first to call again';
 export const TRIED_TWICE = 'has left word a second time';
@@ -250,7 +283,7 @@ const BEAT_WHY = {
 
 // ------------------------------------------------------------------------------------------------ the few that matter
 const CAP = { press: 1, beat: 1, applause: 1, move: 1 };
-const sentence = (t) => { const x = cap1(String(t || '').trim()); return !x ? '' : /[.!?]["']?$/.test(x) ? x : `${x}.`; };
+const sentence = (t) => { const x = cap1(String(t || '').trim()); return !x ? '' : /[.!?]["']*$/.test(x) ? x : `${x}.`; };
 /** The name, with who that is to the player where the rest of the line does not say it ("Alex Jupp, MP for Mississauga North,"). */
 function named(d) {
   const who = String(d.who || '').trim();
@@ -286,7 +319,10 @@ export function tellPeople(state, world, deeds, { max = 5 } = {}) {
     if (used.has(did) && ['next', 'board', 'note', 'call'].includes(d.kind)) did = AGAIN[did] || did;
     seen.add(key); kinds[d.kind] = (kinds[d.kind] || 0) + 1; used.add(did);
     const { pool, weight, detail, ...rest } = d;
-    const x = { ...rest, did, because: d.because.slice(0, 4), ...(detail ? { detail } : {}) };
+    // what the player wrote on a board stands on the page once, however many people answered it
+    const because = d.because.filter((b) => !(/^you wrote: /.test(b) && used.has(b))).slice(0, 4);
+    for (const b of because) used.add(b);
+    const x = { ...rest, did, because, ...(detail ? { detail } : {}) };
     out.push({ ...x, text: deedText(x) });
   }
   return out;

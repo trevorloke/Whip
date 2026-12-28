@@ -10,7 +10,7 @@
 //
 // A piece that did not come leaves the desk's words as they are, so nothing is ever missing; and no word that comes
 // back changes what happened. A fast-forward of twelve weeks is asked about in the same way, in the same size.
-import { tellPeople, deedText, answered, whoIs, cardLine, wantsOf, thePaper, TRIED_TWICE } from './deeds.js';
+import { tellPeople, deedText, answered, spoken, whoIs, cardLine, wantsOf, thePaper, TRIED_TWICE } from './deeds.js';
 import { buildPayload } from './gmreq.js';
 import { situation, storyFacts, landed, playerTag, deskAdvice, printable, quotesOf, ministerNamed, isDeath, PRIVATE_KINDS } from './copydesk.js';
 import { issueInWords } from './applause.js';
@@ -418,8 +418,8 @@ export function askTurn(state, world, T) {
   const letter = letterSlot(state, world), reply = replySlot(state, world, T);
   // the stories are those of the last week: a front page of the weeks before is another story
   const seeing = (x) => { const i = x.outletId && (x.week ?? state.week) === state.week ? pages.findIndex(({ page }) => page.outlet.id === x.outletId) : -1; return i >= 0 ? { see: `story_${i + 1}` } : reply && onBoard(x, reply.npcId) ? { see: 'reply_1' } : {}; };
-  // the answer that is about to be written is not quoted as it stood before
-  const reasons = (x) => (reply && onBoard(x, reply.npcId) ? x.because.filter((b) => !theirWords(b)) : x.because);
+  // the answer that is about to be written is not quoted as it stood before; the reason is the post that it answers
+  const reasons = (x) => { const left = reply && onBoard(x, reply.npcId) ? x.because.filter((b) => !theirWords(b)) : x.because; return left.length || !reply ? left : [`you wrote: "${spoken(reply.ask.post)}"`]; };
   const told = new Set(stories.map((x) => x.subject));
   // the wire: what stands nowhere else on the page first; the institutions have a panel of their own right beside it
   const wire = [...T.wraps.flatMap((w) => w.anchors || []).filter((a) => a.fired && !told.has(a.title)).map((a) => a.outcome || a.title), ...(wrap.crossings || []).map((x) => x.text)].filter(Boolean).slice(-4);
