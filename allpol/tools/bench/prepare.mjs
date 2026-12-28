@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { keepReal, makeHouse } from '../../ui/december/rules/house.js';
 import { newBook } from '../../ui/december/rules/rules.js';
 import { aheadEvening } from '../../ui/december/rules/players.js';
+import { mondayOf } from '../../ui/december/rules/say.js';
 import { openVote } from '../../ui/december/open.js';
 
 const at = (f) => new URL(`../../data/${f}`, import.meta.url), J = (f) => JSON.parse(readFileSync(at(f), 'utf8'));
@@ -28,7 +29,7 @@ const slim = (c) => c && { name: c.name, party: c.party, gender: c.gender || 'm'
 
 /** Play the seed to the vote, and hand back the desk's Monday and the House that will sit on the Thursday after. */
 async function playTo() {
-  const E = '../../engine/', [api, save, H, M, N] = await Promise.all(['api', 'save', 'house', 'ministry', 'npc'].map((f) => import(`${E}${f}.js`)));
+  const E = '../../engine/', [api, save, H, M, N, E2] = await Promise.all(['api', 'save', 'house', 'ministry', 'npc', 'continuity'].map((f) => import(`${E}${f}.js`)));
   const world = await api.loadWorld();
   const g = await api.newGame(world, { ...api.applyArchetype(world, 'pc_peterborough_teacher'), ...YOU }, { seed: SEED, gmMode: 'desk', store: save.memoryStore() });
   g.noAutosave = true;
@@ -37,7 +38,7 @@ async function playTo() {
     const s = g.state;
     if (s.week === DESK) desk = JSON.parse(JSON.stringify(s));
     const v = s.house.pendingVotes.find((x) => x.week === VOTE && x.confidence);
-    if (v) { found = houseOf(s, v, world, H, M, N); break; }
+    if (v) { found = houseOf(s, v, world, H, M, N); found.polling = E2.callElection(JSON.parse(JSON.stringify(s)), world, { cause: 'defeat' }).week; break; }
     try { g.useSuggestion(); } catch { /* nothing to suggest */ }
     for (const p of s.house.pendingVotes) { const l = H.partyLine(s, p); g.setVote(p.id, l === 'free' ? 'yea' : l); }
     await g.endWeek(); g.nextWeek();
@@ -114,18 +115,19 @@ export const refuse = (o) => (o.careful - o.silent < LEAST ? `Careful play adds 
 
 // ------------------------------------------------------------------------------------------------ the file
 export async function prepare({ log = () => {} } = {}) {
-  const words = J('matters/december.json'), { desk, world, found } = await playTo(), { gen, epoch, vote, playerId } = found;
+  const words = J('matters/december.json'), { desk, world, found } = await playTo(), { gen, epoch, vote, playerId, polling } = found;
   const npcs = {}, ridings = {};
   for (const [id, rid] of epoch.members) { if (world.npcs[id]) npcs[id] = slim(world.npcs[id]); const r = world.ridingById[rid]; ridings[rid] = { id: rid, name: r.name, prov: r.prov, region: r.region, setting: r.setting, language: r.language }; }
   const record = { seed: SEED, playerId, epochs: [epoch], gen };
   const house = makeHouse(record, { world: { npcs, ridingById: ridings }, party: 'PC', keep: keepReal(J('npcs-core.json'), J('npcs-mps.json')) });
   house.book = newBook(); house.at(vote); house.inv.delete(playerId);
-  const names = namesOf(desk, words), p = desk.player, seat = desk.elections?.filter((e) => e.kind !== 'by').slice(-1)[0]?.ridings?.[p.ridingId];
+  const names = namesOf(desk, words), p = desk.player, seat = world.ridingById[p.ridingId], [first, second] = Object.values(seat.votes1979).sort((a, b) => b - a);
+  if (!words.fortnights.vote.notice.lines.some((l) => l.includes(`by ${first - second} votes`))) throw new Error(`the last election here was won by ${first - second} votes, and the words say something else`);
   log(`In the save already: ${names.there.join(', ')}.`); log(`Put in by hand: ${names.putIn.join(', ')}.`);
   const save = {
     v: 1, note: 'Made by tools/bench/prepare.mjs from the engine as it was that day; never edited by hand. It feeds the address #december and nothing else, and goes with it (G9j).',
-    seed: SEED, week: DESK, date: '1979-12-03',
-    you: { name: YOU.name, title: 'Mrs.', party: 'PC', office: 'Member of Parliament for Saint John', room: 'room-mp-office', riding: ridings[p.ridingId].name, posts: ['Committee on Transport'], members: p.association?.members ?? null, margin: seat ? seat[2] : null, meters: Object.fromEntries(['local', 'caucus', 'whip', 'press', 'family'].map((k) => [k, Math.round(p.meters?.[k] ?? 0)])) },
+    seed: SEED, week: DESK, date: '1979-12-03', polling: mondayOf(polling),
+    you: { name: YOU.name, title: 'Mrs.', party: 'PC', office: 'Member of Parliament for Saint John', room: 'room-mp-office', riding: ridings[p.ridingId].name, posts: ['Committee on Transport'], majority: first - second },
     house: { party: 'PC', youId: playerId, day: '1979-12-13', title: 'The New Democratic amendment to the budget', noun: 'the amendment', style: 'steady', rival: words.kerr.name, mate: words.cast.macisaac.name, reach: 'npc_cyril_symes', inv: [...house.inv], who: {}, vote, record, npcs, ridings },
     names, odds: null,
   };

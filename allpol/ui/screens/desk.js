@@ -9,7 +9,9 @@
 //
 // open: what the other things on the desk lead to. Each is a function; a thing without one is a thing and no button,
 // so nothing on the desk is dead: { count(id), step(), rooms(), phone(), news(), drawer(), house(), shadow(), runOn() }.
-// The notice, the next step and the face in the shadow open a sheet of their own where no function is given.
+// The notice, the next step and the face in the shadow open a sheet of their own where no function is given. phone,
+// rooms, news, drawer and house may give back the HTML of a sheet (pieces.js, over()): it is held up like any other, and
+// source.acts answers the data-dk names that are only on it.
 import { esc } from '../../art/index.js';
 import { DESK_LIGHTS, deskTop, deskVars, deskWarm } from '../kit/deskset.js';
 import { moment } from '../kit/stage.js';
@@ -55,7 +57,7 @@ function things(s, light, src) {
     ['diary', P.diary(s, light)],
     ...(s.folders || []).slice(0, 2).map((f, i) => [`f:${f.id}`, P.folder(f, i, light)]),
     ['news', P.newspaper(s, light, open.news)],
-    ['phone', P.prop('telephone', 'Telephone', light, open.phone, 262)],
+    ['phone', P.prop('telephone', s.phone ? esc(s.phone) : 'Telephone', light, open.phone, 262)],
     ['rooms', P.prop('keys', s.rooms ? esc(s.rooms) : 'The rooms', light, open.rooms, 150)],
     ['drawer', P.prop('drawer', 'The drawer', light, open.drawer, 290)],
     ['end', P.endKey()],
@@ -162,6 +164,8 @@ function attach(root, src) {
     notice: () => P.noticeSheet(s), next: () => P.nextSheet(s), shadow: () => s.shadow && P.shadowSheet(s, { avoid: src.avoid }),
     end: (why) => P.endSheet(s, why),
   };
+  const OTHER = ['phone', 'rooms', 'news', 'drawer', 'house'];
+  for (const k of OTHER) make[k] = () => { const html = open[k]?.(); return typeof html === 'string' ? html : null; };
   function hold(kind, id, { quiet } = {}) {
     const html = make[kind]?.(id);
     if (!html) return;
@@ -254,7 +258,7 @@ function attach(root, src) {
     end: () => end(), 'end-now': finish, 'end-take': async (el) => { await change(() => game.takeFolder(el.dataset.id), 'plan-set'); await finish(); },
     close: () => lower(), top: () => scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }), 'run-on': () => open.runOn?.(),
   };
-  for (const k of ['phone', 'rooms', 'news', 'drawer', 'house']) go[k] = () => open[k]?.();
+  for (const k of OTHER) go[k] = () => hold(k);
 
   function onClick(e) {
     const el = e.target.closest?.('[data-dk]');
@@ -265,7 +269,7 @@ function attach(root, src) {
     last = e.detail ? { x: e.clientX, y: e.clientY } : null;
     if (!isStage() && el.dataset.dk === 'rub' && el.classList.contains('dk-mark')) el.blur();
     pressed = el.dataset.focusKey || null;                // not every browser gives a button the focus when it is clicked
-    go[el.dataset.dk]?.(el);
+    (go[el.dataset.dk] || src.acts?.[el.dataset.dk])?.(el);
     pressed = null;
   }
   const typing = (el) => !!el && (/^(input|select|textarea)$/i.test(el.tagName) || el.isContentEditable);

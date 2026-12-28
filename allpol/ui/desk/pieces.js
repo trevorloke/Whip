@@ -155,10 +155,12 @@ export function prop(name, label, light, on, w) {
 export const endKey = () => '<button type="button" class="k-act dk-end" data-dk="end" data-focus-key="dk-end" aria-keyshortcuts="E">End the fortnight</button>';
 
 // ------------------------------------------------------------------------------------------------ what opens
-const over = (kind, label, body, foot = '') => `<div class="dk-over dk-over--${kind}" role="dialog" aria-modal="true" aria-labelledby="dk-over-t"><div class="dk-veil" data-dk="close"></div><div class="dk-held" tabindex="-1">${body.replace('%T%', () => `<h2 id="dk-over-t">${label}</h2>`).replace('%F%', () => `<div class="dk-foot">${foot}<button type="button" class="k-text dk-close" data-dk="close" data-focus-key="dk-close">Put it down</button></div>`)}</div></div>`;
+/** A sheet that is held up: the shell of every one of them. body holds %T% where the title goes and %F% where the keys go. */
+export const over = (kind, label, body, foot = '') => `<div class="dk-over dk-over--${kind}" role="dialog" aria-modal="true" aria-labelledby="dk-over-t"><div class="dk-veil" data-dk="close"></div><div class="dk-held" tabindex="-1">${body.replace('%T%', () => `<h2 id="dk-over-t">${label}</h2>`).replace('%F%', () => `<div class="dk-foot">${foot}<button type="button" class="k-text dk-close" data-dk="close" data-focus-key="dk-close">Put it down</button></div>`)}</div></div>`;
 
-/** Whoever has asked for the last time is lost by a no and by a silence, and every place that offers one says so. */
-const forGood = (p) => (p.going ? `${he(p)} goes for good` : '');
+/** Whoever has asked for the last time is lost by a no and by a silence, and every place that offers one says so. Where
+ *  a no is not the end (goes.no is false), the no says what it does cost. */
+const forGood = (p, how) => (p.going && !(how === 'no' && p.goes?.no === false) ? `${he(p)} goes for good` : '');
 /** The answers to an ask, and what each of them costs. The hours are the shape's; the rest are the rules of B4, in words. */
 export function answersFor(p, sheet) {
   if (p.owed) {
@@ -167,8 +169,8 @@ export function answersFor(p, sheet) {
   }
   const out = (sheet?.six || []).find((x) => x.answered === 'word' && x.id !== p.id);
   return [['yes', 'Yes', `${p.hours || 'the hours'}${p.day ? `, ${p.day}` : ''}`],
-    ['word', 'My word', out ? `it is out already, to ${out.name}: one in a fortnight` : `nothing now; the same hours in two fortnights, on a day ${he(p)} picks`, !!out],
-    ['no', `No, to ${his(p)} face`, `one hour; ${forGood(p) || `${he(p)} thinks a little less of you`}`],
+    ['word', 'My word', out ? `it is out already, to ${out.name}: one in a fortnight` : p.word || `nothing now; the same hours in two fortnights, on a day ${he(p)} picks`, !!out],
+    ['no', `No, to ${his(p)} face`, `one hour; ${forGood(p, 'no') || `${he(p)} thinks a little less of you`}`],
     ['leave', 'Leave it', `nothing; ${forGood(p) || `${he(p)} finds out in the morning, and minds more`}`]];
 }
 
@@ -181,7 +183,7 @@ export function card(p, sheet, { avoid } = {}) {
       ${print(p.name, { sizes: '(max-width: 599px) 116px, 230px', avoid, cls: 'dk-card-print' })}
       <header>%T%<p class="dk-does">${esc(cap(p.does))}. <i>${esc(p.trust)}: ${esc(dot(p.why))}</i></p></header>
       ${p.says ? `<blockquote>“${esc(p.says)}”</blockquote>` : ''}
-      ${p.going ? `<p class="dk-warn dk-last">“${esc(p.going)}” If it is no again, or nothing, ${he(p)} goes for good.</p>` : ''}
+      ${p.going ? `<p class="dk-warn dk-last">“${esc(p.going)}” ${esc(p.goes?.line || `If it is no again, or nothing, ${he(p)} goes for good.`)}</p>` : ''}
       <div class="dk-three">${p.owed ? `<p class="dk-owed">${esc(dot(p.owed))}</p>` : ''}${line(p.sex === 'f' ? 'She wants' : 'He wants', p.wants)}${line('You give', p.gives)}${p.pays ? `<p><b>Who pays:</b> ${esc(dot(p.pays.who))} ${esc(dot(p.pays.line))}</p>` : ''}${p.reaches ? `<p class="dk-reach dk-pencil">${esc(dot(p.reaches.line))}</p>` : ''}${when}</div>
       ${p.over && !p.answered ? `<p class="dk-warn">${esc(dot(p.over))}</p>` : ''}
       <ol class="dk-answers">${rows.map(([k, label, cost, shut], i) => `<li><button type="button" class="dk-answer${p.answered === k ? ' is-on' : ''}" data-dk="answer" data-id="${esc(p.id)}" data-how="${k}" data-focus-key="dk-a-${k}" aria-pressed="${p.answered === k}" aria-keyshortcuts="${i + 1}"${shut ? ' disabled' : ''}><span class="dk-box" aria-hidden="true"></span><b>${esc(label)}</b> <span>${esc(cost)}</span></button></li>`).join('')}</ol>
@@ -199,7 +201,7 @@ export function folderSheet(f, sheet, { rubHours = false } = {}) {
     const p = by.get(id);
     if (!p) return '';
     const on = f.taken && p.answered === how;
-    return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(p.name)}</span>${how === 'yes' ? ` <i>${esc(p.hours || '')}</i>` : ` <i>one hour${p.going ? `; ${forGood(p)}` : ''}</i>`}${on ? rub('rub', id, p.name) : ''}</li>`;
+    return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(p.name)}</span>${how === 'yes' ? ` <i>${esc(p.hours || '')}</i>` : ` <i>one hour${forGood(p, 'no') ? `; ${forGood(p, 'no')}` : ''}</i>`}${on ? rub('rub', id, p.name) : ''}</li>`;
   };
   const claim = (h) => { const id = `claim:${h.claim}`, on = f.taken && inDiary.has(id); return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(h.label)}</span> <i>${esc(h.hours)} hours</i>${on && rubHours ? rub('rub-hours', h.claim, h.label) : ''}</li>`; };
   return over('folder', `${esc(f.aide)}’s folder`, `<div class="dk-open"><span class="dk-manila" aria-hidden="true"></span><div class="dk-leaf dk-sheet">
@@ -225,7 +227,7 @@ export function diarySheet(s, { rubHours = false } = {}) {
     </div>`, lines.length ? '<button type="button" class="k-key dk-go" data-dk="clear" data-focus-key="dk-clear">Rub it all out</button>' : '');
 }
 
-export const noticeSheet = (s) => over('note', 'What is counted next', `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${counted(dot(s.notice?.line))}${esc(dated(s.notice?.line, s.notice?.day))}</p>${(s.notice?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
+export const noticeSheet = (s) => over('note', 'What is counted next', `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${counted(dot(s.notice?.line))}${esc(dated(s.notice?.line, s.notice?.day))}</p>${(s.notice?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`, s.notice?.ask ? `<button type="button" class="k-key dk-go" data-dk="card" data-id="${esc(s.notice.ask.id)}" data-focus-key="dk-ask">${esc(s.notice.ask.label)}</button>` : '');
 export const nextSheet = (s) => over('note', 'Your next step', `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${esc(dot(s.next?.line))}${esc(dated(s.next?.line, s.next?.day))}</p>${s.next?.who ? `<p>${esc(dot(s.next.who))}</p>` : ''}${(s.next?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
 export const shadowSheet = (s, { avoid } = {}) => over('note dk-over--shadow', esc(s.shadow?.name), `<div class="dk-leaf dk-sheet">${print(s.shadow?.name, { sizes: '150px', avoid })}%T%<p class="dk-big">${esc(dot(s.shadow?.line))}</p><p>${esc(dot(s.shadow?.move))}</p>${(s.shadow?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
 

@@ -21,7 +21,7 @@ const NEAR = (S, side, band) => Math.abs(S * side - (S * side < -band ? -band : 
  *   book, broker   what lasts: the player's book (newBook) and {style, book} of the other side's fixer. Both are changed.
  *   who(id) → {name, title, short, gender, age, place, face, short}     how a member is called; real members need a name only
  *   rival, mate    {name} the two fixers, both invented
- *   reach      {id, by, line} somebody at the desk who can speak to one of the names, or null
+ *   reach      {id, by, line, did} somebody at the desk who can speak to one of the names (did: what came of it, in words), or null
  *   offer      {says, line} what the other side's fixer has to give at the last call, or null: then he does not ring
  *   title      the question, as a newspaper would put it; day: the ISO date of the vote
  *   sheet      the ids of the names on the card, when they are fixed by hand (else the five nearest to a change of mind)
@@ -271,7 +271,7 @@ export function openNight(o) {
     if (m.k === 'reach') {
       if (!o.reach || o.reach.id !== id || n.reached || x.away) return no('That has been done.');
       n.reached = true; x.S += REACH * side; x.pushes.push({ by: 'colleague', reach: true, side, k: 'argue', n: REACH * side, round: n.round, lands: n.round, hours: 0, heard: {}, before: x.S - REACH * side });
-      return done(x, m, 0, before, '', `${o.reach.by} has spoken to ${w.him}.`);
+      return done(x, m, 0, before, '', o.reach.did || `${o.reach.by} has spoken to ${w.him}.`);
     }
     if (H.inv && !H.inv.has(id)) return no('He has a seat at the table, not a price.');
     if (T.h[m.k] == null || (m.k === 'promise' && !T.kinds[m.kind]) || !R.legal(H, C, x, m, side, book, n.round)) return no('That is not open tonight.');
@@ -353,6 +353,13 @@ export function openNight(o) {
       speaker: [`The yeas, ${res.y}. The nays, ${res.n}.`, `I declare ${v.kind === 'bill' ? 'the motion' : o.noun || 'the motion'} ${res.carried ? 'carried' : 'lost'}.`],
       first: firstLines(res, wo, withYou, made, M, won), record: { res: { y: res.y, n: res.n, a: res.a }, without: { y: wo.y, n: wo.n, a: wo.a }, side, how, used: n.used, owe: made.map((p) => ({ to: p.to, kind: p.kind, due: p.due })) },
     };
+    // for a page that tells the morning after in words of its own: did the result change, by the calls or by his own vote; who moved; who was nearest
+    const near = won ? null : nearestOf(res);
+    Object.assign(rung.record, {
+      won, changed: won !== good(wo), vote: how !== 'side' && good(withYou) !== won, rang: log.some((e) => e[0] === 'm' && e[2] !== 'reach'),
+      moved: C.mem.filter((x) => x.pushes.some((p) => p.by === 'you' && p.k !== 'sound') || (n.reached && x.id === o.reach.id)).filter((x) => toward(res.how[x.id]) > toward(wo.how[x.id])).map((x) => x.id),
+      nearest: near && { id: near.id, want: H.person(near.m).wants[0], his: near.pushes.some((e) => e.by === 'broker'), yours: near.pushes.some((e) => e.by === 'you' && e.k === 'promise') },
+    });
     return rung;
   }
   function faceView(x, res) {
@@ -405,10 +412,11 @@ export function openNight(o) {
     return { result, changed, without: `${wo.y} to ${wo.n}`, yourVote, owe, nearest: won ? '' : nearest(res), odds: oddsLine(won) };
   }
   const list = (a) => (a.length < 2 ? a[0] || '' : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  const nearestOf = (res) => C.mem.filter((x) => H.inv.has(x.id) && !x.away && res.how[x.id] !== 'absent' && toward(res.how[x.id]) < (capped(x) ? 0 : 1)).map((x) => ({ x, d: (toward(res.how[x.id]) < 0 ? -x.band : x.band) - x.S * side })).filter((q) => q.d > 0).sort((a, b) => a.d - b.d)[0]?.x || null;
   function nearest(res) {
-    const z = C.mem.filter((x) => H.inv.has(x.id) && !x.away && res.how[x.id] !== 'absent' && toward(res.how[x.id]) < (capped(x) ? 0 : 1)).map((x) => ({ x, d: (toward(res.how[x.id]) < 0 ? -x.band : x.band) - x.S * side })).filter((q) => q.d > 0).sort((a, b) => a.d - b.d)[0];
+    const z = nearestOf(res);
     if (!z) return '';
-    const p = person(z.x.id), P = H.person(z.x.m), want = W.fill(W.THING[P.wants[0]], p.w), his = z.x.pushes.some((e) => e.by === 'broker'), yours = z.x.pushes.some((e) => e.by === 'you' && e.k === 'promise' && e.kind === P.wants[0]);
+    const p = person(z.id), P = H.person(z.m), want = W.fill(W.THING[P.wants[0]], p.w), his = z.pushes.some((e) => e.by === 'broker'), yours = z.pushes.some((e) => e.by === 'you' && e.k === 'promise' && e.kind === P.wants[0]);
     return `The nearest was ${p.w.sir}, for ${p.place}. ${yours ? `${p.w.He} had your promise, and it was not enough.` : `${p.w.He} wanted ${want}${his ? `, and ${Rival} got there first` : ', and nobody gave it'}.`}`;
   }
   function oddsLine(won) {
@@ -420,7 +428,7 @@ export function openNight(o) {
   }
 
   openEvening();
-  const night_ = { view, move, night, declare, lastCall, bells, log, H, C, book, broker, side };
+  const night_ = { view, move, night, get reached() { return n.reached; }, declare, lastCall, bells, log, H, C, book, broker, side };
   if (o.log?.length) for (const [k, a, b, c] of o.log) { if (k === 'm') move(a, { k: b, kind: c }); else if (k === 'n') night(); else if (k === 'd') declare(a); else if (k === 'c') lastCall(a); else if (k === 'b') bells(); }
   return night_;
 }
