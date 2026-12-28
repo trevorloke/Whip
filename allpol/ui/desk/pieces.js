@@ -114,7 +114,7 @@ export function plates(s, light) {
     const kind = p.gap ? 'gone' : p.weeksLeft != null ? 'cracked' : 'sound';
     const pic = thing(kind === 'gone' ? 'plate-gone' : kind === 'cracked' ? 'plate-cracked' : 'plate', light, 188);
     const note = kind === 'gone' ? dot(p.gap) : kind === 'cracked' ? `Loose. ${cap(words(num(p.weeksLeft)))} ${num(p.weeksLeft) === 1 ? 'week' : 'weeks'} left.` : '';
-    return `<li class="dk-plate is-${kind}${pic ? ' has-thing' : ''}">${pic}<span class="dk-plate-in${pic ? '' : ' dk-brass'}">${kind === 'gone' ? `<span class="sb-sr">${esc(p.label)}, gone.</span>` : `<span class="dk-cut">${esc(p.label)}</span>`}</span>${note ? `<span class="dk-tag dk-sheet">${kind === 'gone' ? `<s aria-hidden="true">${esc(p.label)}</s> ` : ''}${esc(note)}</span>` : ''}</li>`;
+    return `<li class="dk-plate is-${kind}${pic ? ' has-thing' : ''}">${pic}<span class="dk-plate-in${pic ? '' : ' dk-brass'}">${kind === 'gone' ? `<span class="sb-sr">${esc(p.label)}, gone.</span>` : `<span class="dk-cut${String(p.label).length > (kind === 'cracked' ? 32 : 42) ? ' is-long' : ''}">${esc(p.label)}</span>`}</span>${note ? `<span class="dk-tag dk-sheet">${kind === 'gone' ? `<s aria-hidden="true">${esc(p.label)}</s> ` : ''}${esc(note)}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 const rank = (p) => (p.weeksLeft != null ? num(p.weeksLeft) : p.gap ? 50 : 90);
@@ -180,7 +180,7 @@ export function card(p, sheet, { avoid } = {}) {
   return over('card', esc(p.name), `<div class="dk-card dk-sheet">
       ${print(p.name, { sizes: '(max-width: 599px) 116px, 230px', avoid, cls: 'dk-card-print' })}
       <header>%T%<p class="dk-does">${esc(cap(p.does))}. <i>${esc(p.trust)}: ${esc(dot(p.why))}</i></p></header>
-      <blockquote>“${esc(p.says)}”</blockquote>
+      ${p.says ? `<blockquote>“${esc(p.says)}”</blockquote>` : ''}
       ${p.going ? `<p class="dk-warn dk-last">“${esc(p.going)}” If it is no again, or nothing, ${he(p)} goes for good.</p>` : ''}
       <div class="dk-three">${p.owed ? `<p class="dk-owed">${esc(dot(p.owed))}</p>` : ''}${line(p.sex === 'f' ? 'She wants' : 'He wants', p.wants)}${line('You give', p.gives)}${p.pays ? `<p><b>Who pays:</b> ${esc(dot(p.pays.who))} ${esc(dot(p.pays.line))}</p>` : ''}${p.reaches ? `<p class="dk-reach dk-pencil">${esc(dot(p.reaches.line))}</p>` : ''}${when}</div>
       ${p.over && !p.answered ? `<p class="dk-warn">${esc(dot(p.over))}</p>` : ''}
@@ -204,7 +204,7 @@ export function folderSheet(f, sheet, { rubHours = false } = {}) {
   const claim = (h) => { const id = `claim:${h.claim}`, on = f.taken && inDiary.has(id); return `<li class="${f.taken && !on ? 'is-out' : ''}"><span>${esc(h.label)}</span> <i>${esc(h.hours)} hours</i>${on && rubHours ? rub('rub-hours', h.claim, h.label) : ''}</li>`; };
   return over('folder', `${esc(f.aide)}’s folder`, `<div class="dk-open"><span class="dk-manila" aria-hidden="true"></span><div class="dk-leaf dk-sheet">
       ${print(f.aide, { sizes: '120px' })}<div class="dk-leaf-head">%T%<blockquote>“${esc(f.says)}”</blockquote></div>
-      <div class="dk-three"><p><b>Goes up:</b> ${esc(dot(f.up))}</p><p><b>Goes down:</b> ${esc(dot(f.down))}</p><p><b>${esc(String(f.aide).split(' ')[0])} bets:</b> “${esc(f.bet)}”${num(f.of) ? ` Right ${esc(f.right)} times of ${esc(f.of)}.` : ''}</p></div>
+      <div class="dk-three"><p><b>Goes up:</b> ${esc(dot(f.up))}</p><p><b>Goes down:</b> ${esc(dot(f.down))}</p>${f.bet ? `<p><b>${esc(String(f.aide).split(' ')[0])} bets:</b> “${esc(f.bet)}”${num(f.of) ? ` Right ${esc(f.right)} times of ${esc(f.of)}.` : ''}</p>` : ''}</div>
       %F%${f.taken ? '' : `<p class="dk-note">Nothing is done until you end the fortnight.${hasOwn(sheet) ? ` ${OVERWRITES}` : ''}</p>`}
     </div><div class="dk-leaf dk-leaf--r dk-sheet">
       <h3>Yes, for you</h3><ul class="dk-lines">${(f.yes || []).map((id) => who(id, 'yes')).join('')}</ul>

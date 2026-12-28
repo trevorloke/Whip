@@ -53,7 +53,7 @@ export function standIn({ base, more, morning, cases = ['first-fortnight', 'rece
       // the played pages belong to the played answers: whoever was answered otherwise says so in one plain line
       const played = { yes: 1, no: 1, word: 1, keep: 1 };
       page.did = page.did.filter((d) => { const p = s.six.find((x) => x.who === d.who); return !p || played[p.answered]; });
-      for (const p of s.six) if (!p.answered && page.did.length < 5) page.did.push({ who: p.who, name: p.name, line: `${p.name} heard nothing from you,`, because: 'because you left it.', more: null });
+      for (const p of s.six) if (!p.answered && p.trust !== 'Gone' && page.did.length < 5) page.did.push({ who: p.who, name: p.name, line: `${p.name} heard nothing from you,`, because: 'because you left it.', more: null });
       round = Math.min(round + 1, cases.length - 1);
       claims.clear();
       s = sheetOf(base, more, cases[round]);

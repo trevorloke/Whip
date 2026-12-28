@@ -522,3 +522,30 @@ test('a plate that is gone has taken its screws with it, and the hole of a tag i
     }
   } finally { await t.close(); }
 });
+
+test("a minister's title stays on its plate, sound or loose", T, async () => {
+  const t = await sit('chair=0');
+  try {
+    for (const width of [1280, 390, 320]) {
+      await t.page.setViewportSize({ width, height: 844 });
+      await t.open('chair=0');
+      const off = await t.page.evaluate(async () => {
+        const { sitAt } = await import(new URL('ui/screens/desk.js', document.baseURI)), s = stand.game.desk();
+        s.plates = [{ label: 'Minister of Indian Affairs and Northern Development', weeksLeft: 2 }, { label: 'Parliamentary secretary to the Minister of Indian Affairs', weeksLeft: null }, { label: 'Vice-chair, Standing Committee on Regional Development', weeksLeft: null }];
+        await sitAt(document.getElementById('ui-main'), { game: { desk: () => s }, open: {}, chair: false });
+        return [...document.querySelectorAll('.dk-plate-in')].map((e) => { const a = e.getBoundingClientRect(), b = e.querySelector('.dk-cut').getBoundingClientRect(); return [Math.round(b.top - a.top), Math.round(a.bottom - b.bottom), e.querySelector('.dk-cut').scrollHeight - e.querySelector('.dk-cut').clientHeight]; });
+      });
+      assert.equal(off.length, 3);
+      for (const [top, foot, cut] of off) assert.ok(top >= 2 && foot >= 2 && cut <= 1, `at ${width}: ${JSON.stringify(off)}`);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('who says nothing gets no empty quotation marks', async () => {
+  const { card, folderSheet } = await import('../../ui/desk/pieces.js'), s = read('tests/fixtures/game/sheet.json');
+  assert.match(card(s.six[0], s), /<blockquote>“[^”]+”/);
+  assert.doesNotMatch(card({ ...s.six[0], says: null }, s), /“”|null/);
+  assert.match(folderSheet(s.folders[0], s), /bets:<\/b> “[^”]+”/);
+  assert.doesNotMatch(folderSheet({ ...s.folders[0], bet: null }, s), /“”|null|bets:/);
+});

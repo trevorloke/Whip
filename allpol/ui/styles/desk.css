@@ -744,6 +744,8 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
 .dk[data-light="dusk"] .dk-brass, .dk[data-light="night"] .dk-brass { filter: brightness(.88) saturate(1.1); }
 .dk-plate, .dk-plate-in { position: relative; display: block; } .dk-plate-in { display: grid; place-items: center; box-sizing: border-box; width: 188px; height: 56px; padding: 6px 22px; }
 .dk-cut { color: #150E03; font: 700 13px/16px var(--f-sans); font-stretch: 88%; letter-spacing: .05em; text-align: center; }
+/* a minister's title is long: smaller letters, three lines at most, and never off the plate */
+.dk-plate .dk-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .dk-cut.is-long { font-size: 12px; line-height: 14px; letter-spacing: .02em; }
 .dk-plate-in.dk-brass::before, .dk-plate-in.dk-brass::after { content: ''; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: linear-gradient(35deg, transparent 43%, #3A2606 43% 57%, transparent 57%), radial-gradient(circle at 34% 30%, #F3DC95, #9A7428 70%); box-shadow: .5px 1px 1.5px rgba(0, 0, 0, .6); } .dk-plate-in.dk-brass::before { left: 7px; } .dk-plate-in.dk-brass::after { right: 7px; }
 .dk-plate.has-thing .dk-obj { display: block; } .dk-plate.has-thing .dk-plate-in { position: absolute; left: 0; top: 0; }
 /* the crack: from edge to edge, as metal breaks: wide where it was bent, a hair at the foot, with a lit lip */
