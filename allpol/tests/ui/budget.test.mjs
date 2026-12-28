@@ -23,13 +23,20 @@ const RASTER_CAP = 150_000;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const num = (n) => n.toLocaleString('en-CA');
 
-test('the first load stays inside its budget at 1280 and 390, with no failed request, no error and no sound', { timeout: 120000 }, async () => {
+test('the first load stays inside its budget at 1920, 1280 and 390, with no failed request, no error and no sound', { timeout: 120000 }, async () => {
   const srv = await serve(0);
   const browser = await chromium.launch();
   try {
-    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 800 }, { width: 390, height: 844 }]) {
       const r = await firstLoad(browser, `${srv.url}?gm=desk`, { viewport });
       const at = `at ${viewport.width}`;
+      // a very wide window asks for the large copy of its plate once the page is up (the plan's exception): it is
+      // listed apart, and there is never more than one of them
+      const late = r.files.filter((f) => /^assets\/gen\/.*-1920\.[\w.]*(avif|webp|jpe?g)$/.test(f.path));
+      if (viewport.width > 1600) {
+        assert.ok(late.length <= 1, `${at}: one large plate at the most (${late.map((f) => f.path).join(', ')})`);
+        for (const f of late) { r.requests -= 1; r.bytes -= f.bytes; r.raster -= f.bytes; console.log(`  apart ${at}: ${f.path}, ${num(f.bytes)} bytes`); assert.ok(f.bytes <= 260_000, `${f.path}: ${f.bytes} bytes`); }
+      } else assert.deepEqual(late.map((f) => f.path), [], `${at}: no plate larger than the window`);
       console.log(`first load ${at}: ${r.requests} requests (cap ${TODAY.requests + ALLOWANCE.requests}), ${num(r.bytes)} bytes (cap ${num(TODAY.bytes + ALLOWANCE.bytes)}), pictures ${num(r.raster)} bytes (cap ${num(RASTER_CAP)}), audio ${r.audio} bytes`);
       assert.ok(r.requests <= TODAY.requests + ALLOWANCE.requests, `${at}: ${r.requests} requests, the cap is ${TODAY.requests + ALLOWANCE.requests}`);
       assert.ok(r.bytes <= TODAY.bytes + ALLOWANCE.bytes, `${at}: ${r.bytes} bytes, the cap is ${TODAY.bytes + ALLOWANCE.bytes}`);

@@ -48,7 +48,7 @@ export const MORE_SLOTS = [
   S({ id: 'win-morning', aspect: '16:9', camera: 'desk', alt: 'Early light through an office window on a desk with a folded newspaper', use: 'The morning report and the newspaper landing', fallback: 'room-mp-office', hour: 'morning' }),
   S({ id: 'desk-intray', aspect: '16:9', camera: 'desk', alt: 'A wooden in-tray stacked with files on a desk', use: 'In-tray', fallback: 'room-mp-office' }),
   S({ id: 'desk-rolodex', aspect: '16:9', camera: 'desk', alt: 'A rotary card file and a manila dossier on a desk', use: "Rolodex and a person's file", fallback: 'room-mp-office' }),
-  S({ id: 'newsstand-kiosk', aspect: '16:9', alt: 'Folded newspapers stacked on a kiosk counter', use: 'Newsstand' }),
+  S({ id: 'newsstand-kiosk', aspect: '16:9', alt: 'Folded newspapers and string-tied bundles stacked beside a street kiosk', use: 'Newsstand' }),
   S({ id: 'oath-rideau-hall', aspect: '16:9', alt: 'The front of Rideau Hall, seen from the drive', use: 'The swearing-in: the first frame', fallback: 'inst-rideau-hall' }),
   S({ id: 'oath-register', aspect: '16:9', camera: 'desk', alt: 'An open register and a fountain pen on a table beside a closed book', use: 'The swearing-in', fallback: 'oath-rideau-hall' }),
   S({ id: 'favicon-32', aspect: '1:1', camera: null, optional: true, alt: '', use: 'The browser tab' }),
