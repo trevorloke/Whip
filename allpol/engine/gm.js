@@ -563,12 +563,19 @@ const DESK_WORDS = {
   default: 'The game master hit a problem. The week goes on at your desk.',
 };
 
+// The server runs one game master call at a time for a player, and learns that a player has left only when a write to
+// them fails. So after a reload or a lost connection in the middle of the end of a turn, the next call is refused as
+// `request_in_flight` for about three heartbeats (45 seconds). The end of a turn is worth waiting for: it asks again,
+// at the pace the server names, for a minute and a half in all. Any other call goes to the desk at once.
+const IN_FLIGHT_WAIT_S = 90;
+const inFlightPause = (s) => Math.min(15, Math.max(1, Number(s) || 5));
+
 /**
  * RemoteGM (API.md): POST /session for an anonymous token (renewed once on 401), POST /gm/<kind> streamed as SSE
  * (meta, heartbeat, progress, fallback, delta, then exactly one of result/refusal/error, then done), GET /budget for
  * the GM ink and GET /health. Every failure answers from `fallback` (the desk) with `desk: true` and a `notice`.
  */
-export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback, clock = null } = {}) {
+export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback, clock = null, wait = (ms) => new Promise((done) => { setTimeout(done, ms); }) } = {}) {
   // Wall-clock time (ms) comes from the caller: the engine never reads the clock itself. Without one, refusals are
   // not remembered between calls (each call simply asks the server again).
   const now = typeof clock === 'function' ? () => Number(clock()) || 0 : null;
@@ -641,6 +648,7 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
         return { ...f, source: 'desk', desk: true, why: code, notice, ...extra.keep };
       };
       if (isBlocked()) return desk(st.blockedWhy || 'budget_exhausted');
+      let waited = 0; // seconds spent waiting for the player's last call to end
       for (let attempt = 0; attempt < 2; attempt++) {
         let r;
         try {
@@ -656,6 +664,13 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
         }
         if (!r.ok) {
           const e = await readErr(r);
+          if (e.code === 'request_in_flight' && kind === 'world_turn' && waited < IN_FLIGHT_WAIT_S) {
+            const pause = inFlightPause(e.body.retry_after_s);
+            waited += pause;
+            await wait(pause * 1000);
+            attempt--; // nothing was asked of the game master: this does not use up a try
+            continue;
+          }
           if (e.code === 'budget_exhausted') {
             const reset = e.body.resets_at ? Date.parse(e.body.resets_at) : NaN;
             st.blockedUntil = now ? (Number.isFinite(reset) ? reset : until(3600 * 1000)) : 0; st.blockedWhy = e.code;

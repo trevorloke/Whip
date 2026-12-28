@@ -76,7 +76,7 @@ Events, in order: `meta {request_id, kind, max_tokens, reserved_usd}` → `heart
 
 ### 3.3 Errors and desk mode
 
-Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why in `gm.status().lastError`: network failure; HTTP `401` after one `/session` renewal; `403`, `404 not_found`, `429 *` (`budget_exhausted` empties the GM ink until `resets_at`), `503 not_configured`; SSE `refusal`, `error`, or `result.valid:false`; client validation failing twice in a row for the same request. Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". The game never shows a wall: the week goes on at the desk.
+Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why in `gm.status().lastError`: network failure; HTTP `401` after one `/session` renewal; `403`, `404 not_found`, `429 *` (`budget_exhausted` empties the GM ink until `resets_at`), `503 not_configured`; SSE `refusal`, `error`, or `result.valid:false`; client validation failing twice in a row for the same request. One exception: a `world_turn` answered `429 request_in_flight` waits `retry_after_s` and asks again, for 90 seconds in all, because the server holds the lock of a call that the player left (API.md). Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". The game never shows a wall: the week goes on at the desk.
 
 ## 4. Shared context blocks (built by `engine/gmreq.js`)
 

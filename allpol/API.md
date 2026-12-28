@@ -348,6 +348,14 @@ the server instance for a few minutes (rate limits up to 2, caps up to 10, never
 past the reset), so repeating the call gets the same `429` without any storage
 being touched.
 
+`request_in_flight` means that this player's last call still runs. It carries
+`retry_after_s: 5` and the `retry-after` header, and it is not remembered. The
+server sees that a player has left only when a write to them fails, so after a
+reload or a lost connection it holds the lock for about three more heartbeats
+(about 45 s in local runs), and the reservation of the lost call stays in the
+ledger. For `world_turn` the game waits as told and asks again, for 90 s in all.
+Every other kind goes to the desk at once.
+
 ## Spend accounting
 
 Every call is admitted in this order: the rate limits (`REQUESTS_PER_HOUR`,
