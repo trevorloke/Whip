@@ -1,0 +1,2178 @@
+{
+ "about": "Build plan for the direction \"On the Record\", revised on 28 December after two independent reviews, the local-generation news and the machine note. Three chains run in five lanes, each lane in its own checkout, all pushing to the one branch. FINDINGS.md lists every review finding and what was done about it.",
+ "branch": "realism",
+ "rules": [
+  "Nothing goes to main. Every commit is on the branch realism: git pull --rebase origin realism, then git push origin HEAD:realism.",
+  "Never call the Anthropic API. No secret, key or token in any file or command line.",
+  "Requests to outside services carry a generic User-Agent and nothing about the owner or the project.",
+  "One test suite at a time on the whole machine: every engine, browser or server suite runs through /home/user/realism-work/bin/with-test-lock. Run single test files while working; run what the batch's \"suites\" field names once before the push.",
+  "One heavy render or generation job at a time, at low priority: /home/user/realism-work/bin/with-render-lock (Blender, the local image model, long audio renders). These are long queued jobs: start them in the background, review the previous sheet while they run, and never assume the lock is free.",
+  "Every script that talks to Wikimedia runs through /home/user/realism-work/bin/with-commons-lock and waits at least seven seconds between requests. No contact address is sent. github.com downloads outside the project's own repository are refused from this machine; Hugging Face, archive.org and the Library of Congress are reachable.",
+  "A chain edits only the files it owns (below). Nobody edits engine/** or functions/** except batch A14 (the two art prompt files and their tests). wrangler.toml is edited once, in V0, and by nobody after.",
+  "A binary is committed once, when it is final for its batch. No .wav, .sf2, .blend, .safetensors, .bin, .ckpt, .pt or .pth is ever tracked; no tracked file is over 2 MB outside allpol/assets or over 20 MB anywhere (tests/art/hygiene.test.js). Model weights, soundfonts, downloads, raw renders and real people's photographs stay under /home/user/realism-work.",
+  "Generated index and credits files (assets/gen/index.json, assets/portraits/index.json, assets/audio/index.json, assets/CREDITS.md, assets/credits.json) are never merged by hand: after a rebase conflict, rerun the generator.",
+  "A batch is about two hours including the suites its \"suites\" field names. Each builder writes allpol/design/realism/progress/<batch id>.md and commits it with the batch."
+ ],
+ "lanes": {
+  "about": "Every batch has a \"lane\". Batches in one lane run one after another in one checkout; lanes run side by side. \"alone\" (visual) means no other visual batch runs at the same time. \"art\" means no other art batch runs at the same time.",
+  "visual alone": {
+   "checkout": "/home/user/whip-realism",
+   "batches": [
+    "V0",
+    "V1a",
+    "V1b",
+    "V2",
+    "V3",
+    "V6",
+    "V15"
+   ]
+  },
+  "visual A": {
+   "checkout": "/home/user/whip-realism",
+   "owns": "the forum, the newspapers, the tube, the turn, election night and the campaign",
+   "batches": [
+    "V4",
+    "V9",
+    "V10",
+    "V12",
+    "V13"
+   ]
+  },
+  "visual B": {
+   "checkout": "/home/user/whip-visual-b",
+   "owns": "the builder, the desk, people, the House, the convention, the oath and the institutions",
+   "batches": [
+    "V5",
+    "V7",
+    "V8",
+    "V11",
+    "V14a",
+    "V14b"
+   ]
+  },
+  "order": "V0, V1a, V1b, V2, V3 alone; then V4 (A) beside V5 (B); then V6 alone; then lane A (V9, V10, V12, V13) beside lane B (V7, V8, V11, V14a, V14b); then V15 alone.",
+  "safe pairs": "Any lane A batch may run beside any lane B batch, because each owns its own screen modules and its own style sheet, loaded on demand by ui/kit/sheets.js (hill.css V4, builder.css V5, deskwork.css V7, file.css V8, newsprint.css V9, tube.css V10, bench.css V11, turn.css V12, night.css V13, hall.css V14a, oath.css V14b). Pairs expected in practice: V4 with V5; V9 with V7; V10 with V8; V12 with V11; V13 with V14a or V14b. V12 needs V7 landed (the diary it closes), V13 needs V10 (the tube).",
+  "what makes the pairs safe": "The solo batches make every shared edit first. V0: index.html nodes and both SVG filters, the seam files, the empty index files. V3: the control and input kit, the lazy sheet loader and the eleven empty family sheets. V6: ui/screens/live.js split into ui/screens/live/qp.js, night.js, debate.js, campaign.js, hub.js behind a thin router; tests/ui/papers.test.mjs split into papers-print.test.mjs and papers-cast.test.mjs; the oath hook ui/kit/oath.js called by one line in week.js. After V6 no lane batch edits index.html, app.js, core.js, material.css, desk.css, studio.css, shell.css, art/people.js, art/faces.js, ui/kit/officeform.js or ui/screens/side.js; a needed change there is asked for in the progress file and made by the next solo batch (V15) or by the lead.",
+  "art": {
+   "checkout": "/home/user/whip-art",
+   "batches": [
+    "A1",
+    "A20"
+   ],
+   "note": "A1 runs before either art lane starts; A20 after both finish."
+  },
+  "art-archive": {
+   "checkout": "/home/user/whip-art",
+   "bound by": "the Wikimedia allowance (ten requests a minute), not by processors",
+   "batches": [
+    "A2",
+    "A4",
+    "A6",
+    "A8",
+    "A10",
+    "A12",
+    "A14"
+   ]
+  },
+  "art-render": {
+   "checkout": "a second art checkout (the lead creates it beside /home/user/whip-art, on its own local branch)",
+   "bound by": "the render lock",
+   "batches": [
+    "A3",
+    "A5",
+    "A7",
+    "A9",
+    "A11",
+    "A13",
+    "A15",
+    "A17",
+    "A19"
+   ]
+  },
+  "is the art split safe": "Yes, on three conditions: both lanes start after A1; each has its own checkout; and the generated index and credits files are regenerated after every rebase, never merged by hand. Item records are one file per id, so the lanes never write the same file. If only one art checkout exists, run the two lanes alternately in the order A2, A3, A5, A4, A7, A6, A9, A8, A11, A10, A13, A12, A14, A15, A17, A19.",
+  "audio": {
+   "checkout": "/home/user/whip-audio",
+   "batches": [
+    "AU1",
+    "AU2",
+    "AU3",
+    "AU4",
+    "AU5",
+    "AU6",
+    "AU7",
+    "AU8"
+   ]
+  },
+  "render queue": "The render lane's own order is the queue for the lock: A3 (about 40 minutes of lock), A5 (about 45), A7 (about 60), A9 (about 30), A11 (about 2.5 hours, a queued job that spans the batch), A13 (about 60), A15, A17, A19. Audio renders (19 s a cue, 27 s for the effects) take the same lock and are short. Nothing else may hold the lock for more than a few minutes.",
+  "test queue": "About 19 minutes of lock for a full pair. Twenty batches are \"full\" (the 18 visual batches, AU2 and AU8): about 6.5 hours of test lock in all, spread over the build; A14 runs the server tests instead. Asset-only batches run only the tests that cover them plus one browser smoke, about 2 to 4 minutes each."
+ },
+ "seams": {
+  "pictures (visual and art)": {
+   "slot list": "allpol/assets/plates/manifest.json: owned by VISUAL. One entry per slot: id, family, aspect, alt, use, camera, optional (true for newspaper and ink pictures), fallback (a slot id of the same place, or of the place the player is truly in, or null), tint (a hex colour shown behind the picture while it loads), season and hour tags where the slot is tied to one. It names no file.",
+   "file index": "allpol/assets/gen/index.json: owned by ART, generated from assets/gen/items/<id>.json by tools/art/build-index.mjs. One entry per slot id that has a picture: files by width (each file name carries a content hash: <id>-<width>.<hash8>.avif), w, h, focal, avg, season, hour, credit (author, source, licence, licence of our file, changes) and, for the television room, screen. VISUAL commits the first, empty, valid file in V0 ({\"v\":1,\"files\":{}}); from A1 on only the generator writes it.",
+   "contract": "ui/kit/plate.js lays the index over the slot list by id at boot. plate(id): a file; else the slot's fallback chain; else nothing. When a stage slot resolves to nothing the shot is not drawn and the sheet starts at the rail (class st-none). There is no mount and no drawing. A missing id or a failed file never breaks a screen and never logs an error. The live-art resolver is ignored on this branch (LIVE_ART = false in plate.js).",
+   "portraits": "allpol/assets/portraits/index.json ({\"v\":1,\"enabled\":bool,\"portraits\":{...}}) and allpol/assets/people/index.json ({\"v\":1,\"enabled\":false,\"people\":{}}): owned by ART; VISUAL commits the first empty files in V0. art/people.js (VISUAL) reads them through portraitFor(who). The people index stays empty and disabled in the repository: real people's prints are held outside it (see A6 and A12).",
+   "print assignments": "Which library print an invented person holds is stored once, in the save, under state.prints = {v:1, by:{<person id>: <portrait id>}}, written only by art/people.js (VISUAL) the first time a print is shown. The engine never reads it. V1b checks that the save format carries an unknown top-level key; if it does not, the key is state.player.prints.",
+   "textures": "allpol/assets/tex/<id>.avif: owned by ART; ids fixed in assets.json; VISUAL refers to them by id in material.css and never checks them in. The five old tiles keep their names and files until V6."
+  },
+  "sound (visual and audio)": {
+   "the single event seam": "allpol/ui/kit/stage.js: owned by VISUAL. Document events allpol:scene and allpol:moment, with the names, the route-to-scene table and the detail schema of STYLE-2 section 11.2. The audio chain listens and never imports a screen; the visual chain dispatches and never imports audio. The director (plates and light) listens to the same events.",
+   "scene identity": "stage.scene() is called from render() on every redraw and dispatches only when the identity changes. Identity is name + detail.place + detail.phase. stage.js fills phase, season and weather from ui/kit/clock.js (a stub in V0 that gives the season and a fixed morning; the real clock in V2).",
+   "the stored preference": "ui/kit/soundpref.js (VISUAL, V0): reads and writes localStorage key allpol.audio.v1 = {volume, music, sound} without loading the engine. Defaults: volume 0.35, music on, sound on (volume rises to 0.6 only after a person has heard the score). The sound key on the title rail and in the header, and the Sound section in Settings, are drawn from the first paint and write this preference; the engine reads it and listens for allpol:audio-pref.",
+   "unlock": "stage.js owns the unlock, because it must happen inside the gesture. On pointerup, click, touchend or keydown, if music or sound is on, it creates one AudioContext synchronously in the handler, sets navigator.audioSession.type = \"playback\" where that exists, calls resume(), and starts import(\"./audio/index.js\").then((m) => m.start(stage, ctx)). The listeners stay until ctx.state is \"running\" (each later gesture calls resume() again). If both switches are off no context is made. Before the first gesture there is no context and no request for audio code or audio files.",
+   "audio interface": "ui/audio/index.js calls stage.registerAudio({state(): {volume, music, sound, running}, setVolume(0..1), setMusic(bool), setSound(bool)}) and stage dispatches allpol:audio-ready, which re-renders the header key and the Settings section so they can show \"running\". VISUAL creates the stub ui/audio/index.js in V0; AUDIO replaces it in AU2.",
+   "vocabulary changes": "A new scene or moment name is added by VISUAL in stage.js, tests/art/stage.test.js and tests/audio/seam.test.js in the same commit; AUDIO maps it in its next batch (tests/audio/cues.test.js fails until it does)."
+  },
+  "credits (all three)": "tools/credits/build.mjs (ART) writes assets/CREDITS.md and assets/credits.json from per-item records that each chain keeps in its own directory. Six licence values: public domain, CC0, CC BY, CC BY-SA, original to the project, generated on our own machine. A generated record must carry model, model licence, checkpoint sha256, prompt hash, seed and two reviewers. Every outside record carries the licence of our adapted file. The people layer is left out of the credits while it is disabled. The output is grouped (photographs; photographs under share-alike; renders and textures; generated pictures; music and sound; fonts; party logos) and counts the share-alike group. After a merge conflict in either generated file, rerun the tool; tests/art/credits.test.js checks the file equals the tool's output."
+ },
+ "ownership": {
+  "visual": [
+   "index.html",
+   "ui/** except ui/audio/**",
+   "art/**",
+   "assets/plates/manifest.json",
+   "design/STYLE.md",
+   "DESIGN.md",
+   "package.json",
+   "../_headers",
+   "../wrangler.toml (V0 only: ART_LIVE = \"off\")",
+   "../.gitignore",
+   "tests/ui/** except audio.test.mjs",
+   "tests/art/** except the art chain's tests below",
+   "tests/audio/seam.test.js"
+  ],
+  "art": [
+   "assets/gen/**",
+   "assets/tex/**",
+   "assets/portraits/**",
+   "assets/people/**",
+   "assets/credits/static.md",
+   "assets/CREDITS.md and assets/credits.json (generated)",
+   "tools/art/**",
+   "tools/tex/**",
+   "tools/blender/**",
+   "tools/credits/**",
+   "../functions/allpol/api/_lib/art/style.js and vocab.js (A14 only)",
+   "../functions-test/art-prompts.test.mjs and art.test.mjs (A14 only)",
+   "tests/art/pictures.test.js, credits.test.js, portraits.test.js, people-layer.test.js, prompts.test.js, artgen.test.mjs, localgen.test.js"
+  ],
+  "audio": [
+   "ui/audio/** (the stub index.js is created by VISUAL in V0 and handed over)",
+   "assets/audio/**",
+   "tools/audio/**",
+   "tests/audio/** except seam.test.js",
+   "tests/ui/audio.test.mjs"
+  ],
+  "nobody": [
+   "engine/**",
+   "functions/** except the two files named under art",
+   "content data",
+   "the GM contract",
+   "tests/engine/**",
+   "tests/content/**"
+  ],
+  "never rewritten wholesale by anyone": [
+   "ui/styles/app.css",
+   "art/art.css",
+   "ui/app.js",
+   "ui/core.js"
+  ]
+ },
+ "budgets": {
+  "first load (title, cold cache)": {
+   "requests": "V0 measures today's count with tests/ui/budget.test.mjs and pins it (the audit measured 249). V0 to V5 may exceed it only by the files counted in the V0 progress note (stage.js, soundpref.js, clock.js, sheets.js, stage.css, material.css, three index files, the title plate, three tiles: at most 14). From V6 the cap is the measured figure after the drawing code is deleted, and must be under today's.",
+   "uncompressed bytes": "today's measured figure plus 400,000 until V6; under today's from V6",
+   "raster bytes": "at most 150,000 at any viewport: the 1280 title plate (70,000) and three tiles (paper-fine, leather-green, film-grain). On viewports over 1400 px the 1920 plate replaces it after load and is not first-load.",
+   "audio bytes before the first gesture": 0
+  },
+  "later": {
+   "an ordinary screen": "at most 250,000 bytes of new pictures",
+   "a newspaper page": "at most 200,000",
+   "a staged moment": "at most 1,000,000, fetched while the beat before it plays",
+   "a music cue": "fetched when its scene is first entered, never more than one at a time",
+   "decoded audio held in memory": "at most 60 MB; buffers of the scene left are released; stems are mono at 32 kHz"
+  },
+  "library": {
+   "assets total": 44000000,
+   "pictures (gen, portraits)": 22000000,
+   "textures": 700000,
+   "music": 18000000,
+   "effects": 3000000,
+   "largest stage plate": 140000,
+   "largest cue": 1600000
+  },
+  "repository": "No tracked file over 2 MB outside allpol/assets, none over 20 MB anywhere; a binary is committed once.",
+  "code": {
+   "art code": "at most 480,000 bytes from V6 (622,660 today, cap 655,360)",
+   "audio engine": "at most 20,000 bytes, fetched on the first gesture"
+  },
+  "speed (390 wide, 4x CPU throttle)": {
+   "tap to feedback": "100 ms",
+   "route change to drawn": "250 ms on ordinary screens, 350 ms on the index",
+   "layout shift for a session": "under 0.05",
+   "stage layers": "under 3 per cent of the main thread",
+   "split-flap": "at most 40 flaps at once"
+  },
+  "test time": "The browser suite stays under 20 minutes. The realism checks run inside the contrast walk (one visit a screen). If the suite passes 20 minutes, per-family tests added by V7 to V14b move to npm run test:ui:long, which the lead runs nightly and before the final review."
+ },
+ "tests": {
+  "retire": [
+   "tests/art/caricature.test.js (V1b)",
+   "tests/art/poster.test.js (V1b)",
+   "tests/art/grain.test.js (V6, only if A1 said grain.mjs is replaced)"
+  ],
+  "change": [
+   "tests/art/assets.test.js (V0: photographs allowed under assets/gen, portraits and people, caps raised; V6: art code cap; V10, V11: the chamber, division, title-card and nameplate assertions)",
+   "tests/ui/contrast.test.mjs and _contrast.mjs (V0: the look is asserted after every switch and the audit freezes the stage; V2: the forced-look path; V6: the sunburst block goes; V13: the election-night stop uses the transport)",
+   "tests/art/plates.test.js, render.test.js, tests/ui/kit.test.mjs, tests/ui/liveart.test.mjs, tests/art/liveart.test.mjs (V1b)",
+   "tests/art/tokens.test.js (V1a: new values; text-shadow allowed only on .tube captions and .m-typed)",
+   "tests/art/icons.test.js, seals.test.js (V3)",
+   "tests/art/motion.test.js and tests/ui/motion.test.mjs (V2: loops only in the stage; V6: the sunburst rules go; V15: the final rules)",
+   "tests/art/meter.test.js (V6: juice.js minus the sunburst; V7: meters as typed figures)",
+   "tests/art/charts.test.js (V10), tests/art/board.test.js (V13)",
+   "tests/art/prompts.test.js, functions-test/art-prompts.test.mjs, functions-test/art.test.mjs (A14)",
+   "tests/art/artgen.test.mjs (A1; sharp is kept)",
+   "tests/ui/shell.test.mjs, start.test.mjs (V2, V3, V5)",
+   "tests/ui/gaps-b.test.mjs (34 selector uses: each batch that removes a selector it reads updates it; V1b, V3, V6 first)",
+   "tests/ui/waiting.test.mjs, wrap.test.mjs (V12)",
+   "tests/ui/papers.test.mjs (V6: split in two; V9: no cartoon heading without an ink file, the rule \"a cartoon at most twice\" kept with a fixture ink; V10: the newscast part)",
+   "selector-only changes in the screen tests named in each batch. Before starting, every visual builder greps tests/ for the selectors and exports the batch removes and lists them in the progress file."
+  ],
+  "keep unchanged": [
+   "tests/ui/partycodes.test.mjs",
+   "tests/art/partytokens, nameplates",
+   "every engine and content test (nobody edits engine/ or content data; assets/cartoon-scenes.json stays as engine data)"
+  ],
+  "add": [
+   "tests/art/hygiene.test.js (V0): no forbidden binary, no oversized tracked file",
+   "tests/art/stage.test.js and tests/audio/seam.test.js (V0): the vocabularies, the route-to-scene table covers every key of ROUTES, scene identity and de-duplication, the detail schema",
+   "tests/ui/budget.test.mjs (V0, V6): first-load requests, bytes, raster, zero audio before a gesture",
+   "tests/ui/realism.test.mjs (V0 skeleton, V1b active): a ratchet. It holds a list of drawn selectors still allowed, each with the batch that removes it; the list may only shrink and is empty at V15. Its checks (no drawn art outside the list, a stage slot shows a picture or is collapsed, no page error, no failed request, no sideways scroll, stage nodes persist, no native-looking select, radio or range control, a count of screens on a fallback) run inside the contrast walk.",
+   "tests/art/clock.test.js (V2)",
+   "tests/art/people.test.js (V1b) and tests/ui/people.test.mjs (V8): the role rule, nobody real gets a library portrait, the people layer is off and empty, no print in any list",
+   "tests/ui/credits.test.mjs (V2) and tests/art/credits.test.js (A1): credits complete and shown; six licence values; share-alike counted",
+   "tests/art/pictures.test.js (A1): files valid, hashed names, inside their caps",
+   "tests/art/localgen.test.js (A3), tests/art/portraits.test.js (A5), tests/art/people-layer.test.js (A6)",
+   "tests/audio/files.test.js, credits.test.js, cues.test.js, stems.test.js, tune.test.js (AU1 to AU7)",
+   "tests/ui/audio.test.mjs (AU2, AU8): silence before a gesture, unlock on a later gesture, preference kept, memory cap",
+   "tests/ui/focus.test.mjs, targets.test.mjs, inputs.test.mjs (V3)",
+   "tests/ui/builder.test.mjs (V5), desk.test.mjs (V7), newsprint.test.mjs (V9), tube.test.mjs (V10), division.test.mjs (V11), turn.test.mjs (V12), electionnight.test.mjs (V13), ballot.test.mjs (V14a), oath.test.mjs (V14b)"
+  ]
+ },
+ "acceptance scenes": [
+  "The first ten seconds (V2, A2)",
+  "End of turn through the night to the morning paper (V12, A9, A13)",
+  "Election night (V13, A15)",
+  "The House: Question Period and a division (V11, A4)",
+  "A convention ballot and a swearing-in (V14a, V14b, A4, A17)",
+  "Each has one named plate proven before its visual batch starts, and a screenshot at 390 and 1280 in both looks in that batch's progress file and in V15's final report."
+ ],
+ "order_of_visible_jumps": [
+  "V0: nothing visible; every seam in place (about an hour and a half)",
+  "V1a with A1: the desk. Every screen becomes paper lying on green leather under one light",
+  "V1b with A2: no drawn cut in any picture slot, no drawn face from face(); the title and the Hill are real photographs",
+  "A3, A5, A7 (render lane, from the first hour): the portrait recipe, then faces for the authored invented people and the player's contact sheet",
+  "V2: the first ten seconds, the light that follows the story, the focus pull, credits",
+  "AU1 and AU2: music from the first tap, at a low level",
+  "V3: controls and inputs as objects",
+  "V4 beside V5: the Hill and the builder",
+  "V6: the drawing code deleted",
+  "then two lanes, one screen family a batch, the acceptance scenes first within each lane"
+ ],
+ "chains": {
+  "visual": [
+   {
+    "id": "V0",
+    "title": "Seams only: stage nodes, the event seam, the sound preference and unlock, empty indexes, loosened guards",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 1.5,
+    "goal": "Nothing looks different, and every chain has what it needs to start without touching another chain's files or tests.",
+    "items": [
+     "index.html: <div id=\"stage\" aria-hidden=\"true\"> (two .st-plate layers, a .st-weather canvas, .st-grade, .st-grain) and <div id=\"curtain\" aria-hidden=\"true\"> before #ui-root, both pointer-events:none with nothing focusable; one hidden <svg> holding the two filter definitions #engrave and #ntsc (copied from the prototypes, unused until V1a and V10), so no later batch edits index.html for them; links to two new, nearly empty sheets after motion.css: stage.css and material.css. render() is not changed.",
+     "ui/kit/stage.js (new): SCENES, MOMENTS, ROUTE_SCENE and the detail schema exactly as STYLE-2 section 11.2. scene(name, detail) is called from render() and dispatches allpol:scene only when name + place + phase differ from the last dispatch; moment(name, detail) dispatches allpol:moment. An unknown name throws when window.__allpolStrict is set and is ignored in play. registerAudio(api), audio(), and the unlock of the sound seam (context made inside the gesture; listeners on pointerup, click, touchend and keydown kept until the context runs; no context when both switches are off).",
+     "ui/kit/clock.js (stub): storyClock(state) gives the season from the game date, phase \"morning\" and weather \"clear\". V2 completes it. ui/kit/soundpref.js: the stored preference (allpol.audio.v1), default volume 0.35. ui/audio/index.js: a stub whose start() does nothing; handed to the audio chain.",
+     "ui/app.js: one line in render() after root.dataset.route is set (stage.scene(ROUTE_SCENE[route], detailOf(S))) and one in the global click handler (stage.moment(\"press\")). A --shot custom property in px is set at boot and on resize (min(34svh, 320px) at 1000 px wide and over, min(26svh, 220px) under; vh where svh is missing), so no layout reads raw vh. window.__allpolFreeze() stops stage animation and the weather canvas; tests/ui/_contrast.mjs calls it before it resizes the viewport.",
+     "Three empty, valid index files, handed to the art chain: assets/gen/index.json, assets/portraits/index.json (enabled false), assets/people/index.json (enabled false, no people). The manifest gains the new slot fields with defaults (optional, fallback, tint, season, hour, camera).",
+     "tests/art/assets.test.js loosened in this batch so no other chain inherits a red suite: photographs are allowed under assets/gen, assets/portraits and assets/people; CREDITS.md need not say \"no photographs\"; an <img> is allowed in a print; caps become assets 44 MB, pictures 22 MB, textures 0.7 MB, audio 21 MB. The other assertions in that file stay.",
+     "tests/art/hygiene.test.js and .gitignore: no tracked .wav, .sf2, .blend, .safetensors, .bin, .ckpt, .pt or .pth; no tracked file over 2 MB outside allpol/assets and none over 20 MB anywhere.",
+     "tests/ui/contrast.test.mjs: after every setLook, assert document.documentElement.dataset.look equals the look asked for, and report both looks audited at every stop. Record the run time of the contrast test before and after this batch in the progress file.",
+     "tests/ui/budget.test.mjs: measure the first load today and pin it, with the counted allowance for V0 to V5. tests/ui/realism.test.mjs: the ratchet skeleton (the allowed list is everything drawn today; nothing fails yet).",
+     "package.json: tests/audio joins npm test; scripts test:audio and test:ui:long. tests/ui/serve.mjs: content types for avif, webp, mp3 and json. wrangler.toml: ART_LIVE = \"off\" (live art is off for this direction; turning it back on is an owner question)."
+    ],
+    "files": [
+     "index.html",
+     "ui/app.js",
+     "ui/kit/stage.js",
+     "ui/kit/clock.js",
+     "ui/kit/soundpref.js",
+     "ui/audio/index.js (stub)",
+     "ui/styles/stage.css",
+     "ui/styles/material.css",
+     "assets/gen/index.json",
+     "assets/portraits/index.json",
+     "assets/people/index.json",
+     "assets/plates/manifest.json",
+     "tests/art/assets.test.js",
+     "tests/art/hygiene.test.js",
+     "tests/art/stage.test.js",
+     "tests/audio/seam.test.js",
+     "tests/ui/contrast.test.mjs",
+     "tests/ui/_contrast.mjs",
+     "tests/ui/budget.test.mjs",
+     "tests/ui/realism.test.mjs",
+     "tests/ui/serve.mjs",
+     "package.json",
+     "../wrangler.toml",
+     "../.gitignore"
+    ],
+    "depends_on": [],
+    "done_when": [
+     "#stage and #curtain are the same nodes after ten route changes; a screenshot of the index is pixel-equal to one taken before the batch.",
+     "allpol:scene fires once per change of name, place or phase (ten redraws of one screen give one event) and every key of ROUTES maps to a name in SCENES; allpol:moment fires with \"press\" on a button click.",
+     "With no gesture there is no AudioContext; with both switches off a click makes none; with a context left suspended by the first gesture, the second gesture resumes it (tested with a stubbed context).",
+     "The three index files answer 200 and parse; the title loads with no failed request and no console error.",
+     "The contrast test reports both looks audited at every stop, and its run time is in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/hygiene.test.js",
+      "tests/art/stage.test.js",
+      "tests/audio/seam.test.js (the same vocabularies, imported by path)",
+      "tests/ui/budget.test.mjs",
+      "tests/ui/realism.test.mjs (skeleton)"
+     ],
+     "change": [
+      "tests/art/assets.test.js: loosened as above",
+      "tests/ui/contrast.test.mjs and _contrast.mjs: look assertion, freeze hook"
+     ],
+     "retire": []
+    },
+    "note": "The art and audio chains start when this lands. It is small on purpose."
+   },
+   {
+    "id": "V1a",
+    "title": "The desk: tokens, materials and one light on every screen",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Every screen becomes light paper lying on green leather under one light from the upper left, by day and by lamp, with the readable-text guard green in both looks.",
+    "items": [
+     "Four layers, one new: the desk (new tokens --d-*), the sheet (.g-chrome, the page a screen's words sit on), the special stocks (.g-stock) and the tube (.g-studio). Values are in STYLE-2 section 2. The desk is green leather in daylight (#1E3A2B) and the same leather in shadow by lamp (#12100C) with a warm pool behind the sheets; the sheet is #FBF8EF by day and #E6E0D0 by lamp with dark ink in both. Custom-property names of the existing three grounds do not change; ui/styles/print.css and art/tokens.js stay equal.",
+     "The default: the main column of every screen is one bond sheet lying on the desk (edge, the --sh-1 stack, the paper-fine tile at 3 per cent). So after this batch all existing words sit on paper and nothing has to be re-coloured screen by screen. Later batches break a screen into separate objects.",
+     "The desk shows: at 1280 the column is at most 760 px with leather either side and, above 1500 px, a walnut edge band under 160 px at the far left and right; at 390 a 10 px leather border and 14 px between sheets. Labels on the desk are gilt or light type, at most two lines.",
+     "ui/styles/material.css: the desk (tile plus the lamp pool as a background behind the sheets, never over them), the three shadow stacks falling down and to the right, sheet edges, the typed-ink class .m-typed, the stamp mask, and brass.",
+     "Brass is flat first: the plate reads correctly as cut letters #1F1606 on #C9A24A to #B8923F (7.6 to 6.1 to 1) with no filter. The boot code adds html.can-engrave only after a capability and device-scale check, and only then is the #engrave filter applied. Screenshot the plate at device scale 2 and 3 in both looks and look at it. Brass is used at most once on a screen.",
+     "tests/art/tokens.test.js: the new values; text-shadow is allowed only inside .tube captions and on .m-typed. tests/ui/_contrast.mjs: a body-text selector list (.ui-prose p, .np-body p, .hs-body p, .ui-letter p) is held to 7 to 1; everything else to 4.5 (3 for large type). Second ink is not used for running text on pink or manila.",
+     "Look before freezing: screenshots of the index, the office, a thread and a newspaper at 390 and 1280 in both looks, judged against /home/user/realism-work/direction/mock/sheet-1280.png and sheet-390.png (variant B, the green blotter). Sheet against desk measures at least 2.5 to 1 by pixel in both looks.",
+     "The drawn cuts and faces are still on screen after this batch, now lying on the new materials; V1b removes them."
+    ],
+    "files": [
+     "ui/styles/print.css",
+     "ui/styles/material.css",
+     "ui/styles/stage.css",
+     "ui/styles/shell.css",
+     "art/tokens.js",
+     "ui/core.js (the can-engrave class only)",
+     "tests/art/tokens.test.js",
+     "tests/ui/_contrast.mjs"
+    ],
+    "depends_on": [
+     "V0"
+    ],
+    "done_when": [
+     "The contrast test passes at 390 and 1280 in both looks, with the look asserted at every stop; its run time is stated in the progress file and is under 5 minutes.",
+     "On the index and the office, the mean colour of a sheet against the mean colour of the desk beside it is at least 2.5 to 1 in both looks, measured from a screenshot.",
+     "The brass plate has been looked at at device scale 1, 2 and 3; with can-engrave removed its letters still pass 5.5 to 1.",
+     "No sideways scroll at 390 on the walk.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [
+      "tests/art/tokens.test.js",
+      "tests/ui/_contrast.mjs: body-text threshold",
+      "tests/ui/shell.test.mjs if it reads ground colours"
+     ],
+     "retire": []
+    },
+    "note": "If this overruns, the walnut edge band may wait for V3; nothing else may."
+   },
+   {
+    "id": "V1b",
+    "title": "Records, not drawings: picture slots and people",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "No drawn cut is left in any picture slot and no drawn face comes from face(). A slot shows a photograph or is not there; a person is a typed tab, a name object, or a print the game holds.",
+    "items": [
+     "ui/kit/plate.js and art/plates.js: plate(id, opts) as the pictures seam says. A file gives a <picture> (AVIF and one WebP fallback, width and height set, the slot's tint behind it while it loads). No file: the fallback chain. Nothing in the chain: an optional slot gives an empty string; a stage slot collapses the shot (st-none) and the sheet starts at the rail. No mount, no drawing, no empty box. The live resolver is ignored (LIVE_ART = false).",
+     "art/faces.js face(): under 96 px the typed card tab alone (initials in Courier Prime on card stock, a 4 px party edge); {name: true} adds the name for callers that print none. At 96 px and over the name object (a typed seat card; the brass plate only on a person's own open file). No <svg> caricature anywhere in face(). Check the 82 callers at 390: no doubled name, no row pushed sideways; faceStack takes names: false.",
+     "art/people.js: printRole(who) and portraitFor(who) as STYLE-2 section 7. A print is held by role, never by whether a person is real: the player; staff, aides and riding people; press and broadcasters; lobbyists and local notables. Holders of and candidates for public office, real or invented, hold none unless the members' photographs switch is on. Never a library portrait for an npc_ id. Gender \"?\" gives no print; an empty cell gives no print rather than a repeat; a failed image load falls back to the name object. Assignments are stored as the seam says.",
+     "Callers that bypass the two seams are switched in this batch: ui/screens/create.js and ui/screens/people.js (renderCaricature, silhouette, posterPreview, avatarBuilder give the name object for now; the builder itself is V5), the newscast anchor (the caption slab), the code-drawn editorial cartoon (hidden; the letters column takes its space; the engine's data is untouched).",
+     "tests/ui/realism.test.mjs becomes active: picture slots and face() are off the allowed list. Still on it, each with its batch: icons, seals and badges (V3), the Speaker figure, the sunburst and the drawn hero (V6). The seating plan, charts, maps and party logos are printed artefacts and are not on the list.",
+     "Two stills for owner question 1, saved outside the repository: the same cabinet page and one member's file as they ship (no members' photographs), and with a fixture switched on (five real prints from /home/user/realism-work and library prints for invented members).",
+     "The honest mock-ups asked for by the review, as screenshots of the real game: a real person's file with no print, an invented aide's file (a fixture print until A5 lands), the index by day, Question Period as it stands. They go in the progress file's directory under /home/user/realism-work/build/."
+    ],
+    "files": [
+     "ui/kit/plate.js",
+     "art/plates.js",
+     "art/faces.js",
+     "art/people.js",
+     "ui/screens/create.js",
+     "ui/screens/people.js",
+     "ui/kit/newscast.js (the anchor only)",
+     "art/news/frontpage.js (the cartoon call only)",
+     "tests/art/plates.test.js",
+     "tests/art/render.test.js",
+     "tests/art/people.test.js",
+     "tests/ui/kit.test.mjs",
+     "tests/ui/liveart.test.mjs",
+     "tests/art/liveart.test.mjs",
+     "tests/ui/realism.test.mjs",
+     "tests/ui/gaps-b.test.mjs"
+    ],
+    "depends_on": [
+     "V1a"
+    ],
+    "done_when": [
+     "On every stop of the walk, at 390 and 1280 in both looks, no element matches a drawn selector that is off the allowed list; the list's length is in the progress file.",
+     "Every stage slot either shows an <img> with naturalWidth > 0 or the stage has st-none and the first sheet starts at the rail; there is no failed request and no console error with the three index files empty.",
+     "portraitFor() is null for every npc_ id with every flag on; with the library disabled it is null for everyone.",
+     "No row at 390 prints a name twice or scrolls sideways.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/people.test.js: tab under 96 px, name object at 96 px, the role rule, npc_ never gets a library portrait, \"?\" and empty cells give none, the stored assignment is stable"
+     ],
+     "change": [
+      "tests/art/plates.test.js: file gives a picture; no file follows the fallback; nothing gives an empty string or a collapsed shot",
+      "tests/art/render.test.js: renders are tab, name object and print; the scene catalogue is still read as data",
+      "tests/ui/kit.test.mjs: the poster-tile test becomes a name-object test",
+      "tests/ui/liveart.test.mjs and tests/art/liveart.test.mjs: live art is off; the picture fades in over the tint",
+      "tests/ui/gaps-b.test.mjs: selectors"
+     ],
+     "retire": [
+      "tests/art/caricature.test.js",
+      "tests/art/poster.test.js"
+     ]
+    }
+   },
+   {
+    "id": "V2",
+    "title": "The first ten seconds: the title, the story clock, the light, the focus pull, credits",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The game opens on a photograph of the Hill, a sound key is there from the first paint, the light of every later screen follows the story, arriving at a place is a scene change, and the credits screen exists before any outside picture is shown.",
+    "items": [
+     "ui/kit/clock.js (new, pure): storyClock(state) -> {phase, season, weather}. phase is morning under one third of the fortnight's hours planned, afternoon under two thirds, dusk above, night from End the turn until the morning report. season from the game date. weather from a seeded draw per turn (clear, overcast, rain, snow; snow only December to March). It reads state and writes nothing.",
+     "ui/kit/director.js (new): on allpol:scene it reads the clock and the light preference and sets data-look (poster or night), data-phase, data-season and data-camera on <html>; it resolves the scene's plate chain (STYLE-2 section 6.4), choosing plates whose season and hour tags match the clock, and cross-fades the two plate layers. The look changes only on a scene change or at End the turn.",
+     "Two of the five scene transitions are built here, by class: Stay, and Focus pull. On arrival at a new place the plate is shown full-bleed for 400 ms while it comes into focus, then the sheet rises over it (transform only) and the shot settles to its strip. As the sheet scrolls up the shot dims and blurs slightly (stage filter only). Under reduced motion it is a cut. (Carry is V4, Cut to air V10, the Curtain V12.)",
+     "The grade layer gives morning and afternoon different light on the same plate (cool and low, then warm), so the first two thirds of a turn are not one picture. The weather canvas (rain or snow, at most 120 particles, paused when hidden) is drawn only when the seeded weather says so and the plate shown carries a matching season tag: never snow on a summer photograph. Grain at 8 per cent; the push-in (1.00 to 1.03 over 20 s, once, Location scenes only). All off under html.is-reduced.",
+     "ui/core.js: the preference \"light\" = follow (default) | day | lamp replaces the theme preference in one place (poster to day, night to lamp, migrated once). setPref(\"light\", \"day\" or \"lamp\") forces the look whatever the clock says; tests/ui/contrast.test.mjs uses that path and keeps its assertion that data-look is the look asked for. Settings: \"Follow the day\", \"Always daylight\", \"Always lamplight\".",
+     "ui/screens/title.js: a Location shot. The plate is chosen by the season and hour of the most recent save when one exists (title-hill-winter, -autumn, -dusk, -night when the art chain has them), else title-hill; the 4:5 crop under 600 px wide; the 1280 file first, the 1920 file after load on wide screens. A solid rail holds the wordmark, one sentence, the keys New game, Continue (only with a save) and Import a save, and a sound key drawn from the first paint from soundpref. No word is over the photograph. The in-game home menu with saved games is the same rail over the current plate.",
+     "The title music is not cut by the first tap: the scene name stays \"title\" through the focus pull into the builder (the builder dispatches its own scene only when a name is typed), so the statement is heard.",
+     "ui/screens/settings.js: a Credits section rendered from assets/credits.json (grouped: photographs, renders and textures, music and sound, fonts, party logos), each row with author, source, licence and changes. The sentences \"Everyone in AllPol is drawn, never photographed\" and \"The game ships no photographs\" are replaced.",
+     "The Sound section in Settings (a thumbwheel for volume, a Music switch, a Sound switch) is drawn always, from soundpref; it shows nothing about an engine. stage.moment(\"lamp-on\") and \"lamp-off\" are dispatched by the director when the look flips.",
+     "The favicon becomes a 32 px crop of the title photograph (the art chain's file from A2; until it exists, a plain dark square). /_headers: for /allpol/assets/gen/*, /allpol/assets/portraits/*, /allpol/assets/tex/* and /allpol/assets/audio/music/* detach the inherited header (\"! Cache-Control\") and set a one-year immutable one; index files stay no-cache. Check with curl -I on the branch preview if it can be reached from this machine; if it cannot, leave the rule out and say so."
+    ],
+    "files": [
+     "ui/kit/clock.js",
+     "ui/kit/director.js",
+     "ui/core.js",
+     "ui/screens/title.js",
+     "ui/screens/settings.js",
+     "ui/styles/stage.css",
+     "ui/styles/shell.css",
+     "index.html (the favicon only)",
+     "../_headers",
+     "tests/ui/contrast.test.mjs"
+    ],
+    "depends_on": [
+     "V1b"
+    ],
+    "done_when": [
+     "At 1280 and 390 the title shows one picture in #stage and the wordmark on a solid rail; the sound key is present before any gesture and toggles the stored preference; no audio request is made by toggling it.",
+     "With the light preference on \"follow\", planning two thirds of the hours and then changing screen flips data-look to night exactly once; it never flips without a scene change. With \"day\" or \"lamp\" forced, the contrast run reports both looks audited at every stop.",
+     "With prefers-reduced-motion, document.getAnimations() is empty and the weather canvas is not drawn. Snow is never drawn over a plate tagged summer.",
+     "#settings shows a Credits section with a row for every record in assets/credits.json.",
+     "Acceptance scene 1: screenshots of the title at 390 and 1280 in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/title.test.mjs",
+      "tests/art/clock.test.js: the phase table, the season table, purity",
+      "tests/ui/credits.test.mjs"
+     ],
+     "change": [
+      "tests/ui/contrast.test.mjs: the forced-look path",
+      "tests/ui/start.test.mjs: title selectors",
+      "tests/ui/motion.test.mjs: a looping or long animation is allowed only inside #stage; reduced motion leaves none",
+      "tests/ui/shell.test.mjs: the light names in settings"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V3",
+    "title": "Shell, controls and inputs as objects",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Every screen loses its sticker icons and outlined buttons; controls and form inputs look and respond like things on a desk, the keyboard never loses its place, and the two lanes get the kit and the style sheets they will build on.",
+    "items": [
+     "Header: a slim rail on the leather with the typed date and the player's name in gilt type; Home and Settings are two small desk keys with words; the sound key. No brass here: brass is kept for the player's plate on the desk and the plate on an open file.",
+     "Navigation: five words, HILL, OFFICE, CALLS, NEWS, HOUSE, and More; no icons; every target at least 44 px; the unread count is a typed numeral on a pink slip corner.",
+     "The wire strip becomes a strip of telex roll (paper-newsprint, Courier Prime) and dispatches moment(\"wire-urgent\") for a bulletin.",
+     "Four kinds of control in ui/styles/material.css (desk key, paper action, stamp, the one red act), given by class to the existing buttons. This is the floor, not the finish: each screen batch then replaces generic buttons with the object that belongs there.",
+     "Inputs as objects, the fifth family (ui/kit/inputs.js and ui/styles/inputs.css, folded into material.css's load): a typed entry on a ruled line of the sheet (a real <input>, Courier Prime, no box); a choice made by ringing an option in pencil or laying a card (real radio inputs, visually hidden, labels as the objects); a tick box as a pencilled tick in a printed square; a multi-step flow as tabbed pages of one file; a thumbwheel for a range. Every one keeps its native element, label, keyboard behaviour and 44 px target.",
+     "Press feedback on every control: :active moves it 1 px down and collapses its shadow within 100 ms; -webkit-tap-highlight-color is transparent; focus rings are 2 px, visible in both looks.",
+     "art/icons.js: icon() returns an empty string (one seam); labels that relied on an icon alone get words. art/seals.js: seal() returns the blind-emboss ring or nothing.",
+     "ui/app.js render(): keep keyboard focus across a same-page redraw (record the focused control's data-focus-key or id before the swap, restore after).",
+     "End the turn paints its pressed state and raises #curtain within 100 ms, then starts the work on the next frame.",
+     "Dialogs are sheets laid on top with the --sh-3 stack; toasts are pink slips placed on the rail, queued while a staged moment runs. The More menu is a typed index card.",
+     "ui/kit/sheets.js: sheet(name) appends one <link> once and resolves when it has loaded; a screen module awaits its family sheet before its first draw. Create the eleven empty family sheets named in \"lanes\" so no lane batch edits a shared sheet.",
+     "The typewriter sounds on a line break and on send (moment \"typing\" at most twice a second), never on each key."
+    ],
+    "files": [
+     "ui/app.js",
+     "ui/core.js",
+     "ui/screens/side.js",
+     "ui/kit/wire.js",
+     "ui/kit/inputs.js",
+     "ui/kit/sheets.js",
+     "ui/styles/shell.css",
+     "ui/styles/material.css",
+     "ui/styles/inputs.css",
+     "ui/styles/{hill,builder,deskwork,file,newsprint,tube,bench,turn,night,hall,oath}.css (empty)",
+     "art/icons.js",
+     "art/seals.js",
+     "art/art.css"
+    ],
+    "depends_on": [
+     "V2"
+    ],
+    "done_when": [
+     "No <svg> icon inside any nav item, button or tab on the walk; every target in the shell measures at least 44 by 44 px at 390.",
+     "After Enter on a same-page action, document.activeElement is not <body>. A trace of End the turn shows a paint within 100 ms of the pointer-up. Exactly one red-act element exists on any screen.",
+     "On the walk no visible element is a native-looking select, radio, checkbox or range (each has the kit class and still has its native element in the accessibility tree).",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/focus.test.mjs",
+      "tests/ui/targets.test.mjs: 44 px targets in the shell at 390",
+      "tests/ui/inputs.test.mjs: the five input objects work by keyboard and by touch"
+     ],
+     "change": [
+      "tests/art/icons.test.js and seals.test.js: the seams return nothing or the emboss",
+      "tests/ui/shell.test.mjs: navigation without icons",
+      "tests/ui/dialog.test.mjs, turnlabels.test.mjs, gaps-b.test.mjs: selectors",
+      "tests/ui/realism.test.mjs: icons, seals and badges leave the allowed list"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V4",
+    "title": "The Hill and the boards",
+    "lane": "A",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The screen the player sees most becomes a photograph of the Hill over a printed directory, opens its pages like objects, and draws in a third of the time.",
+    "items": [
+     "ui/screens/forum.js index: a Location shot (the Hill by season and hour; from dusk the window plate once A9 lands, else the Hill at dusk if A4 found one) above the desk; \"Order of the day\" is a typed bond sheet.",
+     "Boards are a printed lobby directory, not brass: a typed list on card with the room or building in capitals, the count of new posts typed at the right, and a small photograph of the door or building where the slot has one. A board the player's position cannot enter is listed with the reason typed beneath and no link (position-correct access is unchanged).",
+     "The Carry transition: a row opens into its page (the row's sheet scales and settles as the page's first sheet, 240 ms, transform only; a cut under reduced motion).",
+     "Board page: the banner picture becomes the board's place plate in the shot; ui/forum/boardhead.js loses its drawn banner.",
+     "Thread: posts are typed or printed sheets; the author line is the Hansard form (name, riding, party bar and logo) with the card tab; no face under 96 px. Compose is a sheet in a typewriter: moment(\"typing\") on a line break, moment(\"post-sent\") on send.",
+     "Cut the index to under 2,500 nodes: boards outside the first screenful render their rows on demand (content-visibility: auto with contain-intrinsic-size) and the hero strip markup is gone.",
+     "Dispatch moments: open-sheet, close-sheet, hear, shame, post-sent, draft-saved.",
+     "Unread and search are typed index cards. Own style sheet: ui/styles/hill.css."
+    ],
+    "files": [
+     "ui/screens/forum.js",
+     "ui/kit/forum.js",
+     "ui/forum/boards.js",
+     "ui/forum/boardhead.js",
+     "ui/forum/actions.js",
+     "ui/styles/hill.css",
+     "ui/styles/boards.css"
+    ],
+    "depends_on": [
+     "V3"
+    ],
+    "done_when": [
+     "document.querySelectorAll(\"*\").length on #index is under 2,500 at 390; drawing #index under 4x CPU throttle takes under 350 ms.",
+     "Every board the test player may not enter is shown closed with a reason and has no link (the existing position tests still pass).",
+     "No sideways scroll on index, board, thread or compose at 390.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/index-weight.test.mjs: node count and draw time"
+     ],
+     "change": [
+      "tests/ui/homerooms.test.mjs, rooms.test.mjs, positions.test.mjs, replies.test.mjs: selectors only",
+      "tests/ui/applause.test.mjs, shame.test.mjs: the moment is dispatched"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V5",
+    "title": "The builder: a personnel file, your name engraved, your photograph",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The second screen every new player sees stops being a cartoon editor and a web form: it is a file being opened in your name.",
+    "items": [
+     "ui/screens/create.js: the builder is a personnel file on the desk, its five steps the tabbed pages of one file (the input kit of V3: typed entries on ruled lines, ringed choices, laid cards). The biography stays blank until the player writes (owner rule 33) and is filled from the selections as before.",
+     "As the name is typed, the brass plate above the file takes it live (flat letters; the engraving filter where the boot check allows). This is the one brass object on the screen.",
+     "Position cards are typed index cards, each with a small photograph of the place where the slot has one; the party choice shows the real logos.",
+     "\"Your photograph\": a contact sheet of the player set from assets/portraits/index.json, filtered by the two attributes the player has already chosen (presents, age band); choosing is laying a print on the file. The pick is stored as state.player.look = {v: 2, portrait: id}. If the library is absent or disabled the step is not there at all: no line, no empty frame, no dead control.",
+     "The campaign poster is typeset: the name in wood-type capitals, riding, party colour bar and real logo, and the chosen print as a halftone.",
+     "A save with a v1 look opens without error and shows the name object. Own style sheet: ui/styles/builder.css."
+    ],
+    "files": [
+     "ui/screens/create.js",
+     "ui/styles/builder.css",
+     "ui/kit/backstory.js if present"
+    ],
+    "depends_on": [
+     "V3"
+    ],
+    "done_when": [
+     "The builder has no <svg> face, no look sliders and no native-looking form control; typing a name updates the plate text in the same frame.",
+     "With a fixture library of four prints the contact sheet shows only the matching ones and the pick survives a reload; with the library disabled the step is absent and the game still starts.",
+     "A game can be started at 390 and 1280 by keyboard alone with no page error; a fixture save with a v1 look loads.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/builder.test.mjs"
+     ],
+     "change": [
+      "tests/ui/start.test.mjs, backstory.test.mjs, slice.test.mjs, online.test.mjs, positions.test.mjs: builder selectors"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V6",
+    "title": "Drawing code out; shared files split for the lanes; budgets re-pinned",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The drawing code is deleted without touching engine data or the helpers other screens use, the first load gets lighter than today, and the files two lanes would have shared are split.",
+    "items": [
+     "Before deleting anything, grep for importers of every module on the list and put the result in the progress file.",
+     "Remove the last drawn callers: the Speaker figure in art/chamber.js, the sunburst and cheer in ui/kit/delight.js (and the exported sunburst in art/juice.js), the drawn hero in ui/kit/scene.js.",
+     "Delete drawing code only: art/caricature.js, portrait.js, looks.js, builder.js, cuts.js, cutparts.js, cutplaces.js, cutwide.js, and the drawing functions of art/cartoons.js. Keep: art/juice.js minus the sunburst (stamp, meter, heckleMeter, diary, envelope, resultBox, badge and milestoneToast are used by art/forum.js, art/board.js and thirteen ui files); the scene catalogue as data (art/cartoons.js keeps SCENES, SCENE_IDS, toonFor and the scene-to-ink table and loses cartoon(); ui/news/issues.js and art/build/build-scenes.mjs still import it); assets/cartoon-scenes.json, which is engine data and is not touched.",
+     "What the engine's cartoon becomes on screen: the commentary item \"cartoon\" is shown only when an ink file exists for its scene (seven ink slots cover the twenty-one scenes; the table is in assets.json). Then the ink drawing, which shows objects and no person, runs with the engine's caption as live type beneath. With no ink file the item is not shown and the letters column takes its space.",
+     "Split for the lanes, mechanically and with no change in behaviour: ui/screens/live.js into ui/screens/live/qp.js, night.js, debate.js, campaign.js and hub.js behind a thin router; tests/ui/papers.test.mjs into papers-print.test.mjs and papers-cast.test.mjs; ui/kit/oath.js as a stub called by one line in ui/screens/week.js.",
+     "art/gallery.html and art/fixtures.js: the review page shows the new kit (tabs, name objects, prints, sheets, stocks, controls, inputs) in both looks.",
+     "Re-pin the budgets from a measurement: art code at most 480,000 bytes; first-load requests and bytes under the figures V0 measured for today's game; first-load raster at most 150,000 bytes; zero audio bytes before a gesture."
+    ],
+    "files": [
+     "art/index.js",
+     "art/chamber.js",
+     "art/juice.js",
+     "art/cartoons.js",
+     "art/gallery.html",
+     "art/fixtures.js",
+     "ui/kit/delight.js",
+     "ui/kit/scene.js",
+     "ui/screens/live.js",
+     "ui/screens/live/*",
+     "ui/screens/week.js (one line)",
+     "ui/kit/oath.js",
+     "tests/art/assets.test.js",
+     "tests/art/motion.test.js",
+     "tests/art/meter.test.js",
+     "tests/ui/motion.test.mjs",
+     "tests/ui/contrast.test.mjs",
+     "tests/ui/papers-print.test.mjs",
+     "tests/ui/papers-cast.test.mjs",
+     "tests/ui/budget.test.mjs",
+     "tests/ui/realism.test.mjs"
+    ],
+    "depends_on": [
+     "V4",
+     "V5"
+    ],
+    "done_when": [
+     "grep finds no import of a deleted module; tests/content/data.test.js and every engine test pass untouched; W.sceneById still loads.",
+     "The title loads with fewer requests and fewer bytes than V0 measured for today's game.",
+     "The realism allowed list holds no drawn selector.",
+     "The gallery page loads with no page error.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [
+      "tests/art/assets.test.js: art code cap 480,000",
+      "tests/ui/budget.test.mjs: the lower caps",
+      "tests/art/motion.test.js (\"the sunburst is kept for four moments\") and tests/ui/motion.test.mjs (\"only the four big moments earn it\"): those two tests go; the stamp takes their place",
+      "tests/ui/contrast.test.mjs: the sunburst block (lines 80 to 100) goes",
+      "tests/art/meter.test.js: imports from juice.js still resolve",
+      "tests/art/gallery.test.mjs and tests/ui/gallery.test.mjs: new kit",
+      "tests/ui/papers.test.mjs: split; the rule \"a cartoon at most twice\" is kept and is tested with a fixture ink file; the assertions that one cartoon is on the rack and that the heading reads \"This week's cartoon\" apply only when an ink file exists"
+     ],
+     "retire": [
+      "tests/art/grain.test.js if A1 said tools/art/grain.mjs is replaced"
+     ]
+    }
+   },
+   {
+    "id": "V7",
+    "title": "The desk: office, in-tray, diary, staff and aides, messages, the telephone",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Planning a fortnight feels like working at a desk: papers, a diary you pencil hours into, staff with faces in their files, a telephone that rings. Nothing on these screens is a form.",
+    "items": [
+     "ui/screens/office.js: Desk camera; the day-timer is a diary page of ruled lines (the hours of the fortnight) where a booking is a pencilled line; moment(\"plan-set\") and \"plan-cleared\". The game still books nothing for the player (rule 30): no line is ever pre-filled.",
+     "In-tray: a stack of sheets with real edges (three offset shadows); opening one lifts it (transform and shadow, 180 ms) and dispatches open-sheet; filing it slides it out and dispatches filed; an aide's note dispatches aide-read.",
+     "Staff and aides: the staff page is a typed establishment list (card tabs, no prints in the list); each person's own personnel file carries their print when one is held. Hiring is a stamped form (moments \"hired\" and \"stamp\"). The aides' standing instructions are a typed instruction sheet where each choice is ringed in pencil (the input kit), not a grid of buttons.",
+     "ui/screens/talk.js: messages are pink telephone slips and typed letters; a new message is a sheet in the typewriter with the addressee typed on a ruled line; an incoming call rings (message-in, call-pickup, call-end); a reply dispatches typing on a line break and message-sent.",
+     "The end-of-turn review (#office/end): the diary page closed with its pencilled lines, a typed checklist, and the one red tab.",
+     "The meters (hours free, regard) become typed figures and pencil ticks on card; no progress bars with gradients.",
+     "Fix from the audit: the clipped regard label at 390.",
+     "Room beds: the office scenes carry detail.place so the audio chain can layer the room (clock, radiator, street through glass). Own style sheet: ui/styles/deskwork.css."
+    ],
+    "files": [
+     "ui/screens/office.js",
+     "ui/screens/talk.js",
+     "ui/kit/daytimer.js",
+     "ui/forum/plan.js",
+     "ui/styles/deskwork.css"
+    ],
+    "depends_on": [
+     "V6"
+    ],
+    "done_when": [
+     "With a fresh game the diary shows no booked line; booking and clearing an hour dispatch plan-set and plan-cleared once each.",
+     "At 390 no control on #office or #pm is under 44 px high and no label is clipped (scrollWidth equals clientWidth for every label).",
+     "No list on these screens shows a print; an aide's own file shows one when the library holds it. No native-looking form control on #office, #intray or #pm.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/desk.test.mjs"
+     ],
+     "change": [
+      "tests/ui/cardhours.test.mjs, aides.test.mjs, staffpos.test.mjs, dialog.test.mjs: selectors"
+     ],
+     "retire": []
+    },
+    "note": "If a change is needed in ui/kit/officeform.js or ui/screens/side.js, ask in the progress file; those are shared files."
+   },
+   {
+    "id": "V8",
+    "title": "People: the file, the Rolodex, cabinet, party and leader",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "A person is a file you open, and a file looks complete whether or not it holds a photograph.",
+    "items": [
+     "ui/screens/people.js person: a manila dossier opened on the desk. Every file has: the brass plate with the name (the one brass on the screen); the typed record (the Guide entry: riding or office, party bar and real logo, first elected, offices held); the riding on a small printed map; the person's seat ringed on the printed seating plan where they sit in the House; and clippings, the last three headlines about them from the game's own papers, as cut newsprint.",
+     "A print is clipped in only when portraitFor() gives one (the role rule), at 128 or 200 px, with its credit typed beneath it. Where there is none nothing marks the absence: no frame, no line, no \"no photograph\". The words \"No photograph on file\" appear nowhere in the game.",
+     "No list on any people screen shows a print: the Rolodex, cabinet, party, leader and career pages use the typed card tab and seat cards for everyone, so a printed and an unprinted person are never side by side.",
+     "Rolodex: typed cards with tabs; the letter index is a row of card tabs; turning a card dispatches page-turn.",
+     "Cabinet and party pages: a typed list in order of precedence with seat cards; the party's real logo on its letterhead.",
+     "Career and leader pages: typed record sheets; the regard scale is a word with pencil ticks.",
+     "Contact actions (telephone, meeting, dinner, letter) are four desk keys with words only.",
+     "The party application and the leader page are typed forms and record sheets from the input kit. Flag for the content owner, not fixed here: npc_ed_schreyer and npc_edward_schreyer look like one person.",
+     "Own style sheet: ui/styles/file.css. Changes needed in art/people.js are asked for in the progress file."
+    ],
+    "files": [
+     "ui/screens/people.js",
+     "ui/screens/party.js",
+     "ui/forum/people.js",
+     "ui/styles/file.css"
+    ],
+    "depends_on": [
+     "V7"
+    ],
+    "done_when": [
+     "With the members' photographs switch off, #person/npc_joe_clark contains no print and no text about a photograph, and still shows the record, the map, the seat and clippings; an invented aide's file shows a print with a credit line.",
+     "With a fixture people index enabled in the test only, a real member's file shows the fixture print with its credit; no npc_ id ever shows a library portrait.",
+     "No element of class ap-print is inside a list on any walked screen.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/people.test.mjs: the role rule on screen, the switch off and on (fixture), credit present, no print in a list, no \"photograph\" wording"
+     ],
+     "change": [
+      "tests/ui/names.test.mjs, cabinet.test.mjs, party.test.mjs: selectors"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V9",
+    "title": "The newsstand and the newspapers",
+    "lane": "A",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The morning paper is the hero of the turn: newsprint with a halftone on the lead story, byline cuts for the columnists, and confident all-type pages only where no picture fits.",
+    "items": [
+     "ui/screens/news.js newsstand: folded papers lying on the desk, each a real nameplate on newsprint with a fold shadow. The shot is a newsstand or street photograph if A8 found one; otherwise there is no shot and the papers start at the rail.",
+     "ui/kit/frontpage.js and ui/news/*: the lead story takes a baked halftone chosen by the story's subject from the pool the art chain builds (A10 from the archive, A13 generated), at its exact width (716 or 1200 px file, never scaled). All-type (wider headline and deck, drop cap) is the fallback when no subject fits, not the norm. No box is drawn for a missing picture.",
+     "Invented columnists and reporters carry a halftone byline cut made from their own print (the press role). A real person in a story gets no head shot.",
+     "The morning paper lands on the desk (moment \"paper-lands\"): it drops 40 px with a shadow change and a thump; under reduced motion it is simply there.",
+     "Pages turn with moment(\"page-turn\"). At 390 a page is one clipped column with the nameplate kept.",
+     "The other pages of the stand: the Wire page is a telex roll; Gallery gossip is a typed carbon; the Hansard page is Hansard as printed. Magazine covers are a picture slot beside live cover lines.",
+     "The editorial page: when an ink file exists for the week's scene, the drawing with the engine's caption as type beneath; otherwise the letters column and no cartoon heading.",
+     "Every picture carries its cutline and credit in type beneath it. Own style sheet: ui/styles/newsprint.css."
+    ],
+    "files": [
+     "ui/screens/news.js",
+     "ui/kit/frontpage.js",
+     "ui/news/*",
+     "art/news/frontpage.js",
+     "ui/styles/newsprint.css",
+     "ui/styles/papers.css"
+    ],
+    "depends_on": [
+     "V6"
+    ],
+    "done_when": [
+     "With a fixture pool of four halftones, a front page whose lead has a matching subject shows the picture at half its natural width with a cutline and credit; a lead with no match shows no figure and no empty box.",
+     "With a fixture ink file the rule \"a cartoon at most twice\" holds; with none there is no cartoon and no heading.",
+     "Long articles keep a measure of at most 66 characters and 17 px or more.",
+     "A still of a front page that the default game can really ship (no real person's photograph) is in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/newsprint.test.mjs: halftone by subject, all-type fallback, baked width, credit line, byline cut only for the press role"
+     ],
+     "change": [
+      "tests/ui/papers-print.test.mjs: selectors and the cartoon rules as V6 left them"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V10",
+    "title": "The tube: the television picture, the newscast, the radio, the polls",
+    "lane": "A",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Anything broadcast is seen through a 1979 television picture made from the live page, readable on a phone, with an invented newsreader where the library holds one and no drawn anchor.",
+    "items": [
+     "ui/styles/tube.css: .tube wraps live content in the #ntsc filter plus three CSS layers (scan lines, shadow mask, vignette and glass highlight). This is the one place a layer lies over type; the exception is written in STYLE-2 section 3. Type inside .tube is 16 px bold or larger; under 600 px wide the blur is halved; a pixel check screenshots the filtered frame and compares glyph against ground (at least 4.5 to 1 measured on the result, not on the nominal colours).",
+     "A setting \"Clear picture\" removes the filter and the layers and leaves the caption design; it is on by default under reduced motion.",
+     "ui/kit/newscast.js: captions, stills and lower-third supers over an event still or the network's colour slab. The newsreader is a still of an invented broadcaster (the press role) through the filter when the library holds one; a real person is a super with name and office, or a \"VOICE OF\" card. It never starts by itself; Play, Pause, Next and Skip are a fixed transport bar.",
+     "Switching it on dispatches cut-to-air and on-air; leaving dispatches cut-from-air. The sign reads ON AIR, never LIVE or ONLINE. Party names are written out; no letter codes.",
+     "The radio is a typed running order beside the set, with the same transport; there is no CSS dial. The live hub (#live) is a typed programme schedule.",
+     "Polls and Pulse: a pollster's report modelled on one real printed thing, ruled graph paper with ink lines and hand-set labels. Mock one chart first, look at it at 390 and 1280, then build. No studio graphic.",
+     "The Cut to air transition (a 240 ms switch-on; a cut under reduced motion). Cost guard: the filter is applied to one element of at most 640 by 480 CSS px. Own style sheet: ui/styles/tube.css."
+    ],
+    "files": [
+     "ui/kit/newscast.js",
+     "ui/kit/radio.js",
+     "ui/kit/pollhero.js",
+     "ui/kit/charts.js",
+     "ui/screens/live/hub.js",
+     "ui/screens/elections.js (polls only)",
+     "ui/styles/tube.css",
+     "art/charts.js"
+    ],
+    "depends_on": [
+     "V9"
+    ],
+    "done_when": [
+     "The newscast does not advance until Play is pressed; the words LIVE and ONLINE do not appear; no party letter code appears.",
+     "The pixel check passes at 390 and 1280 with the filter on; no type inside .tube is under 16 px.",
+     "A content change inside .tube costs under 30 ms of raster at 4x throttle.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/tube.test.mjs: never plays by itself, the pixel check, the type floor, Clear picture"
+     ],
+     "change": [
+      "tests/ui/papers-cast.test.mjs, partycodes.test.mjs, charts.test.mjs: selectors",
+      "tests/art/charts.test.js: charts as ink on graph paper",
+      "tests/art/assets.test.js: the programme title-card assertions"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V11",
+    "title": "The House: the chamber, Question Period, a division",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The House has a picture of the House. Question Period is an exchange you watch, and a division plays out instead of opening on its result.",
+    "items": [
+     "ui/screens/house.js: the House leaves the navy studio. The shot is the real photograph of the Commons chamber (slot place-commons-chamber) if A4 found one; else the foyer; else the Centre Block; else no shot. Below it the bench: Hansard sheets and the order paper on the desk.",
+     "Question Period (ui/screens/live/qp.js): a fixed frame. The shot cuts between three crops of the chamber photograph as speakers change (government side, opposition side, the Chair) with a 200 ms focus pull; each exchange is set as a Hansard paragraph as it is spoken; Hear hear and Shame dispatch hear and shame; the Speaker's call dispatches order. Transport bar fixed at the bottom at 390. With no chamber photograph the frame is the Hansard sheet alone.",
+     "art/chamber.js: the top-down diagram is the printed seating plan (ink on card, party dots, the player's seat ringed in pencil), a printed artefact on the desk below the photograph.",
+     "A division (ui/kit/division.js): bells (moment \"bells\") while the plan fills by rows; the count ticks on a tellers' sheet (count-tick); the result is stamped (division-result). The final count is not shown at the start. A government falling dispatches government-falls and holds a still frame for two seconds.",
+     "At 390 the plan and the count sit in one screen; Skip is always within reach.",
+     "Own style sheet: ui/styles/bench.css."
+    ],
+    "files": [
+     "ui/screens/house.js",
+     "ui/screens/live/qp.js",
+     "ui/kit/division.js",
+     "art/chamber.js",
+     "ui/styles/bench.css"
+    ],
+    "depends_on": [
+     "V8"
+    ],
+    "done_when": [
+     "Opening a held division shows no final totals until the count ends or Skip is pressed; at 390 the Skip control is inside the first viewport.",
+     ".g-studio does not appear on #house, #chamber or #vote.",
+     "Acceptance scene 4: screenshots of Question Period and a division at 390 and 1280 in both looks, with the plate actually shipped, in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/division.test.mjs"
+     ],
+     "change": [
+      "tests/ui/confidence.test.mjs, whiplines.test.mjs, seatbar.test.mjs, orderpaper.test.mjs, legislation.test.mjs, live.test.mjs: selectors",
+      "tests/art/assets.test.js: the chamber and finished-division assertions"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V12",
+    "title": "The turn: End the turn, the night, the whip's count, the morning paper, the report",
+    "lane": "A",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Ending a turn is the best ten seconds of every fortnight: the diary closes, the lamp is the only light, the wire runs through the night, and the paper lands in the morning.",
+    "items": [
+     "ui/screens/week.js and ui/kit/waiting.js: End the turn dispatches turn-commit; #curtain closes (the Curtain transition, up to 900 ms, onto the night plate); the look becomes lamplight.",
+     "The wait: the night window plate, the telex roll printing the real progress lines (typed live text), no cartoon press or clock. turn-stage is dispatched with real progress; turn-ready when the morning is ready. The copy says nothing about who or what is writing.",
+     "The whip's count, the small game inside the wait: a tellers' sheet on the desk; each member is a typed card (a tab, never a face); the party choices are ringed in pencil; each tick dispatches count-tick.",
+     "The morning: the curtain opens on win-morning and the day look; the newspaper lands (paper-lands, the 40 px drop of V9); the review (#wrap) is a typed morning brief on bond with the paper beside it. turn-next is dispatched when the player starts the new fortnight.",
+     "The turn report (#wrap), today 4,400 to 6,600 px with a navy block and ledger bars: a typed morning brief on bond, at most three sheets (what happened, the fortnight in figures as a typed ledger with pencil ticks, what is next), the paper beside it at 1280 and above it at 390.",
+     "Fast-forward pages (#ff): each skipped fortnight is one line on the telex roll; no empty page.",
+     "Under reduced motion each step is a cut with a 120 ms cross-fade.",
+     "Own style sheet: ui/styles/turn.css."
+    ],
+    "files": [
+     "ui/screens/week.js",
+     "ui/kit/waiting.js",
+     "ui/kit/director.js (the curtain only; ask the lead first if another solo batch is open)",
+     "ui/kit/away.js",
+     "ui/styles/turn.css"
+    ],
+    "depends_on": [
+     "V10",
+     "V7"
+    ],
+    "done_when": [
+     "From End the turn to the morning the events fire in order: turn-commit, lamp-on (if not already), turn-stage (one or more), turn-ready, lamp-off, paper-lands.",
+     "The wait screen never shows the words AI, model, online or generating.",
+     "#wrap is under 2,400 px tall at 1280 for the fixture turn.",
+     "Acceptance scene 2: the sequence at 390 and 1280 as six stills in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/turn.test.mjs: the order of events; reduced motion"
+     ],
+     "change": [
+      "tests/ui/waiting.test.mjs, wrap.test.mjs, frozen.test.mjs: selectors and the new sequence"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V13",
+    "title": "Election night, the leaders' debate, by-elections and the campaign",
+    "lane": "A",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Election night is one television frame that runs like a broadcast and ends by pulling back into the room.",
+    "items": [
+     "ui/screens/live/night.js: one fixed, non-scrolling broadcast frame inside .tube: the seat board, the region being called, the ticker. It runs on a clock (a region every 12 to 15 s) with Pause, Next and Skip; it never jumps the page.",
+     "The player's own riding is a cut-in with its own stinger moment (declared, with detail {own: true, won}); every seat called dispatches seat-called.",
+     "The board is a split-flap board with at most 40 flaps turning at once.",
+     "At the end: cut-from-air, and the frame shrinks into the television of event-election-night (the plate's recorded screen rectangle); under reduced motion it is a cut.",
+     "By-election night is the same frame with one riding. The leaders' debate (scene \"studio\"): the tube, lower-third supers for the leaders (names and offices; no faces unless the members' photographs switch is on), a typed running order, the same transport, and the result as a newspaper column the next morning.",
+     "Campaign (#campaign, #nomination, #seat, #by, #race): region photographs in the shot where the art chain has them, a typed itinerary; the map is modelled on one real printed thing, a two-colour litho map with registration marks. Mock it first, look, then build.",
+     "Results (#results): a newspaper extra, all-type, with the seat table; the balloons head is gone.",
+     "Milestone toasts wait until the broadcast is paused or over.",
+     "tests/ui/contrast.test.mjs: the election-night stop steps with the transport's Next instead of .ui-night [data-action=live-next]. Own style sheet: ui/styles/night.css."
+    ],
+    "files": [
+     "ui/screens/live/night.js",
+     "ui/screens/live/debate.js",
+     "ui/screens/live/campaign.js",
+     "ui/screens/elections.js",
+     "ui/kit/board.js",
+     "ui/kit/ridingmap.js",
+     "ui/styles/night.css",
+     "art/board.js",
+     "art/maps.js",
+     "tests/ui/contrast.test.mjs"
+    ],
+    "depends_on": [
+     "V12"
+    ],
+    "done_when": [
+     "During election night window.scrollY stays 0 at 390 and 1280; no more than 40 flap elements animate at once.",
+     "Pause stops the clock (no seat-called event for 5 s); Skip goes to the result.",
+     "Acceptance scene 3: stills at 390 and 1280 in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/electionnight.test.mjs"
+     ],
+     "change": [
+      "tests/ui/live.test.mjs, byelection.test.mjs, regional.test.mjs, ridingmap.test.mjs: selectors",
+      "tests/art/board.test.js: the board as split-flaps",
+      "tests/ui/contrast.test.mjs: the election-night stop"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V14a",
+    "title": "The convention and the leadership ballot",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "A convention is a place you go and a ballot is counted in front of you.",
+    "items": [
+     "ui/screens/convention.js, its seven sub-screens each named: the calendar (a typed circular); bidding for the host city (sealed bids as cards laid on the desk); resolutions (a typed resolutions book, votes ringed in pencil); attending (a delegate's pass as the object you hold: a print for the player); the floor (the hall plate in the shot, typed running order); the plenary and the leader's speech (a fixed frame with the transport); the count.",
+     "The count: each ballot is a counted sheet with pencil ticks (count-tick), a called result (declared, leader) and a fixed transport; the approval vote after the leader's speech is counted the same way, with the owner's thresholds unchanged. The banner is gone.",
+     "The hall plate must be proven before this batch starts: a real photograph of a hall if the archive lane found one, else the generated or rendered hall that passed A17. With none, the floor has no shot and the count carries the scene.",
+     "Own style sheet: ui/styles/hall.css."
+    ],
+    "files": [
+     "ui/screens/convention.js",
+     "ui/forum/convboards.js",
+     "ui/styles/hall.css",
+     "ui/styles/convention.css"
+    ],
+    "depends_on": [
+     "V11"
+    ],
+    "done_when": [
+     "A leadership race and a policy convention can each be played to the end at 390 with the transport always inside the viewport; declared and leader fire once each; no final total is shown before the count ends or Skip.",
+     "Acceptance scene 5a: stills of the floor and the count at 390 and 1280 in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/ballot.test.mjs: the count plays out, Pause stops it, Skip ends it, the totals are hidden until then"
+     ],
+     "change": [
+      "tests/ui/convention.test.mjs, newparty.test.mjs: selectors"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V14b",
+    "title": "The oath, the institutions, obituaries and the ending",
+    "lane": "B",
+    "suites": "full",
+    "hours": 2,
+    "goal": "A swearing-in is staged, the institutions are places, and the game ends on a front page.",
+    "items": [
+     "The swearing-in (ui/kit/oath.js): a fixed sequence of five frames with the transport: Rideau Hall (the real photograph from A4), the register open on the table, the oath on a card, the signature (the pen scratches; moment \"sworn\"), the photographers' shutters. A stamp in the register replaces the SWORN IN burst. Under reduced motion, five stills.",
+     "Institutions (#civic, #senate, the institution boards and their reference threads): the real photograph of each where the archive lane has one, a letterhead with a blind-emboss ring and the name in type; a typed reference sheet for each thread. With no photograph there is no shot.",
+     "Deaths and obituaries: the obituary page in the newspaper, the Peace Tower plate, moment \"death\"; a print only by the role rule.",
+     "Endings (#end): a last front page and the credits link.",
+     "Own style sheet: ui/styles/oath.css."
+    ],
+    "files": [
+     "ui/kit/oath.js",
+     "ui/forum/institutions.js",
+     "ui/screens/live/hub.js (civic and senate only; after V10)",
+     "ui/screens/week.js (the ending only; after V12)",
+     "ui/styles/oath.css"
+    ],
+    "depends_on": [
+     "V14a",
+     "V12"
+    ],
+    "done_when": [
+     "The oath can be stepped through by keyboard at 390; sworn fires once; under reduced motion there is no running animation.",
+     "Acceptance scene 5b: the five frames at 390 and 1280 in the progress file.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/oath.test.mjs"
+     ],
+     "change": [
+      "tests/ui/institutions.test.mjs, welcome.test.mjs: selectors"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "V15",
+    "title": "Verification: phones, motion, the acceptance scenes, the new style bible",
+    "lane": "alone",
+    "suites": "full",
+    "hours": 2,
+    "goal": "Nothing new is built here. The rules are checked on every route, the five acceptance scenes are photographed, and the old bible is replaced.",
+    "items": [
+     "The walk covers every key of ROUTES at 390 and 1280 in both looks: contrast, the realism checks (the allowed list is empty), 44 px targets, no sideways scroll, the transport never covering content, the shot never taller than its limit.",
+     "tests/ui/motion.test.mjs and tests/art/motion.test.js hold the rules of STYLE-2 section 10: animation only on transform, opacity and stage filters; loops only in #stage and .tube; none under reduced motion; the five transitions present with their reduced forms.",
+     "The five acceptance scenes at 390 and 1280 in both looks, as stills, in the progress file, with the count of screens that still show a fallback plate or no shot.",
+     "design/STYLE.md is replaced by design/STYLE-2.md's text and DESIGN.md points to it. Layout shift for a session under 0.05; route change to drawn under 250 ms at 4x throttle.",
+     "Shared-file changes asked for by the lanes in their progress files are made here. The browser suite's time is measured; anything over 20 minutes moves to test:ui:long as the budget says."
+    ],
+    "files": [
+     "design/STYLE.md",
+     "DESIGN.md",
+     "ui/kit/motion.js",
+     "ui/styles/motion.css",
+     "tests/ui/realism.test.mjs",
+     "tests/ui/motion.test.mjs",
+     "tests/art/motion.test.js",
+     "tests/ui/contrast.test.mjs"
+    ],
+    "depends_on": [
+     "V13",
+     "V14b"
+    ],
+    "done_when": [
+     "The walk covers every key of ROUTES and passes; the realism allowed list is empty.",
+     "The motion tests pass; the browser suite runs in under 20 minutes.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [
+      "tests/ui/motion.test.mjs, tests/art/motion.test.js: the final rules",
+      "tests/ui/contrast.test.mjs: every route in the walk"
+     ],
+     "retire": []
+    }
+   }
+  ],
+  "art": [
+   {
+    "id": "A1",
+    "title": "The picture pipeline, the records, the credits and the materials",
+    "lane": "art",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Pictures can land in the game by adding files, every one with a credit and a hashed name, and the nine material tiles exist.",
+    "items": [
+     "tools/art/import.mjs keeps sharp (it is installed in every checkout). It takes a source file, a slot id, a crop and a focal point; writes assets/gen/<id>-<width>.<hash8>.avif for each width and one WebP fallback, the hash taken from the file's bytes; measures the average colour; writes assets/gen/items/<id>.json (id, files, w, h, focal, avg, season, hour, how, tool, made, author, source, licence, licence_of_our_file, changes, reviewed).",
+     "tools/art/build-index.mjs: reads assets/gen/items/*.json and writes assets/gen/index.json (sorted, stable; it maps each id to its hashed files, so a replaced picture gets a new name). The art chain is the only writer of both.",
+     "tools/credits/build.mjs as the credits seam says: six licence values, the fields a generated record must carry, the licence of our adapted file on every outside record, groups with a count of share-alike items, and the people layer left out while it is disabled. Deterministic; a second run changes nothing.",
+     "tools/tex/textures.py (from /home/user/realism-work/proto/render/scripts): nine tiles into assets/tex/, each with a record marked original to the project: paper-fine, paper-newsprint, paper-card, paper-kraft, paper-carbon, leather-green, wood-walnut, metal-brass, film-grain. Marble, limestone, oak, baize, the book cloths, the blotter and the linen mount are not made. The five old tiles keep their names and files until V6 deletes their last use.",
+     "tools/art/treat.py: the grade, the file-print treatment and the baked halftone from the prototypes, taking paths as arguments.",
+     "tools/art/commons_import.py: the importer from the research (licence read from the source API; anything but public domain, CC0, CC BY, CC BY-SA refused; a generic User-Agent; every request through with-commons-lock, seven seconds apart).",
+     "Say in the progress file whether tools/art/grain.mjs is replaced (then V6 retires tests/art/grain.test.js); until V6 it stays, because tests/art/grain.test.js imports it.",
+     "SETUP.md: the system tools the new tests use (ffprobe, ffmpeg); those tests skip with a clear message where the tools are missing."
+    ],
+    "files": [
+     "tools/art/import.mjs",
+     "tools/art/build-index.mjs",
+     "tools/art/treat.py",
+     "tools/art/commons_import.py",
+     "tools/credits/build.mjs",
+     "tools/tex/textures.py",
+     "assets/tex/*",
+     "assets/gen/index.json",
+     "assets/credits/static.md",
+     "assets/CREDITS.md",
+     "assets/credits.json",
+     "SETUP.md (one paragraph)"
+    ],
+    "depends_on": [
+     "V0"
+    ],
+    "done_when": [
+     "assets/tex holds the nine new tiles beside the five old ones, each under its cap, the nine under 400,000 bytes together; each tiles without a visible seam on a 2 by 2 sheet the builder has looked at.",
+     "node tools/credits/build.mjs twice leaves git status clean the second time.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/pictures.test.js: every file named in assets/gen/index.json exists, decodes, has the stated size, carries a hash in its name and is under its cap; every id in the index is in the slot list",
+      "tests/art/credits.test.js: every record has author, source, one of the six licence values and changes; a generated record has model, model licence, checkpoint sha256, prompt hash, seed and two reviewers; CREDITS.md equals the generator's output; no file under assets/gen, tex, portraits or audio lacks a record; the share-alike count is printed"
+     ],
+     "change": [
+      "tests/art/artgen.test.mjs: the importer's new file names"
+     ],
+     "retire": []
+    },
+    "note": "Owns from here on: assets/gen/**, assets/tex/**, assets/portraits/**, assets/people/**, assets/CREDITS.md, assets/credits.json, tools/art/**, tools/tex/**, tools/credits/**. Both art lanes start when this lands."
+   },
+   {
+    "id": "A2",
+    "title": "The first photographs: the title, the Hill, the Senate",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The title and the Hill are real photographs the day V1b lands, at full size, from the least restrictive licence that can be found.",
+    "items": [
+     "Fetch the originals (the files in hand are 1280 px previews) through with-commons-lock. First spend thirty minutes looking for a public-domain, CC0 or CC BY frame of the Centre Block good enough for the title; the frames in hand are CC BY-SA 3.0 and 4.0. Use a share-alike frame only if nothing else convinces, and record it as share-alike.",
+     "Import, grade and encode: title-hill (16:9; 1920, 1280, 640), title-hill-tall (4:5), hill-summer, place-centre-block, place-peace-tower, place-senate, cover-unity, and favicon-32. Tag each with season and hour. The title's alt text says what the frame shows (the Centre Block and the Peace Tower from the front lawn on a summer day), not dusk.",
+     "Check each frame for anachronism (vehicles, visitors, cranes, signage) and crop it out; record the crop under \"changes\".",
+     "Look at every output at 1280 and at 390 before committing; a contact sheet goes to /home/user/realism-work/art/sheets/.",
+     "Run the index and credits builders."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A1"
+    ],
+    "done_when": [
+     "assets/gen/index.json lists the seven ids and the favicon; the title plate at 1280 is under 70,000 bytes, at 1920 under 140,000, the tall crop under 60,000.",
+     "Each record states the licence at the source and the licence of our file; the count of share-alike pictures is in the progress file.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A4",
+    "title": "The hunt for the acceptance scenes: the Commons chamber, the Hill at dusk, at night and in snow, Rideau Hall",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The moments the owner named get real photographs: the House has a picture of the House, nights and winters have real exteriors, the oath has Rideau Hall.",
+    "items": [
+     "First job: an open-licence photograph of the House of Commons chamber. The earlier search never listed that category (the allowance ran out), so its absence is a search gap. Look on Wikimedia Commons (through with-commons-lock), the Library of Congress and archive.org. Check any find for fittings later than 1979 (television lighting rigs, modern desks, screens) and crop them out or reject it. If found: place-commons-chamber and three crops (place-commons-gov, place-commons-opp, place-commons-chair).",
+     "The Commons foyer or the Hall of Honour (place-foyer), and a Centre Block corridor (place-caucus-door, event-division-lobby).",
+     "The Hill at dusk or blue hour, at night, in autumn and in snow: hill-dusk, hill-night, hill-autumn, hill-winter, and title crops of the best (title-hill-dusk, -night, -autumn, -winter). Reject concert stages, light shows and modern floodlighting.",
+     "Rideau Hall: the exterior and, if one exists, the ballroom or the room where ministers are sworn (oath-rideau-hall, inst-rideau-hall).",
+     "Every find: licence read at the source, recorded with the licence of our file; viewed at 1280 and 390; graded. Every slot not found is listed in the progress file with what was searched."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A2"
+    ],
+    "done_when": [
+     "The progress file says, slot by slot, found (with source and licence) or not found (with the places searched).",
+     "No accepted frame shows a fitting later than 1979 at the size it is used.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    },
+    "note": "V11 and V14b read this batch's progress file to know which plates they have."
+   },
+   {
+    "id": "A6",
+    "title": "The census of real people's photographs, part one",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The owner's most important decision gets real numbers: for the most prominent real figures, whether a genuine photograph exists, of what date, under what licence. Nothing of it is shown and no photograph is committed.",
+    "items": [
+     "tools/art/people_census.py: for each real person, from the \"wiki\" field their record already has, list the photographs on Wikimedia Commons (through with-commons-lock, resumable, seven seconds a request) and record the best: source page, author, date, licence as stated, size, whether it is a crop of a group photograph, and whether the person is living. Records go to /home/user/realism-work/people-layer/census.json and, as records only (no image), to assets/people/items/<person id>.json.",
+     "Run it for the 120 most prominent (the ministry, party leaders, front benches, premiers, the Governor General, the Speaker), as a queued background job.",
+     "Do not judge Canadian copyright from memory. For each licence basis that depends on Canadian Crown copyright or an archive's terms, record the source's own statement and mark it \"basis to be checked\"; the owner is advised to take advice before saying yes.",
+     "tools/art/people_import.py: places the prints from /home/user/realism-work/people-layer/ into assets/people/ and writes the index. It refuses to run without --owner-said-yes. It is not run.",
+     "The image files stay under /home/user/realism-work/people-layer/. The repository's assets/people/index.json stays {\"v\":1,\"enabled\":false,\"people\":{}}: every branch is publicly previewed, so a file committed is a file published. The 13 wire-service portraits and the two very small sources (Davis, Bennett) are left out."
+    ],
+    "files": [
+     "tools/art/people_census.py",
+     "tools/art/people_import.py",
+     "assets/people/items/*.json (records, no images)",
+     "tests/art/people-layer.test.js"
+    ],
+    "depends_on": [
+     "A4"
+    ],
+    "done_when": [
+     "census.json holds 120 people, each with a result or \"none found\"; the progress file gives the counts by licence, by date and by living or not.",
+     "git ls-files allpol/assets/people shows the index and item records only: no image.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/people-layer.test.js: the index is disabled and empty on this branch; no image file is tracked under assets/people; every record id is an npc_ id that exists; the credits output names nobody from this layer while it is disabled"
+     ],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A8",
+    "title": "The capital: institutions and streets",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Ottawa's institutions and streets as real photographs.",
+    "items": [
+     "Find, check, download, view, grade and record: place-langevin, place-wellington, place-sparks-street, inst-bank, inst-court, inst-conference-centre, inst-library, inst-uplands, room-legislature, and a newsstand or street scene of the period for newsstand-kiosk.",
+     "Work from the candidate lists in /home/user/realism-work/research/commons/; add the Library of Congress and archive.org where Wikimedia has nothing.",
+     "A slot with no acceptable photograph is left empty (its screen then has no shot) and is listed in the progress file."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A6"
+    ],
+    "done_when": [
+     "Every added record has a licence the test accepts, a source address and the licence of our file; the progress file lists the slots left empty.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A10",
+    "title": "The country and abroad; newspaper pictures from the archive",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Regions, travel and the first halftones.",
+    "items": [
+     "Find, check, view, grade and record: the eight region plates, trip-washington, trip-abroad, event-campaign-bus, cover-energy.",
+     "Confirm the place shown in each 1979 slide before it stands for a named region.",
+     "Newspaper pictures from the archive, as baked halftones at 1200x800 and 716x478: wire-pumpjacks, wire-housing-street, wire-bank-front, wire-wharf, wire-grain-train, wire-dead-lake, wire-airfield, wire-hill-lawn, wire-hill-snow, wire-half-mast, wire-campaign-bus. Each is tagged with the story subjects it can illustrate. Looked at in a test column at 100 per cent."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A8"
+    ],
+    "done_when": [
+     "Each halftone has exactly the stated pixel size, is under its cap and is not a PNG; the progress file lists every slot filled and every slot left empty.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A12",
+    "title": "The census, part two, and the sheet for the owner",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Owner question 1 is put with a count and a contact sheet of all 307, not a sample of seven.",
+    "items": [
+     "Run the census for the remaining 187 real people as a queued job.",
+     "Download, to /home/user/realism-work/people-layer/ only, the best photograph of each person whose licence as stated is public domain, CC0, CC BY or CC BY-SA; apply the file-print treatment (crop, monochrome and tone; no retouching; no enlargement by a model).",
+     "A contact sheet and a one-page summary for the owner, outside the repository: how many of 307 have a usable photograph, of whom, of what date, under which licence basis; who is living; which are crops of group photographs; which are share-alike; and the four matters to take advice on (a living person's image, image rights in Quebec, a face cropped from a group, a genuine photograph beside invented news)."
+    ],
+    "files": [
+     "assets/people/items/*.json (records, no images)",
+     "design/realism/progress/A12.md"
+    ],
+    "depends_on": [
+     "A10"
+    ],
+    "done_when": [
+     "census.json covers all 307; the sheet and the summary exist under /home/user/realism-work/people-layer/; no image is tracked.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A14",
+    "title": "The server's prompt style, version two; live art stays off",
+    "lane": "art-archive",
+    "suites": [
+     "npm run build:worker && npm test at the repository root (the server tests)",
+     "npm --prefix allpol run test:art"
+    ],
+    "hours": 1.5,
+    "goal": "If the owner ever turns live art back on, the server asks for photographs in the game's look and never for a real building; until then it is off.",
+    "items": [
+     "functions/allpol/api/_lib/art/style.js: STYLE_VERSION = 2; the short style, negative and people lines of the local recipe (A3). vocab.js: subjects rewritten as photographic subjects; every subject that names or describes a real, recognisable building (the parliament buildings, the Peace Tower, the Commons and Senate chambers and the like) is removed, because a real building is only ever a real photograph and nobody reviews a live picture.",
+     "No player text enters a prompt (unchanged). Never call a provider in this batch. ART_LIVE stays \"off\" (set in V0); turning it on is owner question 8.",
+     "tools/art/prompts.json: the same prompt list in the provider form, ready for a key: a dry run prints every prompt and its hash and spends nothing."
+    ],
+    "files": [
+     "../functions/allpol/api/_lib/art/style.js",
+     "../functions/allpol/api/_lib/art/vocab.js",
+     "../functions-test/art-prompts.test.mjs",
+     "../functions-test/art.test.mjs",
+     "tools/art/generate.mjs",
+     "tools/art/prompts.json",
+     "tests/art/prompts.test.js"
+    ],
+    "depends_on": [
+     "A3",
+     "A12"
+    ],
+    "done_when": [
+     "No subject in vocab.js matches the list of real buildings in the test; node tools/art/generate.mjs --dry-run exits 0 with no network request.",
+     "The server tests and test:art pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [
+      "functions-test/art-prompts.test.mjs and art.test.mjs: the \"Flat gouache\" probe becomes the photographic style line; no real-building subject",
+      "tests/art/prompts.test.js: STYLE_VERSION is 2"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "A3",
+    "title": "Local generation: the model and the recipe, chosen by measurement",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Photographs of invented people can be made on this machine, repeatably, from a recipe that follows age and sex, with every weight loaded from a safetensors file.",
+    "items": [
+     "tools/art/localgen.py: use_safetensors=True throughout or from_single_file on one .safetensors checkpoint (the first test loaded a pickle UNet; that is not repeated); HF_HOME set to the cache under /home/user/realism-work/proto/localgen/hf and HF_HUB_OFFLINE=1 after the one download; torch.autocast bfloat16; fixed seeds recorded; every run through with-render-lock. The checkpoint's name, licence and sha256 go in tools/art/localgen.json.",
+     "The prompt form, under 77 tokens (the model drops the rest silently): age and sex first and twice in plain words, one clothing item at a time, the look last; a negative prompt carries what a positive prompt cannot exclude (text, logo, watermark, modern, young for older sitters, celebrity, famous person). No name of any real person, ever. Prompts are fixed strings in tools/art/prompts.local.json.",
+     "Measure, on a grid of sixteen briefs (two sexes, four age bands, two looks): seconds a picture, peak memory, and how many of sixteen match age and sex, judged by looking. Compare two or three settings (24 steps against 14 to 16; guidance 5.5 against 7; one other safetensors checkpoint if the first misses more than half). Re-make the four test faces first and look before going further.",
+     "The file-print treatment applied to the keepers and judged at 256x320 beside the seven real file prints in /home/user/realism-work/direction/photo/out/people-fileprint-sheet.jpg: that sheet is the standard. Too sharp, too smooth or too modern fails.",
+     "One trial of a wider model for places (an SDXL-family model in bfloat16, safetensors), time-boxed to forty minutes including the download: one 1280x720 interior. If the download is refused, memory passes 10 GB, or the picture does not convince, say so; wide generated plates are then not part of this plan.",
+     "tests/art/localgen.test.js: every prompt in prompts.local.json is under the token limit, names no person, and carries the negative line; the recipe file names a .safetensors checkpoint and its sha256."
+    ],
+    "files": [
+     "tools/art/localgen.py",
+     "tools/art/localgen.json",
+     "tools/art/prompts.local.json",
+     "tests/art/localgen.test.js"
+    ],
+    "depends_on": [
+     "A1"
+    ],
+    "done_when": [
+     "The progress file gives the chosen checkpoint, steps, guidance, seconds a picture, peak memory and the hit rate out of sixteen, with the sheet looked at.",
+     "At least eleven of sixteen briefs are met on age and sex with the chosen settings; if not, the batch is partial and says what was tried.",
+     "No pickle file was loaded (the script refuses one).",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/localgen.test.js"
+     ],
+     "change": [],
+     "retire": []
+    },
+    "note": "No picture is committed in this batch; it commits the recipe. About 40 minutes of render lock."
+   },
+   {
+    "id": "A5",
+    "title": "Portraits one: the authored invented people, and the proof",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The twenty-five authored invented people have faces as file prints, and the whole way of making and checking a portrait is proven.",
+    "items": [
+     "Generate two or three candidates for each of the 25 fic_ people from their lookHints (about 60 to 75 generations, about 45 minutes of render lock, as one queued job).",
+     "Review one: the builder looks at every picture and deletes any that misses its brief (age, sex, hair, glasses), shows lettering or insignia, looks modern or uncanny, or recalls any known public figure. Review two: a second, independent pass over the survivors on a contact sheet, with the instruction to delete on any doubt of likeness to a real person; the builder asks the lead for it and records both names in the record.",
+     "File-print treatment; assets/portraits/<id>-512.<hash>.avif and -256; records with the attributes of assets.json and the generated-licence fields; assets/portraits/index.json built by tool, with \"enabled\": true only when both reviews are recorded for every entry.",
+     "A contact sheet of every kept face, for the owner, outside the repository and in the progress file."
+    ],
+    "files": [
+     "assets/portraits/*",
+     "assets/portraits/items/*",
+     "assets/portraits/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json",
+     "tests/art/portraits.test.js"
+    ],
+    "depends_on": [
+     "A3"
+    ],
+    "done_when": [
+     "Every kept portrait has two reviewers recorded; the number generated, kept and deleted is in the progress file.",
+     "With V1b landed, an authored reporter's file shows their print with a credit beneath.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/art/portraits.test.js: counts and attributes; no entry id starts with npc_; every entry has two reviewers, a checkpoint sha256, a prompt hash and a seed; matching is stable for a seed and never gives one portrait to two people in a game"
+     ],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A7",
+    "title": "Portraits two: the player's contact sheet",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The builder's \"Your photograph\" has forty prints to choose from.",
+    "items": [
+     "Forty prints: twenty men and twenty women, five to an age band, a balanced range of hair, glasses and complexion (about 90 generations, about an hour of render lock, queued).",
+     "The same two reviews, treatment and records as A5.",
+     "Look at the sheet as the builder shows it, at 390 and 1280."
+    ],
+    "files": [
+     "assets/portraits/*",
+     "assets/portraits/items/*",
+     "assets/portraits/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A5"
+    ],
+    "done_when": [
+     "The index holds 40 entries of set \"player\" with the stated split; portraits so far total under 1,500,000 bytes.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A9",
+    "title": "The desk and the window (Blender, the two proven scenes)",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "The working screens get their plates: the desk by day and by lamp, and the Hill through the office window at dusk and at night, this time convincing.",
+    "items": [
+     "tools/blender/desk.py (from /home/user/realism-work/proto/render/blender): fix the smeared walnut (tile plus height map), add dust, wear and fingerprint roughness and a little clutter. Render room-mp-office in two day frames and two lamp frames.",
+     "tools/blender/window.py (from proto/material): the block-silhouette tower goes. A real, credited photograph of the Hill (from A2 or A4) is set on an image plane behind the glass and the camera's depth of field defocuses it; the lamp shade is remodelled; the hard horizon band goes. Render win-dusk, win-night and win-morning. Rain and snow are not rendered: they are the live canvas layer.",
+     "Render the desk and the window in two layers (foreground object, background) so the stage can move them a few pixels apart on scroll.",
+     "Each frame is looked at beside the title photograph. Kill rule: two failed looks and the slot keeps its fallback (the real Hill at dusk or night if A4 found one, else the day photograph graded by the stage)."
+    ],
+    "files": [
+     "tools/blender/*",
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A7"
+    ],
+    "done_when": [
+     "Up to seven plate ids added; each window plate at 1280 under 30,000 bytes and each desk plate under 70,000; each record credits the photograph behind the glass.",
+     "Blender scripts run headless from a clean checkout; no .blend file is tracked.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A11",
+    "title": "Portraits three: the pool",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Every invented person the game makes has a print to hold.",
+    "items": [
+     "Ninety-six prints: twelve to each cell of two sexes by four age bands (30s, 40s, 50s, 60 and over). About 210 generations, about two and a half hours of render lock, run as one queued, resumable job; the builder reviews each finished cell while the next is made.",
+     "The same two reviews, treatment and records. A cell that ends short is left short: an empty cell gives no print, which is a normal state.",
+     "Byline cuts: a halftone at column width from each press person's print."
+    ],
+    "files": [
+     "assets/portraits/*",
+     "assets/portraits/items/*",
+     "assets/portraits/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A9"
+    ],
+    "done_when": [
+     "The index holds up to 161 entries; the progress file gives the count in each cell; portraits total under 3,500,000 bytes.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    },
+    "note": "The longest job on the render lock. If the batch ends before the job, it is partial and the next builder of this id carries on from the job's own record."
+   },
+   {
+    "id": "A13",
+    "title": "Newspaper and television pictures, made locally",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Most lead stories can carry a halftone and the newscast has stills.",
+    "items": [
+     "Up to forty generic scenes keyed by story subject (the gas queue, the factory gate, the assembly line, a picket seen from behind, a farm auction, a church basement, a hospital corridor, a hall before a rally, a conference table, a polling station, a ballot count, a podium with no one at it, a scrum of backs and microphones, and the like). At 512 px, upscaled by resampling only, then the baked 85-line screen at 1200x800 and 716x478. The screen hides what the model gets wrong.",
+     "People are small, from behind and out of focus; subjects without people are preferred. Any placard, sign, banner or lettering is a reject. A real, recognisable building is a reject.",
+     "Twelve stills for the tube at 640x480 (a studio corner, a map wall, a street at night) for the newscast to sit over.",
+     "Two reviews as for portraits; records with the generated-licence fields and the subjects each picture can illustrate."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A11"
+    ],
+    "done_when": [
+     "Each halftone has exactly the stated pixel size and is under 80,000 bytes; the progress file gives generated, kept and deleted.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A15",
+    "title": "The television in its room, and still lifes",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Election night can pull back into a room, and the oath and the count have their objects.",
+    "items": [
+     "One new scene: tools/blender/tvroom.py, a 1979 television set on a stand in a dim committee room, close, with its screen rectangle recorded as \"screen\" in the record (event-election-night). Kill rule: two failed looks and election night ends on the broadcast frame alone.",
+     "Variants of the proven desk scene, close under the lamp: oath-register (a register and a pen), inst-elections and cover-election (a ballot box and counted ballots), desk-intray, desk-rolodex, event-budget, room-senate-office (a red blotter).",
+     "Three flat sprites, top-down with a baked contact shadow: paper clip, bulldog clip, brass pin.",
+     "The rotary telephone and the three news desks are not made: their fallbacks already work."
+    ],
+    "files": [
+     "tools/blender/*",
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A13"
+    ],
+    "done_when": [
+     "The tvroom record has a \"screen\" rectangle whose four numbers lie between 0 and 1, or the progress file says the scene was killed.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A17",
+    "title": "Generic rooms: generated against rendered, keep what convinces",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Rooms that are not real buildings get a picture only if one passes as a photograph.",
+    "items": [
+     "One hour of local generation first: a campaign office, a union hall, a backroom booth, a hotel ballroom set for a convention, a press club bar, a council chamber, a boardroom, a studio floor, a newsroom. At the wide model's size if A3's trial passed; otherwise at 512 px, good only for the small shot on reading screens, the tube and halftones.",
+     "Then, only for a slot that still has nothing and matters to an acceptance scene (the convention hall), one Blender scene (podium.py), with the kill rule.",
+     "The bench render of the Commons is made only if A4 found no photograph of the chamber, and is kept only if it convinces beside the foyer photograph.",
+     "Two reviews; no lettering; nobody facing the camera; no real building."
+    ],
+    "files": [
+     "tools/blender/*",
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A15"
+    ],
+    "done_when": [
+     "The progress file says, slot by slot, generated, rendered or left empty, and why.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A19",
+    "title": "Ink drawings for the editorial page: a one-hour trial",
+    "lane": "art-render",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 1,
+    "goal": "The editorial cartoon returns only if it can be a convincing pen-and-ink drawing of objects.",
+    "items": [
+     "Try the seven ink subjects (the Hill lawn, the Commons floor as empty benches drawn generically, open sea, a big top, a gas station, a prairie road, a snowbank): line drawings of places and objects with no person and no lettering, thresholded to pure line. The local model is a photographic one and may not do this.",
+     "Kill rule: if the seven do not read as one hand's ink drawings after two looks, none ships, the cartoon item stays hidden and the editorial page keeps its letters column. A provider key later is the better route for these."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A17"
+    ],
+    "done_when": [
+     "Seven ink ids in the index, or none and the reason in the progress file.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "A20",
+    "title": "The review pass, the weight audit and the sheets for the owner",
+    "lane": "art",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 2,
+    "goal": "Weak pictures are withdrawn, the library is inside its caps, and the owner has what the decisions need.",
+    "items": [
+     "A contact sheet of every shipped picture in both looks beside the screen that uses it; withdraw anything that reads as a render, a paste-up or a generated picture.",
+     "Check the caps: pictures 22 MB, textures 0.7 MB, no stage plate over 140,000 bytes; every file name hashed; no binary committed twice in this batch.",
+     "For the owner: the list of screens that show a fallback plate or no shot; the contact sheet of all library portraits; the count of share-alike pictures and where they are used; the census summary from A12."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/index.json",
+     "assets/portraits/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json"
+    ],
+    "depends_on": [
+     "A14",
+     "A19"
+    ],
+    "done_when": [
+     "tests/art/pictures.test.js, credits.test.js and portraits.test.js pass; the lists are in the progress file.",
+     "The suites named in \"suites\" pass, through with-test-lock (the full engine and browser suites are not run for a batch that adds only pictures or tools). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   }
+  ],
+  "audio": [
+   {
+    "id": "AU1",
+    "title": "The score pipeline in the repository, three cues re-voiced, and a page to listen to them",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio"
+    ],
+    "hours": 2,
+    "goal": "Music can be rebuilt from source with one command; the three cues heard most exist and are written for the samples that are good; a person can hear them in four minutes.",
+    "items": [
+     "tools/audio/ (from /home/user/realism-work/proto/audio): the score as data, per-instrument rendering with fluidsynth, the synthesised hall, mastering, LAME, the harmony checker, the analysis writer. /usr/bin/python3.12. Renders run through with-render-lock.",
+     "Write for what is well sampled: the sixteen-layer Salamander piano leads; MuseScore strings as pads and lines; tine piano and pizzicato; brass only inside chords at low dynamics. No exposed solo wind. The main theme's tune moves from the solo horn (a single-layer sample, the first sound a player would hear) to the piano with strings.",
+     "No download is attempted from github.com (refused from this machine). Fifteen minutes, no more, to look for a CC0 orchestral set on Hugging Face or archive.org in a format fluidsynth can load; check the licence before use; if nothing, carry on.",
+     "Cues: hill-1979, wellington-street, desk-at-night. assets/audio/music/<id>.mp3, assets/audio/items/<id>.json (title, seconds, loop period, key, tempo, loudness, true peak, sample sets with their licences and the sha256 of each soundfont, tool versions, \"composed for the project\"), assets/audio/index.json.",
+     "Machine checks that need no ears, in tests/audio/files.test.js: length, loudness and peak; spectral centroid between 1,100 and 2,600 Hz and the 2 to 8 kHz band no more than 14 dB under the 200 Hz to 2 kHz band (the first render measured 743 Hz and -19.5 dB: muffled); no silence gap over 1.5 s inside a cue; no DC offset; no clipped sample; a loop seam step under 1 per cent of full scale. tests/audio/tune.test.js: the interval contour of every tune's first twelve notes is compared with a small table of well-known openings (anthems, network news themes, film themes) and must differ.",
+     "Tests check properties, not bytes: the soundfonts are system packages and are not committed.",
+     "allpol/design/realism/listen.html: the three MP3s with ten plain questions (is the tune clear, is it muffled, does anything sound like a toy, is it too loud under reading, and so on). The item records are written in the form the credits tool reads."
+    ],
+    "files": [
+     "tools/audio/*",
+     "assets/audio/music/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "tests/audio/files.test.js",
+     "tests/audio/credits.test.js",
+     "tests/audio/tune.test.js",
+     "design/realism/listen.html"
+    ],
+    "depends_on": [
+     "V0"
+    ],
+    "done_when": [
+     "Three MP3 files, each at -18 LUFS within 0.5, true peak at or under -1.5 dBTP, inside the tonal band, none over 1,600,000 bytes.",
+     "The harmony checker reports no parallel fifths or octaves between independent voices (doublings are listed as notes, as its own output does).",
+     "No .wav or .sf2 is tracked.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/audio/files.test.js",
+      "tests/audio/credits.test.js: every audio record names its sample sets, their licences and hashes",
+      "tests/audio/tune.test.js"
+     ],
+     "change": [],
+     "retire": []
+    },
+    "note": "The listening gate: AU6 and AU7 wait until a person has heard these three cues (owner question 4). Everything else in this lane carries on."
+   },
+   {
+    "id": "AU2",
+    "title": "The engine and the seam",
+    "lane": "audio",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The game has sound: silent until the first tap or key, starting on an iPhone as well as on a desktop, following the scene, under the player's control and remembered.",
+    "items": [
+     "ui/audio/engine.js (from the prototype, 26 of 26 checks) with one change at the root: it does not make the context. stage.js makes it inside the gesture and passes it to start(stage, ctx). The engine keeps asking stage for a resume on later gestures until ctx.state is \"running\", and never removes that request after a rejected resume. Music, stinger, effect and room buses; cross-fade 1.2 s; ducking; suspend when the tab is hidden; silent failure when audio is blocked or a file is missing.",
+     "It reads the stored preference through ui/kit/soundpref.js's key (allpol.audio.v1) and listens for allpol:audio-pref; it calls stage.registerAudio({state(): {volume, music, sound, running}, setVolume, setMusic, setSound}). If both switches are off it does nothing and holds no context.",
+     "ui/audio/cues.js: the table from scene and moment to cue, effect and room tone (STYLE-2 section 11.3), using detail.place and detail.phase, including \"statement, then room tone\" and the day and night working cues swapping on lamp-on and lamp-off.",
+     "Memory: at most 60 MB of decoded audio is held; the buffers of the scene left are released; stems are decoded mono at 32 kHz; the figure is exposed to the test.",
+     "Run tools/credits/build.mjs so the audio records appear in assets/CREDITS.md and on the credits screen.",
+     "Try npx playwright install webkit once for a smoke run of the unlock; if it cannot be installed here, say so plainly: iPhone Safari is then untested."
+    ],
+    "files": [
+     "ui/audio/engine.js",
+     "ui/audio/cues.js",
+     "ui/audio/index.js",
+     "tests/ui/audio.test.mjs",
+     "assets/CREDITS.md and assets/credits.json (by running the tool)"
+    ],
+    "depends_on": [
+     "V2",
+     "A1",
+     "AU1"
+    ],
+    "done_when": [
+     "In headless Chromium: no context and no request under assets/audio or ui/audio before a gesture; one running context after a key; the title cue playing; a route change swaps the cue; switches and volume survive a reload; a hidden tab suspends; with every audio file answering 404 there is no page error.",
+     "With a context stubbed to stay suspended after the first gesture, the second gesture resumes it and sound starts.",
+     "Decoded audio never passes 60 MB on the walk.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/ui/audio.test.mjs: the prototype's 26 checks through the real game, plus the second-gesture unlock, the both-off case and the memory cap"
+     ],
+     "change": [
+      "tests/ui/online.test.mjs and start.test.mjs: the allowed-hosts rule is unchanged (audio is self-hosted)"
+     ],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU3",
+    "title": "Effects one: the desk, and the search for recorded rooms and crowds",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio",
+     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
+    ],
+    "hours": 2,
+    "goal": "Every touch at the desk has its sound, and the sounds of people are recordings or are left out.",
+    "items": [
+     "Re-master the 13 synthesised effects to their targets once (foreground -20 LUFS, touch -26, beds -30): the division bell was at -11.6 and comes down.",
+     "New synthesised effects for the desk: key-press, paper-slide, paper-settle, denied, pencil-tick, pencil-rub, file-drawer, the chair, handset-lift, handset-down, lamp-switch, newspaper-thump, typewriter-return.",
+     "The search, now and not at the end: recordings under public domain, CC0, CC BY or CC BY-SA of applause, a hall crowd, a chamber murmur, desks being thumped, footsteps in a stone corridor and a page turning, on Wikimedia Commons (through with-commons-lock) and archive.org, with the licence read at the source. No speech that can be understood.",
+     "If no acceptable recording of a room of people is found, reactions in the House are a low chamber tone with a desk-knock made from a real knock recording or a synthesised wooden knock, and no synthetic voices or clap grains. Say which in the progress file.",
+     "Layered room beds for the office: a clock, a radiator, the street through glass, rain on glass; each a loop stated to the millisecond.",
+     "Wire the desk effects in ui/audio/cues.js."
+    ],
+    "files": [
+     "tools/audio/sfx/*",
+     "assets/audio/sfx/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "ui/audio/cues.js"
+    ],
+    "depends_on": [
+     "AU2"
+    ],
+    "done_when": [
+     "Every effect of this batch is in the index and passes tests/audio/files.test.js; every outside recording has author, source, licence and changes.",
+     "The progress file lists what was found for each crowd and room sound, and what was left out.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU4",
+    "title": "Effects two: the machines, the chamber and the rooms",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio",
+     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
+    ],
+    "hours": 2,
+    "goal": "The television, the teletype, the House and the count have their sounds, and every event name is mapped.",
+    "items": [
+     "New synthesised effects: tv-switch-off, teletype-bells, desk-thump (three variants), count-tick, flap-board, camera-shutters, pen-scratch, bell-toll, and the room tones hill outdoor, newsroom, tube and rain on glass.",
+     "The two rules with no file: house-hush (the chamber tone drops 12 dB in 200 ms) and the two-second silence on government-falls.",
+     "Room tones for chamber and hall from the recordings of AU3, or the low tone that stands in for them.",
+     "The gavel is left out unless a source is found that the Commons used one in 1979; \"order\" is the Speaker's call shown in type with the hush.",
+     "Complete ui/audio/cues.js: every scene and moment name has a file, a rule, or the explicit value \"silent\"."
+    ],
+    "files": [
+     "tools/audio/sfx/*",
+     "assets/audio/sfx/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "ui/audio/cues.js",
+     "ui/audio/engine.js"
+    ],
+    "depends_on": [
+     "AU3"
+    ],
+    "done_when": [
+     "Effects total under 3,000,000 bytes.",
+     "tests/audio/cues.test.js passes: every name in SCENES and MOMENTS is mapped to a file, a rule or the value \"silent\", and every mapped file exists.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/audio/cues.test.js"
+     ],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU5",
+    "title": "Broadcast and bell pieces: honest synthesisers",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio",
+     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
+    ],
+    "hours": 2,
+    "goal": "The cues that were synthesisers in 1979 are synthesisers here, done well: the news ident, the wire bed, the division bells and the count.",
+    "items": [
+     "Compose and render with synthesis written in tools/audio (numpy and scipy oscillators, filters and envelopes; no orchestral samples): top-of-the-hour (a 12 s ident and a 60 s bed under the headlines), the-bells (a low pedal and bell tones that stop dead at the first count-tick), the-count (three stems, sample-equal in length, mono at 32 kHz, raised by the progress in seat-called).",
+     "These are not behind the listening gate: a synthesiser is the real instrument for them. They still pass the tonal checks and the tune check.",
+     "Engine: stems of one cue start on the same sample."
+    ],
+    "files": [
+     "tools/audio/scores/*",
+     "tools/audio/synth/*",
+     "assets/audio/music/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "ui/audio/cues.js",
+     "ui/audio/engine.js",
+     "tests/audio/stems.test.js"
+    ],
+    "depends_on": [
+     "AU4"
+    ],
+    "done_when": [
+     "Six files pass the file test; the three stems of the-count are equal in length to the sample.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/audio/stems.test.js"
+     ],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU6",
+    "title": "Cues for the House and the turn (after the listening gate)",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio",
+     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
+    ],
+    "hours": 2,
+    "gate": [
+     "A person has heard the three cues of AU1 on design/realism/listen.html and their answers are recorded in design/realism/progress/listening.md. Without that, this batch is not started."
+    ],
+    "goal": "The House, the night's wait and the morning have their music, written with what the listener said.",
+    "items": [
+     "Apply the listener's answers to the first three cues first (one re-master pass, committed once).",
+     "Compose, check and render: order (the House; strings and low piano), night-shift (two stems that join with real progress), first-light (the morning).",
+     "Wire: no music in Question Period; two seconds of silence on government-falls."
+    ],
+    "files": [
+     "tools/audio/scores/*",
+     "assets/audio/music/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "ui/audio/cues.js"
+    ],
+    "depends_on": [
+     "AU5"
+    ],
+    "done_when": [
+     "Four new files pass the file test, the tonal checks and the tune check.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU7",
+    "title": "Cues for results and mourning (after the listening gate)",
+    "lane": "audio",
+    "suites": [
+     "npm --prefix allpol run test:audio",
+     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
+    ],
+    "hours": 2,
+    "gate": [
+     "The same gate as AU6."
+    ],
+    "goal": "Winning, losing and a death have their music.",
+    "items": [
+     "Compose, check and render: victory and defeat, each a 40 s cue and an 8 s sting (the sting also answers the player's own riding and a division's result); in-memoriam (solo piano).",
+     "Wire them to declared, division-result, government-falls, death and the ending."
+    ],
+    "files": [
+     "tools/audio/scores/*",
+     "assets/audio/music/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "ui/audio/cues.js"
+    ],
+    "depends_on": [
+     "AU6"
+    ],
+    "done_when": [
+     "Five files pass the file test; music totals under 18,000,000 bytes.",
+     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
+    "id": "AU8",
+    "title": "The mix by measurement, and what a listener should check",
+    "lane": "audio",
+    "suites": "full",
+    "hours": 2,
+    "goal": "The whole game is balanced by measurement, and the limits of that are stated.",
+    "items": [
+     "Play the game's walk in headless Chromium with an analyser on the output: no scene over -14 LUFS short-term, no clipping, ducking returns within 1.5 s.",
+     "A listening sheet of ten moments in the game itself (the first tap, lamp-on, a division, the paper landing, election night) for the owner or anyone with ears. Volume default stays 0.35 unless a listener has passed the score; then 0.6.",
+     "The WebKit smoke run if WebKit could be installed; otherwise the sentence that iPhone and Safari are untested.",
+     "No re-encode of files already committed unless the listener asked for it; then one pass."
+    ],
+    "files": [
+     "ui/audio/cues.js",
+     "ui/audio/engine.js",
+     "assets/audio/items/*",
+     "tests/ui/audio.test.mjs"
+    ],
+    "depends_on": [
+     "AU5"
+    ],
+    "done_when": [
+     "tests/ui/audio.test.mjs includes the loudness walk and passes.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [
+      "tests/ui/audio.test.mjs: the loudness walk"
+     ],
+     "retire": []
+    },
+    "note": "Runs after AU5 if the gate is still shut, after AU7 if it opened."
+   }
+  ]
+ }
+}
