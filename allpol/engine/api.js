@@ -549,8 +549,18 @@ export class Game {
 
   // -------------------------------------------------------------------------------------------- the week
   /** Commit and resolve the week. @returns {Promise<WrapView>} */
-  async endWeek({ onProgress = null, hold = false } = {}) {
+  async endWeek(opts = {}) {
     this.requireOpen();
+    // A turn may wait minutes for the game master. What was done at the desk is saved first, and nothing is saved again
+    // until the turn is whole, so a page closed in the middle comes back to the desk as it stood.
+    await this.flushAutosave();
+    this.midTurn = true;
+    try { await this._writeTurn(opts); } finally { this.midTurn = false; }
+    await this.autosave();
+    this.changed();
+    return wrapView(this.state, this.world, this.state.week);
+  }
+  async _writeTurn({ onProgress = null, hold = false } = {}) {
     // owner feedback 7 Dec: a turn covers two weeks. The plan stands for both; the second week runs on its own
     // unless something next week needs the player (a stop: a set piece, a confidence vote, a deadline, the leader).
     const pair = this.pairsNext({ hold });
@@ -582,9 +592,6 @@ export class Game {
     for (const m of this.state.lastWrap.milestones || []) this.emit('milestone', m);
     for (const x of this.state.lastWrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
     for (const x of this.state.lastWrap.institutions || []) if (x.urgent) this.emit('wire', { text: x.text, urgent: false });
-    await this.autosave();
-    this.changed();
-    return wrapView(this.state, this.world, this.state.week);
   }
   /** Whether this turn will also run next week (a two-week turn). */
   pairsNext({ hold = false } = {}) {
@@ -619,7 +626,7 @@ export class Game {
 
   // -------------------------------------------------------------------------------------------- housekeeping
   async save(slot = this.slot) { return saveGame(this.store, this.state, { slot, savedAt: this.now ? this.now() : null }); }
-  async autosave() { if (this.noAutosave) return null; try { return await this.save(this.slot); } catch { return null; } }
+  async autosave() { if (this.noAutosave || this.midTurn) return null; try { return await this.save(this.slot); } catch { return null; } }
   async exportFile() { return exportFile(this.state, { savedAt: this.now ? this.now() : null }); }
   setGmMode(m) { this.gm.setMode?.(m); this.state.settings.gmMode = m; prefs.set('gmMode', m); this.changed(); }
   gmStatus() { return this.gm.status ? this.gm.status() : { mode: 'desk', online: false }; }
