@@ -407,7 +407,8 @@ test("world_turn, narrate, compact, qp_exchange and bio_check work", async () =>
   const w = await gm(servers.main, "world_turn", { request: { candidates: ["EV-T12#3"] } }, { token });
   assert.equal(w.one("result").valid, true);
   assert.equal(lastUpstream().params.max_tokens, 32000);
-  assert.deepEqual(lastUpstream().params.messages.find((m) => m.output_config)?.output_config, { effort: "high" });
+  assert.equal(lastUpstream().params.output_config.effort, "medium");
+  assert.equal(lastUpstream().params.messages.find((m) => m.output_config), undefined, "medium effort needs no effort message");
   const n = await gm(servers.main, "narrate", { request: { night: "1980-02-18" } }, { token });
   assert.equal(typeof n.one("result").output, "string");
   assert.match(n.one("result").output, /\[\[RIDING:ON-047\]\]/);
