@@ -3942,6 +3942,7 @@
   }
  },
  "music": {
+  "superseded_by": "design/realism/MUSIC-DIRECTION.md (28 December): the owner chose thirteen pieces by ear; the cues below are history, only hill-1979 is in the game",
   "notes": {
    "format": "MP3, LAME VBR quality 4, 44.1 kHz stereo for cues; stems mono at 32 kHz",
    "loudness": "-18 LUFS integrated, true peak at or under -1.5 dBTP; stingers -16 LUFS",

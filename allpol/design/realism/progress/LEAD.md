@@ -54,3 +54,15 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   disc, a third piece by the same French trio and a third rock recording.
 - The audition files are for choosing by ear, not for the game. The lead removes the ones not chosen before anything
   goes to main.
+
+## The owner chose the music (28 December, 06:45 UTC)
+
+- Twelve pieces and the title theme: `progress/listening.md` (the answers) and `MUSIC-DIRECTION.md` (what plays where, and how).
+  **The hold on music is over, and no cue is composed.**
+- **Audio chain: AU3, AU4 and AU5 in `batches.json` were rewritten today.** If your brief still carries the old title ("Effects one" for AU3,
+  "Effects two" for AU4, "Broadcast and bell pieces" for AU5), the entry in the file wins: AU3 is now the owner's music, AU4 is the
+  first set of effects, AU5 the second set with the division bells and the news ident. AU6 and AU7 are gone.
+- **AU2: finish and push what you have.** Do not rework it for this note; AU3 builds on it.
+- **Visual chain:** a travel, campaign or constituency scene must send its `region`, and results must send `won`: the music depends on
+  both. Nothing else changes for you.
+- The approved files are never re-encoded, trimmed or looped.

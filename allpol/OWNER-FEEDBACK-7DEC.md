@@ -136,3 +136,13 @@ What this means for builders (the lead's reading):
 - Work that holds whatever the game becomes carries on: the seams, the desk and its materials, real photographs, portraits, the light, the sound engine. Build these as parts that can be used on any screen, not as decoration tied to a forum page.
 - The screen-by-screen restyling batches (V4 onward) wait for the direction, because the screens may change.
 - The owner's other rules stand unless the owner changes them: the 112-hour fortnight and nothing booked for the player, no pre-made characters, no playing a real person, never a reminder that it is alternate history, actions with high impact, nothing inevitable, endless play, no forced change of character except by death, readable text, no dead buttons, English only, no online or AI status, Canadian dates, no invented misconduct by real people, and nothing to main until the owner approves.
+
+## Owner note, 28 December (06:20 UTC): the music is chosen
+
+After hearing twenty new pieces the owner said yes to twelve: Late Sitting, Backbench Boogaloo, Keep On Burning and Dapper Dan (jazz); Valse d'un soir de neige, À la claire fontaine and Allons voir (French-inspired); Westbound Day Three, Arena Lights, Prairie highway, Sundown and Hotcake Syrup (Canadian rock). The Winter Road was a no; Long Light got no answer. The title theme stays.
+
+> How it plays: The game picks it to fit the scene
+
+> Commission an Indigenous musician: Not now
+
+What this means for builders: `allpol/design/realism/MUSIC-DIRECTION.md` says what plays where. No other music is written. There is no radio and no track list on the desk. Nothing in the game is presented as Indigenous music.

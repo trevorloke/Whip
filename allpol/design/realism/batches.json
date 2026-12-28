@@ -98,8 +98,6 @@
     "AU3",
     "AU4",
     "AU5",
-    "AU6",
-    "AU7",
     "AU8"
    ]
   },
@@ -193,13 +191,13 @@
    "decoded audio held in memory": "at most 60 MB; buffers of the scene left are released; stems are mono at 32 kHz"
   },
   "library": {
-   "assets total": 44000000,
+   "assets total": 50000000,
    "pictures (gen, portraits)": 22000000,
    "textures": 700000,
-   "music": 18000000,
+   "music": 23000000,
    "effects": 3000000,
    "largest stage plate": 140000,
-   "largest cue": 1600000
+   "largest cue": 2800000
   },
   "repository": "No tracked file over 2 MB outside allpol/assets, none over 20 MB anywhere; a binary is committed once.",
   "code": {
@@ -253,7 +251,7 @@
    "tests/ui/credits.test.mjs (V2) and tests/art/credits.test.js (A1): credits complete and shown; six licence values; share-alike counted",
    "tests/art/pictures.test.js (A1): files valid, hashed names, inside their caps",
    "tests/art/localgen.test.js (A3), tests/art/portraits.test.js (A5), tests/art/people-layer.test.js (A6)",
-   "tests/audio/files.test.js, credits.test.js, cues.test.js, stems.test.js, tune.test.js (AU1 to AU7)",
+   "tests/audio/files.test.js, credits.test.js, cues.test.js, stems.test.js, tune.test.js (AU1 to AU5)",
    "tests/ui/audio.test.mjs (AU2, AU8): silence before a gesture, unlock on a later gesture, preference kept, memory cap",
    "tests/ui/focus.test.mjs, targets.test.mjs, inputs.test.mjs (V3)",
    "tests/ui/builder.test.mjs (V5), desk.test.mjs (V7), newsprint.test.mjs (V9), tube.test.mjs (V10), division.test.mjs (V11), turn.test.mjs (V12), electionnight.test.mjs (V13), ballot.test.mjs (V14a), oath.test.mjs (V14b)"
@@ -1898,7 +1896,7 @@
      "change": [],
      "retire": []
     },
-    "note": "The listening gate: AU6 and AU7 wait until a person has heard these three cues (owner question 4). Everything else in this lane carries on."
+    "note": "The listening gate was passed on 28 December: the owner heard two rounds and chose thirteen pieces (progress/listening.md, MUSIC-DIRECTION.md). AU6 and AU7 are gone."
    },
    {
     "id": "AU2",
@@ -1945,6 +1943,56 @@
    },
    {
     "id": "AU3",
+    "title": "The owner's music, chosen by the game to fit the scene",
+    "lane": "audio",
+    "suites": "full",
+    "hours": 2.5,
+    "goal": "The thirteen pieces the owner chose by ear play in the game, each where it belongs, coming and going instead of looping.",
+    "items": [
+     "Read design/realism/MUSIC-DIRECTION.md in full: it is the specification. progress/listening.md holds the owner's answers.",
+     "Copy the twelve approved files byte for byte from design/realism/listen2/ into assets/audio/music/ under the ids of the direction. Write a record for each: maker, year, source page, licence and its link, what was changed, sha256, gain_db -2, heard and approved by the owner on 28 December 2026. Regenerate the index and the credits with the tools. The facts are in /home/user/realism-work/music/round2/*/CANDIDATES.json and REPORT.md, and in model/RIGHTS.md.",
+     "Take wellington-street and desk-at-night out of assets/audio, the index, the cue table and the tests.",
+     "ui/audio/music.js: the chooser (pure, tested in Node: pools by scene, region, season, phase and result; a piece that fits carries on; the piece heard longest ago is next; rests between pieces) and the player (two audio elements into the music bus through createMediaElementSource, both started inside the first gesture, paused when the tab is hidden).",
+     "ui/audio/cues.js: the music column of the scene table points at pools; the room and effect columns stay as they are. The ids of cues that will not be written go.",
+     "Raise the budgets as the direction says, in the tests that hold them. The tonal gates no longer apply to a piece approved by ear.",
+     "Rights: read the Keep On Burning licence on the band's own release page in a headless browser and write down what it says; put the share-alike notice and the file links on the credits page."
+    ],
+    "files": [
+     "ui/audio/music.js",
+     "ui/audio/engine.js",
+     "ui/audio/cues.js",
+     "ui/audio/index.js",
+     "assets/audio/music/*",
+     "assets/audio/items/*",
+     "assets/audio/index.json",
+     "assets/CREDITS.md and assets/credits.json (by running the tool)",
+     "tests/audio/*",
+     "tests/ui/audio.test.mjs"
+    ],
+    "depends_on": [
+     "AU2"
+    ],
+    "done_when": [
+     "Node tests: every scene of stage.js has a pool or an explicit silence; every pool still holds a piece when any one share-alike recording is taken away; a walk of 200 scene changes never cuts a piece that fits the new scene, never repeats a piece within 20 minutes unless its pool holds nothing else, and gives the same picks when it is run again.",
+     "In headless Chromium: nothing under assets/audio is fetched before a gesture; after one, a piece is heard on an analyser; moving between two working screens does not restart it; a stop in Quebec changes it; Question Period falls silent; a hidden tab pauses it and it goes on from the same place; with every audio file answering 404 there is no page error; decoded audio stays under 60 MB.",
+     "The sha256 of each of the twelve files equals that of the file the owner heard.",
+     "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [
+      "tests/audio/music.test.js"
+     ],
+     "change": [
+      "tests/audio/files.test.js: the list of pieces and the budgets",
+      "tests/audio/cues.test.js",
+      "tests/ui/audio.test.mjs"
+     ],
+     "retire": []
+    },
+    "note": "Written on 28 December after the owner chose. Until then this id was \"Effects one\", which is now AU4."
+   },
+   {
+    "id": "AU4",
     "title": "Effects one: the desk, and the search for recorded rooms and crowds",
     "lane": "audio",
     "suites": [
@@ -1969,7 +2017,7 @@
      "ui/audio/cues.js"
     ],
     "depends_on": [
-     "AU2"
+     "AU3"
     ],
     "done_when": [
      "Every effect of this batch is in the index and passes tests/audio/files.test.js; every outside recording has author, source, licence and changes.",
@@ -1980,35 +2028,39 @@
      "add": [],
      "change": [],
      "retire": []
-    }
+    },
+    "note": "Was AU3 until the owner's music took that place on 28 December."
    },
    {
-    "id": "AU4",
-    "title": "Effects two: the machines, the chamber and the rooms",
+    "id": "AU5",
+    "title": "Effects two: the machines, the chamber, the division bells and the news ident",
     "lane": "audio",
     "suites": [
      "npm --prefix allpol run test:audio",
      "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
     ],
     "hours": 2,
-    "goal": "The television, the teletype, the House and the count have their sounds, and every event name is mapped.",
+    "goal": "The television, the teletype, the House, the bells and the count have their sounds, and every event name is mapped.",
     "items": [
      "New synthesised effects: tv-switch-off, teletype-bells, desk-thump (three variants), count-tick, flap-board, camera-shutters, pen-scratch, bell-toll, and the room tones hill outdoor, newsroom, tube and rain on glass.",
      "The two rules with no file: house-hush (the chamber tone drops 12 dB in 200 ms) and the two-second silence on government-falls.",
      "Room tones for chamber and hall from the recordings of AU3, or the low tone that stands in for them.",
      "The gavel is left out unless a source is found that the Commons used one in 1979; \"order\" is the Speaker's call shown in type with the hush.",
-     "Complete ui/audio/cues.js: every scene and moment name has a file, a rule, or the explicit value \"silent\"."
+     "Complete ui/audio/cues.js: every scene and moment name has a file, a rule, or the explicit value \"silent\".",
+     "The division bells: the real sound of bells ringing through a stone building, as a loop that stops dead at the first count-tick. A clean recording of a real electric bell beats a synthesised one if its licence allows it.",
+     "The news ident: five to eight seconds, original, made with a synthesiser as in 1979. It is a sound, not a tune, and imitates no real broadcaster."
     ],
     "files": [
-     "tools/audio/sfx/*",
-     "assets/audio/sfx/*",
-     "assets/audio/items/*",
      "assets/audio/index.json",
+     "assets/audio/items/*",
+     "assets/audio/sfx/*",
+     "tools/audio/sfx/*",
+     "tools/audio/synth/*",
      "ui/audio/cues.js",
      "ui/audio/engine.js"
     ],
     "depends_on": [
-     "AU3"
+     "AU4"
     ],
     "done_when": [
      "Effects total under 3,000,000 bytes.",
@@ -2021,122 +2073,8 @@
      ],
      "change": [],
      "retire": []
-    }
-   },
-   {
-    "id": "AU5",
-    "title": "Broadcast and bell pieces: honest synthesisers",
-    "lane": "audio",
-    "suites": [
-     "npm --prefix allpol run test:audio",
-     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
-    ],
-    "hours": 2,
-    "goal": "The cues that were synthesisers in 1979 are synthesisers here, done well: the news ident, the wire bed, the division bells and the count.",
-    "items": [
-     "Compose and render with synthesis written in tools/audio (numpy and scipy oscillators, filters and envelopes; no orchestral samples): top-of-the-hour (a 12 s ident and a 60 s bed under the headlines), the-bells (a low pedal and bell tones that stop dead at the first count-tick), the-count (three stems, sample-equal in length, mono at 32 kHz, raised by the progress in seat-called).",
-     "These are not behind the listening gate: a synthesiser is the real instrument for them. They still pass the tonal checks and the tune check.",
-     "Engine: stems of one cue start on the same sample."
-    ],
-    "files": [
-     "tools/audio/scores/*",
-     "tools/audio/synth/*",
-     "assets/audio/music/*",
-     "assets/audio/items/*",
-     "assets/audio/index.json",
-     "ui/audio/cues.js",
-     "ui/audio/engine.js",
-     "tests/audio/stems.test.js"
-    ],
-    "depends_on": [
-     "AU4"
-    ],
-    "done_when": [
-     "Six files pass the file test; the three stems of the-count are equal in length to the sample.",
-     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
-    ],
-    "tests": {
-     "add": [
-      "tests/audio/stems.test.js"
-     ],
-     "change": [],
-     "retire": []
-    }
-   },
-   {
-    "id": "AU6",
-    "title": "Cues for the House and the turn (after the listening gate)",
-    "lane": "audio",
-    "suites": [
-     "npm --prefix allpol run test:audio",
-     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
-    ],
-    "hours": 2,
-    "gate": [
-     "A person has heard the three cues of AU1 on design/realism/listen.html and their answers are recorded in design/realism/progress/listening.md. Without that, this batch is not started."
-    ],
-    "goal": "The House, the night's wait and the morning have their music, written with what the listener said.",
-    "items": [
-     "Apply the listener's answers to the first three cues first (one re-master pass, committed once).",
-     "Compose, check and render: order (the House; strings and low piano), night-shift (two stems that join with real progress), first-light (the morning).",
-     "Wire: no music in Question Period; two seconds of silence on government-falls."
-    ],
-    "files": [
-     "tools/audio/scores/*",
-     "assets/audio/music/*",
-     "assets/audio/items/*",
-     "assets/audio/index.json",
-     "ui/audio/cues.js"
-    ],
-    "depends_on": [
-     "AU5"
-    ],
-    "done_when": [
-     "Four new files pass the file test, the tonal checks and the tune check.",
-     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
-    ],
-    "tests": {
-     "add": [],
-     "change": [],
-     "retire": []
-    }
-   },
-   {
-    "id": "AU7",
-    "title": "Cues for results and mourning (after the listening gate)",
-    "lane": "audio",
-    "suites": [
-     "npm --prefix allpol run test:audio",
-     "node --test allpol/tests/ui/audio.test.mjs (one browser smoke; from AU2 on)"
-    ],
-    "hours": 2,
-    "gate": [
-     "The same gate as AU6."
-    ],
-    "goal": "Winning, losing and a death have their music.",
-    "items": [
-     "Compose, check and render: victory and defeat, each a 40 s cue and an 8 s sting (the sting also answers the player's own riding and a division's result); in-memoriam (solo piano).",
-     "Wire them to declared, division-result, government-falls, death and the ending."
-    ],
-    "files": [
-     "tools/audio/scores/*",
-     "assets/audio/music/*",
-     "assets/audio/items/*",
-     "assets/audio/index.json",
-     "ui/audio/cues.js"
-    ],
-    "depends_on": [
-     "AU6"
-    ],
-    "done_when": [
-     "Five files pass the file test; music totals under 18,000,000 bytes.",
-     "The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
-    ],
-    "tests": {
-     "add": [],
-     "change": [],
-     "retire": []
-    }
+    },
+    "note": "Was AU4, with what is left of the old AU5: no broadcast bed and no election-night cue are composed (MUSIC-DIRECTION.md)."
    },
    {
     "id": "AU8",
@@ -2147,7 +2085,7 @@
     "goal": "The whole game is balanced by measurement, and the limits of that are stated.",
     "items": [
      "Play the game's walk in headless Chromium with an analyser on the output: no scene over -14 LUFS short-term, no clipping, ducking returns within 1.5 s.",
-     "A listening sheet of ten moments in the game itself (the first tap, lamp-on, a division, the paper landing, election night) for the owner or anyone with ears. Volume default stays 0.35 unless a listener has passed the score; then 0.6.",
+     "A listening sheet of ten moments in the game itself (the first tap, a morning at the desk, a night sitting, a stop in Quebec, a rally in the West, a division, election night won and lost) for the owner. The thirteen pieces have been approved by ear, so the default volume becomes 0.6; the balance in the game has not been heard yet.",
      "The WebKit smoke run if WebKit could be installed; otherwise the sentence that iPhone and Safari are untested.",
      "No re-encode of files already committed unless the listener asked for it; then one pass."
     ],
@@ -2171,7 +2109,7 @@
      ],
      "retire": []
     },
-    "note": "Runs after AU5 if the gate is still shut, after AU7 if it opened."
+    "note": "Runs after AU5. AU6 and AU7 (seven composed cues) were taken out on 28 December: the owner chose existing pieces instead."
    }
   ]
  }
