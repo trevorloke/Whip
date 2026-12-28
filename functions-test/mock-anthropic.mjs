@@ -29,6 +29,8 @@
 //   MOCK_PLAIN_MESSY    a code fence and words around it, one list missing, one unknown
 //                       key, one item that does not fit its list
 //   MOCK_PLAIN_PROSE    words, not JSON
+//   MOCK_PLAIN_EMPTY    a JSON object that holds nothing the schema knows
+//   MOCK_PLAIN_WRAPPED  the reply inside one more object
 //
 // The mock is strict. Every request is first checked against the documented rules
 // (api-rules.mjs). One that breaks a rule gets a 400 and is kept in `violations`. A test
@@ -361,6 +363,8 @@ export function startMockAnthropic() {
     }
     if (fixture && !params.output_config?.format) {
       if (raw.includes("MOCK_PLAIN_MESSY")) text = messyReply(fixture, schemaOf(params));
+      if (raw.includes("MOCK_PLAIN_EMPTY")) text = '{"error": "I cannot write this turn."}';
+      if (raw.includes("MOCK_PLAIN_WRAPPED")) text = JSON.stringify({ reply_object: fixture });
       if (raw.includes("MOCK_PLAIN_PROSE")) text = "I am sorry, I would rather tell you about it in my own words {as it were}.";
     }
     const outputTokens = costMatch ? Number(costMatch[1]) : 800;

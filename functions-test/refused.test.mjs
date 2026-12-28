@@ -110,6 +110,7 @@ test("conform: unknown keys go, a missing or null list is [], a missing nullable
 test("conform: in a list, what can be repaired is kept and what cannot is dropped", () => {
   const seg = { kind: "report", title: "Budget", speaker: "Knowlton Nash", text: "Tonight." };
   const out = read(schemas.WORLD_SCHEMA, {
+    world_desk: "Quiet.",
     events: [{ candidate_id: "EV-1", text: "It happened." }, { candidate_id: 7, params: [], text: "x" }, "words", null],
     npc_moves: [{ npc_id: "n1", action: "speech", public_text: "Hm." }],
     commentary: [{ voice_id: "v1", kind: "sermon", text: "x" }, { voice_id: "v2", kind: "column", text: "y" }],
@@ -121,6 +122,53 @@ test("conform: in a list, what can be repaired is kept and what cannot is droppe
   assert.deepEqual(out.commentary.map((c) => c.voice_id), ["v2"]);
   assert.deepEqual(out.broadcasts, [{ outlet_id: "cbc", segments: [{ ...seg, graphic_id: null }] }]);
   assert.deepEqual(errorsOf(schemas.WORLD_SCHEMA, out), ["$.forum_posts: expected array"], "words in place of a list are not repaired");
+});
+
+test("readPlain: a reply with nothing the game can use is not filled in, so it stays invalid", () => {
+  const W = schemas.WORLD_SCHEMA;
+  const empty = Object.fromEntries(Object.entries(W.properties).map(([k, s]) => [k, s.type === "array" ? [] : s.anyOf ? null : ""]));
+  assert.deepEqual(errorsOf(W, empty), [], "the check alone would let this one pass");
+  const story = { outlet_id: "globe", text: "Clark steadies", topic: "politics", deck: "", body: "" };
+  for (const value of [{}, { error: "I cannot write this turn." }, { note: { error: "Sorry." } }, { headlines: [story], doorstep: "Oil." }, { world_desk: null, week_summary: " \n" }, empty]) {
+    const repairs = { filled: 0, dropped: 0 };
+    const errors = errorsOf(W, schemas.readPlain(W, JSON.stringify(value), repairs));
+    for (const k of ["world_desk", "week_summary"]) assert.ok(errors.includes(`$.${k}: missing`), `${JSON.stringify(value)}: ${errors}`);
+    assert.deepEqual(repairs, { filled: 0, dropped: 0 });
+  }
+  for (const [schema, value] of [
+    [schemas.NPC_SCHEMA, { ...NPC, reply: null }], [schemas.NPC_GROUP_SCHEMA, {}], [schemas.NPC_GROUP_SCHEMA, { deal: null }],
+    [schemas.GM_ANSWER_SCHEMA, { next_steps: [] }], [schemas.COMPACT_SCHEMA, { dropped_note_ids: [] }], [schemas.BIO_SCHEMA, {}], [schemas.JUDGE_SCHEMA, {}],
+  ]) assert.notDeepEqual(errorsOf(schema, read(schema, value)), [], JSON.stringify(value));
+  // One of the two texts is enough for a turn, and a list that may be empty is no reply by itself but no fault either.
+  assert.deepEqual(errorsOf(W, read(W, { week_summary: "A week." })), []);
+  assert.deepEqual(read(schemas.BIO_SCHEMA, { flags: [] }), { flags: [] });
+});
+
+test("readPlain: a reply inside one more object is taken out of it", () => {
+  for (const key of ["world_turn", "response", "properties"]) {
+    const turn = { world_desk: "Quiet.", week_summary: "A week.", gossip: [{ gossip_id: "g1", text: "Who?" }] };
+    assert.deepEqual(read(schemas.WORLD_SCHEMA, { [key]: turn }), read(schemas.WORLD_SCHEMA, turn));
+    assert.deepEqual(read(schemas.NPC_SCHEMA, { [key]: NPC }), NPC);
+  }
+  // Not when the key is the schema's own, when there is another key, or when it is the schema itself that came back.
+  for (const value of [{ deal: NPC }, { npc_turn: NPC, note: "x" }, { npc_turn: [NPC] }, { npc_turn: { npc_turn: NPC } }, schemas.NPC_SCHEMA, { schema: schemas.NPC_SCHEMA }, { properties: schemas.NPC_SCHEMA.properties }]) {
+    assert.notDeepEqual(errorsOf(schemas.NPC_SCHEMA, read(schemas.NPC_SCHEMA, value)), [], JSON.stringify(value).slice(0, 80));
+  }
+});
+
+test("readPlain: a headline without its deck or its body is kept, and what was filled or dropped is counted", () => {
+  const { events, npc_moves, inbox, anchor_narration, commentary, canon_updates, new_npcs, broadcasts, forum_posts, scene_lines } = Object.fromEntries(Object.keys(schemas.WORLD_SCHEMA.properties).map((k) => [k, []]));
+  const full = { events, headlines: [], npc_moves, inbox, gossip: [], anchor_narration, world_desk: "Quiet.", commentary, doorstep: "Oil.", week_summary: "A week.", canon_updates, new_npcs, broadcasts, forum_posts, gm_advice: null, scene_lines };
+  const readCounted = (value) => { const repairs = { filled: 0, dropped: 0 }; return [schemas.readPlain(schemas.WORLD_SCHEMA, JSON.stringify(value), repairs), repairs]; };
+  assert.deepEqual(readCounted(full), [full, { filled: 0, dropped: 0 }]);
+
+  const story = { outlet_id: "globe", text: "A", topic: "p" };
+  const [out, repairs] = readCounted({ ...full, headlines: [story, { ...story, deck: null, body: "Told." }, { outlet_id: "star", topic: "p" }] });
+  assert.deepEqual(out.headlines, [{ ...story, deck: "", body: "" }, { ...story, deck: "", body: "Told." }]);
+  assert.deepEqual(repairs, { filled: 3, dropped: 1 }, "what was filled in a dropped item does not count");
+
+  const { doorstep, gossip, gm_advice, ...less } = full;
+  assert.deepEqual(readCounted({ ...less, inbox: [{ slot_id: "s1", from_npc_id: "n1", subject: "A word" }] }), [{ ...full, doorstep: "" }, { filled: 3, dropped: 1 }], "a letter without its text goes: the game has its own");
 });
 
 test("conform: nothing is made up where the game needs a value", () => {

@@ -245,9 +245,13 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         let output = text;
         let valid = true;
         let errors = [];
+        // A plain reply can be repaired. How much was filled in or dropped is kept, because a
+        // thin answer that counts as "ok" would otherwise look like a good one.
+        const repaired = refusedFirst && built.schema ? { filled: 0, dropped: 0 } : undefined;
+        if (repaired) logExtra.repaired = repaired;
         if (built.schema) {
           try {
-            output = refusedFirst ? readPlain(built.schema, text) : JSON.parse(text);
+            output = repaired ? readPlain(built.schema, text, repaired) : JSON.parse(text);
             errors = validate(built.schema, output);
             valid = errors.length === 0;
           } catch {
@@ -287,6 +291,7 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           served_by: servedBy,
           fallback_used: fallbackUsed,
           usage: usageSummary(final),
+          ...(repaired ? { repaired } : {}),
           ...refusedNote(),
         });
       }

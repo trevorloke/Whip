@@ -987,7 +987,27 @@ test("a plain reply in a code fence, with a missing list, an unknown key and a b
   const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_PLAIN_MESSY"));
   assert.equal(t.result.valid, true, JSON.stringify(t.result.errors));
   assert.deepEqual(t.result.output, { ...usual.result.output, headlines: [] });
+  for (const said of [t.result, t.log]) assert.deepEqual(said.repaired, { filled: 1, dropped: 1 }, "the repair is on record");
+  for (const said of [usual.result, usual.log]) assert.equal(said.repaired, undefined, "an enforced reply is not repaired");
   assertChargedOnce(t);
+});
+
+test("a plain reply that holds nothing of the schema is invalid_output, so the desk writes the turn", async () => {
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_PLAIN_EMPTY"));
+  assert.equal(t.sent.length, 2);
+  assert.equal(t.result.valid, false);
+  assert.ok(t.result.errors.includes("$.events: missing"), JSON.stringify(t.result.errors));
+  assert.equal(t.log.outcome, "invalid_output");
+  assert.deepEqual(t.log.repaired, { filled: 0, dropped: 0 });
+  assertChargedOnce(t);
+});
+
+test("a plain reply inside one more object is taken out of it", async () => {
+  const usual = await gmTraced("world_turn", TURN);
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_PLAIN_WRAPPED"));
+  assert.equal(t.result.valid, true, JSON.stringify(t.result.errors));
+  assert.deepEqual(t.result.output, usual.result.output);
+  assert.equal(t.log.outcome, "ok");
 });
 
 test("a plain reply that is not JSON is invalid_output, and is paid for", async () => {

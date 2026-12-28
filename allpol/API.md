@@ -147,9 +147,15 @@ retry, only for a 400, never once a message has started and never when the playe
 has left. A refused request costs nothing, and the reservation covers the retry.
 Nothing guarantees the shape of a plain reply, so the server repairs it before the
 usual schema check (`readPlain` in `_lib/schemas.js`): it reads past a code fence,
-drops keys the schema does not know and list items that do not fit, and fills a
-missing list with `[]`, a missing nullable field with `null` and a missing
-top-level text with `""`. A reply that still fails is `valid: false`, as always.
+takes a reply out of an object that only wraps it, drops keys the schema does not
+know and list items that do not fit, and fills a missing list with `[]`, a missing
+nullable field with `null`, and a missing top-level text, or the deck or body of a
+headline, with `""`. The `result` event and the log line carry
+`repaired: {filled, dropped}`: how many fields were filled and how many list items
+were dropped. Nothing is filled in when the reply has none of the schema's keys, or
+when its main text is missing or empty (for `world_turn`, both `world_desk` and
+`week_summary`): an empty turn would hide the desk's fuller one. A reply that still
+fails is `valid: false`, as always.
 
 **The response is `200 text/event-stream`.** Events, in order:
 
@@ -160,7 +166,7 @@ top-level text with `""`. A reply that still fails is `valid: false`, as always.
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
-| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage, refused_first?}` |
+| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage, repaired?, refused_first?}` |
 | `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message, refused_first?}` |
 | `error` | `{request_id, error, desk_mode: true, message, upstream?, refused_first?, …}` (see below) |
 | `done` | `{request_id, cost_usd, remaining_usd}`, always last |
@@ -459,8 +465,9 @@ The Anthropic workspace spend limit is the hard backstop above all of this.
   the player id, outcome, stop reason, model, token usage, cost, duration, and
   for `judge` the six scores and the number of flags. After a refusal by
   Anthropic: `upstream` and `refused_first` as above, with the cleaned message or,
-  for an account matter, `about: "account"`; and `form: "plain"` when the plain
-  form was sent. No player text, prompt or model output is logged or stored in KV.
+  for an account matter, `about: "account"`; `form: "plain"` when the plain
+  form was sent; and, when a JSON kind was answered in it, `repaired`. No player
+  text, prompt or model output is logged or stored in KV.
 - **Static site:** `functions/` and `node_modules/` are never served; nothing the
   site serves contains a key or a prompt (SETUP.md §3).
 
