@@ -199,6 +199,13 @@ test('a lead with no picture that fits is type-led; a caption that is too long e
   assert.equal(A.captionCut('Short caption.', 60), 'Short caption.');
 });
 
+test('the caption under the lead picture is its own, or else the headline: never a name run into the story, never the deck once more', () => {
+  const cap = (lead) => holding(['wire-gas-queue'], () => A.frontPage({ ...F.FRONT, lead: { ...F.FRONT.lead, picture: 'wire-gas-queue', photoCaption: undefined, ...lead } }, { size: 'full' })).match(/<figcaption class="np-cap">([^<]*)</)[1];
+  const story = { headline: 'Claude Wagner, 54, came within a ballot of leading the Tories', deck: 'His death in Montreal takes a Quebec voice from a government that has few' };
+  for (const photo of [{ id: 'npc_joe_clark', name: 'Joe Clark', role: 'Prime Minister' }, null]) assert.equal(cap({ ...story, photo }), story.headline);
+  assert.equal(cap({ ...story, photoCaption: 'John Crosbie in the Commons' }), 'John Crosbie in the Commons');
+});
+
 test('pictureFor: the issue table, then the topic, then the headline; never one id twice in an issue', () => {
   const T = { embassy: 'wire-embassy-gate', boat_people: 'wire-church-basement', petro_can: 'wire-pumpjacks', oil_pricing: 'wire-pumpjacks', mortgage_deductibility: 'wire-housing-street', gas_tax: 'wire-gas-queue', energy_security: 'wire-gas-queue', referendum: 'wire-rally-hall', inflation_rates: 'wire-bank-front', deficit: 'wire-bank-front', unemployment: 'wire-factory-gate', recession: 'wire-factory-gate', fisheries: 'wire-wharf', west_alienation: 'wire-grain-train', crow_rate: 'wire-grain-train', constitution: 'wire-conference-table', auto_industry: 'wire-assembly-line', acid_rain: 'wire-dead-lake', farm_debt: 'wire-farm-auction', wage_restraint: 'wire-picket', pensions: 'wire-pensioners', cruise: 'wire-airfield', medicare: 'wire-hospital', freedom_of_information: 'wire-hill-snow' };
   for (const [issueId, id] of Object.entries(T)) assert.equal(A.pictureFor({ issueId }, new Set()), id, issueId);

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, getWorld, playTo } from './_helpers.js';
 import { leadPlan, weekStories, outletLive, gossipOutletId } from '../../engine/press.js';
+import { callElection } from '../../engine/continuity.js';
 
 test('twelve weeks of papers: distinct headlines and distinct faces on every rack, real show names, no repeated ticker line', async () => {
   const g = await game({ seed: 11 });
@@ -48,6 +49,34 @@ test('the lead plan follows the reference: untaken beat story first, own angle w
   assert.equal(new Set(hs).size, hs.length, hs.join(' | '));
   const many = leadPlan(world, { week: 3, outlets, stories: weekStories(world, { week: 3, date: '1979-06-18', anchors: [] }) });
   assert.equal(new Set(Object.values(many).map((x) => x.storyId)).size, outlets.length, 'a busy week: every outlet its own story');
+});
+
+test('a death is pictured with the dead or with nobody; election night with the party leaders, the new Prime Minister first', async () => {
+  // Senator Wagner died in the week of 9 July 1979 (week 6), John Diefenbaker in the week of 13 August (week 11)
+  const g = await game({ seed: 7 }), seen = new Set();
+  await playTo(g, 6);
+  for (let i = 0; i < 6 && !g.state.ending; i++) {
+    await g.endWeek();
+    const f = g.state.press.feed[g.week];
+    for (const [who, re] of [['npc_claude_wagner', /Wagner|WAGNER/], ['npc_john_diefenbaker', /Diefenbaker|DIEF|Chief|CHIEF/]]) {
+      for (const lead of [...f.pages.map((x) => x.lead), { ...f.tv.lead, photo: f.tv.lead.who }].filter((x) => re.test(x.headline))) {
+        assert.ok(!lead.photo || lead.photo.id === who, `${lead.headline}: ${lead.photo?.name}`);
+        if (lead.photo) seen.add(who);
+      }
+    }
+    if (i < 5) g.nextWeek();
+  }
+  assert.deepEqual([...seen], ['npc_claude_wagner', 'npc_john_diefenbaker'], 'and the dead are shown');
+  const e = await game({ seed: 8 });
+  callElection(e.state, e.world, { weeks: 1 });
+  await e.endWeek(); e.nextWeek(); await e.endWeek();
+  const s = e.state, night = s.elections.find((x) => x.kind === 'general');
+  assert.ok(night, 'the country voted');
+  const leaders = [s.government.pm, ...Object.values(s.parties).map((x) => x.leaderId)];
+  const pages = s.press.feed[s.week].pages.filter((x) => x.lead.topic === 'election');
+  assert.ok(pages.length >= 5, String(pages.length));
+  assert.equal(pages[0].lead.photo?.id, s.government.pm);
+  for (const x of pages) assert.ok(!x.lead.photo || leaders.includes(x.lead.photo.id), `${x.outlet.name}: ${x.lead.photo?.name}`);
 });
 
 test('outlets publish only between their dates; the gossip column moves when the Journal closes', async () => {

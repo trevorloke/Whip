@@ -43,7 +43,8 @@ export function leadPicture(lead, used, opts = {}) {
   const id = seasonal(lead.picture || pictureFor(lead, used), opts.date || lead.date);
   const pic = id ? plate(id, { treatment: 'wire', ratio: '3:2', sizes: '(max-width: 640px) 100vw, 520px' }) : '';
   if (!pic) return '';
-  const capText = lead.photoCaption || lead.deck || lead.headline || '';
+  // the deck stands right above the picture, so the headline goes under it, never the story's next sentence
+  const capText = lead.photoCaption || lead.headline || '';
   return `<figure class="np-pic">${pic.replace('<figure class="pl ', '<div class="pl ').replace(/<\/figure>$/, '</div>')}<figcaption class="np-cap">${esc(captionCut(capText, opts.capMax || 130))}</figcaption></figure>`;
 }
 
