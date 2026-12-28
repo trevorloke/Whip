@@ -96,7 +96,9 @@ export async function open(root) {
   function broken(e) { console.error(e); record.add('error', String(e?.stack || e).slice(0, 600)); }
 
   dealFaces(DECEMBER_FACES);
-  play();
+  // a slot from before a change of the rules may lead nowhere: then it is Monday again, and never an empty page
+  try { play(); ({ desk: () => G.game.desk(), count: () => G.count().count(), morning: () => G.morning() })[slot.at](); }
+  catch (e) { record.add('error', String(e?.stack || e).slice(0, 600)); begin(); play(); }
   await show();
   return {
     leave() {

@@ -153,11 +153,13 @@ export function december(D, slot, { changed = () => {} } = {}) {
   }
   const thingName = (id) => D.things[id].name;
   const poss = (s) => `${s}’s`;
+  /** The diary's own line about it: four short lines on the page, so the card says the rest. */
   function overLine(half) {
-    const b = book(half), all = cards(half), call = (who) => all.find((p) => p.who === who).call;
-    const lines = Object.entries(b.out).filter(([, r]) => !r.kept).map(([who, r]) => { const p = all.find((x) => x.who === who);
-      return r.for === 'day' ? `You have given ${p.date} twice. ${call(r.by)} had it first, so ${p.call} pays for it.` : r.for === 'thing' ? `You have given ${thingName(p.thing)} twice. ${call(r.by)} had it first, so ${p.call} pays for it.` : `That is ${r.over} hours more than people can have. ${p.call} pays for it.`; });
-    return lines.join(' ') || null;
+    const b = book(half), all = cards(half);
+    const out = Object.entries(b.out).filter(([, r]) => !r.kept), calls = out.map(([who]) => all.find((x) => x.who === who).call);
+    if (out.length > 1) return `${out.some(([, r]) => r.for !== 'day' && r.for !== 'thing') ? 'Too much given' : 'Given twice'}: ${calls.slice(0, -1).join(', ')} and ${calls.at(-1)} go without.`;
+    return out.map(([who, r]) => { const p = all.find((x) => x.who === who);
+      return `${r.for === 'day' ? `${p.date} twice` : r.for === 'thing' ? `${cap(thingName(p.thing).replace(/ over .*/, ''))} twice` : `${r.over} hours too many`}: ${p.call} goes without.`; })[0] || null;
   }
   /** What the card says before you tap yes, when somebody is in the way. */
   function overOf(half, p) {

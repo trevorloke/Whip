@@ -363,3 +363,12 @@ test('from the open game and back: the old pages work as they did, and the hour 
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('a slot that leads nowhere is Monday again, and never an empty page', T, async () => {
+  const odd = { ...newSlot(3), half: 1, at: 'desk', log: [['m', 'nobody', { k: 'moon' }]] }, t = await at({ slot: odd });
+  try {
+    await t.open(); assert.match(await t.page.locator('.dk-notice').innerText(), /136 to 135/);
+    const lines = await t.page.evaluate(() => JSON.parse(localStorage.getItem('allpol.december.record')).lines); assert.ok(lines.some((l) => l[1] === 'error'), 'and the record says so');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
