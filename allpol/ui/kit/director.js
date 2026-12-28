@@ -322,10 +322,11 @@ function focus() {
   if (!img) { endPull(); return; }
   const tall = up.pic.tall && globalThis.innerWidth < 600 ? up.pic.tall.focal : up.pic.focal;
   const view = viewPx(), at = cover(img, tall, view);
-  const to = (h) => { const c = cover(img, tall, h); return `translate(${c.x - at.x}px, ${c.y - at.y}px) scale(${c.s / at.s})`; };
+  // its corner stays at the corner of the window and only its transform moves, so the pull is no shift of the layout
+  const to = (h) => { const c = cover(img, tall, h); return `translate(${c.x}px, ${c.y}px) scale(${c.s / at.s})`; };
   pull.step = 'focus'; pull.img = img; pull.layer = layer;
   layer.classList.add('is-full');
-  img.style.cssText = `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;object-fit:fill;transform-origin:0 0`;
+  img.style.cssText = `width:${at.w}px;height:${at.h}px;object-fit:fill;transform-origin:0 0`;
   pull.anims = [img.animate(pull.same
     ? [{ transform: to(pull.from), filter: 'blur(0)' }, { filter: 'blur(7px)', offset: 0.4 }, { transform: to(view), filter: 'blur(0)' }]
     : [{ transform: to(view), filter: 'blur(18px)', opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: to(view), filter: 'blur(0)', opacity: 1 }], { duration: PULL.focus, easing: EASE, fill: 'forwards' })];

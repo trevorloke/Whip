@@ -363,3 +363,23 @@ test('on an iPhone the first tap is enough: the two players are started inside i
     }
   } finally { await browser.close().catch(() => {}); await srv.close().catch(() => {}); }
 });
+
+for (const [width, height] of [[390, 844], [1280, 800]]) {
+  test(`the layout holds still at ${width}: from the first paint through nine arrivals nothing on the page jumps`, { timeout: 120000 }, async () => {
+    const srv = await serve(0);
+    const browser = await chromium.launch();
+    try {
+      const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+      await page.addInitScript(() => { globalThis.__shift = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) globalThis.__shift.push([location.hash, e.value, e.sources.map((s) => s.node?.className || s.node?.nodeName || '').join(' ')]); }).observe({ type: 'layout-shift', buffered: true }); });
+      await page.goto(`${srv.url}?gm=desk&seed=31`);
+      await page.waitForSelector('.ui-title');
+      await up(page);
+      await begin(page);
+      for (const h of ['#index', '#office', '#house', '#board/commons', '#thread/cl-welcome', '#pm', '#news', '#settings', '#title']) { await go(page, h); await landed(page); await page.waitForTimeout(150); }
+      const all = await page.evaluate(() => globalThis.__shift);
+      const sum = all.reduce((n, x) => n + x[1], 0);
+      console.log(`layout shift at ${width}: ${sum.toFixed(4)}`);
+      assert.ok(sum < 0.05, `${sum.toFixed(3)}: ${JSON.stringify(all.filter((x) => x[1] > 0.004))}`);
+    } finally { await browser.close().catch(() => {}); await srv.close().catch(() => {}); }
+  });
+}
