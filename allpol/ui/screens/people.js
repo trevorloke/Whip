@@ -1,7 +1,7 @@
 // People: the Rolodex (cards with faces, party emblems and regard as a word), a person's page (their public file,
 // what they remember of you, what is owed, promises, conversations, and ways to get in touch), and your Career
 // (the campaign poster, the five bars, merit, objectives, the next door, milestones and the scrapbook).
-import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
+import { S, g, st, W, art, esc, PARTY, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
 import { CHANNELS, partyLong } from '../bridge.js';
 import { partyPanel } from './party.js';
 import { regionPlateId } from '../forum/places.js';
@@ -87,7 +87,7 @@ function career() {
   ${doorPanel(c)}${ladderPanel(c)}</div></div>
   <div class="ui-panel"><h2>This quarter's objectives</h2><div class="pr-patrons">${c.objectives.map((o) => `<div class="ui-obj pr-patron g-stock stock--bond">${art.meter(o.items.length ? o.items.filter((i) => i.done).length / o.items.length : 0, { kind: 'bar', label: 'Progress', valueText: `${o.items.filter((i) => i.done).length} of ${o.items.length}` })}<h3>${esc(o.label || o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${ms.length ? art.badgeShelf(ms) : '<p class="ui-dim">Your first milestone is a week away.</p>'}</div>
-  <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
+  <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span><b>${esc(w.name)}</b>${w.party ? ` ${esc(PARTY[w.party]?.name || w.party)}` : ''}</span></a>`).join('')}</div></div>
   <div class="ui-panel pr-scrap g-stock stock--manila"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
   ${c.leads ? `<div class="ui-panel ui-leader-link"><h2>The leader's office</h2><p>Critics, the opposition day, non-confidence, caucus in the chair and the leader's tour.</p><a class="ui-btn ui-btn--gold" href="#leader">The leader's office ›</a></div>` : ''}${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${changePanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}

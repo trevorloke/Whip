@@ -395,9 +395,8 @@
 .ap-board, .ap-trow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--ap-line); align-items: start; }
 .ap-board:last-child, .ap-trow:last-child { border-bottom: 0; }
 .ap-board.is-locked { opacity: .72; }
-.ap-bicon { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--ap-panel2); color: var(--ap-dim); border: 1px solid var(--ap-line); grid-row: span 3; }
-.ap-bicon.is-unread { color: #1c1a17; background: radial-gradient(circle at 35% 30%, var(--ap-gold2), var(--ap-gold)); border-color: #8a6a1c; box-shadow: 0 0 10px #e3b54a55; }
-.ap-bicon.is-locked { color: var(--p-ink2); }
+.ap-bicon { width: 44px; min-height: 44px; display: grid; place-items: center start; background: none; font: 700 12px/16px var(--f-typed, "Courier Prime"), monospace; color: var(--ap-dim); grid-row: span 3; }
+.ap-bicon.is-unread { color: var(--ap-text); } .ap-bicon.is-locked { color: var(--p-ink2); }
 .ap-board-name { font: 700 16px var(--ap-serif); color: var(--ap-text); text-decoration: none; margin-right: 6px; }
 .ap-board.is-unread .ap-board-name { color: var(--ap-gold2); }
 .ap-board-desc { margin: 2px 0 0; font: 13px/1.4 var(--ap-sans); color: var(--ap-dim); }
@@ -423,7 +422,7 @@
   .ap-latest { grid-column: 4; }
 }
 .ap-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 8px 0; margin: 0; font: 12px var(--ap-sans); color: var(--ap-dim); }
-.ap-legend li { display: flex; align-items: center; gap: 6px; } .ap-legend .ap-bicon { width: 26px; height: 26px; border-radius: 6px; } .ap-legend .ap-bicon svg { width: 16px; height: 16px; }
+.ap-legend li { display: flex; align-items: center; gap: 6px; } .ap-legend .ap-bicon { width: auto; min-height: 0; }
 .ap-threadlist { background: var(--ap-panel); border: 1px solid var(--ap-line); border-radius: var(--ap-radius); padding: 0 0 6px; }
 .ap-board-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--ap-line); }
 .ap-board-head > div { flex: 1; min-width: 180px; } .ap-board-head h2 { margin: 0; font: 700 22px var(--ap-serif); color: var(--ap-gold2); } .ap-board-head p { margin: 2px 0 0; font: 13px var(--ap-sans); color: var(--ap-dim); }

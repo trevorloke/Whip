@@ -58,7 +58,6 @@ for (const width of [390, 1280]) {
       assert.match(folio, /31st Parliament/);
       assert.match(folio, /recess|sits|sitting/i);
       if (!narrow) assert.match(folio, /\d+ h free/);
-      assert.match(folio, /Peg|\w+ \w+/);
       // the typed date, the player's name in gilt, and the sound key beside Home and Settings
       const type = await page.evaluate(() => { const q = (s) => getComputedStyle(document.querySelector(`.pr-plate ${s}`)); return { date: q('.pr-plate-date').fontFamily, name: document.querySelector('.pr-plate-who').textContent.trim(), player: globalThis.__ALLPOL__.game.state.player.name, gilt: q('.pr-plate-who').color, brass: document.querySelectorAll('.pr-plate .m-brass').length, sound: document.querySelector('.pr-plate [data-action="sound-key"]').getAttribute('role') }; });
       assert.match(type.date, /Courier Prime/);

@@ -59,7 +59,7 @@ export function pager(page, pages, opts = {}) {
 // -- board index
 function boardIconBox(b) {
   const state = b.locked ? 'is-locked' : b.unread ? 'is-unread' : '';
-  return `<span class="ap-bicon ${state}" aria-hidden="true">${icon(b.locked ? 'lock' : (b.icon || 'speech'), { size: 26 })}</span>`;
+  return state ? `<span class="ap-bicon ${state}">${b.locked ? 'Locked' : 'New'}</span>` : '<span class="ap-bicon"></span>';
 }
 
 /** boardRow(Board, { mode }) -> html: icon, name + description + sub-boards, counts, latest post with a face. */
@@ -79,7 +79,7 @@ export function boardIndex(categories, opts = {}) {
 
 /** The phpBB legend under the index (new / no new / locked / private). */
 export function forumLegend() {
-  return `<ul class="ap-legend"><li>${boardIconBox({ unread: true })}New posts</li><li>${boardIconBox({})}No new posts</li><li>${boardIconBox({ locked: true })}Locked</li><li><span class="ap-tag ap-tag--private">Private</span>Members only</li></ul>`;
+  return `<ul class="ap-legend"><li>${boardIconBox({ unread: true })}Posts you have not read</li><li>${boardIconBox({ locked: true })}Closed to replies</li><li><span class="ap-tag ap-tag--private">Private</span>Members only</li></ul>`;
 }
 
 // -- thread list

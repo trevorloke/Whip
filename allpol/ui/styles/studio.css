@@ -99,7 +99,7 @@
 .sb-ptiles { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 8px; }
 .sb-ptile { display: grid; gap: 6px; align-content: start; padding: 8px 10px 10px 12px; background: var(--p-bond); color: var(--p-ink); border-left: 6px solid var(--m); min-width: 0; }
 .sb-ptile.is-mine { outline: 2px solid var(--p-ink); outline-offset: -2px; }
-.sb-ptile-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb-ptile-id { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: -8px; }
 .sb-ptile-name { font: 700 14px/18px var(--f-sans); overflow-wrap: anywhere; min-width: 0; }
 .sb-ptile-body { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sb-ptile-face { flex: none; }
@@ -481,6 +481,7 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 @media (max-width: 600px) { .pr-opday { padding: 6px 2px 8px; } .pr-opmark { padding: 2px; text-align: center; } }
 a.pr-opmark:hover, a.pr-opmark:focus-visible { background: var(--p-ink); color: var(--p-paper); }
 .pr-opmark.is-confidence, .pr-opmark.is-mine { background: var(--p-ink); color: var(--p-paper); }
+.sb-stage .pr-opweek .pr-opday a.pr-opmark.pr-opmark.is-mine:not(.ui-btn) { color: var(--p-paper); }
 .pr-opmark--business { border-style: dashed; }
 .pr-opweek.is-off .pr-opday { background: var(--p-sunk); }
 .pr-opweek.is-off .pr-opdate { color: var(--p-ink2); }
