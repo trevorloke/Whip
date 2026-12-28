@@ -186,9 +186,13 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     // Settings with two drawers of the credits open (they stay open through the redraws of the walk)
     await page.evaluate(() => { location.hash = '#settings'; });
     await page.waitForSelector('.pr-credit', { state: 'attached' });
-    for (const id of ['photographs-share-alike', 'fonts']) await page.click(`[data-credits="${id}"] > summary`);
+    for (const id of ['photographs-share-alike', 'music-sound', 'fonts']) await page.click(`[data-credits="${id}"] > summary`);
     await go('#settings', '.ui-settings', 'settings');
-    assert.equal(await page.locator('.pr-credits[open]').count(), 2, 'the drawers stayed open');
+    assert.equal(await page.locator('.pr-credits[open]').count(), 3, 'the drawers stayed open');
+    // the credit lines are there in the words their makers ask for, and a share-alike notice leads to the file it names
+    const owed = await page.evaluate(async () => { const c = await (await fetch('assets/credits.json')).json(); const rows = c.groups.flatMap((g) => g.rows).filter((r) => r.credit_line); return Promise.all(rows.map(async (r) => { const li = document.querySelector(`[data-credit="${r.id}"]`); const f = [...li.querySelectorAll('a')].find((a) => a.textContent.startsWith('assets/')); return { id: r.id, line: li.textContent.includes(r.credit_line), file: r.share_alike_notice ? (await fetch(f.href, { method: 'HEAD' })).ok : true }; })); });
+    assert.ok(owed.length >= 6, `${owed.length} credit lines`);
+    assert.deepEqual(owed.filter((x) => !x.line || !x.file), []);
 
     // ------------------------------------------------------------ the turn in review
     await page.evaluate(async () => { await globalThis.__ALLPOL__.game.holdWeek(); });

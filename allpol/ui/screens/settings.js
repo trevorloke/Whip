@@ -72,11 +72,15 @@ function paintSound(root = document) {
 const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 /** Text with its web addresses made into links that show the site's name (a source may be a sentence, a file or a page). */
 const linked = (text) => String(text || '').split(/(https?:\/\/[^\s"<>]+[^\s"<>.,;)])/).map((x, i) => { if (i % 2 === 0) return esc(x); try { return link(x, new URL(x).hostname.replace(/^www\./, '')); } catch { return esc(x); } }).join('');
+/** The credit in the very words its maker or its licence asks for: nothing is shortened, and its address is a link. */
+const verbatim = (text) => String(text || '').split(/(https?:\/\/[^\s"<>]+[^\s"<>.,;)])/).map((x, i) => (i % 2 ? link(x, x) : esc(x))).join('');
+/** A share-alike notice, with the file it names made into a link to that file. */
+const noticed = (text) => String(text || '').split(/(assets\/[\w./-]+\.\w+)/).map((x, i) => (i % 2 ? link(new URL(`../../${x}`, import.meta.url).href, x) : esc(x))).join('');
 function creditRow(r) {
   const line = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
   const with_ = (r.made_with || []).map((m) => `${esc(m.name)}, ${esc(m.author)} (${esc(m.licence)})`).join('; ');
   const licence = r.licence_url ? link(r.licence_url, r.licence) : esc(r.licence);
-  return `<li class="pr-credit" data-credit="${esc(r.id)}"><b>${esc(r.title)}</b><dl>${line('By', esc(r.author))}${line('From', linked(r.source))}${line('Licence', licence + (r.licence_class === 'CC BY-SA' && r.our_file ? `. Our version is offered under ${esc(r.our_file)}` : ''))}${line('Changes', linked(r.changes))}${line('Made with', with_)}</dl></li>`;
+  return `<li class="pr-credit" data-credit="${esc(r.id)}"><b>${esc(r.title)}</b><dl>${line('Credit', verbatim(r.credit_line))}${line('By', esc(r.author))}${line('From', linked(r.source))}${line('Licence', licence + (r.share_alike_notice ? `. ${noticed(r.share_alike_notice)}` : r.licence_class === 'CC BY-SA' && r.our_file ? `. Our version is offered under ${esc(r.our_file)}` : ''))}${line('Changes', linked(r.changes))}${line('Made with', with_)}</dl></li>`;
 }
 /** assets/credits.json → the groups in the tool's own order, each closed under its count, with a row for every record. */
 export function creditsHtml(c) {

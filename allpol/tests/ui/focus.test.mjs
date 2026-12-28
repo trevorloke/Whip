@@ -67,7 +67,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('End the turn: the key is down and the curtain painted within 100 ms of the press, then the work begins', { timeout: 120000 }, async () => {
+test('End the turn: the key is down and the curtain painted within 100 ms of the press, then the work begins', { timeout: 120000 }, async (run) => {
   const t = await game({ width: 1280, reduced: false });
   const { page, go, browser } = t;
   try {
@@ -90,6 +90,7 @@ test('End the turn: the key is down and the curtain painted within 100 ms of the
     assert.ok(up && work, 'the press and the start of the work are in the trace');
     const paints = trace.filter((e) => e.name === 'Paint' && e.pid === up.pid && e.ts > up.ts).map((e) => (e.ts - up.ts) / 1000).sort((a, b) => a - b);
     assert.ok(paints.length, 'the trace has paints');
+    run.diagnostic(`first paint ${paints[0].toFixed(1)} ms after pointer-up; the work begins at ${((work.ts - up.ts) / 1000).toFixed(1)} ms`);
     assert.ok(paints[0] <= 100, `the first paint comes ${paints[0].toFixed(1)} ms after pointer-up`);
     assert.ok(paints[0] < (work.ts - up.ts) / 1000, 'and before the work');
     const T = await page.evaluate(() => globalThis.__t);
