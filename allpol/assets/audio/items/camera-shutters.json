@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "camera-shutters",
+ "kind": "sfx",
+ "title": "The photographers",
+ "moment": "an oath; a scrum",
+ "files": [
+  "sfx/camera-shutters.mp3"
+ ],
+ "bytes": 19909,
+ "sha256": "deb573913ed3313165825602ba1f3a5485e410cee01a5034def0668f7bcdc384",
+ "seconds": 2.684,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Six frames of one real reflex camera, near and far, run a little slower so that the mirror is a heavier one. The camera recorded is a later, digital one with the same mirror and shutter.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -5.6,
+  "centroid_hz": 2847,
+  "clipped_samples": 0,
+  "dc": 9.9e-07,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "machine_ears": {
+  "camera-shutters": {
+   "tags": [
+    [
+     "Sound effect",
+     0.09
+    ],
+    [
+     "Breaking",
+     0.07
+    ],
+    [
+     "Single-lens reflex camera",
+     0.06
+    ],
+    [
+     "Crack",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.83
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "A Clock in the Kingdom",
+ "source": "https://archive.org/details/CameraShutterSound",
+ "source_file": "https://archive.org/download/CameraShutterSound/shutter.wav",
+ "source_title": "Camera Shutter Sound",
+ "source_sha256": "845d6a3fc90ad2865f5ecfa29532043add650ad6fc89991837952c3e430e1fad",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"Camera Shutter Sound\"; hiss reduced where there was some, faded, level set. Six frames of one real reflex camera, near and far, run a little slower so that the mirror is a heavier one. The camera recorded is a later, digital one with the same mirror and shutter."
+}

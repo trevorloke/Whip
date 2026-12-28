@@ -3,63 +3,63 @@
  "id": "division-bell-loop",
  "kind": "sfx",
  "title": "The division bells",
- "moment": "the bells ring to call the members in",
+ "moment": "the bells ring to call the members in; they stop dead when the count begins",
  "files": [
   "sfx/division-bell-loop.mp3"
  ],
- "bytes": 51980,
- "sha256": "10495b54f5a94c722617fc5396b2e4b9c9fcc4f27607100f6c4ad0d8a0b38b96",
- "seconds": 7.9,
+ "bytes": 137448,
+ "sha256": "eca42f43368f780888d9377e8bb577d3c8b1421a85c246d2bdab7b445302deb6",
+ "seconds": 15.23,
  "loop": {
-  "period_s": 6.0,
-  "tail_s": 1.9,
+  "period_s": 14.43,
+  "tail_s": 0.8,
   "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
  },
  "ch": 1,
- "rate": 44100,
+ "rate": 32000,
  "gain_db": -3,
  "level_class": "bed",
- "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
- "made_by": "synthesised",
- "what": "One cup gong struck fourteen times a second, down a stone corridor. Re-mastered from -11.6 LUFS.",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A real bell rung without a break, with a real electric bell behind it on another floor, run slower; softened, and set in the echo of a stone building made here. No recording of the bells of the House itself was used.",
  "measured": {
   "integrated_lufs": -22.0,
   "asked_lufs": -22,
   "how": "integrated over the file",
   "played": "from two speakers",
-  "true_peak_dbtp": -13.5,
-  "centroid_hz": 953,
+  "true_peak_dbtp": -14.9,
+  "centroid_hz": 2201,
   "clipped_samples": 0,
-  "dc": 4.5e-06,
-  "ends": 0.00057,
+  "dc": 8.9e-07,
+  "ends": 0.00016,
   "held_by_peak": false,
-  "join_step_db": -1.8,
-  "swell_db": 6.5
+  "join_step_db": -0.0,
+  "swell_db": 1.9
  },
  "machine_ears": {
   "division-bell-loop": {
    "tags": [
     [
-     "Alarm clock",
-     0.3
-    ],
-    [
-     "Sonar",
-     0.22
-    ],
-    [
-     "Alarm",
-     0.21
+     "Bell",
+     0.19
     ],
     [
      "Music",
      0.11
+    ],
+    [
+     "Tools",
+     0.04
+    ],
+    [
+     "Percussion",
+     0.04
     ]
    ],
    "words": [
     [
-     "you",
-     -0.7
+     "Music",
+     -1.77
     ]
    ]
   }
@@ -70,10 +70,28 @@
  },
  "tool": "tools/audio/sfx/build.py",
  "made": "2026-12-28",
- "author": "Made for the project",
- "source": "tools/audio/sfx/effects.py",
- "licence": "original to the project",
- "licence_of_our_file": "original to the project",
- "how": "synthesised",
- "changes": "none: made by our own script"
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers",
+ "source_file": "https://archive.org/download/GOLD_TAPE_19_20_Bells_Buzzers/G20-17-Ship%27s%20Bell.wav",
+ "source_title": "G20-17-Ship's Bell",
+ "source_sha256": "22bf8051f523af9dd46c25ec427aac980f2e64cbd933ca696c8daafa2b703d08",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"G20-17-Ship's Bell\" and \"BELLDoor_Electric bell; long & short rings; could\" (https://archive.org/details/SSE_Library_BELLS); hiss reduced where there was some, faded, level set. A real bell rung without a break, with a real electric bell behind it on another floor, run slower; softened, and set in the echo of a stone building made here. No recording of the bells of the House itself was used.",
+ "includes": [
+  {
+   "title": "BELLDoor_Electric bell; long & short rings; could",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/SSE_Library_BELLS",
+   "source_file": "https://archive.org/download/SSE_Library_BELLS/DOORBELL/BELLDoor_Electric%20bell%3B%20long%20%26%20short%20rings%3B%20could_CS_USC.wav",
+   "source_sha256": "719b3c87d5889e6070031b3577f8df9829fa7afdf0d85c920178e09b4b719a38",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
 }

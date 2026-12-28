@@ -3,7 +3,7 @@
 // section 11.3. It holds no sound and touches no page: createCues() turns the details of allpol:scene and
 // allpol:moment into a plan for the engine (ui/audio/engine.js), and is tested in Node (tests/audio/cues.test.js).
 // Every scene and moment of ui/kit/stage.js is named here: with ids, with a rule ("hush", "fall"), or as SILENT.
-// An effect or a bed that is not in assets/audio/index.json yet is simply not heard: it arrives with its batch.
+// Every effect and bed it names is a file of assets/audio/index.json; one that cannot be had is simply not heard.
 export const SILENT = 'silent';
 const FRONT = 0;
 const UNDER = -8; // decibels: under reading
@@ -83,6 +83,7 @@ const FALL = { key: 'fall', ...POOLS.title, db: FRONT, now: true, cut: true, fad
 const TOLL = { key: 'toll', pool: [], db: UNDER, now: true, fade: 1 };
 const END = { key: 'end', ...POOLS.title, db: UNDER, now: true, cut: true, once: true, fade: 1, room: 5 }; // after the bell and a silence
 
+const BELL = 'division-bell-loop';
 // sfx: one effect or several. duck: decibels the music dips under a foreground effect. gap: least seconds between
 // two plays. mute: seconds the music is dipped to nothing under words (an oath, a verdict). music: a wish that takes
 // over from the scene's (a win, a loss, a fall). rule: no file.
@@ -116,7 +117,7 @@ export const MOMENT = {
   'wire-urgent': { sfx: 'teletype-bells', duck: DIP },
   'on-air': TUBE, 'cut-to-air': TUBE,
   'cut-from-air': { sfx: 'tv-switch-off' },
-  bells: SILENT, // the division bell joins the room until the count begins
+  bells: { room: BELL }, // the division bells join the room, and stop dead when the count begins
   'count-tick': { sfx: 'count-tick' },
   'division-result': { mute: 4 }, // the Speaker reads the numbers
   order: { rule: 'hush' }, // the chamber falls quiet: the room drops 12 dB and comes back over three seconds
@@ -140,7 +141,7 @@ function desk(d, night) {
 
 /**
  * createCues(home) → { scene(detail) → plan, moment(detail) → action, wish() → the scene's music as it stands }.
- * plan: { music: a wish for the conductor (music.js) or null, lead, step, room }. home() → { prov, fr, month }: the player's seat
+ * plan: { music: a wish for the conductor (music.js) or null, lead, step, room, and dead: a bed that stops at once }. home() → { prov, fr, month }: the player's seat
  * or home province, whether that riding is francophone, and the month, for whatever the scene's detail does not say.
  * It remembers the lamp, the count, the seats called and the last result.
  */
@@ -187,8 +188,8 @@ export function createCues(home = () => ({})) {
     if (!d) return mem.plan; // Settings before any other scene: nothing yet
     const row = SCENE[d.name], night = lit();
     const room = row.room === 'desk' ? desk(d, night) : row.room === 'out' ? (night ? desk(d, true) : ['room-hill-outdoor'])
-      : row.room === 'road' ? [north(d.region || home()?.prov || '') ? 'room-hill-outdoor' : 'room-hall'] : [...row.room];
-    if (mem.bells) room.push('division-bell-loop');
+      : row.room === 'road' ? [north(d.region || home()?.prov || '') ? 'room-north' : 'room-hall'] : [...row.room];
+    if (mem.bells) room.push(BELL);
     return (mem.plan = { music, lead: row.lead || null, step: arriving ? row.step || null : null, room });
   }
   const result = (won) => { if (won != null) mem.lost = !won; };
@@ -215,12 +216,14 @@ export function createCues(home = () => ({})) {
       let turn = false; // does this moment change what the scene plays
       if (d.name === 'lamp-on' || d.name === 'lamp-off') { mem.lamp = d.name === 'lamp-on'; turn = true; }
       if (d.name === 'bells') { mem.bells = !mem.counting; turn = true; }
-      if (d.name === 'count-tick' && !mem.counting) { mem.counting = true; mem.bells = false; turn = true; }
+      let dead = null; // the bells do not fade: the first member counted stops them
+      if (d.name === 'count-tick' && !mem.counting) { mem.counting = true; if (mem.bells) dead = BELL; mem.bells = false; turn = true; }
       if (d.name === 'seat-called' && !mem.seats) { mem.seats = true; turn = true; }
       if (d.name === 'declared' || d.name === 'government-falls') result(d.won);
       if (d.name === 'leader') { result(d.won); if (mem.counting) { mem.counting = false; turn = true; } } // the count is over
       const act = typeof row === 'function' ? row(d) : row;
-      return { ...(act === SILENT ? {} : act), plan: turn && mem.at ? plan() : null };
+      const p = turn && mem.at ? plan() : null;
+      return { ...(act === SILENT ? {} : act), plan: p && dead ? { ...p, dead } : p };
     },
   };
 }

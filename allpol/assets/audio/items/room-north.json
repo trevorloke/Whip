@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "room-north",
+ "kind": "sfx",
+ "title": "The wind in the North",
+ "moment": "travel in the North, where there is no music",
+ "files": [
+  "sfx/room-north.mp3"
+ ],
+ "bytes": 197568,
+ "sha256": "7d25659369126b36c7a4e61462324127504f07d772f6e1e30a50392b704620f0",
+ "seconds": 34.0,
+ "loop": {
+  "period_s": 31.0,
+  "tail_s": 3.0,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A winter wind, evened and softened over 3.4 kHz.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -22.3,
+  "centroid_hz": 578,
+  "clipped_samples": 0,
+  "dc": 5.2e-07,
+  "ends": 5e-05,
+  "held_by_peak": false,
+  "join_step_db": -0.3,
+  "swell_db": 1.7
+ },
+ "machine_ears": {
+  "room-north": {
+   "tags": [
+    [
+     "Music",
+     0.12
+    ],
+    [
+     "Noise",
+     0.08
+    ],
+    [
+     "White noise",
+     0.06
+    ],
+    [
+     "Sound effect",
+     0.06
+    ]
+   ],
+   "words": [
+    [
+     "The",
+     -2.62
+    ],
+    [
+     "you",
+     -0.55
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Nature_Wind",
+ "source_file": "https://archive.org/download/Red_Library_Nature_Wind/R27-28-Big%20Cold%20Winter%20Wind.wav",
+ "source_title": "R27-28-Big Cold Winter Wind",
+ "source_sha256": "6442853da1b4c3185029144ca58e02489bd61db81999aece0a67d3b845822435",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R27-28-Big Cold Winter Wind\"; hiss reduced where there was some, faded, level set. A winter wind, evened and softened over 3.4 kHz."
+}

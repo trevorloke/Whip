@@ -65,7 +65,8 @@ versions of the tools, so a rebuild elsewhere can tell whether it had the same i
 
 ## The effects and the rooms (`sfx/`)
 
-Fifty small files cut from real recordings where one was found, and synthesised where none was. Each record says which.
+Some sixty small files cut from real recordings where one was found, and synthesised where none was. Each record says which.
+The news ident is written in `synth/ident.py`: a sound, not a tune, made from oscillators and a filter.
 
 ```
 P=python3.12                                   # numpy and scipy; ffmpeg and lame on the path

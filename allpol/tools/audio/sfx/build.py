@@ -90,7 +90,7 @@ def record(e, files, shown, loop, ears):
                  how='recorded', changes=f'Cut from "{a["title"]}"' + (' and ' + ' and '.join(f'"{p["title"]}" (' + p['page'] + ')' for p in parts[1:]) if parts[1:] else '') + '; hiss reduced where there was some, faded, level set. ' + e['says'])
         parts = parts[1:]
     else:
-        r.update(author='Made for the project', source='tools/audio/sfx/effects.py', licence='original to the project', licence_of_our_file='original to the project', how=e['by'], changes='none: made by our own script' if e['by'] == SYN else 'Made by our own script over the recording "' + parts[0]['title'] + f'" ({parts[0]["author"]}; {parts[0]["licence_name"]}; ' + parts[0]['page'] + '). ' + e['says'])
+        r.update(author='Made for the project', source=e['script'], licence='original to the project', licence_of_our_file='original to the project', how=e['by'], changes='none: made by our own script' if e['by'] == SYN else 'Made by our own script over the recording "' + parts[0]['title'] + f'" ({parts[0]["author"]}; {parts[0]["licence_name"]}; ' + parts[0]['page'] + '). ' + e['says'])
     if parts: r['includes'] = [dict(title=p['title'], author=p['author'], source=p['page'], source_file=p['file'], source_sha256=p['sha256'], licence=p['licence'], licence_name=p['licence_name'], licence_url=p['licence_url'], changes='Cut, cleaned, filtered and laid into the effect.') for p in parts]
     r = {k: v for k, v in r.items() if v is not None or k == 'loop'}; text = json.dumps(r, indent=1, ensure_ascii=False) + '\n'
     if not os.path.exists(path) or open(path, encoding='utf-8').read() != text: open(path, 'w', encoding='utf-8').write(text)

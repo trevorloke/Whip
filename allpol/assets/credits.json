@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 136,
+    "records": 148,
     "share_alike": 7,
     "share_alike_ids": [
       "allons-voir",
@@ -27,7 +27,7 @@
       "photographs-share-alike": 2,
       "renders-textures": 14,
       "generated": 49,
-      "music-sound": 48,
+      "music-sound": 60,
       "party-logos": 4,
       "fonts": 4
     }
@@ -2089,7 +2089,7 @@
     {
       "id": "music-sound",
       "title": "Music and sound",
-      "note": "Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.",
+      "note": "Music written and rendered for the game, with the sample sets each piece uses; recordings by musicians, under the licences they chose; and effects cut from recordings or made by our own scripts. A recording inside one of our own sounds has its own line.",
       "rows": [
         {
           "id": "allons-voir",
@@ -2105,7 +2105,11 @@
           "date": null,
           "files": [
             "music/allons-voir.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "Demi-sel, \"La Devise\" (2018), CC BY-SA 4.0, https://archive.org/details/demi-sel-2018",
+          "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 4.0, the licence of the recording. The file is assets/audio/music/allons-voir.mp3."
         },
         {
           "id": "applause-hall",
@@ -2121,7 +2125,11 @@
           "date": null,
           "files": [
             "sfx/applause-hall.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "arena-lights",
@@ -2147,7 +2155,11 @@
               "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
               "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "backbench-boogaloo",
@@ -2173,7 +2185,11 @@
               "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
               "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "bed-clock",
@@ -2189,7 +2205,11 @@
           "date": null,
           "files": [
             "sfx/bed-clock.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "bed-radiator",
@@ -2216,7 +2236,11 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "bed-street",
@@ -2232,7 +2256,51 @@
           "date": null,
           "files": [
             "sfx/bed-street.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "bell-toll",
+          "kind": "sfx",
+          "title": "One stroke of a bell",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"G20-03-Bell Series\"; hiss reduced where there was some, faded, level set. One stroke of a church bell, run at seven tenths of its speed: a deeper bell and a longer dying away.",
+          "date": null,
+          "files": [
+            "sfx/bell-toll.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "camera-shutters",
+          "kind": "sfx",
+          "title": "The photographers",
+          "author": "A Clock in the Kingdom",
+          "source": "https://archive.org/details/CameraShutterSound",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"Camera Shutter Sound\"; hiss reduced where there was some, faded, level set. Six frames of one real reflex camera, near and far, run a little slower so that the mirror is a heavier one. The camera recorded is a later, digital one with the same mirror and shutter.",
+          "date": null,
+          "files": [
+            "sfx/camera-shutters.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "claire-fontaine",
@@ -2248,7 +2316,33 @@
           "date": null,
           "files": [
             "music/claire-fontaine.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "Demi-sel, \"La Devise\" (2018), CC BY-SA 4.0, https://archive.org/details/demi-sel-2018",
+          "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 4.0, the licence of the recording. The file is assets/audio/music/claire-fontaine.mp3."
+        },
+        {
+          "id": "count-tick",
+          "kind": "sfx",
+          "title": "A hand counter",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"MECHClik_Metal clicks; several takes\"; hiss reduced where there was some, faded, level set. Clicks of a small metal part, two at a time: the lever down, the lever up.",
+          "date": null,
+          "files": [
+            "sfx/count-tick-1.mp3",
+            "sfx/count-tick-2.mp3",
+            "sfx/count-tick-3.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "crowd-cheer",
@@ -2264,7 +2358,11 @@
           "date": null,
           "files": [
             "sfx/crowd-cheer.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "crowd-groan",
@@ -2280,7 +2378,11 @@
           "date": null,
           "files": [
             "sfx/crowd-groan.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "dapper-dan",
@@ -2296,7 +2398,11 @@
           "date": null,
           "files": [
             "music/dapper-dan.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "Shirazz, \"Dapper Dan\", from Enjoy Responsibly (2012), CC BY-SA 3.0, https://archive.org/details/Shirazz-EnjoyResponsibly-FullAlbum",
+          "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 3.0, the licence of the recording. The file is assets/audio/music/dapper-dan.mp3."
         },
         {
           "id": "denied",
@@ -2312,7 +2418,11 @@
           "date": null,
           "files": [
             "sfx/denied.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "desk-thump",
@@ -2330,23 +2440,42 @@
             "sfx/desk-thump-1.mp3",
             "sfx/desk-thump-2.mp3",
             "sfx/desk-thump-3.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "division-bell-loop",
           "kind": "sfx",
           "title": "The division bells",
-          "author": "Made for the project",
-          "source": "tools/audio/sfx/effects.py",
-          "licence": "Original to the project",
-          "licence_class": "original to the project",
-          "licence_url": null,
-          "our_file": "original to the project",
-          "changes": "none: made by our own script",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"G20-17-Ship's Bell\" and \"BELLDoor_Electric bell; long & short rings; could\" (https://archive.org/details/SSE_Library_BELLS); hiss reduced where there was some, faded, level set. A real bell rung without a break, with a real electric bell behind it on another floor, run slower; softened, and set in the echo of a stone building made here. No recording of the bells of the House itself was used.",
           "date": null,
           "files": [
             "sfx/division-bell-loop.mp3"
-          ]
+          ],
+          "includes": [
+            {
+              "title": "BELLDoor_Electric bell; long & short rings; could",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/SSE_Library_BELLS",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "file-drawer",
@@ -2362,7 +2491,33 @@
           "date": null,
           "files": [
             "sfx/file-drawer.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "flap-board",
+          "kind": "sfx",
+          "title": "The results board turns",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"MECHClik_Metal clicks; several takes\"; hiss reduced where there was some, faded, level set. No recording of a flap board was found. Real clicks of a small metal part, shortened and dulled, some thirty to a take, falling as the leaves of two places would.",
+          "date": null,
+          "files": [
+            "sfx/flap-board-1.mp3",
+            "sfx/flap-board-2.mp3",
+            "sfx/flap-board-3.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "footsteps-corridor",
@@ -2378,7 +2533,11 @@
           "date": null,
           "files": [
             "sfx/footsteps-corridor.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "handset-down",
@@ -2394,7 +2553,11 @@
           "date": null,
           "files": [
             "sfx/handset-down.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "handset-lift",
@@ -2410,7 +2573,11 @@
           "date": null,
           "files": [
             "sfx/handset-lift.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "hill-1979",
@@ -2444,7 +2611,11 @@
               "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
               "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "hired-handshake-chair",
@@ -2460,7 +2631,11 @@
           "date": null,
           "files": [
             "sfx/hired-handshake-chair.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "hotcake-syrup",
@@ -2476,7 +2651,11 @@
           "date": null,
           "files": [
             "music/hotcake-syrup.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "Derek K. Miller, \"Hotcake Syrup\", from Penmachine Sessions (2005), CC BY-SA 2.5, https://archive.org/details/DerekKMillerPenmachineSessions",
+          "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 2.5, the licence of the recording. The file is assets/audio/music/hotcake-syrup.mp3."
         },
         {
           "id": "keep-on-burning",
@@ -2492,7 +2671,11 @@
           "date": null,
           "files": [
             "music/keep-on-burning.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "LowDown Brass Band, \"Keep On Burning (Instrumental)\", CC BY-SA 3.0, https://www.jamendo.com/track/1847159",
+          "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 3.0, the licence of the recording. The file is assets/audio/music/keep-on-burning.mp3."
         },
         {
           "id": "key-press",
@@ -2510,7 +2693,11 @@
             "sfx/key-press-1.mp3",
             "sfx/key-press-2.mp3",
             "sfx/key-press-3.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "lamp-switch",
@@ -2527,7 +2714,11 @@
           "files": [
             "sfx/lamp-switch-1.mp3",
             "sfx/lamp-switch-2.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "late-sitting",
@@ -2561,7 +2752,11 @@
               "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
               "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "murmur-approve",
@@ -2577,7 +2772,11 @@
           "date": null,
           "files": [
             "sfx/murmur-approve.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "murmur-shame",
@@ -2593,7 +2792,11 @@
           "date": null,
           "files": [
             "sfx/murmur-shame.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "newspaper-thump",
@@ -2629,7 +2832,11 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "page-turn",
@@ -2647,7 +2854,11 @@
             "sfx/page-turn-1.mp3",
             "sfx/page-turn-2.mp3",
             "sfx/page-turn-3.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "paper-settle",
@@ -2663,7 +2874,11 @@
           "date": null,
           "files": [
             "sfx/paper-settle.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "paper-slide",
@@ -2691,7 +2906,31 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "pen-scratch",
+          "kind": "sfx",
+          "title": "Signing the register",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R09-64-Pen or Tape Scratches\"; hiss reduced where there was some, faded, level set. Strokes of a pen, softened over 6 kHz. The library's own title is not sure whether it is a pen or tape.",
+          "date": null,
+          "files": [
+            "sfx/pen-scratch.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "pencil-rub",
@@ -2707,7 +2946,11 @@
           "date": null,
           "files": [
             "sfx/pencil-rub.mp3"
-          ]
+          ],
+          "recording": false,
+          "made_by": "synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "pencil-tick",
@@ -2725,7 +2968,11 @@
             "sfx/pencil-tick-1.mp3",
             "sfx/pencil-tick-2.mp3",
             "sfx/pencil-tick-3.mp3"
-          ]
+          ],
+          "recording": false,
+          "made_by": "synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "prairie-highway",
@@ -2752,6 +2999,10 @@
               "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7"
             }
           ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null,
           "model": "ACE-Step 1.5 (turbo), by ACE Studio and StepFun",
           "model_licence": "MIT",
           "checkpoint_sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
@@ -2776,7 +3027,11 @@
           "date": null,
           "files": [
             "sfx/rain-on-glass.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "room-chamber",
@@ -2792,7 +3047,11 @@
           "date": null,
           "files": [
             "sfx/room-chamber.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "room-hall",
@@ -2808,7 +3067,102 @@
           "date": null,
           "files": [
             "sfx/room-hall.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "room-hill-outdoor",
+          "kind": "sfx",
+          "title": "The Hill out of doors",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"G55-03-Wind in Trees\" and \"R20-05-Distant Traffic in City\" (https://archive.org/details/Red_Library_Ambience_2); hiss reduced where there was some, faded, level set. The traffic of a city, evened and softened until it is far off, under a light wind in trees.",
+          "date": null,
+          "files": [
+            "sfx/room-hill-outdoor.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R20-05-Distant Traffic in City",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Ambience_2",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "room-newsroom",
+          "kind": "sfx",
+          "title": "The newsroom",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-10-Fast Typing on Manual Typewriter\" and \"R20-17-Teletype Machine\" (https://archive.org/details/Red_Library_Communications) and \"AMBPrisn_Interior prison background; mostly fan noise\" (https://archive.org/details/SSE_Library_AMBIENCE); hiss reduced where there was some, faded, level set. Two typists and a teletype behind a door, over the air of a building, put together here. No voices.",
+          "date": null,
+          "files": [
+            "sfx/room-newsroom.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R20-17-Teletype Machine",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Communications",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            },
+            {
+              "title": "AMBPrisn_Interior prison background; mostly fan noise",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "room-north",
+          "kind": "sfx",
+          "title": "The wind in the North",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Nature_Wind",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R27-28-Big Cold Winter Wind\"; hiss reduced where there was some, faded, level set. A winter wind, evened and softened over 3.4 kHz.",
+          "date": null,
+          "files": [
+            "sfx/room-north.mp3"
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "room-office-day",
@@ -2835,7 +3189,11 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "room-office-night",
@@ -2862,7 +3220,31 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "room-tube",
+          "kind": "sfx",
+          "title": "A television left on",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/room-tube.mp3"
+          ],
+          "recording": false,
+          "made_by": "synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "rubber-stamp",
@@ -2889,7 +3271,11 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "sundown",
@@ -2905,7 +3291,11 @@
           "date": null,
           "files": [
             "music/sundown.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": null,
+          "credit_line": "Music - \"Sundown\" by Josh Woodward. Free download: https://www.joshwoodward.com/",
+          "share_alike_notice": null
         },
         {
           "id": "telephone-ring",
@@ -2921,7 +3311,42 @@
           "date": null,
           "files": [
             "sfx/telephone-ring.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "teletype-bells",
+          "kind": "sfx",
+          "title": "A bulletin on the wire",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-17-Teletype Machine\" and \"G39-09-Boxing Fight Bell\" (https://archive.org/details/GOLD_TAPE_39_Miscellaneous); hiss reduced where there was some, faded, level set. Five strokes made from one blow on a small gong, laid over a teletype printing.",
+          "date": null,
+          "files": [
+            "sfx/teletype-bells.mp3"
+          ],
+          "includes": [
+            {
+              "title": "G39-09-Boxing Fight Bell",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "teletype-loop",
@@ -2937,7 +3362,62 @@
           "date": null,
           "files": [
             "sfx/teletype-loop.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "top-of-the-hour",
+          "kind": "sfx",
+          "title": "The news ident",
+          "author": "Made for the project",
+          "source": "tools/audio/synth/ident.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/top-of-the-hour.mp3"
+          ],
+          "recording": false,
+          "made_by": "synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
+        },
+        {
+          "id": "tv-switch-off",
+          "kind": "sfx",
+          "title": "The television goes off",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"MECHSwtch_Footsteps; turning off several light switches\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/SSE_Library_MECHANICAL). The switch is a real one; the hum that stops and the static on the glass are synthesised.",
+          "date": null,
+          "files": [
+            "sfx/tv-switch-off.mp3"
+          ],
+          "includes": [
+            {
+              "title": "MECHSwtch_Footsteps; turning off several light switches",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "tv-switch-on",
@@ -2953,7 +3433,11 @@
           "date": null,
           "files": [
             "sfx/tv-switch-on.mp3"
-          ]
+          ],
+          "recording": false,
+          "made_by": "synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "typewriter-key",
@@ -2973,7 +3457,11 @@
             "sfx/typewriter-key-3.mp3",
             "sfx/typewriter-key-4.mp3",
             "sfx/typewriter-key-5.mp3"
-          ]
+          ],
+          "recording": true,
+          "made_by": "recorded",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "typewriter-return",
@@ -3000,7 +3488,11 @@
               "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
               "changes": "Cut, cleaned, filtered and laid into the effect."
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": "recorded and synthesised",
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "valse-soir-de-neige",
@@ -3034,7 +3526,11 @@
               "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
               "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         },
         {
           "id": "westbound",
@@ -3060,7 +3556,11 @@
               "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
               "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
             }
-          ]
+          ],
+          "recording": false,
+          "made_by": null,
+          "credit_line": null,
+          "share_alike_notice": null
         }
       ]
     },

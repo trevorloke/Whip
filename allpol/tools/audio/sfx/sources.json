@@ -30,6 +30,22 @@
    "sha256": "fa9ecd56088028c5ad84fe75fe84f7f4e591d4a43b67da21f43ddf0ea3d4cb73",
    "save_as": "R07-45-Low_Murmurs.wav"
   },
+  "bell-far": {
+   "title": "BELLDoor_Electric bell; long & short rings; could",
+   "page": "https://archive.org/details/SSE_Library_BELLS",
+   "file": "https://archive.org/download/SSE_Library_BELLS/DOORBELL/BELLDoor_Electric%20bell%3B%20long%20%26%20short%20rings%3B%20could_CS_USC.wav",
+   "sha1": "399727af7874fe31f519b8a14524bc1ed721e086",
+   "sha256": "719b3c87d5889e6070031b3577f8df9829fa7afdf0d85c920178e09b4b719a38",
+   "save_as": "BELLDoor_Electric_bell_long_short_rings_could_CS_USC.wav"
+  },
+  "bell-near": {
+   "title": "G20-17-Ship's Bell",
+   "page": "https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers",
+   "file": "https://archive.org/download/GOLD_TAPE_19_20_Bells_Buzzers/G20-17-Ship%27s%20Bell.wav",
+   "sha1": "5833123c8672221283e954c2d43ca10a6b92e62e",
+   "sha256": "22bf8051f523af9dd46c25ec427aac980f2e64cbd933ca696c8daafa2b703d08",
+   "save_as": "G20-17-Ship_s_Bell.wav"
+  },
   "chair": {
    "title": "R17-41-Wooden Chair",
    "page": "https://archive.org/details/Red_Library_Creaks",
@@ -53,6 +69,22 @@
    "sha1": "383a9d2e437f6ef52065de16fc257fc2c4663693",
    "sha256": "ead0367bc9f56778a0c5185fd4cd46d4b85003e21a6e6cecab65b25e2bb5c147",
    "save_as": "R08-54-Large_Crowd_Cheering_at_Event.wav"
+  },
+  "church": {
+   "title": "G20-03-Bell Series",
+   "page": "https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers",
+   "file": "https://archive.org/download/GOLD_TAPE_19_20_Bells_Buzzers/G20-03-Bell%20Series.wav",
+   "sha1": "e1d488ff20f822e161e2ef16bcac47a1823396a6",
+   "sha256": "f20615a6d432b84e035c90adc97e9c4fb61a40cbbee8d422773290116b5de745",
+   "save_as": "G20-03-Bell_Series.wav"
+  },
+  "city": {
+   "title": "R20-05-Distant Traffic in City",
+   "page": "https://archive.org/details/Red_Library_Ambience_2",
+   "file": "https://archive.org/download/Red_Library_Ambience_2/R20-05-Distant%20Traffic%20in%20City.wav",
+   "sha1": "dd699b50adc233fa932faef00eef2831418495d7",
+   "sha256": "8850747346357d0e2417c474b4778f79dfde41dfedb6194f3bdd1e3c510f8b9e",
+   "save_as": "R20-05-Distant_Traffic_in_City.wav"
   },
   "click": {
    "title": "MECHClik_Metal clicks; several takes",
@@ -93,6 +125,22 @@
    "sha1": "a5212a4d9292594dc8ccc579968b9bf17c918b62",
    "sha256": "c045484def9e8261ab89fe5fd8cff98fec6f62439ce27d7d100ca671f0245f62",
    "save_as": "AMBPrisn_Interior_prison_background_mostly_fan_noise_CS_USC.wav"
+  },
+  "fast-typing": {
+   "title": "R20-10-Fast Typing on Manual Typewriter",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-10-Fast%20Typing%20on%20Manual%20Typewriter.wav",
+   "sha1": "852e6f86159a51663f63641b867e197486086404",
+   "sha256": "ea6f976e337e57efc4cd28fe463b4b78de7a3435bd40d7c1e75f813109a85350",
+   "save_as": "R20-10-Fast_Typing_on_Manual_Typewriter.wav"
+  },
+  "gong": {
+   "title": "G39-09-Boxing Fight Bell",
+   "page": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+   "file": "https://archive.org/download/GOLD_TAPE_39_Miscellaneous/G39-09-Boxing%20Fight%20Bell.wav",
+   "sha1": "5e76db1a179c313ef909f8fa58bec3ee7dc006a3",
+   "sha256": "2bfdf6f4d8fe4a027273a20bccd56616ec2b882ad328b990784e8e703b0d8364",
+   "save_as": "G39-09-Boxing_Fight_Bell.wav"
   },
   "groan": {
    "title": "R25-05-Crowd Murmurs and Gasps in Courtroom",
@@ -162,6 +210,14 @@
    "sha256": "e153d4e3ef5ce26eb0448f9333a37c8605269ed0488956a20cc66b13fc39b29f",
    "save_as": "Turning_a_page.ogg"
   },
+  "pen": {
+   "title": "R09-64-Pen or Tape Scratches",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_1",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_1/R09-64-Pen%20or%20Tape%20Scratches.wav",
+   "sha1": "ce3653f411d6200b1e5ac5df31bc3cf9602e8131",
+   "sha256": "0e73ff5f66d549b7c8d8f919231bdb624ca6d31106149f7962a24e312120ffed",
+   "save_as": "R09-64-Pen_or_Tape_Scratches.wav"
+  },
   "pull": {
    "title": "R20-03-Pull Paper Out of Typewriter",
    "page": "https://archive.org/details/Red_Library_Communications",
@@ -193,6 +249,15 @@
    "sha1": "97dc57a75d890131eb0ab300ab031caf787de7f7",
    "sha256": "9576825aa9327887d025d15da75b9842c9c8add82ca1785e860e9dfb344c0274",
    "save_as": "R19-10-Sheet_of_Paper_Movement_and_Crumple.wav"
+  },
+  "shutter": {
+   "title": "Camera Shutter Sound",
+   "author": "A Clock in the Kingdom",
+   "page": "https://archive.org/details/CameraShutterSound",
+   "file": "https://archive.org/download/CameraShutterSound/shutter.wav",
+   "sha1": "e974b6ab8eed19750513981676cc4627568b3d1d",
+   "sha256": "845d6a3fc90ad2865f5ecfa29532043add650ad6fc89991837952c3e430e1fad",
+   "save_as": "shutter.wav"
   },
   "steam": {
    "title": "G39-24-Steam Hiss",
@@ -242,6 +307,14 @@
    "sha256": "f84f96aa26982f98f5c0541d6fe077ac5de7d501b797f6631f517a4312df3a17",
    "save_as": "R20-17-Teletype_Machine.wav"
   },
+  "trees": {
+   "title": "G55-03-Wind in Trees",
+   "page": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind",
+   "file": "https://archive.org/download/GOLD_TAPE_55_56_Weather-Wind/G55-03-Wind%20in%20Trees.wav",
+   "sha1": "83aa5065a5767bb58294a693985d2a8f44b9339f",
+   "sha256": "76b0871db7812748f8f209f2e100ff09aa82051406d5cf0c4f6898ac728473fa",
+   "save_as": "G55-03-Wind_in_Trees.wav"
+  },
   "typewriter": {
    "title": "R20-01-Manual Typewriter in Office",
    "page": "https://archive.org/details/Red_Library_Communications",
@@ -249,6 +322,14 @@
    "sha1": "82d920a1f36cb937e9367646eefea196d95dd7c3",
    "sha256": "63287fc79c9d89751453bb8f8b50fa65f046bd48d9912ecfd664f90eddf6f7fc",
    "save_as": "R20-01-Manual_Typewriter_in_Office.wav"
+  },
+  "winter": {
+   "title": "R27-28-Big Cold Winter Wind",
+   "page": "https://archive.org/details/Red_Library_Nature_Wind",
+   "file": "https://archive.org/download/Red_Library_Nature_Wind/R27-28-Big%20Cold%20Winter%20Wind.wav",
+   "sha1": "9def3fb09a05a4deaf4e87aee7f16f8e8890ef54",
+   "sha256": "6442853da1b4c3185029144ca58e02489bd61db81999aece0a67d3b845822435",
+   "save_as": "R27-28-Big_Cold_Winter_Wind.wav"
   }
  }
 }

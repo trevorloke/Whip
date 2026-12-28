@@ -10,7 +10,9 @@ for f in sorted(os.listdir(os.path.join(root, 'assets/audio/items'))):
 GROUPS = [
     ('The sounds of people', 'All recordings. Please listen for one thing above all: can you make out any words? If you can, say so and it goes.', 'applause-hall crowd-cheer crowd-groan murmur-approve murmur-shame desk-thump room-chamber room-hall footsteps-corridor'),
     ('Paper and pencil', 'Heard under your hand all day, so they must never tire you.', 'key-press paper-slide paper-settle page-turn pencil-tick pencil-rub rubber-stamp denied newspaper-thump'),
-    ('The machines', '', 'telephone-ring handset-lift handset-down typewriter-key typewriter-return teletype-loop tv-switch-on division-bell-loop'),
+    ('The machines', '', 'telephone-ring handset-lift handset-down typewriter-key typewriter-return teletype-loop teletype-bells tv-switch-on tv-switch-off room-tube top-of-the-hour room-newsroom'),
+    ('The House, the oath and the count', 'The bells ring until the first member is counted, and then stop at once.', 'division-bell-loop count-tick flap-board pen-scratch camera-shutters bell-toll'),
+    ('Out of doors', '', 'room-hill-outdoor room-north'),
     ('The office', 'The room itself, played very low under everything else.', 'room-office-day room-office-night bed-clock bed-radiator bed-street rain-on-glass lamp-switch file-drawer hired-handshake-chair'),
 ]
 listed = [i for g in GROUPS for i in g[2].split()]

@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "id": "top-of-the-hour",
+ "kind": "sfx",
+ "title": "The news ident",
+ "moment": "the television news begins",
+ "files": [
+  "sfx/top-of-the-hour.mp3"
+ ],
+ "bytes": 38849,
+ "sha256": "2f039a55b18235c88abf453374a9e8c2bf758dd518862b41a30667aa192f399a",
+ "seconds": 7.234,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "synthesised",
+ "what": "An original sound for the game: a low note pulsing under an opening filter, one struck chord of open fifths, and its dying away. No tune, and no voice changes its note.",
+ "measured": {
+  "integrated_lufs": -20.0,
+  "asked_lufs": -20,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -12.1,
+  "centroid_hz": 542,
+  "clipped_samples": 0,
+  "dc": 8e-06,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "machine_ears": {
+  "top-of-the-hour": {
+   "tags": [
+    [
+     "Music",
+     0.51
+    ],
+    [
+     "Ding",
+     0.15
+    ],
+    [
+     "Clang",
+     0.1
+    ],
+    [
+     "Bell",
+     0.06
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.04
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/synth/ident.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "synthesised",
+ "changes": "none: made by our own script"
+}

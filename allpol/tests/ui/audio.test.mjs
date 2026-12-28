@@ -394,6 +394,17 @@ test('the desk with the real files: its beds are on, a key, the stamp and the la
     await wait(1200); const steps = (await probe()).shots;
     await stage('hold', 'office', DAYLIGHT); await wait(600); await stage('hold', 'house', DAYLIGHT); await wait(1200);
     assert.equal((await probe()).shots, steps, 'and not again within three minutes');
+    // the other rooms with their real files: the Hill, the North, the newsroom, the television with its ident, a division and its bells
+    for (const [name, more, beds] of [['title', {}, ['room-hill-outdoor']], ['travel', { region: 'YT' }, ['room-north']], ['paper', {}, ['room-newsroom']], ['broadcast', {}, ['room-tube']], ['division', {}, ['room-chamber']]]) {
+      await stage('hold', name, { ...DAYLIGHT, ...more });
+      await until((q) => beds.every((b) => q.roomsOn.includes(b)) && q.roomsOn.length === beds.length, `${name}: ${beds}`, 30000);
+    }
+    assert.ok(got(INDEX.sfx['top-of-the-hour'].file), 'the ident was fetched on the way');
+    await stage('moment', 'bells'); await until((q) => q.roomsOn.includes('division-bell-loop'), 'the division bells', 30000);
+    await stage('moment', 'count-tick'); await until((q) => !q.rooms.includes('division-bell-loop') && got(INDEX.sfx['count-tick'].file), 'the first tick stops them');
+    // and every moment that has a file of its own is heard
+    const EACH = { 'cut-from-air': ['tv-switch-off'], 'wire-urgent': ['teletype-bells'], 'seat-called': ['flap-board'], sworn: ['pen-scratch', 'camera-shutters', 'applause-hall'], death: ['bell-toll'] };
+    for (const [m, ids] of Object.entries(EACH)) { const n = (await probe()).shots; await stage('moment', m); await until((q) => q.shots >= n + ids.length, m); for (const id of ids) assert.ok(got(INDEX.sfx[id].file), `${m}: ${id}`); }
     p = await probe();
     assert.ok(p.peak <= CAP, `decoded audio held never passed 60 MB (peak ${mb(p.peak)} MB)`); assert.equal(p.errors, 0);
     console.log(`the desk: ${BEDS.length} beds, ${steps} effects, peak ${mb(p.peak)} MB decoded`);
@@ -563,7 +574,16 @@ test('a piece plays through once, then the room is alone for 100 to 200 seconds;
     await stage('hold', 'division', DAYLIGHT);
     await stage('moment', 'bells');
     p = await until((q) => q.roomsOn.includes('division-bell-loop'), 'the division bell joins the room');
-    await stage('moment', 'count-tick');
+    // it stops dead: a fifth of a second after the first member is counted only the chamber is left (a bed that fades takes 0.8 s)
+    await wait(1200);
+    const fall = await page.evaluate(async () => {
+      const s = await import(new URL('ui/kit/stage.js', document.baseURI).href), level = () => s.audio().probe().level, rest = (ms) => new Promise((r) => setTimeout(r, ms));
+      const mean = async (n) => { let sum = 0; for (let i = 0; i < n; i++) { sum += level(); await rest(15); } return sum / n; };
+      const before = await mean(8); s.moment('count-tick'); await rest(200); const soon = await mean(4); await rest(1500); return { before, soon, after: await mean(8) };
+    });
+    console.log(`the bells: ${fall.before.toFixed(4)} RMS while they ring, ${fall.soon.toFixed(4)} a fifth of a second after the first tick, ${fall.after.toFixed(4)} later`);
+    assert.ok(fall.before > fall.after * 1.25, 'the bells were heard over the chamber');
+    assert.ok(Math.abs(fall.soon / fall.after - 1) < 0.08, 'and they stopped dead');
     p = await until((q) => !q.rooms.includes('division-bell-loop'), 'the count begins: the bell stops');
     await stage('moment', 'count-tick'); await stage('moment', 'bells'); await wait(300);
     p = await probe();

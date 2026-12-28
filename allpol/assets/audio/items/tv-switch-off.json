@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "tv-switch-off",
+ "kind": "sfx",
+ "title": "The television goes off",
+ "moment": "the picture cuts away from air",
+ "files": [
+  "sfx/tv-switch-off.mp3"
+ ],
+ "bytes": 8878,
+ "sha256": "24acaaf20bb506becd6eef18762e4d89706c5945b8bff1194c30b8d2364f2534",
+ "seconds": 1.384,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded and synthesised",
+ "what": "The switch is a real one; the hum that stops and the static on the glass are synthesised.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -5.7,
+  "centroid_hz": 1873,
+  "clipped_samples": 0,
+  "dc": 1.2e-05,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "machine_ears": {
+  "tv-switch-off": {
+   "tags": [
+    [
+     "Whack, thwack",
+     0.08
+    ],
+    [
+     "Slap, smack",
+     0.06
+    ],
+    [
+     "Door",
+     0.05
+    ],
+    [
+     "Sound effect",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "Bye!",
+     -0.77
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "recorded and synthesised",
+ "changes": "Made by our own script over the recording \"MECHSwtch_Footsteps; turning off several light switches\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/SSE_Library_MECHANICAL). The switch is a real one; the hum that stops and the static on the glass are synthesised.",
+ "includes": [
+  {
+   "title": "MECHSwtch_Footsteps; turning off several light switches",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+   "source_file": "https://archive.org/download/SSE_Library_MECHANICAL/SWITCH/MECHSwtch_Footsteps%3B%20turning%20off%20several%20light%20switches_CS_USC.wav",
+   "source_sha256": "58dc72a07a4f7ce76ecdc2dd5ba524960a72e2b533aec4e246d042c4e1d5b3ae",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

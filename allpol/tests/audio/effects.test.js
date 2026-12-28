@@ -17,9 +17,10 @@ const G = { tol: 0.5, peak: -2.9, ends: 0.004, dc: 0.001, joinDb: 3, total: 3000
 const DESK = ['key-press', 'paper-slide', 'paper-settle', 'denied', 'pencil-tick', 'pencil-rub', 'file-drawer', 'hired-handshake-chair', 'handset-lift', 'handset-down', 'lamp-switch', 'newspaper-thump', 'typewriter-return', 'page-turn', 'typewriter-key'];
 const takesOf = (r) => r.takes || [{ file: r.files[0], bytes: r.bytes, sha256: r.sha256, seconds: r.seconds, lufs: r.measured.integrated_lufs, true_peak_dbtp: r.measured.true_peak_dbtp }];
 
-test('the desk, the crowds and the beds of the office are in the library', () => {
+test('the desk, the crowds, the rooms, the machines and the bells are in the library', () => {
   for (const id of [...DESK, 'telephone-ring', 'rubber-stamp', 'tv-switch-on', 'desk-thump', 'murmur-approve', 'murmur-shame', 'crowd-cheer', 'crowd-groan', 'applause-hall', 'room-chamber', 'room-hall',
-    'room-office-day', 'room-office-night', 'bed-clock', 'bed-radiator', 'bed-street', 'rain-on-glass', 'teletype-loop', 'division-bell-loop', 'footsteps-corridor']) assert.ok(index.sfx[id] && by[id], id);
+    'room-office-day', 'room-office-night', 'bed-clock', 'bed-radiator', 'bed-street', 'rain-on-glass', 'teletype-loop', 'division-bell-loop', 'footsteps-corridor',
+    'tv-switch-off', 'teletype-bells', 'count-tick', 'flap-board', 'camera-shutters', 'pen-scratch', 'bell-toll', 'room-hill-outdoor', 'room-north', 'room-newsroom', 'room-tube', 'top-of-the-hour']) assert.ok(index.sfx[id] && by[id], id);
 });
 
 test('files and records match one to one, by size and hash, within the budget', () => {
@@ -75,4 +76,17 @@ test('every file, decoded and measured here: whole, unclipped, silent at both en
     const lufs = r.loop ? Number(e.stderr.slice(e.stderr.lastIndexOf('Summary:')).match(/I:\s*(-?[\d.]+)/)[1]) : Math.max(...[...e.stdout.matchAll(/lavfi\.r128\.M=(-?[\d.]+)/g)].map((m) => Number(m[1])));
     assert.ok(Math.abs(lufs - t.lufs) <= 0.3, `${t.file}: ${lufs} LUFS against ${t.lufs} recorded`);
   }
+});
+
+test('the news ident: five to eight seconds, made here from nothing, and a sound rather than a tune', () => {
+  const r = by['top-of-the-hour'], src = readFileSync(new URL('tools/audio/synth/ident.py', root), 'utf8');
+  assert.ok(r.seconds >= 5 && r.seconds <= 8, `${r.seconds} s`); assert.equal(r.made_by, 'synthesised'); assert.equal(r.licence, 'original to the project'); assert.equal(r.source, 'tools/audio/synth/ident.py');
+  // every pitch it can sound is a D, an A or an E: one chord, struck once. The pitches are the only frequencies given by name.
+  const line = src.match(/^D1, .*$/m)[0], hz = line.split('=')[1].split(',').map(Number);
+  assert.equal(hz.length, 7); for (const f of hz) assert.ok([2, 9, 4].includes(((Math.round(69 + 12 * Math.log2(f / 440)) % 12) + 12) % 12), `${f} Hz is a D, an A or an E`);
+});
+
+test('the division bells are real bells', () => {
+  const r = by['division-bell-loop'];
+  assert.equal(r.made_by, 'recorded'); assert.equal([r, ...(r.includes || [])].length, 2, 'two recordings of bells');
 });

@@ -179,6 +179,53 @@
    "ch": 1,
    "rate": 32000
   },
+  "bell-toll": {
+   "file": "sfx/bell-toll.mp3",
+   "v": "0979acb7",
+   "bytes": 44386,
+   "seconds": 8.834,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "One stroke of a bell",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "camera-shutters": {
+   "file": "sfx/camera-shutters.mp3",
+   "v": "deb57391",
+   "bytes": 19909,
+   "seconds": 2.684,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "The photographers",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "count-tick": {
+   "file": "sfx/count-tick-1.mp3",
+   "v": "9e3b9b31",
+   "bytes": 2865,
+   "seconds": 0.274,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A hand counter",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/count-tick-2.mp3",
+     "v": "38954342",
+     "bytes": 3100,
+     "seconds": 0.274
+    },
+    {
+     "file": "sfx/count-tick-3.mp3",
+     "v": "9a99b7a1",
+     "bytes": 2839,
+     "seconds": 0.274
+    }
+   ]
+  },
   "crowd-cheer": {
    "file": "sfx/crowd-cheer.mp3",
    "v": "b0f37346",
@@ -239,15 +286,15 @@
   },
   "division-bell-loop": {
    "file": "sfx/division-bell-loop.mp3",
-   "v": "10495b54",
-   "bytes": 51980,
-   "seconds": 7.9,
-   "loop_s": 6.0,
+   "v": "eca42f43",
+   "bytes": 137448,
+   "seconds": 15.23,
+   "loop_s": 14.43,
    "lufs": -22.0,
    "title": "The division bells",
    "gain_db": -3,
    "ch": 1,
-   "rate": 44100
+   "rate": 32000
   },
   "file-drawer": {
    "file": "sfx/file-drawer.mp3",
@@ -259,6 +306,31 @@
    "title": "A file drawer",
    "gain_db": -3,
    "ch": 1
+  },
+  "flap-board": {
+   "file": "sfx/flap-board-1.mp3",
+   "v": "3e87c98e",
+   "bytes": 7164,
+   "seconds": 0.784,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "The results board turns",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/flap-board-2.mp3",
+     "v": "25cab66e",
+     "bytes": 7295,
+     "seconds": 0.784
+    },
+    {
+     "file": "sfx/flap-board-3.mp3",
+     "v": "b59a9d87",
+     "bytes": 7295,
+     "seconds": 0.784
+    }
+   ]
   },
   "footsteps-corridor": {
    "file": "sfx/footsteps-corridor.mp3",
@@ -436,6 +508,17 @@
     }
    ]
   },
+  "pen-scratch": {
+   "file": "sfx/pen-scratch.mp3",
+   "v": "7a9dfc77",
+   "bytes": 15701,
+   "seconds": 1.834,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "Signing the register",
+   "gain_db": -3,
+   "ch": 1
+  },
   "pencil-rub": {
    "file": "sfx/pencil-rub.mp3",
    "v": "f8e27679",
@@ -508,6 +591,42 @@
    "ch": 1,
    "rate": 32000
   },
+  "room-hill-outdoor": {
+   "file": "sfx/room-hill-outdoor.mp3",
+   "v": "2288dd1f",
+   "bytes": 186372,
+   "seconds": 33.5,
+   "loop_s": 31.0,
+   "lufs": -30.0,
+   "title": "The Hill out of doors",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-newsroom": {
+   "file": "sfx/room-newsroom.mp3",
+   "v": "78f05116",
+   "bytes": 145764,
+   "seconds": 27.5,
+   "loop_s": 25.0,
+   "lufs": -32.0,
+   "title": "The newsroom",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-north": {
+   "file": "sfx/room-north.mp3",
+   "v": "7d256593",
+   "bytes": 197568,
+   "seconds": 34.0,
+   "loop_s": 31.0,
+   "lufs": -30.0,
+   "title": "The wind in the North",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
   "room-office-day": {
    "file": "sfx/room-office-day.mp3",
    "v": "5bc7949a",
@@ -528,6 +647,18 @@
    "loop_s": 17.0,
    "lufs": -32.0,
    "title": "The office by lamplight",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-tube": {
+   "file": "sfx/room-tube.mp3",
+   "v": "15e5721d",
+   "bytes": 102636,
+   "seconds": 13.5,
+   "loop_s": 12.0,
+   "lufs": -36.0,
+   "title": "A television left on",
    "gain_db": -3,
    "ch": 1,
    "rate": 32000
@@ -554,6 +685,17 @@
    "gain_db": -6,
    "ch": 1
   },
+  "teletype-bells": {
+   "file": "sfx/teletype-bells.mp3",
+   "v": "817fbdda",
+   "bytes": 21922,
+   "seconds": 3.084,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "A bulletin on the wire",
+   "gain_db": -6,
+   "ch": 1
+  },
   "teletype-loop": {
    "file": "sfx/teletype-loop.mp3",
    "v": "60b9ec4b",
@@ -565,6 +707,28 @@
    "gain_db": -3,
    "ch": 1,
    "rate": 32000
+  },
+  "top-of-the-hour": {
+   "file": "sfx/top-of-the-hour.mp3",
+   "v": "2f039a55",
+   "bytes": 38849,
+   "seconds": 7.234,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "The news ident",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "tv-switch-off": {
+   "file": "sfx/tv-switch-off.mp3",
+   "v": "24acaaf2",
+   "bytes": 8878,
+   "seconds": 1.384,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "The television goes off",
+   "gain_db": -6,
+   "ch": 1
   },
   "tv-switch-on": {
    "file": "sfx/tv-switch-on.mp3",

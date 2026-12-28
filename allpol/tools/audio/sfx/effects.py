@@ -5,8 +5,11 @@ Each entry: id → dict(title, moment, level, make, loop, notes...). make(src) r
 (the engine goes round them, so that a key pressed twice is not the same click twice). src(name) reads a recording
 listed in sources.json. Times are seconds into the recording. Levels are the plan's: a foreground sound -20 LUFS, a
 touch -26, a bed -30 (assets.json gives each its own). dsp.loudness says how that is measured."""
+import os, sys
 import numpy as np
 from dsp import *
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'synth'))
+from ident import ident
 
 # ------------------------------------------------------------------------------------- what no recording was found of
 def pencil_tick():
@@ -47,19 +50,23 @@ def tube_on():
         k = 200; place(x, r.uniform(0.05, 0.16) * hp(r.standard_normal(k), 3000) * np.exp(-t(k) / 0.0005), r.uniform(0.3, 1.2))
     return cut(x, 0, 2.2, 0.004, 0.3)
 
-CUP = [(1.0, 1.0), (2.71, 0.55), (5.15, 0.3), (8.4, 0.16), (12.3, 0.08)]          # the modes of a shallow cup bell
-def division_bell():
-    """An electric corridor bell: one cup gong, its hammer about fourteen times a second, down a stone hall. One period
-    of 6 s holds 84 strokes, and each stroke of the hammer damps what the last one left (7.5 a second). The gong and the hall ring on past it, and the next pass starts under them."""
-    r = np.random.default_rng(1867); rate = 14.0; period = 6.0; n = int((period + 2.0) * SR); x = np.zeros(n); m = int(1.2 * SR)
-    for i in range(int(period * rate)):
-        at = 0.004 + i / rate + (abs(r.normal(0, 0.0015)) if i else 0); force = 1 + r.normal(0, 0.06)
-        g = sum(a * 0.9 ** k * np.sin(2 * np.pi * 880 * q * (1 + r.normal(0, 0.0008)) * t(m) + r.uniform(0, 6.28)) * np.exp(-t(m) * ((1 + 0.55 * k) / 0.35 + 7.5)) for k, (q, a) in enumerate(CUP))
-        place(x, force * g * np.minimum(1, t(m) / 0.0008), at)
-        place(x, 0.3 * force * bp(r.standard_normal(900), 1500, 6000) * np.exp(-t(900) / 0.002), at)
-    k = int(1.4 * SR); ir = lp(r.standard_normal(k), 3500) * np.exp(-6.9 * t(k) / 1.2); ir /= np.sqrt((ir ** 2).sum())
-    y = 0.7 * x + 0.5 * signal.fftconvolve(x, ir)[:n]
-    return cut(y, 0, period + 1.9, 0.002, 0.5)
+def tube_off(src):
+    """The same set switched off: a real switch, the hum stopping dead, and the static of the glass letting go of its
+    charge. A falling whistle was tried and left out: it made a toy of it."""
+    r = np.random.default_rng(1980); n = int(1.4 * SR); x = np.zeros(n); tt = t(n)
+    hum = sum(a * np.sin(2 * np.pi * f * tt) for f, a in ((60, 1.0), (120, 0.6), (180, 0.35), (300, 0.15)))
+    x += 0.07 * hum * np.where(tt < 0.16, np.clip(tt / 0.06, 0, 1), np.exp(-(tt - 0.16) / 0.03))
+    s = pick(src, 'switch', 2.27, 2.62, None, 0.002, 0.2); s = varispeed(s / np.abs(s).max(), 0.8); place(x, s, 0.15)
+    for at in 0.20 + 1.0 * r.random(34) ** 2.1:                                # thick at first and then thinning
+        k = 160; place(x, r.uniform(0.03, 0.13) * np.exp(-(at - 0.2) / 0.5) * bp(r.standard_normal(k), 2200, 9000) * np.exp(-t(k) / 0.0004), at)
+    return cut(x, 0, 1.35, 0.004, 0.2)
+
+def tube_room():
+    """A set left on in a quiet room: the 60 Hz of the mains and what its transformer adds, and the faint hiss of the
+    channel, beating at the field rate. Twelve seconds holds a whole number of cycles of every tone."""
+    r = np.random.default_rng(60); over = 1.5; n = int((12.0 + over) * SR); tt = t(n)
+    hum = sum(a * np.sin(2 * np.pi * f * tt + p) for f, a, p in ((60, 0.55, 0), (120, 1.0, 1.1), (180, 0.35, 2.0), (240, 0.4, 0.4), (360, 0.16, 2.6), (480, 0.08, 1.7)))
+    hiss = bp(r.standard_normal(n), 700, 5200, 1); return bed(0.5 * hum / rms(hum) + 0.62 * hiss / rms(hiss) * (0.9 + 0.1 * np.sin(2 * np.pi * 60 * tt)), 12.0, over), 12.0
 
 def pipe_ticks(secs, seed, over):
     """A cast-iron radiator taking up heat: single ticks of the metal, uneven, each a few damped modes and gone."""
@@ -191,11 +198,85 @@ def far(x, cutoff, secs, wet, seed=8):
     r = np.random.default_rng(seed); k = int(secs * SR); ir = lp(r.standard_normal(k), cutoff) * np.exp(-6.9 * t(k) / secs); ir /= np.sqrt((ir ** 2).sum())
     return x + wet * signal.fftconvolve(x, ir)[:len(x)]
 
+def stone(x, secs, cutoff, seed=1867):
+    """What a stone building gives back: the sound itself, blurred over `secs` and dulled over `cutoff`, at the same energy."""
+    r = np.random.default_rng(seed); k = int(secs * SR); ir = lp(r.standard_normal(k), cutoff) * np.exp(-6.9 * t(k) / secs) * np.minimum(1, t(k) / 0.012); ir /= np.sqrt((ir ** 2).sum())
+    return signal.fftconvolve(x, ir)[:len(x)]
+
+def division_bells(src):
+    """The bells of a division: a real bell rung without a break at the end of the corridor, and behind it a real electric
+    bell on another floor, both with the stone around them. The echo is kept low enough that the strokes stay strokes."""
+    a = hp(src('bell-near')[int(45.0 * SR):int(61.6 * SR)], 300); a = a / rms(a)
+    b = hp(src('bell-far')[int(2.62 * SR):int(8.72 * SR)], 300); b = varispeed(b / rms(b), 0.7); b = join(b, b, 0.5)[:len(a)]
+    y = lp(a, 5000, 1) + 0.35 * stone(a, 1.8, 2600) + 0.26 * stone(lp(b, 3500), 1.8, 2200)
+    y = steady(y[int(0.9 * SR):], 0.8, 3); period, fit = aligned(y, 14.0, 0.8, 0.5)
+    return bed(y, period, 0.8), period
+
+def bulletin(src):
+    """A bulletin on the wire: five strokes of a small gong over the machine, as its bell key rings them. The stroke is
+    one real blow on a real gong; no two of the five are quite alike in force or time."""
+    r = np.random.default_rng(5); m = steady(hp(src('teletype')[int(31.2 * SR):int(34.6 * SR)], 60), 0.6, 4); m = 0.15 * m / np.abs(m).max()
+    g = pick(src, 'gong', 11.045, 13.2, (8.5, 10.5), 0.002, 0.9, 12); g = lp(g / np.abs(g).max(), 6000); y = np.zeros(int(3.1 * SR)); place(y, cut(m, 0, 3.0, 0.12, 1.2), 0)
+    for k in range(5): place(y, g[:int(0.176 * SR)] * np.minimum(1, t(int(0.176 * SR))[::-1] / 0.006) if k < 4 else g, 0.30 + 0.17 * k + r.normal(0, 0.003), r.uniform(0.86, 1.0))
+    return cut(y, 0, 3.05, 0.01, 0.4)
+
+def tally(src):
+    """A hand counter: the lever down and the lever let go, two real clicks of small metal parts."""
+    a = [pick(src, 'click', at, at + 0.10, None, 0.002, 0.05) for at in (4.372, 8.21, 15.79)]; a = [x / np.abs(x).max() for x in a]; out = []
+    for k, gap in ((0, 0.085), (1, 0.094), (2, 0.078)):
+        y = np.zeros(int(0.26 * SR)); place(y, a[k], 0.002); place(y, 0.45 * varispeed(a[(k + 1) % 3], 1.12), gap); out.append(lp(cut(y, 0, 0.24, 0.002, 0.06), 4600))
+    return out
+
+def flaps(src):
+    """The results board turning over: the leaves of two of its places falling, each a real click of a small metal part
+    made shorter and duller, quick at first and slowing until the last leaf finds its place."""
+    a = [pick(src, 'click', at, at + 0.022, None, 0.0008, 0.014) for at in (4.373, 6.492, 8.213, 10.492, 12.692)]; a = [x / np.abs(x).max() for x in a]; out = []
+    for seed in (4, 8, 15):
+        r = np.random.default_rng(seed); y = np.zeros(int(0.75 * SR))
+        for start, far_, bright in ((0.0, 1.0, 0.82), (0.055, 0.42, 0.68)):
+            at = 0.004 + start; step = r.uniform(0.026, 0.030)
+            while at < 0.40 + start: place(y, varispeed(a[r.integers(len(a))], bright * r.uniform(0.95, 1.05)), at, far_ * r.uniform(0.55, 0.8)); at += step * r.uniform(0.95, 1.05); step *= 1.05
+            place(y, varispeed(a[r.integers(len(a))], bright * 0.66), at + 0.01, far_)                # the leaf that stays
+        y = bp(y, 220, 5600, 1); out.append(cut(y + 0.06 * stone(y, 0.6, 3000), 0, 0.75, 0.002, 0.15))
+    return out
+
+def shutters(src):
+    """Five or six frames from three photographers near and far, each with the film wound on after it."""
+    x = hp(src('shutter'), 90); a = [cut(x, s - 0.035, s + 0.30, 0.004, 0.06) for s in (1.222, 1.570, 2.255, 4.085, 6.390)]; a = [v / np.abs(v).max() for v in a]; y = np.zeros(int(2.7 * SR))
+    for k, (at, far_, pace) in enumerate(((0.01, 1.0, 0.90), (0.30, 0.45, 0.80), (0.71, 0.95, 0.90), (0.93, 0.55, 0.97), (1.52, 0.4, 0.80), (1.86, 0.8, 0.90))):
+        place(y, lp(varispeed(a[k % 5], pace), 2200 + 5200 * far_), at, far_)
+    return cut(y + 0.14 * stone(y, 0.8, 3200), 0, 2.65, 0.003, 0.4)
+
+def toll(src):
+    """One stroke of a church bell, run slower so that it is a bigger bell, and left to die away."""
+    x = src('church'); y = clean(hp(x[int(18.2 * SR):int(27.6 * SR)], 60), x[int(25.6 * SR):int(27.2 * SR)], 10); y = varispeed(y, 0.72)
+    e = np.abs(y); on = int(np.argmax(e > 0.3 * e.max())) - int(0.012 * SR)
+    return cut(lp(y, 3800, 1), max(0, on) / SR, max(0, on) / SR + 8.8, 0.004, 3.0)
+
+def hill(src):
+    """The terrace behind the Hill by day: the city a long way below, and a lighter wind in the trees over it. With the wind
+    in front the machine tagger took it for the sea."""
+    w = src('trees'); w = steady(hp(join(w[int(34.0 * SR):int(59.0 * SR)], w[int(61.0 * SR):int(71.0 * SR)], 1.0), 70), 2.0, 8); c = steady(lp(hp(src('city')[int(56.0 * SR):int(96.0 * SR)], 45), 1400), 2.0, 6)[:len(w)]
+    return bed(0.45 * lp(w, 2600, 1) / rms(w) + c / rms(c), 31.0, 2.5), 31.0
+
+def newsroom(src):
+    """A press room through an open door: two typists, one near and one far, the wire machine, and the air of the building.
+    Nobody speaks."""
+    r = np.random.default_rng(613); n = int(28.0 * SR)
+    def typist(at, pace, seed):
+        x = hp(src('fast-typing')[int(0.6 * SR):int(20.1 * SR)], 90); x = varispeed(x, pace); x = np.concatenate([x, x])[int(at * SR):int(at * SR) + n]; x = x / rms(x)
+        q = np.random.default_rng(seed); k = q.uniform(0, 1, 16); k = np.where(k < 0.36, 0.05, 0.6 + 0.4 * k)                 # a line, a stop to think, another line
+        return x * lp(np.repeat(k, n // 16 + 1)[:n], 1.4)
+    m = steady(hp(src('teletype')[int(29.3 * SR):int(42.3 * SR)], 60), 1.0, 4); m = join(join(m, m, 0.4), m, 0.4)[:n]; m /= rms(m)
+    a = lp(hp(src('fan')[int(0.4 * SR):int(20.0 * SR)], 45), 420, 1); a = join(a, a, 1.5)[:n]; a /= rms(a)
+    y = 0.75 * lp(typist(0, 1.0, 5), 2600) + 0.55 * stone(lp(typist(7.3, 0.91, 9), 1700), 0.9, 1500) + 0.40 * stone(lp(m, 1300), 0.7, 1200) + 0.6 * a
+    return bed(steady(y, 2.5, 3), 25.0, 2.5), 25.0
+
 # ------------------------------------------------------------------------------------- the table
 FORE, TOUCH, BED = 'foreground', 'touch', 'bed'
 E = {}
-def add(id, title, moment, kind, level, make, by, says, sources=(), rate=SR, words=False):
-    E[id] = dict(id=id, title=title, moment=moment, kind=kind, level=level, make=make, by=by, says=says, sources=list(sources), rate=rate, people=words)
+def add(id, title, moment, kind, level, make, by, says, sources=(), rate=SR, words=False, script='tools/audio/sfx/effects.py'):
+    E[id] = dict(script=script, id=id, title=title, moment=moment, kind=kind, level=level, make=make, by=by, says=says, sources=list(sources), rate=rate, people=words)
 REC, SYN, MIX = 'recorded', 'synthesised', 'recorded and synthesised'
 
 add('key-press', 'A desk key', 'any key on the desk', TOUCH, -26, lambda s: [lp(pick(s, 'click', a, a + 0.09, None, 0.002, 0.05), 3800) for a in (6.49, 10.49, 12.69)], REC, 'Three clicks of a small metal part, softened over 3.8 kHz.', ['click'])
@@ -224,7 +305,7 @@ add('crowd-cheer', 'A hall cheers', 'the player\'s side wins', FORE, -20, lambda
 add('crowd-groan', 'A hall takes it badly', 'the player\'s side loses', FORE, -24, lambda s: cut(thicken(pick(s, 'groan', 5.62, 11.4, None, 0.03, 2.4, 0, 3200, 80)), 0, 5.75, 0.01, 1.2), REC, 'A crowd\'s sudden breath and the murmur after it, softened over 3.2 kHz; laid over itself three times, out of step.', ['groan'], words=True)
 add('applause-hall', 'Applause in a hall', 'an oath, a new leader, a convention speech', FORE, -22, lambda s: pick(s, 'applause', 17.2, 25.7, None, 0.9, 0.8, 0), REC, 'A hall clapping steadily and then stopping by itself.', ['applause'], words=True)
 add('teletype-loop', 'The wire machine', 'the wait between turns', BED, -30, teletype, REC, 'A teletype printing.', ['teletype'], 32000)
-add('division-bell-loop', 'The division bells', 'the bells ring to call the members in', BED, -22, lambda s: (division_bell(), 6.0), SYN, 'One cup gong struck fourteen times a second, down a stone corridor. Re-mastered from -11.6 LUFS.')
+add('division-bell-loop', 'The division bells', 'the bells ring to call the members in; they stop dead when the count begins', BED, -22, division_bells, REC, 'A real bell rung without a break, with a real electric bell behind it on another floor, run slower; softened, and set in the echo of a stone building made here. No recording of the bells of the House itself was used.', ['bell-near', 'bell-far'], 32000)
 add('room-chamber', 'The chamber', 'the House, Question Period, a division', BED, -30, lambda s: murmur(s, 'chamber', 3.0, 37.2, 31.0, 2.5, 4500), REC, 'A large group murmuring in a room, evened and softened over 4.5 kHz.', ['chamber'], 32000, True)
 add('room-hall', 'The hall', 'conventions, headquarters, rallies', BED, -30, lambda s: murmur(s, 'hall', 2.0, 36.8, 31.0, 2.5), REC, 'A crowd in a hall that echoes, evened.', ['hall'], 32000, True)
 add('room-office-day', 'The office by day', 'the office and the in-tray by day', BED, -30, lambda s: office(s, False), MIX, 'The air of a building with its fans running (recorded inside a large building), softened, with the faint 120 Hz of the lights added.', ['fan'], 32000)
@@ -233,3 +314,15 @@ add('bed-clock', 'The clock on the wall', 'the office', BED, -32, clock, REC, 'A
 add('bed-radiator', 'The radiator', 'the office in winter', BED, -32, radiator, MIX, 'Real steam escaping, softened to a valve\'s breath; the ticks of the iron are synthesised.', ['steam'], 32000)
 add('bed-street', 'The street through the glass', 'the office by day', BED, -32, lambda s: murmur(s, 'street', 2.0, 30.0, 25.0, 2.5, 1600, 90), REC, 'Light traffic on a city boulevard, everything over 1.6 kHz taken down as a closed window does.', ['street'], 32000)
 add('rain-on-glass', 'Rain on the window', 'rain, at the office', BED, -32, lambda s: murmur(s, 'rain', 0.2, 11.9, 9.6, 2.0), REC, 'Rain heard from inside a room.', ['rain'], 32000)
+add('tv-switch-off', 'The television goes off', 'the picture cuts away from air', FORE, -22, tube_off, MIX, 'The switch is a real one; the hum that stops and the static on the glass are synthesised.', ['switch'])
+add('teletype-bells', 'A bulletin on the wire', 'an urgent story comes in', FORE, -20, bulletin, REC, 'Five strokes made from one blow on a small gong, laid over a teletype printing.', ['teletype', 'gong'])
+add('count-tick', 'A hand counter', 'each block of votes or ballots counted', TOUCH, -26, tally, REC, 'Clicks of a small metal part, two at a time: the lever down, the lever up.', ['click'])
+add('flap-board', 'The results board turns', 'a seat is called', TOUCH, -24, flaps, REC, 'No recording of a flap board was found. Real clicks of a small metal part, shortened and dulled, some thirty to a take, falling as the leaves of two places would.', ['click'])
+add('camera-shutters', 'The photographers', 'an oath; a scrum', FORE, -24, shutters, REC, 'Six frames of one real reflex camera, near and far, run a little slower so that the mirror is a heavier one. The camera recorded is a later, digital one with the same mirror and shutter.', ['shutter'])
+add('pen-scratch', 'Signing the register', 'an oath is signed', TOUCH, -24, lambda s: lp(pick(s, 'pen', 0.96, 2.76, (0.1, 0.55), 0.01, 0.06, 10), 6200, 1), REC, 'Strokes of a pen, softened over 6 kHz. The library\'s own title is not sure whether it is a pen or tape.', ['pen'])
+add('bell-toll', 'One stroke of a bell', 'a death', FORE, -22, toll, REC, 'One stroke of a church bell, run at seven tenths of its speed: a deeper bell and a longer dying away.', ['church'])
+add('room-hill-outdoor', 'The Hill out of doors', 'the title and the Hill by day', BED, -30, hill, REC, 'The traffic of a city, evened and softened until it is far off, under a light wind in trees.', ['trees', 'city'], 32000)
+add('room-north', 'The wind in the North', 'travel in the North, where there is no music', BED, -30, lambda s: murmur(s, 'winter', 4.0, 38.5, 31.0, 3.0, 3400, 50), REC, 'A winter wind, evened and softened over 3.4 kHz.', ['winter'], 32000)
+add('room-newsroom', 'The newsroom', 'the newsstand and the newspaper', BED, -32, newsroom, REC, 'Two typists and a teletype behind a door, over the air of a building, put together here. No voices.', ['fast-typing', 'teletype', 'fan'], 32000)
+add('room-tube', 'A television left on', 'any television scene', BED, -36, lambda s: tube_room(), SYN, 'The hum of the mains and the faint hiss of a channel, made from the rates a set of 1979 ran at.', (), 32000)
+add('top-of-the-hour', 'The news ident', 'the television news begins', FORE, -20, lambda s: cut(ident(), 0, 7.2, 0.004, 0.05), SYN, 'An original sound for the game: a low note pulsing under an opening filter, one struck chord of open fifths, and its dying away. No tune, and no voice changes its note.', script='tools/audio/synth/ident.py')

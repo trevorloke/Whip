@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "room-newsroom",
+ "kind": "sfx",
+ "title": "The newsroom",
+ "moment": "the newsstand and the newspaper",
+ "files": [
+  "sfx/room-newsroom.mp3"
+ ],
+ "bytes": 145764,
+ "sha256": "78f051161a97cd2030d03ef7fd9c73adb2111b0da771d9237006a50f46d56c3b",
+ "seconds": 27.5,
+ "loop": {
+  "period_s": 25.0,
+  "tail_s": 2.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "Two typists and a teletype behind a door, over the air of a building, put together here. No voices.",
+ "measured": {
+  "integrated_lufs": -32.0,
+  "asked_lufs": -32,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -18.3,
+  "centroid_hz": 449,
+  "clipped_samples": 0,
+  "dc": 7.7e-07,
+  "ends": 1e-05,
+  "held_by_peak": false,
+  "join_step_db": 0.1,
+  "swell_db": 3.2
+ },
+ "machine_ears": {
+  "room-newsroom": {
+   "tags": [
+    [
+     "Music",
+     0.11
+    ],
+    [
+     "Typewriter",
+     0.09
+    ],
+    [
+     "Timpani",
+     0.07
+    ],
+    [
+     "Rumble",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "The",
+     -2.54
+    ],
+    [
+     "you",
+     -0.38
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-10-Fast%20Typing%20on%20Manual%20Typewriter.wav",
+ "source_title": "R20-10-Fast Typing on Manual Typewriter",
+ "source_sha256": "ea6f976e337e57efc4cd28fe463b4b78de7a3435bd40d7c1e75f813109a85350",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-10-Fast Typing on Manual Typewriter\" and \"R20-17-Teletype Machine\" (https://archive.org/details/Red_Library_Communications) and \"AMBPrisn_Interior prison background; mostly fan noise\" (https://archive.org/details/SSE_Library_AMBIENCE); hiss reduced where there was some, faded, level set. Two typists and a teletype behind a door, over the air of a building, put together here. No voices.",
+ "includes": [
+  {
+   "title": "R20-17-Teletype Machine",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Communications",
+   "source_file": "https://archive.org/download/Red_Library_Communications/R20-17-Teletype%20Machine.wav",
+   "source_sha256": "f84f96aa26982f98f5c0541d6fe077ac5de7d501b797f6631f517a4312df3a17",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  },
+  {
+   "title": "AMBPrisn_Interior prison background; mostly fan noise",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+   "source_file": "https://archive.org/download/SSE_Library_AMBIENCE/PRISON/AMBPrisn_Interior%20prison%20background%3B%20mostly%20fan%20noise_CS_USC.wav",
+   "source_sha256": "c045484def9e8261ab89fe5fd8cff98fec6f62439ce27d7d100ca671f0245f62",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

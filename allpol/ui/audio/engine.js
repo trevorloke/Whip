@@ -132,8 +132,8 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
     if (rooms.get(id) !== r || !live()) { free(h); return; }
     r.t = begin(g.room, h, e.loop_s || h.buf.duration, 0.8, db(e.gain_db || 0));
   }
-  function setRooms(ids) {
-    for (const [id, r] of rooms) if (!ids.includes(id)) { rooms.delete(id); end(r.t, 0.8); }
+  function setRooms(ids, dead) { // dead: a bed that stops at once, as a bell does; the others fade
+    for (const [id, r] of rooms) if (!ids.includes(id)) { rooms.delete(id); end(r.t, id === dead ? 0.03 : 0.8); }
     for (const id of ids) if (!rooms.has(id)) { const r = { t: null }; rooms.set(id, r); safe(bed)(id, r); }
   }
 
@@ -157,7 +157,7 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
     if (!live() || !plan) return;
     if (!lib) { library().then(safe(() => apply())); return; }
     if (index === null) library(); // it could not be read: every scene asks again
-    setRooms(pref.sound ? plan.room : []);
+    setRooms(pref.sound ? plan.room : [], plan.dead);
     if (plan.step) { if (pref.sound) safe(shot)(g.sfx, plan.step, { late: 4000, gap: 180 }); plan.step = null; } // the way in, once on arrival
     if (!playing()) return;
     if (plan.lead && plan.lead !== lead) safe(shot)(g.sting, plan.lead, { late: 0, gap: 60 }); // the ident states itself on arrival

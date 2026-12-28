@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "room-hill-outdoor",
+ "kind": "sfx",
+ "title": "The Hill out of doors",
+ "moment": "the title and the Hill by day",
+ "files": [
+  "sfx/room-hill-outdoor.mp3"
+ ],
+ "bytes": 186372,
+ "sha256": "2288dd1fb188113340d4ad54317c2b40d3ded7de1ee551c8fc2c39ca3eef595d",
+ "seconds": 33.5,
+ "loop": {
+  "period_s": 31.0,
+  "tail_s": 2.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "The traffic of a city, evened and softened until it is far off, under a light wind in trees.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -18.3,
+  "centroid_hz": 254,
+  "clipped_samples": 0,
+  "dc": 2.9e-06,
+  "ends": 3e-05,
+  "held_by_peak": false,
+  "join_step_db": 0.2,
+  "swell_db": 2.4
+ },
+ "machine_ears": {
+  "room-hill-outdoor": {
+   "tags": [
+    [
+     "Vehicle",
+     0.37
+    ],
+    [
+     "Field recording",
+     0.31
+    ],
+    [
+     "Fixed-wing aircraft, airplane",
+     0.13
+    ],
+    [
+     "Wind",
+     0.12
+    ]
+   ],
+   "words": [
+    [
+     "The",
+     -2.79
+    ],
+    [
+     "you",
+     -0.38
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind",
+ "source_file": "https://archive.org/download/GOLD_TAPE_55_56_Weather-Wind/G55-03-Wind%20in%20Trees.wav",
+ "source_title": "G55-03-Wind in Trees",
+ "source_sha256": "76b0871db7812748f8f209f2e100ff09aa82051406d5cf0c4f6898ac728473fa",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"G55-03-Wind in Trees\" and \"R20-05-Distant Traffic in City\" (https://archive.org/details/Red_Library_Ambience_2); hiss reduced where there was some, faded, level set. The traffic of a city, evened and softened until it is far off, under a light wind in trees.",
+ "includes": [
+  {
+   "title": "R20-05-Distant Traffic in City",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Ambience_2",
+   "source_file": "https://archive.org/download/Red_Library_Ambience_2/R20-05-Distant%20Traffic%20in%20City.wav",
+   "source_sha256": "8850747346357d0e2417c474b4778f79dfde41dfedb6194f3bdd1e3c510f8b9e",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

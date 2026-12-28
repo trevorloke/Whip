@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "room-tube",
+ "kind": "sfx",
+ "title": "A television left on",
+ "moment": "any television scene",
+ "files": [
+  "sfx/room-tube.mp3"
+ ],
+ "bytes": 102636,
+ "sha256": "15e5721d3dacdb6bc1a5aa8ecd6aa4fd75e2ada3435505ff482868ec40eda76c",
+ "seconds": 13.5,
+ "loop": {
+  "period_s": 12.0,
+  "tail_s": 1.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "synthesised",
+ "what": "The hum of the mains and the faint hiss of a channel, made from the rates a set of 1979 ran at.",
+ "measured": {
+  "integrated_lufs": -36.0,
+  "asked_lufs": -36,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -26.5,
+  "centroid_hz": 1909,
+  "clipped_samples": 0,
+  "dc": 1.7e-05,
+  "ends": 3e-05,
+  "held_by_peak": false,
+  "join_step_db": 1.1,
+  "swell_db": 1.3
+ },
+ "machine_ears": {
+  "room-tube": {
+   "tags": [
+    [
+     "White noise",
+     0.28
+    ],
+    [
+     "Static",
+     0.21
+    ],
+    [
+     "Noise",
+     0.13
+    ],
+    [
+     "Pink noise",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.26
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "synthesised",
+ "changes": "none: made by our own script"
+}

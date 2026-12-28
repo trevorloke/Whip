@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "flap-board",
+ "kind": "sfx",
+ "title": "The results board turns",
+ "moment": "a seat is called",
+ "files": [
+  "sfx/flap-board-1.mp3",
+  "sfx/flap-board-2.mp3",
+  "sfx/flap-board-3.mp3"
+ ],
+ "bytes": 7164,
+ "sha256": "3e87c98e166e110c8bd16846e694c58251eaf6d1d9c7b02a9893dfd29ad0b34b",
+ "seconds": 0.784,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "No recording of a flap board was found. Real clicks of a small metal part, shortened and dulled, some thirty to a take, falling as the leaves of two places would.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.8,
+  "centroid_hz": 1647,
+  "clipped_samples": 0,
+  "dc": 1.3e-06,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/flap-board-1.mp3",
+   "bytes": 7164,
+   "sha256": "3e87c98e166e110c8bd16846e694c58251eaf6d1d9c7b02a9893dfd29ad0b34b",
+   "seconds": 0.784,
+   "lufs": -24.0,
+   "true_peak_dbtp": -11.8
+  },
+  {
+   "file": "sfx/flap-board-2.mp3",
+   "bytes": 7295,
+   "sha256": "25cab66ebd936454b4b51ec37e1dca4578a01b8cd53b218cc2c23793b491bf3f",
+   "seconds": 0.784,
+   "lufs": -24.0,
+   "true_peak_dbtp": -10.7
+  },
+  {
+   "file": "sfx/flap-board-3.mp3",
+   "bytes": 7295,
+   "sha256": "b59a9d87a5b3fb9a605035bb043c80530a2c5520818fee92d366ba6cad1633c9",
+   "seconds": 0.784,
+   "lufs": -24.0,
+   "true_peak_dbtp": -13.2
+  }
+ ],
+ "machine_ears": {
+  "flap-board-1": {
+   "tags": [
+    [
+     "Coin (dropping)",
+     0.83
+    ],
+    [
+     "Sound effect",
+     0.11
+    ],
+    [
+     "Speech",
+     0.02
+    ],
+    [
+     "Rattle",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.62
+    ]
+   ]
+  },
+  "flap-board-2": {
+   "tags": [
+    [
+     "Coin (dropping)",
+     0.53
+    ],
+    [
+     "Sound effect",
+     0.06
+    ],
+    [
+     "Crack",
+     0.04
+    ],
+    [
+     "Shuffling cards",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.67
+    ]
+   ]
+  },
+  "flap-board-3": {
+   "tags": [
+    [
+     "Coin (dropping)",
+     0.29
+    ],
+    [
+     "Crack",
+     0.19
+    ],
+    [
+     "Breaking",
+     0.06
+    ],
+    [
+     "Sound effect",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.6
+    ]
+   ]
+  }
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+ "source_file": "https://archive.org/download/SSE_Library_MECHANICAL/CLICK/MECHClik_Metal%20clicks%3B%20several%20takes_CS_USC.wav",
+ "source_title": "MECHClik_Metal clicks; several takes",
+ "source_sha256": "367f1ee211ddd42c26e62f336c4f148d6546603190fbb921bb83d49fb4f9d0f8",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"MECHClik_Metal clicks; several takes\"; hiss reduced where there was some, faded, level set. No recording of a flap board was found. Real clicks of a small metal part, shortened and dulled, some thirty to a take, falling as the leaves of two places would."
+}

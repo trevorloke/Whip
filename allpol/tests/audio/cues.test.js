@@ -1,6 +1,6 @@
 // The cue table (ui/audio/cues.js; style bible 2, section 11.3) checked without a browser and without ears:
-// every scene and every moment of the stage seam is named in it, every id it names is one the plan lists
-// (design/realism/assets.json) or one already in the library, and the plan it hands the engine follows the rules:
+// every scene and every moment of the stage seam is named in it, every id it names has its file in the library, and
+// the plan it hands the engine follows the rules:
 // the day and night music swap on the lamp, a division has its bells and no music, the count brings the music in with
 // the first seat, Settings keeps what was playing. The pools themselves, scene by scene, and how a piece is chosen are
 // in music.test.js. The engine's size and its manners are held here too.
@@ -14,8 +14,6 @@ const root = new URL('../../', import.meta.url);
 const json = (rel) => JSON.parse(readFileSync(new URL(rel, root), 'utf8'));
 const index = json('assets/audio/index.json');
 const assets = json('design/realism/assets.json');
-const planned = new Set([...assets.music.cues.map((c) => c.id), ...assets.sound_effects.effects.map((e) => e.id)]);
-const known = (id) => planned.has(id) || !!index.music[id] || !!index.sfx[id];
 const day = { name: 'office', phase: 'morning', season: 'summer', weather: 'clear' };
 const WON = [true, false, null];
 
@@ -46,7 +44,7 @@ test('every moment of the seam has a row: an effect, a rule, a quiet, or "silent
     const row = MOMENT[name];
     for (const won of WON) {
       const r = typeof row === 'function' ? row({ name, won, own: true, place: null }) : row;
-      assert.ok(r === SILENT || r.sfx || r.rule || r.mute, `${name}: an effect, a rule, a quiet or silent`);
+      assert.ok(r === SILENT || r.sfx || r.rule || r.mute || r.room, `${name}: an effect, a rule, a quiet, a bed or silent`);
       if (r !== SILENT && r.rule) assert.ok(['hush', 'fall'].includes(r.rule), `${name}: a rule the engine knows`);
     }
   }
@@ -54,29 +52,36 @@ test('every moment of the seam has a row: an effect, a rule, a quiet, or "silent
   assert.equal(MOMENT.typing.gap, 0.5, 'a line break sounds at most twice a second');
 });
 
-test('every id the table names is in the plan (assets.json) or already in the library; nothing is invented', () => {
+test('every id the table names is in the library with its file on the disk; nothing in the library is left unheard', () => {
   const named = new Set(Object.values(POOLS).flatMap((p) => [...p.pool, ...(p.spare || [])]));
   for (const row of Object.values(SCENE)) {
     if (row === SILENT) continue;
     if (row.lead) named.add(row.lead);
     if (Array.isArray(row.room)) row.room.forEach((id) => named.add(id));
   }
-  for (const row of Object.values(MOMENT)) idsOfMoment(row).forEach((id) => named.add(id));
+  for (const row of Object.values(SCENE)) if (row !== SILENT && row.step) named.add(row.step);
+  for (const row of Object.values(MOMENT)) { idsOfMoment(row).forEach((id) => named.add(id)); if (row.room) named.add(row.room); }
   // what the plans themselves can name, over every scene, hour, season, weather and result
   const live = new Set();
-  for (const name of SCENES) for (const phase of ['morning', 'night']) for (const season of ['summer', 'winter']) for (const weather of ['clear', 'rain']) for (const won of WON) {
+  for (const name of SCENES) for (const phase of ['morning', 'night']) for (const season of ['summer', 'winter']) for (const weather of ['clear', 'rain']) for (const won of WON) for (const region of ['ON', 'YT']) {
     const c = createCues();
-    for (const p of [c.scene({ name, phase, season, weather, won }), c.moment({ name: 'bells' }).plan, c.moment({ name: 'death' }) && c.scene({ name: 'ending', phase, season, weather, won })]) {
+    for (const p of [c.scene({ name, phase, season, weather, won, region }), c.moment({ name: 'bells' }).plan, c.moment({ name: 'death' }) && c.scene({ name: 'ending', phase, season, weather, won })]) {
       if (!p) continue;
       p.music?.pool.forEach((id) => live.add(id));
       p.room.forEach((id) => live.add(id));
     }
   }
-  const unknown = [...new Set([...named, ...live])].filter((id) => !known(id)).sort();
-  assert.deepEqual(unknown, [], 'ids that neither the plan nor the library knows');
-  const inLibrary = [...new Set([...named, ...live])].filter((id) => index.music[id] || index.sfx[id]).sort();
-  console.log(`the table names ${new Set([...named, ...live]).size} pieces, effects and beds; ${inLibrary.length} are in the library today (${inLibrary.join(', ')})`);
-  for (const id of Object.keys(index.music)) assert.ok(named.has(id) || live.has(id), `${id} is in the library and the table plays it somewhere`);
+  const all = new Set([...named, ...live]);
+  assert.deepEqual([...all].filter((id) => !index.music[id] && !index.sfx[id]).sort(), [], 'ids with no file');
+  for (const id of all) for (const f of [index.music[id] || index.sfx[id]].flatMap((e) => [e, ...(e.takes || [])])) assert.ok(statSync(new URL('assets/audio/' + f.file, root)).size === f.bytes, `${f.file} is on the disk, whole`);
+  assert.deepEqual([...Object.keys(index.music), ...Object.keys(index.sfx)].filter((id) => !all.has(id)), [], 'files that no scene and no moment plays');
+  console.log(`the table names ${all.size} pieces, effects and beds, and every one has its file`);
+});
+
+test('what the plan asked for and the game has not: only the two rules, the cues the owner dropped and the bed under the headlines', () => {
+  const missing = assets.sound_effects.effects.map((e) => e.id).filter((id) => !index.sfx[id]);
+  assert.deepEqual(missing.sort(), ['house-hush', 'silence-2s'], 'both are rules of the engine, not files');
+  assert.ok(!index.sfx.gavel, 'no gavel: no source was found that the Commons used one in 1979');
 });
 
 const first = (plan) => plan.music.pool[0];
@@ -115,7 +120,7 @@ test('rooms: the Hill outdoors, the office bed by hour, season and weather, and 
   assert.deepEqual(c.scene({ ...day, name: 'broadcast' }).room, ['room-tube']);
   assert.deepEqual(c.scene({ ...day, name: 'wait', phase: 'night' }).room, ['room-office-night', 'teletype-loop']);
   assert.deepEqual(c.scene({ ...day, name: 'travel', region: 'QC' }).room, ['room-hall']);
-  assert.deepEqual(c.scene({ ...day, name: 'travel', region: 'YT' }).room, ['room-hill-outdoor'], 'the North has its weather and no music');
+  assert.deepEqual(c.scene({ ...day, name: 'travel', region: 'YT' }).room, ['room-north'], 'the North has its wind and no music');
 });
 
 test('a division: no music; the bell joins the room only until the count', () => {
@@ -124,8 +129,12 @@ test('a division: no music; the bell joins the room only until the count', () =>
   assert.deepEqual(c.moment({ name: 'bells' }).plan.room, ['room-chamber', 'division-bell-loop']);
   const tick = c.moment({ name: 'count-tick' });
   assert.equal(tick.sfx, 'count-tick'); assert.deepEqual(tick.plan.music.pool, []); assert.deepEqual(tick.plan.room, ['room-chamber']);
+  assert.equal(tick.plan.dead, 'division-bell-loop', 'the bells stop dead: they are not faded out');
   assert.equal(c.moment({ name: 'count-tick' }).plan, null, 'later ticks change nothing');
   assert.deepEqual(c.moment({ name: 'bells' }).plan.room, ['room-chamber'], 'no bell once the count has begun');
+  const quiet = createCues(); quiet.scene({ ...day, name: 'division' });
+  assert.equal(quiet.moment({ name: 'count-tick' }).plan.dead, undefined, 'a count with no bells before it stops nothing');
+  assert.equal(c.scene({ ...day, name: 'division', phase: 'dusk' }).dead, undefined, 'and only that once');
   assert.deepEqual(c.moment({ name: 'division-result', won: true }), { mute: 4, plan: null }, 'the numbers are read over nothing');
 });
 
