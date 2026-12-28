@@ -34,33 +34,12 @@ function bank() {
 }
 
 // ------------------------------------------------------------------------------------------------ the Court
-/** benchArc(seats) -> svg: nine chairs on a shallow arc, the Chief Justice's in the middle and taller, an empty seat
- *  drawn in outline. No text inside; the list below names each judge. */
-export function benchArc(seats) {
-  const n = seats.length;
-  const W = 400, H = 112, cx = W / 2, cy = 334, R = 300;
-  // order: the Chief Justice in the middle, the rest by seniority outward, alternating sides
-  const order = new Array(n);
-  const mid = Math.floor(n / 2);
-  seats.forEach((s, i) => { const k = i === 0 ? mid : mid + (i % 2 ? -Math.ceil(i / 2) : Math.ceil(i / 2)); order[Math.max(0, Math.min(n - 1, k))] = s; });
-  const chairs = order.map((s, i) => {
-    if (!s) return '';
-    const a = (-90 + (i - (n - 1) / 2) * 8) * Math.PI / 180;
-    const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-    const big = s.cj ? 1.25 : 1;
-    const g = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((i - (n - 1) / 2) * 8).toFixed(1)}) scale(${big})">`;
-    const path = 'M-11 -30h22v24h4v8h-4v14h-4v-14h-14v14h-4v-14h-4v-8h4Z';
-    return s.vacant ? `${g}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></g>` : `${g}<path d="${path}" fill="currentColor"/>${s.cj ? '<rect x="-6" y="-26" width="12" height="4" fill="var(--stock, #FBF8EF)"/>' : ''}</g>`;
-  }).join('');
-  const label = `The bench: ${seats.filter((s) => !s.vacant).length} judges sitting${seats.some((s) => s.vacant) ? `, ${seats.filter((s) => s.vacant).length} seat${seats.filter((s) => s.vacant).length > 1 ? 's' : ''} vacant` : ''}`;
-  return `<svg class="pr-bench" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">${chairs}</svg>`;
-}
 function court() {
   const f = figOf('court', 'court');
   if (!f) return '';
   const seats = [...f.bench, ...f.vacancies.map((v) => ({ vacant: true, ...v }))].slice(0, 9);
   const list = seats.map((s) => s.vacant ? `<li class="is-vacant"><b>Vacant</b><span>${esc(s.seat)} seat, was ${esc(s.from)}</span></li>` : `<li${s.cj ? ' class="is-cj"' : ''}><b>${esc(s.title)}</b><span>${esc(s.seat)} · since ${s.since} · retires by ${s.retires}</span></li>`).join('');
-  return frame('court', 'The bench', `${benchArc(seats)}<ol class="pr-bench-list">${list}</ol>`);
+  return frame('court', 'The bench', `<ol class="pr-bench-list">${list}</ol>`);
 }
 
 // ------------------------------------------------------------------------------------------------ Government House

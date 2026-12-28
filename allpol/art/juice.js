@@ -20,11 +20,11 @@ export function badge(m, opts = {}) {
   return `<span class="m-emboss m-emboss--${esc(TIER[ms.tier] ? ms.tier : 'bronze')}${earned ? ' is-earned' : ' is-locked'}" role="img" aria-label="${esc(label)}" style="--em:${px}px"></span>`;
 }
 
-/** A shelf of badges with titles (the Career milestone shelf). */
+/** The milestones, typed one to a line in the record: what, and when. opts.earnedIds: which of the list are earned. */
 export function badgeShelf(list, opts = {}) {
   return `<ul class="ap-shelf">${(list || []).map((m) => {
     const earned = m.earned !== false && (opts.earnedIds ? opts.earnedIds.includes(m.id) : true);
-    return `<li class="ap-shelf-item${earned ? '' : ' is-locked'}">${badge(m, { size: opts.size || 64, earned })}<b>${esc(earned || !m.hidden ? m.title : '???')}</b>${earned && m.week ? `<i>Week ${esc(m.week)}</i>` : ''}</li>`;
+    return `<li class="ap-shelf-item${earned ? '' : ' is-locked'}"><b>${esc(earned || !m.hidden ? m.title : 'Not yet known')}</b>${earned && m.text ? `<span>${esc(m.text)}</span>` : ''}<i>${earned ? (m.week ? `Week ${esc(m.week)}` : '') : 'not yet'}</i></li>`;
   }).join('')}</ul>`;
 }
 

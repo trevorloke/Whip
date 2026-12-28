@@ -8,6 +8,7 @@ import { composeHref } from './forum.js';
 import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
 import { curtain } from '../kit/stage.js';
+import { inView } from '../kit/director.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
 import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
 import { partyPanel } from './party.js';
@@ -39,7 +40,7 @@ export function rangeText(lo, hi) {
 export function partText(p) {
   const v = p?.value;
   const label = String(p?.label || '');
-  if (typeof v === 'number' && Number.isFinite(v)) return `${label} ${/\$/.test(label) || v > 1000 ? '$' + Math.round(v).toLocaleString('en-CA') : Math.round(v)}`;
+  if (typeof v === 'number' && Number.isFinite(v)) return `${label.replace(/\s*\$$/, '')} ${/\$/.test(label) || v > 1000 ? '$' + Math.round(v).toLocaleString('en-CA') : Math.round(v)}`;
   if (typeof v === 'string' && v.trim()) return `${label}: ${v.trim().replace(/_/g, ' ')}`;
   if (v && typeof v === 'object' && (v.label || v.band)) return `${label}: ${String(v.label || v.band).replace(/_/g, ' ')}`;
   return `${label}: —`;
@@ -228,7 +229,7 @@ async function commitWeek(hold = false, el = null) {
   await curtain(true);
   const two = !hold && g().pairsNext?.({ hold });
   const wait = openWaiting({ kicker: turnOfLabel(st().week), title: two ? 'The fortnight is being written' : 'The week is being written', sub: 'The House sits, the Gallery files, the papers go to press.', readyText: 'The papers are on your desk.', goLabel: 'Read the wrap ›' });
-  curtain(false);
+  inView().then(() => curtain(false));
   try {
     try { freezeWeek(); } catch { /* the forum keeps what it can */ }
     const wrap = await g().endWeek({ hold, onProgress: (p) => wait.progress(p) });

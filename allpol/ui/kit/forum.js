@@ -36,6 +36,8 @@ export function pager(page, pages, base = '#page/') {
 }
 
 // ------------------------------------------------------------------------------------------------ the board index
+/** A name with its unread dot tied to its last word, so that the dot never stands alone on a line. */
+const dotted = (name) => { const w = String(name || '').split(' '), last = w.pop(); return `${w.length ? `${esc(w.join(' '))} ` : ''}<span class="pr-nob">${esc(last)}<i class="pr-dot" aria-hidden="true"></i></span>`; };
 /**
  * boardRow(Board) → html: two lines. The board's cut at 28px, its name and an unread dot, the counts at the right;
  * under it, the latest thread (or, with none, the reason the door is shut or the board's line). A board with
@@ -49,7 +51,7 @@ export function boardRow(b) {
     : n || np ? `<span>${esc(b.desc || `${n} thread${n === 1 ? '' : 's'}`)}</span>` : '<span class="ui-latest--none">No posts yet</span>';
   const sub = (b.sub || []).length ? `<p class="ui-subboards pr-brow-sub"><span class="pr-brow-subk">Also</span> ${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}${s.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr"> (new)</span>' : ''}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : '';
   const counts = b.locked ? '' : `<span class="ui-board-counts" aria-label="${n} thread${n === 1 ? '' : 's'}, ${np} post${np === 1 ? '' : 's'}"><b>${n}</b> thread${n === 1 ? '' : 's'}<span class="pr-brow-np"> · ${np} post${np === 1 ? '' : 's'}</span></span>`;
-  return `<li class="ui-board pr-brow${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}"><div class="ui-board-main"><p class="pr-brow-l1"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}"${b.desc ? ` title="${esc(b.desc)}"` : ''}>${esc(b.name)}</a>${b.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}${counts}</p><p class="ui-latest pr-brow-l2">${meta}</p>${sub}</div></li>`;
+  return `<li class="ui-board pr-brow${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}"><div class="ui-board-main"><p class="pr-brow-l1"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}"${b.desc ? ` title="${esc(b.desc)}"` : ''}>${b.unread ? dotted(b.name) : esc(b.name)}</a>${b.unread ? '<span class="ui-sr">New posts</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}${counts}</p><p class="ui-latest pr-brow-l2">${meta}</p>${sub}</div></li>`;
 }
 /**
  * boardIndex([Category]) → html: one strip per category. A strip has its name on an ink rule (with the unread count

@@ -9,7 +9,8 @@ import * as C from '../forum/chatter.js';
 import { DOC_KINDS, partyLine, lineWords } from '../bridge.js';
 import * as K from '../kit/forum.js';
 import { dress, heard, unhear, applause } from '../forum/people.js';
-import { cheer, stampsIn } from '../kit/delight.js';
+import { cheer, stampsIn, commission, bigMoment } from '../kit/delight.js';
+import { refine } from '../kit/stage.js';
 import { hoursLeft } from '../forum/plan.js';
 import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
 import { instrument } from '../forum/instruments.js';
@@ -19,6 +20,9 @@ import { boardHead, boardPlateId } from '../forum/boardhead.js';
 import { ridingPicture } from '../kit/liveslots.js';
 import { swingNoise } from '../kit/board.js';
 import { catBand } from '../forum/places.js';
+
+// the welcome of a member who has just taken the oath is read in Rideau Hall's light (S.sworn: ui/screens/create.js)
+refine('thread', ([id]) => (id === 'cl-welcome' && S.sworn ? 'oath' : null));
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -215,7 +219,8 @@ function threadView(id, pageArg) {
   const panels = [t.slot && t.board !== 'qp' ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${esc(lock)}</p>` : '';
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a>${t.inst && !t.trip && !t.arrivals && !lock ? `<a class="ui-btn ui-btn--small ui-btn--gold" href="#board/${esc(t.board)}">What you can do here ›</a>` : ''}</div>`;
-  return `${placeShot(t.board)}${panels}${html}${tools}${composer}`;
+  const sworn = id === 'cl-welcome' && page === 1 && S.sworn ? commission(S.sworn) : '';
+  return `${sworn || placeShot(t.board)}${panels}${html}${tools}${composer}`;
 }
 // post ids are rebuilt with the forum; a post's place in its thread is what stays put
 // a hear-hear is keyed by the post's content (its author and words), so it stays with the post when a thread changes
@@ -259,7 +264,7 @@ function qpThreadStage(t) {
   try { speaker = g().view('chamber')?.speaker || null; } catch { speaker = null; }
   const heckles = posts.reduce((n, p) => n + (+p.heckles || +p.reactions?.heckle || 0), 0);
   const noise = Math.min(100, 10 + Math.round(heckles * 1.5) + Math.max(0, floor.length - 2) * 2);
-  return `<div class="g-studio sb-stage pr-qp-stage" data-heat="${noise}" data-from="0" data-qpstep="t:${esc(t.id)}">${art.stageStrip({
+  return `<div class="g-record sb-stage pr-qp-stage" data-heat="${noise}" data-from="0" data-qpstep="t:${esc(t.id)}">${art.stageStrip({
     left: asker ? { who: asker, party: asker.party, role: t.slot ? 'Asking' : role(asker, 'Asking') } : null,
     right: minister ? { who: minister, party: minister.party, role: role(minister, 'Answering') } : null,
     chair: { who: speaker, label: 'The Speaker', role: speaker ? 'Mr. Speaker' : 'In the Chair' },
@@ -464,6 +469,7 @@ export function mount(root, { sub, args }) {
   root.querySelectorAll('.ui-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
   stampsIn(root);
   if (sub === 'thread' && S.curThread) markThreadRead(S.curThread);
+  if (S.sworn && root.querySelector('.ot-paper')) bigMoment('', { moment: 'sworn', key: `sworn:${S.sworn.name}` });
   for (const form of root.querySelectorAll('form.ui-composer')) {
     const key = form.dataset.composer;
     const ta = form.querySelector('[data-comp="text"]');

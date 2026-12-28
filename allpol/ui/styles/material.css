@@ -15,7 +15,10 @@
   --m-paper: url("../../assets/tex/paper-fine.webp");
   --m-walnut: url("../../assets/tex/wood-walnut.webp");
   --m-brass-tile: url("../../assets/tex/metal-brass.webp");
-  --m-shade: linear-gradient(rgba(13, 10, 7, 0), rgba(13, 10, 7, 0));
+  /* daylight comes in at the upper left and falls off across the desk; under it the hide is darker and greyer than its tile */
+  --m-shade: linear-gradient(118deg, rgba(24, 24, 19, .3) 0%, rgba(20, 20, 16, .5) 45%, rgba(12, 12, 10, .66) 100%);
+  --m-pool: radial-gradient(1150px 820px at 20% 4%, rgba(246, 240, 214, .2), rgba(246, 240, 214, .07) 48%, rgba(246, 240, 214, 0) 76%);
+  --m-fall: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0));
   --m-edge: inset 1px 1px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(70, 55, 30, .12);
 }
 @supports (background-image: image-set(url("a.avif") type("image/avif"), url("a.webp") type("image/webp"))) {
@@ -27,24 +30,28 @@
   }
 }
 /* under the lamp the same leather stands in shadow */
-:root[data-look="night"] { --m-shade: linear-gradient(rgba(13, 10, 7, .8), rgba(13, 10, 7, .8)); }
-/* Green leather, the whole canvas, scrolling with the page; and under any screen that covers the page. */
-html, .ui-waiting {
+:root[data-look="night"] {
+  --m-shade: linear-gradient(120deg, rgba(20, 14, 8, .6) 0%, rgba(13, 10, 7, .84) 58%, rgba(8, 6, 4, .92) 100%);
+  /* a sheet lies in the pool at its head and out of it further down */
+  --m-fall: linear-gradient(172deg, rgba(255, 236, 200, .3) 0, rgba(238, 214, 170, .2) 380px, rgba(150, 118, 74, .14) 1100px, rgba(120, 92, 56, .18) 100%);
+}
+/* Green leather, the whole canvas, scrolling with the page. */
+html {
   background-color: var(--d-desk);
   background-image: var(--m-shade), var(--m-leather);
-  background-size: auto, 512px 512px;
+  background-size: auto, 340px 340px;
 }
 /* The desk as it lies over a shot (.m-desk, ui/app.js): everything from the rail down is one piece of the same leather,
    so the photograph behind it never shows between two sheets. The leather is a layer of its own under the page's
    sheets: the tile scrolls with them; the shade, the lamp's pool and the walnut stay with the window. */
 .m-desk { position: relative; z-index: 0; min-height: calc(var(--view, 640px) - var(--st-h, 0px)); }
-.m-leather, .m-leather > i { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; background: var(--d-desk) var(--m-leather) 0 0 / 512px 512px; }
+.m-leather, .m-leather > i { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; background: var(--d-desk) var(--m-leather) 0 0 / 340px 340px; }
 /* one cell holds both layers, each as high as the window and carried down the leather with it */
 .m-leather { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .m-leather::before, .m-leather::after { content: ''; grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: var(--view, 640px); max-height: 100%; }
 /* the lamp's pool, lit only by lamp, on leather that stands in shadow */
 .m-leather::before { background-image: var(--m-pool, none), var(--m-shade); }
-:root[data-look="night"] { --m-pool: radial-gradient(1100px 760px at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
+:root[data-look="night"] { --m-pool: radial-gradient(1180px 760px at 24% 10%, rgba(255, 186, 96, .42), rgba(255, 176, 92, .18) 42%, rgba(255, 176, 92, 0) 74%); }
 /* a walnut edge at far left and right, only where the desk is wide enough to have one (each under 160px), lit from the
    upper left: the left band throws its shadow onto the leather, the right band shows a lit lip */
 .m-leather::after { display: none; }
@@ -60,16 +67,16 @@ html, .ui-waiting {
 }
 /* the light turns: the leather as it was fades from over the leather as it is (ui/kit/director.js, 400 ms) */
 .m-leather > i { z-index: 1; }
-.m-leather > i[data-was="day"] { background-color: #1E3A2B; }
-.m-leather > i[data-was="lamp"] { background: linear-gradient(rgba(13, 10, 7, .8), rgba(13, 10, 7, .8)), var(--m-leather) 0 0 / 512px 512px #12100C; }
+.m-leather > i[data-was="day"] { background: linear-gradient(118deg, rgba(24, 24, 19, .3), rgba(20, 20, 16, .5) 45%, rgba(12, 12, 10, .74)), var(--m-leather) 0 0 / 340px 340px #1E3A2B; }
+.m-leather > i[data-was="lamp"] { background: linear-gradient(rgba(13, 10, 7, .8), rgba(13, 10, 7, .8)), var(--m-leather) 0 0 / 340px 340px #12100C; }
 
 /* ------------------------------------------------------------------------------------------------ 2. sheets */
 /* A sheet lying flat on the desk: its paper, its fibre, the edge that catches the light, and the --sh-1 stack.
-   .m-sheet is the class; the page column, the margin's card and the waiting sheet take it by name. */
-.m-sheet, .ui-main, .ui-plain, .ui-layout > .ui-side, .ui-side.pr-drawer, .pr-railbar, .pr-testcard, .ui-waiting-in {
+   .m-sheet is the class; the page column and the margin's card take it by name. */
+.m-sheet, .ui-main, .ui-plain, .ui-layout > .ui-side, .ui-side.pr-drawer, .pr-railbar, .pr-testcard {
   background-color: var(--p-paper);
-  background-image: var(--m-paper);
-  background-size: 512px 512px; background-blend-mode: multiply;
+  background-image: var(--m-fall), var(--m-paper);
+  background-size: auto, 512px 512px; background-blend-mode: multiply;
   color: var(--p-ink);
   border-radius: 1px;
   box-shadow: var(--m-edge), var(--sh-1);
@@ -79,10 +86,6 @@ html, .ui-waiting {
 .g-stock.stock--carbon { background-image: none; }
 /* the Wire is a strip of teletype paper lying across the desk under the rail */
 .ui-wire { position: relative; z-index: 1; box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 1px 3px 5px rgba(0, 0, 0, .4); }
-/* the waiting sheet lies on the leather with the same border the page has */
-.ui-waiting-in { margin: 10px; }
-@media (min-width: 600px) { .ui-waiting-in { margin: 16px; padding: 24px 24px 28px; } }
-@media (min-width: 1072px) { .ui-waiting-in { margin: 24px auto 40px; } }
 /* lifted (a stack, a card picked up) and held above the desk (a dialog) */
 .m-lift { box-shadow: var(--m-edge), var(--sh-2); }
 .m-held { box-shadow: var(--m-edge), var(--sh-3); }
@@ -129,7 +132,7 @@ html { -webkit-tap-highlight-color: transparent; }
   --go-bg: linear-gradient(#403A31, #2B2720 45%, #211D17); --go-over: #453F35; --go-ink: #F3EBD6; --go-hi: rgba(255, 240, 205, .3); --go-lo: rgba(0, 0, 0, .75); --go-rim: rgba(10, 8, 5, .85);
 }
 :root[data-look="night"] { --key-over: #EAE1CB; }
-.g-studio, .pr-title-rail, .sb-stage, .sb-night, .ui-extra--tv {
+.g-studio, .pr-title-rail, .sb-stage:not(.g-record), .ui-extra--tv {
   --key-bg: linear-gradient(#403A31, #2B2720 45%, #211D17); --key-over: #453F35; --key-ink: #F3EBD6; --key-hi: rgba(255, 240, 205, .3); --key-lo: rgba(0, 0, 0, .75); --key-rim: rgba(10, 8, 5, .85);
   --go-bg: linear-gradient(#F6EFDE, #EFE6D0 45%, #E2D8BF); --go-over: #FBF5E6; --go-ink: #1B1A17; --go-hi: rgba(255, 255, 255, .85); --go-lo: rgba(96, 76, 38, .5); --go-rim: rgba(52, 42, 22, .5);
 }
@@ -146,8 +149,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .ui-btn--gold, .ap-btn--gold, .ui-btn--ink { background: var(--go-bg); color: var(--go-ink); box-shadow: inset 0 1px 0 var(--go-hi), inset 1px 0 0 var(--go-hi), inset 0 -3px 0 var(--go-lo), 0 0 0 1px var(--go-rim), var(--sh-1); }
 .ui-btn--gold:hover, .ap-btn--gold:hover, .ui-btn--ink:hover { background: var(--go-over); color: var(--go-ink); }
 /* pressed: the cap goes down its millimetre and its shadow with it, at once */
-.k-key:active, .ui-btn:active, .ap-btn:active, .ui-iconbtn:active, .pr-replykey:active, .k-key.is-down, .ui-btn.is-down { transform: translateY(1px); box-shadow: inset 0 1px 0 var(--key-hi), inset 0 -1px 0 var(--key-lo), 0 0 0 1px var(--key-rim); }
-.ui-btn--gold:active, .ap-btn--gold:active, .ui-btn--ink:active, .ui-btn--gold.is-down, .ui-btn--ink.is-down { box-shadow: inset 0 1px 0 var(--go-hi), inset 0 -1px 0 var(--go-lo), 0 0 0 1px var(--go-rim); }
+.k-key:active, .ui-btn:active, .ap-btn:active, .ui-iconbtn:active, .pr-replykey:active, .k-key.is-down, .ui-btn.is-down, .ap-btn.is-down, .ui-iconbtn.is-down, .pr-replykey.is-down { transform: translateY(1px); box-shadow: inset 0 1px 0 var(--key-hi), inset 0 -1px 0 var(--key-lo), 0 0 0 1px var(--key-rim); }
+.ui-btn--gold:active, .ap-btn--gold:active, .ui-btn--ink:active, .ui-btn--gold.is-down, .ui-btn--ink.is-down, .ap-btn--gold.is-down { box-shadow: inset 0 1px 0 var(--go-hi), inset 0 -1px 0 var(--go-lo), 0 0 0 1px var(--go-rim); }
 .ui-btn--small, .ap-btn--small, .pr-replykey { padding: 6px 12px 9px; font-size: 12px; }
 .pr-replykey { justify-content: flex-start; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; }
 .ui-btn--big { padding: 11px 32px 14px; font-size: 15px; line-height: 20px; }
@@ -163,14 +166,23 @@ html { -webkit-tap-highlight-color: transparent; }
 /* the paper action: words typed in the document, underlined */
 /* a fold in the page: its heading is a target like any other */
 #ui-root summary { min-height: 44px; box-sizing: border-box; padding-block: 11px; cursor: pointer; touch-action: manipulation; }
-#ui-root summary:active { transform: translateY(1px); }
+#ui-root summary:active, #ui-root summary.is-down { transform: translateY(1px); }
 .k-text, .ui-linkbtn, .pr-textkey, .pr-morekey, .pr-more > summary, .pr-textlink {
   -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 1px; background: none; color: var(--p-blue);
   font: 700 15px/20px var(--f-typed); letter-spacing: 0; text-transform: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation;
 }
 .k-text:hover, .ui-linkbtn:hover, .pr-textkey:hover, .pr-morekey:hover, .pr-more > summary:hover, .pr-textlink:hover { color: var(--p-red); }
-.k-text:active, .ui-linkbtn:active, .pr-textkey:active, .pr-morekey:active, .pr-more > summary:active, .pr-textlink:active { transform: translateY(1px); }
+.k-text:active, .ui-linkbtn:active, .pr-textkey:active, .pr-morekey:active, .pr-more > summary:active, .pr-textlink:active, .k-text.is-down, .ui-linkbtn.is-down, .pr-textkey.is-down, .pr-morekey.is-down, .pr-more > summary.is-down, .pr-textlink.is-down { transform: translateY(1px); }
 .pr-textkey.is-on { color: var(--p-red); text-decoration-thickness: 2px; }
+/* the desk and the in-tray: a card has one raised key at most, the one that goes on; its other answers are typed in a row */
+:is(.ui-office, .ui-intray, .ui-inst) :is(.ui-tray-acts, .ui-presets, .ui-suggest, .ui-work-opts, .ui-prop-alts, .ui-inst-opts) .ui-btn:not(.ui-btn--gold, .k-stamp, .k-act, .pr-btn-danger) {
+  min-height: 44px; padding: 4px 2px; border-radius: 1px; background: none; box-shadow: none; color: var(--p-blue);
+  font: 700 15px/20px var(--f-typed); letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+:is(.ui-office, .ui-intray, .ui-inst) :is(.ui-tray-acts, .ui-presets, .ui-suggest, .ui-work-opts, .ui-prop-alts, .ui-inst-opts) .ui-btn:not(.ui-btn--gold, .k-stamp, .k-act, .pr-btn-danger):hover { background: none; color: var(--p-red); }
+:is(.ui-office, .ui-intray, .ui-inst) :is(.ui-tray-acts, .ui-presets, .ui-suggest, .ui-work-opts, .ui-prop-alts, .ui-inst-opts) .ui-btn:not(.ui-btn--gold, .k-stamp, .k-act)[disabled] { background: none; box-shadow: none; color: var(--p-ink2); text-decoration: none; }
+/* (a place's own acts are answers of the same kind) */
+:is(.ui-office, .ui-intray) .ui-tray-acts, .ui-office .ui-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 /* the act that cannot be taken back is typed in the red half of the ribbon */
 .k-text--red, .ui-btn.pr-btn-danger { color: var(--p-red); }
 .ui-btn.pr-btn-danger { background: none; box-shadow: none; padding: 0 2px; font: 700 15px/20px var(--f-typed); letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 4px; }
@@ -185,7 +197,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .ui-btn--small.k-stamp { min-width: 96px; min-height: 50px; padding: 8px 18px; font-size: 15px; line-height: 20px; }
 .k-stamp:hover, .ui-btn.k-stamp:hover { background: none; color: var(--k-stamp-ink, var(--p-blue)); }
 .k-stamp:hover::before { background: color-mix(in srgb, currentColor 7%, transparent); }
-.k-stamp:active, .ui-btn.k-stamp:active { transform: rotate(-1.6deg) translateY(1px) scale(.985); box-shadow: none; }
+.k-stamp:active, .ui-btn.k-stamp:active, .k-stamp.is-down, .ui-btn.k-stamp.is-down { transform: rotate(-1.6deg) translateY(1px) scale(.985); box-shadow: none; }
 .k-stamp[disabled], .ui-btn.k-stamp[disabled] { color: var(--p-ink2); box-shadow: none; background: none; cursor: not-allowed; transform: none; }
 .k-stamp[disabled]::before { content: none; } .k-stamp[disabled]::after { transform: none; }
 
@@ -198,7 +210,7 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 .k-act::after { content: ''; position: absolute; inset: 4px; border: 1px dashed rgba(255, 214, 176, .62); border-radius: 2px; pointer-events: none; }
 .k-act:hover, .ui-btn.k-act:hover { background-color: #A3231B; background-image: var(--m-leather); color: #FFFFFF; }
-.k-act:active, .ui-btn.k-act:active, .ui-btn.k-act.is-down { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(30, 2, 0, .7); }
+.k-act:active, .ui-btn.k-act:active, .ui-btn.k-act.is-down, .k-act.is-down { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(30, 2, 0, .7); }
 
 /* focus: a 2px ring outside the object, in the ground's own link ink */
 .k-key:focus-visible, .ui-btn:focus-visible, .ap-btn:focus-visible, .ui-iconbtn:focus-visible, .k-act:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 3px; }
@@ -210,6 +222,8 @@ html { -webkit-tap-highlight-color: transparent; }
   box-shadow: inset 1px 1px 1.5px rgba(60, 45, 18, .5), inset -1px -1px 1px rgba(255, 255, 255, .95), 1px 1px 1px rgba(255, 255, 255, .8), -.5px -.5px 1px rgba(60, 45, 18, .3); }
 .m-emboss::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; background: repeating-conic-gradient(rgba(60, 45, 18, .3) 0 3deg, rgba(255, 255, 255, .7) 3deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 82%, #000 84%); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
 .m-emboss::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; box-shadow: 1px 1px 1.5px rgba(60, 45, 18, .45), -1px -1px 1px rgba(255, 255, 255, .95), inset -1px -1px 1.5px rgba(60, 45, 18, .22); }
+.m-emboss > b { position: relative; font: 700 max(12px, calc(var(--em, 40px) * .32))/1 var(--f-read); letter-spacing: 0; color: var(--p-ink2); }
+.m-emboss:has(> b)::after { inset: 15%; }
 .m-emboss.is-locked { opacity: .5; }
 .m-emboss--gold { background: radial-gradient(circle at 36% 30%, #E9CC7C, #C49A3C 60%, #A67E28); } .m-emboss--silver { background: radial-gradient(circle at 36% 30%, #F1F0EB, #BFBDB4 60%, #9E9C92); } .m-emboss--bronze { background: radial-gradient(circle at 36% 30%, #DDA97D, #A96F40 60%, #85522B); }
 .m-emboss--word { width: auto; height: auto; min-height: 40px; padding: 8px 14px; border-radius: 3px; } .m-emboss--word::before, .m-emboss--word::after { content: none; }

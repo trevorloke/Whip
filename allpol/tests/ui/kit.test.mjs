@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wireItems, wireHtml, calm } from '../../ui/kit/wire.js';
 import * as K from '../../ui/kit/forum.js';
-import { heroScene, titlePoster, burstSvg, partyField } from '../../ui/kit/scene.js';
+import { bigMoment, commission } from '../../ui/kit/delight.js';
 import * as ART from '../../art/index.js';
 import { partText, rangeText } from '../../ui/screens/office.js';
 import { firstSentence } from '../../ui/forum/chatter.js';
@@ -95,12 +95,11 @@ test('a board row is type alone and a person in a row is the name object\'s tab;
   const card = ART.face(flora, { size: 128 });
   assert.match(card, /<span class="ap-seat"><span class="ap-seat-name">Flora MacDonald<\/span><span class="ap-seat-line">Secretary of State for External Affairs<\/span><\/span>/);
   for (const html of [tab, card, K.author ? K.author(flora) : '']) assert.doesNotMatch(html, /<svg class="ap-cari|ap-face-img/);
-  for (const svg of [heroScene({ mood: 'day' }), heroScene({ mood: 'sitting' }), heroScene({ mood: 'night' }), titlePoster(), burstSvg()]) {
-    assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
-    assert.doesNotMatch(svg, /undefined|NaN/);
-  }
-  assert.equal(partyField('PC'), partyField('PC'));
-  assert.notEqual(partyField('PC'), partyField('LIB'));
+  // the paper a new member is handed: the Clerk's certificate, the member's particulars escaped, a stamp and no drawing
+  const paper = commission({ name: 'Ann <b>Example</b>', riding: 'Peterborough', prov: 'Ontario', date: '4 June 1979' });
+  for (const w of ['House of Commons', 'Office of the Clerk', 'Peterborough', 'Ontario', '4 June 1979', 'Ann &lt;b&gt;Example']) assert.ok(paper.includes(w), w);
+  assert.doesNotMatch(paper, /<svg|undefined|NaN/);
+  assert.equal(bigMoment('Sworn in', { moment: 'sworn' }), false, 'with no page there is nothing to stage');
 });
 
 test('posts carry the author strip, the calling-card signature and a Hear, hear count', () => {

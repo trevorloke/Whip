@@ -6,9 +6,11 @@ import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, inWeekOf } from 
 import { meterLabel } from '../forum/actions.js';
 import { freezeWeek } from '../forum/boards.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
-import { sunburst } from '../kit/delight.js';
+import { bigMoment } from '../kit/delight.js';
 import { pollsPanel } from './elections.js';
 import { openWaiting } from '../kit/waiting.js';
+import { curtain } from '../kit/stage.js';
+import { inView } from '../kit/director.js';
 import { awayReport, instructionsPanel, onAidesAction } from '../kit/away.js';
 
 export function render({ sub, args }) {
@@ -44,10 +46,13 @@ export function turnEvent(w, s = st()) {
 /** The three or four meters that moved most this turn, as big numbers counting up from where they stood. */
 /** An obituary's picture: the print the paper holds, else the name object (the name is then not set again). */
 const obitFace = (w) => art.printOf(w, { size: 'xl' }) || art.face(w, { size: 'xl' });
+// what is better when it is lower
+const WORSE = /^(stress|rumour|evidence)$|\.liability$/;
 function turnNumbers(ledger) {
   const rows = (ledger || []).filter((l) => l.path !== 'whip' && Number.isFinite(+l.after)).map((l) => ({ l, d: Math.round((l.after - l.before) * 10) / 10 }))
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
-  return rows.map(({ l, d }) => `<div class="sb-wrapnum" data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${art.bigNumber({ value: Math.round(l.after), label: l.label || meterLabel(l.path), delta: d })}</div>`).join('');
+  // a ruled table, typed: what it is, where it stood, where it stands, and the change
+  return rows.map(({ l, d }) => `<tr class="sb-wrapnum" data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}"><th scope="row">${esc(l.label || meterLabel(l.path))}</th><td class="sb-was">${Math.round(l.before)}</td><td><b class="sb-num" data-count="${Math.round(l.after)}">${Math.round(l.after)}</b></td><td><span class="sb-moved is-${!d ? 'level' : (d > 0) !== WORSE.test(l.path) ? 'up' : 'down'}">${d > 0 ? '+' : d < 0 ? '\u2212' : ''}${d ? Math.abs(d) : 'no change'}</span></td></tr>`).join('');
 }
 /** The one thing that needs the player now: a party matter waiting, else the first item on the desk, else next turn. */
 function needsYou(w, d) {
@@ -97,7 +102,7 @@ function wrap(week) {
   <div class="ui-wrap-first">
   <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1><p class="ui-wrap-deck">${esc(deck)}</p></header>
   ${ev ? `${art.plateBand('ui-wrap-band', ev.plate, { ratio: '4:1', alt: '' })}${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
-  ${nums ? `<section class="g-studio sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><div class="sb-wrapnums-row">${nums}</div><p class="sb-wrapnums-net">Net movement: ${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</p></section>` : ''}
+  ${nums ? `<section class="g-stock stock--bond sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><table class="sb-wrapnums-row"><thead><tr><td></td><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead><tbody>${nums}</tbody><tfoot><tr><th scope="row" colspan="3">Net movement</th><td>${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</td></tr></tfoot></table></section>` : ''}
   ${need ? `<aside class="ui-wrap-need" aria-label="Needs you"><p class="ui-kicker">Needs you</p><p>${esc(need.text)}</p><a href="${esc(need.href)}">${esc(need.label)} ›</a></aside>` : ''}
   ${advice.length ? `<aside class="ui-gm-word ui-wrap-gm" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${advice.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
   <div class="ui-wrap-key">${nextKey}${current && d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}</div>
@@ -217,9 +222,9 @@ function foldCut(fold) {
 }
 let foldResize = false;
 export function mount(root, { sub }) {
-  // the sunburst is kept for an election declared (style bible 9), once per wrap
+  // an election declared is one of the four big moments, once per wrap
   const wr = root.querySelector('.ui-wrap[data-current][data-event="election"]');
-  if (wr) sunburst('The country has voted', { moment: 'declared', key: `wrap:${wr.dataset.week}`, tone: 'gold', sub: weekOfLabel(+wr.dataset.week) });
+  if (wr) bigMoment('The country has voted.', { moment: 'declared', key: `wrap:${wr.dataset.week}`, sub: weekOfLabel(+wr.dataset.week) });
   // the turn in numbers counts up from where each meter stood, once per wrap
   root.querySelectorAll('.sb-wrapnum').forEach((el) => { const n = el.querySelector('.sb-num'); if (!n) return; const key = `${root.querySelector('.ui-wrap')?.dataset.week}:${el.dataset.to}`; if (counted.has(key)) return; counted.add(key); try { art.countUp(n, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
   foldCut(root.querySelector('.ui-wrap [data-fold]'));
@@ -256,7 +261,9 @@ export async function onAction(act, el) {
   if (act === 'run-ff') {
     if (S.busy) return true;
     S.busy = true; ffRunning = true; S.ffOffered = false; S.aidesOpen = false;
+    await curtain(true);
     const wait = openWaiting({ kicker: 'Fast-forward', title: 'The quiet weeks go by', sub: 'Your Standing Plan runs and your aides answer in your name; it stops the moment something needs you.', readyText: 'You are needed again.', passText: (n) => `Week ${n} goes by.`, goLabel: 'See what happened ›' });
+    inView().then(() => curtain(false));
     let ok = true;
     try {
       try { freezeWeek(); } catch { /* the forum keeps what it can */ }

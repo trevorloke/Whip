@@ -16,7 +16,7 @@
   --k-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231B1A17' d='M1 1.5h10L6 7z'/%3E%3C/svg%3E");
 }
 /* on a dark ground the pencil is a white one */
-.g-studio, .sb-stage, .sb-watch, .sb-night {
+.g-studio, .sb-stage:not(.g-record) {
   --k-loop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23F3EBD6' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M14 5.5C38 1.5 78 .8 91 7.5C101.5 13.5 99.5 30 88 35C64 40 24 39.5 9 33.5C-1.5 28 -.5 12.5 12 6.5C24 1.5 44 2.400 57 3.600'/%3E%3C/svg%3E");
   --k-loop2: var(--k-loop);
   --k-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23F3EBD6' d='M1 1.5h10L6 7z'/%3E%3C/svg%3E");
@@ -65,7 +65,7 @@ label:has(> input[type="radio"]:focus-visible) { outline: 2px solid var(--p-blue
 }
 .ui-pill i, label.ui-comp-kind i { font: 400 13px/18px var(--f-sans); font-style: normal; color: var(--p-ink2); text-decoration: none; }
 .ui-pill:hover, .ui-chips .ui-btn:hover, .pr-seg > :hover, label.ui-comp-kind:hover, .sb-segctl-b:hover, .ap-ab-expr:hover { background: none; color: var(--p-ink); text-decoration-style: solid; text-decoration-color: currentColor; }
-.ui-pill:active, .ui-chips .ui-btn:active, .pr-seg > :active, label.ui-comp-kind:active, .sb-segctl-b:active { transform: translateY(1px); box-shadow: none; }
+.ui-pill:active, .ui-chips .ui-btn:active, .pr-seg > :active, label.ui-comp-kind:active, .sb-segctl-b:active, .ui-pill.is-down, .ui-chips .ui-btn.is-down, .pr-seg > .is-down, label.ui-comp-kind.is-down, .sb-segctl-b.is-down { transform: translateY(1px); box-shadow: none; }
 .ui-pill.is-on, .ui-pill[aria-pressed="true"], .ui-chips .ui-btn.is-on, .ui-chips .ui-btn[aria-pressed="true"], .pr-seg > .is-on, .pr-seg > [aria-pressed="true"], .pr-seg > [aria-current="true"], .pr-seg > [aria-current="page"], .pr-seg > label:has(input:checked), label.ui-comp-kind:has(input:checked), .sb-segctl-b.is-on, .ap-ab-expr.is-on {
   background: var(--k-loop) no-repeat center / 100% 100%; color: var(--p-ink); font-weight: 750; text-decoration: none;
 }
@@ -80,7 +80,7 @@ label:has(> input[type="radio"]:focus-visible) { outline: 2px solid var(--p-blue
 .ui-opt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; min-height: 44px; padding: 2px 0; border: 0; background: none; color: var(--p-ink); overflow-wrap: anywhere; min-width: 0; }
 .ui-opt b { padding: 7px 16px; background: no-repeat center / 100% 100%; font: 600 15px/20px var(--f-sans); text-decoration: underline dotted 1.5px; text-decoration-color: var(--p-rule); text-underline-offset: 5px; }
 .ui-opt:hover b { text-decoration-style: solid; text-decoration-color: currentColor; }
-.ui-opt:active b { transform: translateY(1px); }
+.ui-opt:active b, .ui-opt.is-down b { transform: translateY(1px); }
 .ui-opt:has(> input[type="radio"]:checked) b { background-image: var(--k-loop); font-weight: 750; text-decoration: none; }
 .ui-opt:nth-of-type(even):has(> input[type="radio"]:checked) b { background-image: var(--k-loop2); }
 .ui-opt span, .ui-opt em { padding: 0 16px 6px; color: var(--p-ink2); font: 400 14px/20px var(--f-sans); }
@@ -107,7 +107,7 @@ button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .p
 :is(button.ui-card, .ui-party, .ui-live-opt, .pr-howtile, .k-card) b { margin: -6px 0 -4px -13px; padding: 9px 13px; background: no-repeat center / 100% 100%; font: 700 15px/20px var(--f-sans); color: #1B1A17; overflow-wrap: anywhere; }
 :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .k-card) :is(span, i, q) { color: #45403A; font-size: 13px; line-height: 18px; }
 :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-contact-obj, .pr-tiles .ui-write, .k-card):hover { background-color: #FBF6EA; color: #1B1A17; }
-:is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .pr-contact-obj, .pr-tiles .ui-write, .k-card):active { transform: translateY(1px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7), 0 0 0 .5px rgba(0, 0, 0, .4); }
+:is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .pr-contact-obj, .pr-tiles .ui-write, .k-card):active, :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .pr-contact-obj, .pr-tiles .ui-write, .k-card).is-down { transform: translateY(1px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7), 0 0 0 .5px rgba(0, 0, 0, .4); }
 :is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]), .ui-people-pick li.is-on button, .pr-howtile:has(input:checked) { background-color: #FFFCF3; color: #1B1A17; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), var(--sh-2); transform: translate(-1px, -2px); }
 :is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]) b, .ui-people-pick li.is-on .pr-pick-name, .pr-howtile:has(input:checked) b { background-image: var(--k-loop); }
 :is(button.ui-card, .ui-live-opt):nth-child(even):is(.is-on, [aria-pressed="true"]) b { background-image: var(--k-loop2); }
@@ -131,7 +131,7 @@ button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .p
 /* ------------------------------------------------------------------------------------------------ 3. a tick */
 input[type="checkbox"], .k-tick { -webkit-appearance: none; appearance: none; flex: none; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 0; background: var(--k-square) no-repeat center / 32px 32px; cursor: pointer; }
 input[type="checkbox"]:checked { background: var(--k-tickmark) no-repeat center / 32px 32px, var(--k-square) no-repeat center / 32px 32px; }
-input[type="checkbox"]:active { transform: translateY(1px); }
+input[type="checkbox"]:active, input[type="checkbox"].is-down { transform: translateY(1px); }
 label:has(> input[type="checkbox"]) { cursor: pointer; }
 .ui-opt:has(> input[type="checkbox"]) { grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 0 6px; width: 100%; min-height: 48px; }
 .ui-opt:has(> input[type="checkbox"]) b { padding: 7px 0; text-decoration: none; font-weight: 500; }

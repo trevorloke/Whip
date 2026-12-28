@@ -51,7 +51,10 @@ export function confirmPlan() { const u = ui(); if (u.plan) u.plan.confirmed = t
 export function takeSuggestion() {
   const p = planState();
   if (!p?.suggestion?.length) return { ok: false, errors: ['Your aide has no suggestion this week.'] };
-  const r = g().useSuggestion(); // the plan and the week's invitations, as the aide pencilled them
+  // only what the proposal lists: the week's invitations are the player's own to answer, so they are left unanswered
+  const hours = st().player.hours, asked = hours.suggestedBlocks;
+  let r;
+  try { hours.suggestedBlocks = []; r = g().useSuggestion(); } finally { hours.suggestedBlocks = asked; }
   if (r.ok !== false) confirmPlan();
   touch();
   return r;

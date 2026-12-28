@@ -85,8 +85,9 @@
 .pr-brow-l1 { display: flex; align-items: baseline; gap: 8px; margin: 0; min-width: 0; }
 .pr-brow .ui-board-name { flex: 0 1 auto; min-width: 0; margin: 0; font: 650 17px/24px var(--f-read); color: var(--p-ink); text-decoration: none; }
 .pr-brow .ui-board-name:hover { color: var(--p-red); text-decoration: underline; }
-.pr-brow-l1 .pr-dot { align-self: center; }
-.pr-brow .ui-board-counts { display: inline-flex; flex-direction: row; gap: 0; margin-left: auto; flex: none; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); text-align: right; white-space: nowrap; }
+.pr-brow .ui-board-name .pr-dot { margin-left: 7px; vertical-align: 2px; }
+.pr-brow .ui-board-name .pr-nob { white-space: nowrap; }
+.pr-brow .ui-board-counts { display: block; margin-left: auto; flex: none; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); text-align: right; white-space: nowrap; }
 .pr-brow .ui-board-counts b { font: 700 13px/18px var(--f-sans); color: var(--p-ink); }
 .pr-brow-np { display: none; }
 @media (min-width: 1000px) { .pr-brow-np { display: inline; } }
@@ -102,6 +103,7 @@
 .ui-subboards.pr-brow-sub a, .ui-subboards.pr-brow-sub a.is-unread { display: inline; padding: 0; border: 0; box-shadow: none; background: transparent; color: var(--p-blue); font: 600 13px/20px var(--f-sans); letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-thickness: 1px; }
 .ui-subboards.pr-brow-sub a:hover { background: transparent; color: var(--p-red); }
 .ui-subboards.pr-brow-sub a .pr-dot { width: 6px; height: 6px; margin-left: 4px; }
+.ui-subboards.pr-brow-sub a { white-space: nowrap; }
 .ui-legend .pr-dot { margin-right: 4px; }
 /* the forum's tool row: on a phone the search box takes the whole first line */
 @media (max-width: 759px) { .ui-ftools-search { flex: 1 1 100%; order: -1; } }
@@ -320,7 +322,6 @@
 .pr-instr-two { display: grid; gap: 16px; }
 @media (min-width: 760px) { .pr-instr-two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
 
-.pr-bench { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 8px; color: var(--p-ink); }
 .pr-bench-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 24px; }
 @media (min-width: 760px) { .pr-bench-list { grid-template-columns: 1fr 1fr; } }
 .pr-bench-list li { display: flex; flex-direction: column; padding: 6px 0; border-top: 1px solid var(--p-rule); }
@@ -360,7 +361,7 @@ html.is-reduced .pr-flapwrap tbody tr { animation: none; }
   .pr-flapwrap .sb-flap { display: block; font-size: 14px; }
   .pr-flapwrap .sb-flap thead { display: none; }
   .pr-flapwrap .sb-flap tbody { display: block; }
-  .pr-flapwrap .sb-flap tr { display: flex; flex-wrap: wrap; gap: 3px 2px; padding: 4px 0; border-bottom: 1px solid #1E2A4F; }
+  .pr-flapwrap .sb-flap tr { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid #1E2A4F; }
   .pr-flapwrap .sb-flap td { display: block; padding: 0; }
   .pr-flapwrap .sb-flap td:nth-child(4) { flex-basis: auto; height: auto; overflow: visible; order: 5; }
   .pr-flapwrap .sb-flap td:nth-child(5) { order: 6; }
@@ -370,7 +371,7 @@ html.is-reduced .pr-flapwrap tbody tr { animation: none; }
 /* things to do: tiles with their cost; what is spent folds away */
 .pr-acttiles { display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 760px) { .pr-acttiles { grid-template-columns: 1fr 1fr; } }
-.pr-acttile { padding: 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); }
+.pr-acttile { padding: 12px 14px; border: 0; border-radius: 1px; background: var(--p-bond); color: var(--p-ink); box-shadow: var(--sh-1); } .pr-acttile.is-off { box-shadow: inset 0 0 0 1px var(--p-rule); }
 .pr-acttile .ui-inst-act-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .pr-cost { flex: none; font: 700 13px/18px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; color: var(--p-ink); white-space: nowrap; }
 .pr-spent { margin: 12px 0 0; }
