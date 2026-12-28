@@ -19,7 +19,7 @@ export { chamber, divisionText, layoutSeats } from './chamber.js';
 export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS, provinceBars, PROVINCES } from './board.js';
 export { trend, smallMultiples, diverging, stepLine, ranked, spark, marker, spread, shortName } from './charts.js';
 // picture slots: one slot function with a drawn cut underneath (style bible 10)
-export { plate, plateBand, plateInfo, plateShows, plateFile, setPlateManifest, setPlateFiles, setLiveResolver, markPlateFailed, resetPlateFailures, MORE_SLOTS, LIVE_ART } from './plates.js';
+export { plate, plateBand, stagePicture, shot, plateInfo, plateShows, plateFile, setPlateManifest, setPlateFiles, setLiveResolver, markPlateFailed, resetPlateFailures, MORE_SLOTS, LIVE_ART } from './plates.js';
 export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';
 // news kit
 export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey, nameplateThumb } from './news/masthead.js';

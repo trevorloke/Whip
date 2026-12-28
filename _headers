@@ -3,3 +3,26 @@
 # Every AllPol file is revalidated on each load (cheap: an unchanged file answers 304), so a deploy is seen at once.
 /allpol/*
   Cache-Control: no-cache, must-revalidate
+
+# A picture whose name carries a hash of its own bytes never changes under that name, so it is kept for a year. The
+# index files beside them keep the rule above. "!" takes the rule above away first: two rules would be joined.
+/allpol/assets/gen/*.avif
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/allpol/assets/gen/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/allpol/assets/gen/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/allpol/assets/portraits/*.avif
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# The paper and leather tiles and the music carry no hash in their names yet, so they are kept for a day and then asked
+# about again in the background: a changed file is never held for long.
+/allpol/assets/tex/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/allpol/assets/audio/music/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

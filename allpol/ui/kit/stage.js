@@ -62,6 +62,7 @@ function send(type, detail) {
 // ------------------------------------------------------------------------------------------------ scenes
 let last = null;   // the last scene sent: { name, ...detail }
 let held = false;  // a staged sequence holds its own scene: redraws do not replace it
+let loose = false; // a sequence has just let go: the light it held is over, wherever the player stands
 const refiners = new Map();
 
 /**
@@ -96,7 +97,12 @@ export function sceneOf(S) {
   return ROUTE_SCENE[route] || null;
 }
 
-/** The detail for the session as it stands: the route, the place, and the story clock. extra overrides any key. */
+/**
+ * The detail for the session as it stands: the route, the place, and the story clock. extra overrides any key.
+ * The light never changes under a page being read (style bible 2, section 3, rule 7): while the player stays where
+ * the last scene was, its phase stands, however many hours are planned there; the clock is read again on arrival
+ * at the next scene. The plates, the light and the sound all follow this one event, so they move together.
+ */
 export function detailOf(S, extra) {
   const route = S?.route?.name || 'title';
   const args = S?.route?.args || [];
@@ -104,13 +110,19 @@ export function detailOf(S, extra) {
   const place = route === 'board' || route === 'civic' ? args[0] || null : route === 'senate' ? 'senate' : null;
   const r = refined(S);
   const more = r ? Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'scene')) : null;
-  return { ...blank(), route, place, phase: clock.phase, season: clock.season, weather: clock.weather, ...clean(more), ...clean(extra) };
+  const d = { ...blank(), route, place, phase: clock.phase, season: clock.season, weather: clock.weather, ...clean(more) };
+  // (the builder still stands in the title's scene until a name is typed, but it is an arrival: the light may turn)
+  if (!loose && last && last.phase && last.name === sceneOf(S) && last.place === d.place && (last.name !== 'title' || last.route === route)) d.phase = last.phase;
+  return { ...d, ...clean(extra) };
 }
 
-const same = (a, b) => !!a && !!b && a.name === b.name && a.place === b.place && a.phase === b.phase;
+// a scene is its name, place and phase; a region reached, a result known or a count that moves on is told again too
+const IDENTITY = ['name', 'place', 'phase', 'region', 'won', 'progress'];
+const same = (a, b) => !!a && !!b && IDENTITY.every((k) => a[k] === b[k]);
 function put(name, detail) {
   if (!SCENES.includes(name)) return fault(`"${name}" is not a scene`);
   const c = clean(detail);
+  loose = false;
   // a caller that names no clock keeps the light of the scene before it (or a summer morning at the very start)
   const clock = last || storyClock(null);
   const next = { name, ...blank(), phase: clock.phase, season: clock.season, weather: clock.weather, ...c };
@@ -121,8 +133,8 @@ function put(name, detail) {
 }
 /**
  * scene(name, detail): called from render() on every redraw, and sends allpol:scene only when the name, the place or
- * the phase differs from the last one sent. Returns true when an event went out. While a sequence holds the stage
- * (hold()), it does nothing.
+ * the phase differs from the last one sent, or the region, the result (won) or the progress does (the music depends on
+ * them). Returns true when an event went out. While a sequence holds the stage (hold()), it does nothing.
  */
 export function scene(name, detail) {
   if (held) return false;
@@ -136,8 +148,8 @@ export function hold(name, detail) {
   held = true;
   return sent;
 }
-/** The sequence is over: the next redraw's scene() is sent as usual. */
-export function release() { held = false; }
+/** The sequence is over: the next redraw's scene() is sent as usual, in the light the story clock then says. */
+export function release() { if (held) loose = true; held = false; }
 /** The scene on screen now, { name, ...detail }, or null before the first one. For a listener that arrives late. */
 export const current = () => (last ? { ...last } : null);
 
@@ -167,6 +179,12 @@ export const audio = () => audioApi;
 // On a gesture, if music or sound is on, one context is made in the handler itself, resumed, and handed to the
 // engine. The listeners stay until the context runs (an iPhone may leave it suspended after the first gesture), and
 // each later gesture resumes it again. With both switches off no context is ever made.
+//
+// A press on a sound control ([data-sound]) is left to the control: pressing "Sound off" first of all must not start
+// the music on the way. The control writes the preference, and a preference that asks for sound unlocks it there and
+// then, still inside the press. On an iPhone or in Safari two <audio> elements are started and paused in the same
+// gesture and handed over with the context: only an element that was started in a gesture may play a piece there later.
+// Every other browser lets the page play once it has been touched, so there the engine makes its own.
 const GESTURES = ['pointerup', 'click', 'touchend', 'keydown'];
 let ctx = null;
 let armedOn = null;
@@ -176,10 +194,28 @@ function settle() { if (ctx && ctx.state === 'running') disarm(); }
 function disarm() {
   if (!armedOn) return;
   for (const g of GESTURES) armedOn.removeEventListener(g, unlock, true);
+  armedOn.removeEventListener('allpol:audio-pref', unlock);
   armedOn = null;
 }
-function unlock() {
+/** Two <audio> elements, played and paused inside the gesture; null where the browser asks for no gesture of its own
+ *  for each element (GestureEvent exists only in WebKit, which every browser on an iPhone is), or cannot make them. */
+function mediaPair() {
   try {
+    if (typeof globalThis.GestureEvent === 'undefined') return null;
+    const pair = [0, 1].map(() => {
+      const el = globalThis.document.createElement('audio');
+      el.preload = 'none';
+      const p = el.play(); // it holds nothing yet: the promise is refused, and the element may play from here on
+      p?.catch?.(() => { /* nothing to play */ });
+      el.pause();
+      return el;
+    });
+    return pair;
+  } catch { return null; }
+}
+function unlock(e) {
+  try {
+    if (e?.type !== 'allpol:audio-pref' && e?.target?.closest?.('[data-sound]')) return;
     if (!soundWanted(readSoundPref())) return;
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) { disarm(); return; }
@@ -189,7 +225,8 @@ function unlock() {
       ctx = made;
       try { if (globalThis.navigator?.audioSession) globalThis.navigator.audioSession.type = 'playback'; } catch { /* not an iPhone */ }
       try { made.addEventListener?.('statechange', settle); } catch { /* an old context */ }
-      Promise.resolve().then(loadEngine).then((m) => m.start(api, made)).catch(() => { /* no engine: the game plays on in silence */ });
+      const media = mediaPair();
+      Promise.resolve().then(loadEngine).then((m) => m.start(api, made, media)).catch(() => { /* no engine: the game plays on in silence */ });
     }
     if (ctx.state !== 'running') { const r = ctx.resume?.(); if (r && typeof r.then === 'function') r.then(settle, () => { /* refused: the next gesture asks again */ }); }
     settle();
@@ -203,6 +240,7 @@ export function installUnlock(target = doc(), load = null) {
   armedOn = target;
   // in the capture phase, so no handler on the page can stop the gesture from reaching the unlock
   for (const g of GESTURES) target.addEventListener(g, unlock, true);
+  target.addEventListener('allpol:audio-pref', unlock);
   return true;
 }
 /** The engine asks for the gesture listeners again (a context suspended by the system needs a new gesture). */
@@ -215,7 +253,8 @@ let frozen = false;
 let stale = false; // the window was resized while the shot was held
 /** The shot's height in px for a window: min(34svh, 320) at 1000 px wide and over, min(26svh, 220) under it. */
 export const shotPx = (width, svh) => Math.round(width >= 1000 ? Math.min(0.34 * svh, 320) : Math.min(0.26 * svh, 220));
-/** Set --shot on <html>, in px, so that no layout reads raw vh. Called at boot and on resize; held while frozen. */
+/** Set --shot (the shot's height) and --view (the window's) on <html>, in px, so that no layout reads raw vh. Called at
+ *  boot and on resize; held while frozen. */
 export function setShot() {
   const d = doc();
   if (frozen) { stale = true; return null; }
@@ -232,6 +271,7 @@ export function setShot() {
   } catch { /* keep the window's height */ }
   const px = shotPx(globalThis.innerWidth || 0, svh);
   d.documentElement.style.setProperty('--shot', `${px}px`);
+  d.documentElement.style.setProperty('--view', `${Math.round(svh)}px`);
   return px;
 }
 /**

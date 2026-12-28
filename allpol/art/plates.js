@@ -114,22 +114,56 @@ export function plate(id, opts = {}) {
   const treat = ['plate', 'wire', 'ink'].includes(opts.treatment) ? opts.treatment : fam;
   const ratio = RATIOS[opts.ratio || e.aspect] || '3 / 2';
   const alt = opts.alt ?? (shows === id ? e.alt : se.alt) ?? '';
-  const all = byWidth(f.files);
+  const { html, tall } = picture(f, { sizes: opts.sizes, tall: opts.tall, eager: opts.eager, alt, ratio: ratioNum(ratio) });
+  const tint = HEX.test(e.tint || '') ? e.tint : TINTS[fam];
+  const style = `aspect-ratio:${ratio};background-color:${tint};--pl-pos:${posOf(f.focal)}${tall ? `;--pl-pos-tall:${posOf(f.tall.focal)}` : ''}`;
+  const cls = `pl pl--${treat}${opts.className ? ` ${esc(opts.className)}` : ''}`;
+  return `<figure class="${cls}" style="${style}" data-plate="${esc(id)}" data-shows="${esc(shows)}"${e.optional ? ' data-optional' : ''}${tall ? ' data-tall' : ''}>${html}</figure>`;
+}
+/**
+ * The <picture> of an index entry: { html, tall } (tall: the phone crop is among its sources). max caps the widths
+ * offered (the title asks for 1280 first and for 1920 once the page is up); cls is the img's class.
+ */
+function picture(f, { sizes: asked, tall: wantTall, eager, alt = '', ratio = 0, max = 0, cls = 'pl-img' } = {}) {
+  const cap = (list) => { const l = max ? list.filter(([w]) => w <= max) : list; return l.length ? l : list.slice(0, 1); };
+  const all = cap(byWidth(f.files));
   const avif = all.filter(([, n]) => /\.avif$/i.test(n)), other = all.filter(([, n]) => !/\.avif$/i.test(n)), webp = byWidth(f.webp);
   // the one fallback file: the WebP, else a file that is not AVIF, else the AVIF nearest 1280
   const pick = (list) => (list.filter(([w]) => w <= 1280).pop() || list[0]);
   const fb = webp.length ? pick(webp) : other.length ? pick(other) : pick(avif);
-  const sizes = esc(opts.sizes || '(max-width: 640px) 100vw, 800px');
-  const w = Number(f.w) || all[all.length - 1][0], h = Number(f.h) || Math.round(w / (ratioNum(ratio) || 1.5));
-  const tallFiles = opts.tall ? byWidth(f.tall?.files) : [];
+  const sizes = esc(asked || '(max-width: 640px) 100vw, 800px');
+  const w = Number(f.w) || all[all.length - 1][0], h = Number(f.h) || Math.round(w / (ratio || 1.5));
+  const tallFiles = wantTall ? byWidth(f.tall?.files) : [];
   const tall = tallFiles.length ? `<source media="(max-width: 599px)" srcset="${srcset(tallFiles)}" sizes="100vw"${Number(f.tall.w) && Number(f.tall.h) ? ` width="${Number(f.tall.w)}" height="${Number(f.tall.h)}"` : ''}>` : '';
   const wide = avif.length ? `<source type="image/avif" srcset="${srcset(avif)}" sizes="${sizes}">` : '';
-  const img = `<img class="pl-img" src="${url(fb[1])}" width="${w}" height="${h}" ${opts.eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${esc(alt)}">`;
-  const tint = HEX.test(e.tint || '') ? e.tint : TINTS[fam];
-  const style = `aspect-ratio:${ratio};background-color:${tint};--pl-pos:${posOf(f.focal)}${tall ? `;--pl-pos-tall:${posOf(f.tall.focal)}` : ''}`;
-  const cls = `pl pl--${treat}${opts.className ? ` ${esc(opts.className)}` : ''}`;
-  return `<figure class="${cls}" style="${style}" data-plate="${esc(id)}" data-shows="${esc(shows)}"${e.optional ? ' data-optional' : ''}${tall ? ' data-tall' : ''}><picture>${tall}${wide}${img}</picture></figure>`;
+  const img = `<img class="${cls}" src="${url(fb[1])}" width="${w}" height="${h}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${esc(alt)}">`;
+  return { html: `<picture>${tall}${wide}${img}</picture>`, tall: !!tall };
 }
+/**
+ * The photograph of a slot for the stage (ui/kit/director.js): { id, html, widths, w, h, focal, tall: { w, h, focal } |
+ * null, avg, season, hour }, id being the slot whose picture it is, or null when the slot and its fallbacks hold none.
+ * The stage is decoration behind the page, so its picture has no alt text: the page's own heading names the place.
+ */
+export function stagePicture(id, { sizes = '100vw', max = 0, tall = true, eager = true } = {}) {
+  const shows = plateShows(id);
+  if (!shows) return null;
+  const f = FILES.get(shows);
+  const { html, tall: hasTall } = picture(f, { sizes, tall, eager, max, cls: 'st-img' });
+  const pt = (v) => { const a = Array.isArray(v) ? v : [0.5, 0.5]; return [f01(a[0]), f01(a[1])]; };
+  const widths = byWidth(f.files).map(([w]) => w);
+  const w = Number(f.w) || widths[widths.length - 1], h = Number(f.h) || Math.round(w / 1.7778);
+  return {
+    id: shows, html, widths, w, h, focal: pt(f.focal),
+    tall: hasTall ? { w: Number(f.tall.w) || 4, h: Number(f.tall.h) || 5, focal: pt(f.tall.focal) } : null,
+    avg: HEX.test(f.avg || '') ? f.avg : TINTS.plate, season: f.season || null, hour: f.hour || null,
+  };
+}
+/**
+ * shot(id) → the note by which a page names its own shot: an empty, hidden mark that asks for nothing. The director
+ * reads the first one after each redraw and puts that slot's photograph on the stage in place of the scene's own
+ * chain. '' when the slot and its fallbacks hold no photograph (the chain then answers).
+ */
+export const shot = (id) => (plateShows(id) ? `<i class="st-cue" data-shot="${esc(id)}" hidden></i>` : '');
 /** plateBand(className, id, opts) → the picture in a band of its own, or '' when there is none (never an empty band). */
 export function plateBand(className, id, opts = {}) {
   const fig = plate(id, opts);

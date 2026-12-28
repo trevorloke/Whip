@@ -1,7 +1,7 @@
 // The stage seam (style bible 2, section 11.2; ui/kit/stage.js): the two vocabularies, the route-to-scene table
-// against every key of ROUTES in ui/app.js, scene identity (one event per change of name, place or phase), the
-// detail schema, the hold a staged sequence takes, the unlock of sound inside a gesture (with a stubbed context),
-// the stored sound preference, the first story clock, and the shot's height. Plain node, no browser.
+// against every key of ROUTES in ui/app.js, scene identity (one event per change of name, place, phase, region,
+// result or progress), the detail schema, the hold a staged sequence takes, the unlock of sound inside a gesture (with a stubbed context),
+// the stored sound preference, and the shot's height. The story clock has its own file (clock.test.js). Plain node.
 // A scene or a moment is added in ui/kit/stage.js, here and in tests/audio/seam.test.js in one commit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,9 +82,10 @@ test('the scene of a session: the table, the builder only once a name is typed, 
 
 test('the detail schema: nine keys, the place from the address, the light from the story clock', async () => {
   const stage = await fresh();
+  const { weatherOf } = await import('../../ui/kit/clock.js');
   const d = stage.detailOf({ route: { name: 'board', args: ['commons'] }, game: { state: { week: 30 } } });
   assert.deepEqual(Object.keys(d), KEYS);
-  assert.deepEqual(d, { route: 'board', place: 'commons', phase: 'morning', season: 'winter', weather: 'clear', region: null, progress: null, own: null, won: null });
+  assert.deepEqual(d, { route: 'board', place: 'commons', phase: 'morning', season: 'winter', weather: weatherOf(0, 14, 'winter'), region: null, progress: null, own: null, won: null });
   assert.equal(stage.detailOf({ route: { name: 'civic', args: ['bank'] } }).place, 'bank');
   assert.equal(stage.detailOf({ route: { name: 'senate', args: [] } }).place, 'senate');
   assert.equal(stage.detailOf({ route: { name: 'index', args: [] } }).place, null);
@@ -97,7 +98,7 @@ test('the detail schema: nine keys, the place from the address, the light from t
   assert.throws(() => strictly(() => stage.detailOf({ route: { name: 'index', args: [] } }, { season: 'monsoon' })), /not a season/);
 });
 
-test('scene identity: one event per change of name, place or phase; ten redraws of one screen give one event', async () => {
+test('scene identity: one event per change of name, place, phase, region, result or progress; ten redraws of one screen give one event', async () => {
   const stage = await fresh();
   const ear = heard('allpol:scene');
   const S = { route: { name: 'index', args: [] }, game: { state: { week: 3 } } };
@@ -116,11 +117,11 @@ test('scene identity: one event per change of name, place or phase; ten redraws 
   S.route = { name: 'board', args: ['bank'] };
   stage.scene(stage.sceneOf(S), stage.detailOf(S));
   assert.deepEqual(ear.got.map((d) => `${d.name}/${d.place}`), ['hill/null', 'board/commons', 'board/bank']);
-  // a new phase is a new scene; a new season, weather or progress alone is not
+  // a new phase is a new scene; a new season or weather alone is not
   stage.scene('board', { ...stage.detailOf(S), phase: 'dusk' });
   assert.equal(ear.got.length, 4);
-  stage.scene('board', { ...stage.detailOf(S), phase: 'dusk', season: 'winter', weather: 'snow', progress: 0.5 });
-  assert.equal(ear.got.length, 4, 'season, weather and progress are not part of the identity');
+  stage.scene('board', { ...stage.detailOf(S), phase: 'dusk', season: 'winter', weather: 'snow' });
+  assert.equal(ear.got.length, 4, 'season and weather are not part of the identity');
   // a caller that names no clock keeps the light of the scene before it
   stage.scene('settings', { route: 'settings' });
   assert.equal(ear.got.at(-1).phase, 'dusk');
@@ -130,7 +131,35 @@ test('scene identity: one event per change of name, place or phase; ten redraws 
   assert.equal(ear.got.length, 5);
   assert.throws(() => strictly(() => stage.scene('lobby', {})), /"lobby" is not a scene/);
   assert.throws(() => strictly(() => stage.scene(undefined, {})), /not a scene/);
+  // a region reached, a count that moves on and a result known are told again: the music follows them
+  const on = (d) => stage.scene('election-night', { route: 'night', phase: 'night', ...d });
+  assert.deepEqual([on({}), on({}), on({ region: 'on' }), on({ region: 'on' }), on({ region: 'on', progress: 0.4 }), on({ region: 'on', progress: 0.4 }), on({ region: 'on', progress: 1, won: true })], [true, false, true, false, true, false, true]);
+  assert.equal(ear.got.length, 9);
   ear.stop();
+});
+
+test('the light never changes under a page being read: the phase of a scene stands until the next one, or until a sequence lets go', async () => {
+  const stage = await fresh();
+  const hours = { free: 100, plan: [], talkHours: 0, cardHours: 0 };
+  const S = { route: { name: 'office', args: [] }, game: { state: { week: 3, phase: 'open', player: { hours } } } };
+  const redraw = () => stage.scene(stage.sceneOf(S), stage.detailOf(S));
+  redraw();
+  assert.equal(stage.current().phase, 'morning');
+  hours.plan.push({ hours: 70 });
+  assert.equal(redraw(), false, 'planning redraws the office and sends nothing');
+  assert.equal(stage.current().phase, 'morning', 'the light it was reached in');
+  S.route = { name: 'intray', args: [] };
+  assert.equal(redraw(), false, 'the in-tray is the same office');
+  S.route = { name: 'pm', args: [] };
+  assert.equal(redraw(), true);
+  assert.deepEqual([stage.current().name, stage.current().phase], ['messages', 'dusk'], 'the next place is reached in the light of the clock');
+  // a sequence that is over takes its own light with it, wherever the player stands
+  stage.hold('messages', stage.detailOf(S, { phase: 'night' }));
+  assert.equal(stage.current().phase, 'night');
+  hours.plan.length = 0;
+  stage.release();
+  assert.equal(redraw(), true);
+  assert.equal(stage.current().phase, 'morning');
 });
 
 test('a staged sequence holds its scene through redraws, and the next redraw after release is sent', async () => {
@@ -222,13 +251,17 @@ test('the unlock: no context before a gesture; one made inside it; a context lef
   const pref = await import('../../ui/kit/soundpref.js');
   pref.writeSoundPref({ volume: 0.35, music: true, sound: true });
   const { Ctx, made } = stubAudio({ runOn: 2 });
+  globalThis.GestureEvent = class {}; // Safari, on an iPhone or a Mac: the only browser that has it
   globalThis.AudioContext = Ctx;
   const doc = new EventTarget();
   const started = [];
   let loads = 0;
   const stage = await fresh();
+  // the elements an iPhone wants started in the gesture
+  const played = [];
+  page.createElement = (tag) => { const el = { tag, log: [], play() { el.log.push('play'); return Promise.reject(new Error('nothing in it yet')); }, pause() { el.log.push('pause'); } }; played.push(el); return el; };
   try {
-    assert.equal(stage.installUnlock(doc, async () => { loads++; return { start: (api, ctx) => started.push([api, ctx]) }; }), true);
+    assert.equal(stage.installUnlock(doc, async () => { loads++; return { start: (...a) => started.push(a) }; }), true);
     await settleAsync();
     assert.equal(made.length, 0, 'no gesture, no context');
     assert.equal(loads, 0, 'no gesture, no request for the engine');
@@ -238,10 +271,12 @@ test('the unlock: no context before a gesture; one made inside it; a context lef
     assert.equal(made.length, 1, 'made synchronously, inside the gesture');
     assert.equal(made[0].resumes, 1);
     assert.equal(stage.context(), made[0]);
+    assert.deepEqual(played.map((el) => [el.tag, el.preload, ...el.log]), [['audio', 'none', 'play', 'pause'], ['audio', 'none', 'play', 'pause']], 'two players started and paused inside the gesture');
     await settleAsync();
     assert.equal(loads, 1, 'the engine is fetched on the first gesture');
     assert.equal(started.length, 1);
-    assert.equal(started[0][1], made[0], 'start(stage, ctx) is handed the context of the gesture');
+    assert.equal(started[0][1], made[0], 'start(stage, ctx, media) is handed the context of the gesture');
+    assert.deepEqual(started[0][2], played, 'and the two players');
     for (const k of ['scene', 'moment', 'current', 'registerAudio', 'audio', 'context', 'rearm']) assert.equal(typeof started[0][0][k], 'function', `stage.${k}`);
     assert.deepEqual([...started[0][0].SCENES], SCENES);
     assert.equal(made[0].state, 'suspended', 'the first gesture left it suspended (an iPhone does)');
@@ -262,6 +297,32 @@ test('the unlock: no context before a gesture; one made inside it; a context lef
     doc.dispatchEvent(new Event('touchend'));
     assert.equal(made[0].resumes, 3);
     assert.equal(made.length, 1);
+  } finally { delete globalThis.GestureEvent; delete globalThis.AudioContext; delete page.createElement; globalThis.document = page; }
+});
+
+test('the unlock leaves a sound control to its own work, and a preference that asks for sound unlocks it there and then', async () => {
+  const pref = await import('../../ui/kit/soundpref.js');
+  pref.writeSoundPref({ volume: 0.35, music: true, sound: true });
+  const { Ctx, made } = stubAudio({ runOn: 1 });
+  globalThis.AudioContext = Ctx;
+  const doc = new EventTarget();
+  let loads = 0;
+  const stage = await fresh();
+  // a press whose target is a sound control ([data-sound])
+  const press = (type) => { const e = new Event(type); Object.defineProperty(e, 'target', { value: { closest: (q) => (q === '[data-sound]' ? {} : null) } }); doc.dispatchEvent(e); };
+  globalThis.document = doc;
+  try {
+    stage.installUnlock(doc, async () => { loads++; return { start() {} }; });
+    for (const g of ['pointerup', 'click', 'keydown']) press(g);
+    await settleAsync();
+    assert.equal(made.length, 0, 'the first press on "Sound" does not start the music on the way to turning it off');
+    pref.writeSoundPref({ music: false, sound: false });
+    await settleAsync();
+    assert.deepEqual([made.length, loads], [0, 0], 'turned off: nothing is made and nothing is asked for');
+    pref.writeSoundPref({ music: true, sound: true });
+    assert.equal(made.length, 1, 'turned on: made inside the same press');
+    await settleAsync();
+    assert.equal(loads, 1);
   } finally { delete globalThis.AudioContext; globalThis.document = page; }
 });
 
@@ -313,24 +374,7 @@ test('the unlock never breaks the game: no Web Audio, a constructor that throws,
   } finally { delete globalThis.AudioContext; }
 });
 
-// ------------------------------------------------------------------------------------------------ the clock, the shot, the freeze
-test('the first story clock: the season from the game date, a fixed morning, clear weather; it writes nothing', async () => {
-  const { storyClock, seasonOf, PHASES, SEASONS, WEATHERS } = await import('../../ui/kit/clock.js');
-  assert.deepEqual([...PHASES], ['morning', 'afternoon', 'dusk', 'night']);
-  assert.deepEqual([...SEASONS], ['spring', 'summer', 'autumn', 'winter']);
-  assert.ok(WEATHERS.includes('clear'));
-  assert.deepEqual(storyClock(null), { phase: 'morning', season: 'summer', weather: 'clear' }, 'no game: 4 June 1979');
-  const state = Object.freeze({ week: 1 });
-  assert.deepEqual(storyClock(state), { phase: 'morning', season: 'summer', weather: 'clear' });
-  assert.equal(storyClock({ week: 14 }).season, 'autumn', 'week 14 starts on 3 September 1979');
-  assert.equal(storyClock({ week: 27 }).season, 'winter', 'week 27 starts on 3 December 1979');
-  assert.equal(storyClock({ week: 44 }).season, 'winter', 'week 44 starts on 31 March 1980');
-  assert.equal(storyClock({ week: 45 }).season, 'spring', 'week 45 starts on 7 April 1980');
-  assert.equal(storyClock({ week: 53 }).season, 'summer', 'week 53 starts on 2 June 1980');
-  for (const [iso, s] of [['1979-12-01', 'winter'], ['1980-03-31', 'winter'], ['1980-04-01', 'spring'], ['1980-05-31', 'spring'], ['1980-06-01', 'summer'], ['1980-08-31', 'summer'], ['1980-09-01', 'autumn'], ['1980-11-30', 'autumn']]) assert.equal(seasonOf(iso), s, iso);
-  for (let w = 1; w < 200; w += 7) { const c = storyClock({ week: w }); assert.ok(PHASES.includes(c.phase) && SEASONS.includes(c.season) && WEATHERS.includes(c.weather)); }
-});
-
+// ------------------------------------------------------------------------------------------------ the shot and the freeze
 test('the shot is a number of pixels: min(34svh, 320) at 1000 wide and over, min(26svh, 220) under it', async () => {
   const stage = await fresh();
   assert.equal(stage.shotPx(1280, 800), 272);

@@ -130,13 +130,15 @@ test('cuts: balanced SVG, no text, no outside reference, three grounds, a 28px t
   assert.ok(cut('hill-day').includes(t.roof));
 });
 
-test('the drawn header, the title poster and the favicon draw from the same tower (the drawn hero stays until V6)', async () => {
+test('the drawn header and the title poster draw from the same tower (the drawn hero stays until V6); the favicon is cut from the photograph', async () => {
   const { heroScene, titlePoster } = await import('../../ui/kit/scene.js');
   const t = peaceTower();
   for (const svg of [heroScene({ mood: 'day' }), heroScene({ mood: 'night' }), titlePoster()]) assert.ok(svg.includes(t.roof) && svg.includes(t.body));
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  const fav = decodeURIComponent(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)">/.exec(html)[1]);
-  assert.ok(fav.includes(t.roof) && fav.includes(t.body), 'the favicon is the same tower');
+  const index = JSON.parse(readFileSync(new URL('../../assets/gen/index.json', import.meta.url), 'utf8'));
+  const icons = html.match(/<link rel="icon"[^>]*>/g);
+  assert.equal(icons.length, 1);
+  assert.match(icons[0], new RegExp(`type="image/png" sizes="32x32" href="assets/gen/${index.files['favicon-32'].files['32'].replace(/\./g, '\\.')}"`), 'the icon the file index lists, not a drawing');
   // no board tile is drawn any more: a board row is type alone
   const scene = await import('../../ui/kit/scene.js');
   assert.equal(scene.boardTile, undefined);
@@ -212,9 +214,10 @@ test('ridings draw their own kind of place, the same every time', async () => {
   assert.ok(byProv('QC', 'rural').includes('spire'), 'rural Quebec: the village church');
 });
 
-test('the board banner asks for the 4:1 band, and nothing in the page code draws a cut into a slot', () => {
+test('a board names its place for the stage and draws no band of its own, and nothing in the page code draws a cut into a slot', () => {
   const board = readFileSync(new URL('../../ui/forum/boardhead.js', import.meta.url), 'utf8');
-  assert.match(board, /ratio: '4:1', className: 'pr-board-banner'/);
+  assert.match(board, /art\.shot\(|shot\(pid\)/);
+  assert.doesNotMatch(board, /ratio: '4:1'|pr-board-banner/);
   const seam = readFileSync(new URL('../../art/plates.js', import.meta.url), 'utf8');
   assert.doesNotMatch(seam, /from '\.\/cuts\.js'|<svg/, 'the pictures seam draws nothing');
 });
