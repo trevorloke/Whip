@@ -8,6 +8,7 @@ import { newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
 import { S, touch } from '../../ui/core.js';
 import { BOARDS, boardDesc, boardName, boardPlain, findThread, threadsOf } from '../../ui/forum/boards.js';
+import { viewAirport } from '../../engine/airport.js';
 
 async function start(seed = 4) {
   const world = await getWorld();
@@ -72,4 +73,53 @@ test('a thread belongs to one board, and its address opens that thread', async (
     assert.ok(home.size > 150, `${position}: ${home.size} threads`);
     assert.ok(threadsOf('business').length, `${position}: the House has its business`);
   }
+});
+
+test('no sentence on a board or in the newscast ends twice, and an average has its own article', async () => {
+  const g = await start(7);
+  await g.endWeek();
+  const f = g.state.press.feed[g.state.week];
+  f.pages[0].lead.headline = 'LAYOFFS!'; f.pages[1].lead.headline = 'Who is minding the store?';
+  Object.assign(f.tv.items[0], { headline: 'Who will buy Petro-Canada?', text: 'The cabinet is divided.' });
+  touch();
+  const said = (list) => list.flatMap((t) => (t.posts || []).flatMap((x) => [x.body ?? x.paras ?? []].flat())).join('\n');
+  const text = `${said(threadsOf('editorials'))}\n${said(threadsOf('broadcast'))}`;
+  for (const line of ['LAYOFFS!', 'Who is minding the store?', 'Who will buy Petro-Canada? The cabinet is divided.']) assert.ok(text.includes(line), line);
+  // whoever is arriving at Uplands: a Westminster member's letters end on a stop of their own
+  let arrivals = '';
+  for (let wk = 1; wk <= 40; wk++) arrivals += `\n${said(viewAirport({ ...g.state, week: wk }, g.world).threads.filter((t) => t.arrivals))}`;
+  assert.match(arrivals, /Sir Julian Fairweather, M\.P\. They/);
+  assert.doesNotMatch(`${text}\n${arrivals}`, /[!?]\.|(?<!\.)\.\.(?!\.)/);
+  // a figure the members argue with: every one that can come up has the right article
+  const seen = new Set(), from = g.state.week;
+  for (let wk = from; wk < from + 24; wk++) {
+    g.state.week = wk; touch();
+    for (const m of said(threadsOf('caucus_committees')).matchAll(/With (an? [a-z]+)/g)) seen.add(m[1]);
+  }
+  assert.ok(seen.has('an average'), [...seen].join(' | '));
+  assert.ok(![...seen].some((x) => /^a [aeio]/.test(x)), [...seen].join(' | '));
+});
+
+test('an answer to the player\'s post is dated after the post, on the board as in the player\'s own thread', async () => {
+  const world = await getWorld();
+  const g = await newGame(world, applyArchetype(world, 'pc_peterborough_teacher'), { seed: 7, gmMode: 'desk', store: memoryStore() });
+  g.noAutosave = true;
+  S.game = g; S.world = world; touch();
+  const s = g.state, id = `pt-party_forum-${s.week}-x`, text = 'The canal earns its keep. If the Lift Lock closes for a season, every marina from here to Kirkfield loses its summer.';
+  s.ui = { v: 1, posts: { [id]: [{ id: 'p1', author: s.player.id, week: s.week, day: 2, time: '20:00', kind: 'post', body: [text], board: 'party_forum', threadTitle: 'The Lift Lock and the canal', addressed: [] }] }, threads: { [id]: { id, board: 'party_forum', title: 'The Lift Lock and the canal', starter: s.player.id, week: s.week, tags: [] } }, read: {}, drafts: {}, gm: [], seen: {}, groups: {} };
+  await g.endWeek(); touch();
+  const when = (x) => { const [, d, m, h, min] = String(x.at).match(/^\w+ (\d+) (\w+), (\d+):(\d+)$/); return Date.parse(`${m} ${d}, 1979 ${h}:${min} UTC`); };
+  const answers = Object.values(g.state.press.forum).flat().filter((x) => x.playerPost), list = threadsOf('party_forum');
+  assert.ok(answers.length >= 2, 'somebody answered');
+  const mine = list.find((t) => t.id === id), own = new Map((mine.allPosts || mine.posts).map((x) => [[x.body].flat().join(' '), x]));
+  const wrote = when(own.get(text));
+  let n = 0;
+  for (const t of list.filter((x) => /-talk\d+-/.test(x.id))) for (const x of t.posts) {
+    const said = [x.body].flat().join(' ');
+    if (!answers.some((y) => y.text === said)) continue;
+    n++;
+    assert.ok(when(x) > wrote, `${x.at}: ${said.slice(0, 60)}`);
+    if (own.has(said)) assert.equal(x.at, own.get(said).at, 'one answer has one date');
+  }
+  assert.ok(n >= 2, 'the board has the answers');
 });

@@ -14,6 +14,8 @@ export function surnameOf(name) {
   while (i > 1 && /^(?:van|von|vander|der|den|ter|de|du|des|di|da|del|della|la|le|st\.?|ste\.?|saint|sainte)$/i.test(w[i - 1])) i--;
   return w.slice(i).join(' ');
 }
+/** A line as a sentence of its own: with the stop it lacks, and no second one after "?", "!" or "M.P.". */
+export const stopped = (t) => { const x = String(t || '').trim(); return !x || /[.!?…]["'”’]*$/.test(x) ? x : `${x}.`; };
 export const cap1 = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 export const fill = (tpl, vars = {}) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
 

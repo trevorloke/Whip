@@ -5,7 +5,7 @@
 // office, the seat count, the polls, the economy, the votes held and pending, the by-elections and races under way
 // and the candidates by name. Cosmetic like the rest of the forum: nothing here moves a number.
 import { st, W, g, rng, who, extra, weekOfLabel } from '../core.js';
-import { sceneFacts, lowerKeep, partyTag, seatsWord } from '../bridge.js';
+import { sceneFacts, lowerKeep, partyTag, seatsWord, aOrAn } from '../bridge.js';
 import * as C from './chatter.js';
 
 const FULL = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
@@ -44,7 +44,7 @@ export function standing(week = null) {
   const tally = Object.entries(seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
   return { ...F, s, w, gov, opp, third, seats, tally, O, L, pm, pmName: nm(pm) || 'the Prime Minister', polls, byes, reports, general, campaign, races, divisions: (s.house?.divisions || []).slice(-8), pending: s.house?.pendingVotes || [], mine: s.player.party, inGov: s.player.party === gov };
 }
-const figure = (S, r) => r.pick([`inflation at ${S.pi} per cent`, `a bank rate of ${S.bank} per cent`, `unemployment at ${S.u} per cent`, ...(S.poll ? [`a ${S.poll.pollster} that has the government at ${S.poll.gov}`] : []), S.minority ? `a government ${num(S.short)} ${S.short === 1 ? 'vote' : 'votes'} short of a majority` : `a majority of ${num(S.govSeats - S.majority + 1)}`]);
+const figure = (S, r) => r.pick([`inflation at ${S.pi} per cent`, `a bank rate of ${S.bank} per cent`, `unemployment at ${S.u} per cent`, ...(S.poll ? [`${aOrAn(S.poll.pollster)} ${S.poll.pollster} that has the government at ${S.poll.gov}`] : []), S.minority ? `a government ${num(S.short)} ${S.short === 1 ? 'vote' : 'votes'} short of a majority` : `a majority of ${num(S.govSeats - S.majority + 1)}`]);
 const econFigure = (S, r) => r.pick([`inflation at ${S.pi} per cent`, `a bank rate of ${S.bank} per cent`, `unemployment at ${S.u} per cent`]);
 const critic = (S, party, k = 0) => { const l = S.L[party]; const pool = C.mpsOf(party).filter((id) => id !== l); return pool.length ? pool[(k * 7 + 3) % pool.length] : l; };
 

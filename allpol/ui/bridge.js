@@ -14,7 +14,7 @@ export { issueLabel, lowerLead } from '../engine/newsdesk.js';
 export { firstSentenceOf, skipAddress } from '../engine/press.js';
 export { quotesOf } from '../engine/copydesk.js';
 export { lettersCopy } from '../engine/newsdesk.js';
-export { lowerKeep, properPlace, partyTag, partyLong, poss, seatsWord, ordinalNum, sentences } from '../engine/util.js';
+export { lowerKeep, properPlace, partyTag, partyLong, poss, seatsWord, ordinalNum, sentences, stopped, aOrAn } from '../engine/util.js';
 export { ministersNow, officersNow, leadersNow, pmNow, govParty } from '../engine/ministry.js';
 export { staleNames, currentNames } from '../engine/history.js';
 export { sceneFacts } from '../engine/lines.js';

@@ -10,6 +10,7 @@ import { inst, F, roleOf, facts, blocked, spend, roll, applyFx, moveIssue, tell,
 import { issueLive } from './issues.js';
 import { queueRegard } from './npc.js';
 import { logLive } from './liverecord.js';
+import { stopped } from './util.js';
 
 const SECRETARIAT = F({ key: 'parl_relations', name: 'Parliamentary Relations Secretariat', role: 'House of Commons and Senate' });
 const PROTOCOL = F({ key: 'protocol_office', name: 'Office of Protocol', role: 'Department of External Affairs' });
@@ -345,7 +346,7 @@ export function viewAirport(state, world) {
       `How it works: you go, and at ${t.place} you make two choices. What you choose, and how well you carry it off, comes home with you: your standing, the press, the people you travelled with, and where the country stands on the file. It is told in full in the turn report.`,
     ] }] });
   }
-  if (arr.length) threads.push({ id: `yow-arr-w${state.week}`, title: `Arrivals: ${arr.filter((v) => v.meet).map((v) => v.who.replace(/^(a|an|the) /, '')).join('; ') || 'this week\'s visitors'}`, week: state.week, by: PROTOCOL, arrivals: arr.filter((v) => v.meet).map((v) => ({ id: v.id, who: v.who, head: v.head, from: v.from, ask: v.ask, why: blocked(state, { id: `meet_${v.id}`, hours: 2 }) })), posts: arr.map((v, i) => ({ by: PROTOCOL, day: i, time: '10:00', paras: [`Arriving at Uplands from ${v.from}: ${v.who}, led by ${v.head}. They are in Ottawa to talk about ${v.ask}. ${v.meet ? 'Their program has two hours open for someone in your position: ask this office.' : 'Their program is closed to all but ministers and officials.'}`] })) });
+  if (arr.length) threads.push({ id: `yow-arr-w${state.week}`, title: `Arrivals: ${arr.filter((v) => v.meet).map((v) => v.who.replace(/^(a|an|the) /, '')).join('; ') || 'this week\'s visitors'}`, week: state.week, by: PROTOCOL, arrivals: arr.filter((v) => v.meet).map((v) => ({ id: v.id, who: v.who, head: v.head, from: v.from, ask: v.ask, why: blocked(state, { id: `meet_${v.id}`, hours: 2 }) })), posts: arr.map((v, i) => ({ by: PROTOCOL, day: i, time: '10:00', paras: [`Arriving at Uplands from ${v.from}: ${v.who}, led by ${stopped(v.head)} They are in Ottawa to talk about ${v.ask}. ${v.meet ? 'Their program has two hours open for someone in your position: ask this office.' : 'Their program is closed to all but ministers and officials.'}`] })) });
   for (const l of [...A0.log].reverse().slice(0, 4)) threads.push({ id: `yow-log-${l.key.replace(/[^a-z0-9]/gi, '-')}`, title: `Back from ${l.place}: ${l.event}`, week: l.week, by: TOWER, posts: [{ by: { id: state.player.id }, day: 6, time: '21:00', paras: [l.text.replace(/ What moved:.*$/, '')] }] });
   return { id: 'airport', threads, trips: board, trip: tripView(state, world), went, actions: [], topic: null };
 }

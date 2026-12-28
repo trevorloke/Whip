@@ -9,7 +9,7 @@ import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting, longDate } from './time.js';
-import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences, sentences, lowerKeep } from './util.js';
+import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences, sentences, lowerKeep, stopped } from './util.js';
 import { liveRecord, youDid, cameOff } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
@@ -666,13 +666,13 @@ export function composeBroadcast(state, world, { S = situation(state, world), ou
   const seg = [];
   const lead = items[0] || { headline: 'A quiet night on the Hill', text: 'It was a quiet week in Ottawa.' };
   const heads = [lead, ...special, ...items.slice(1)].map((x) => x.headline).filter(Boolean).filter((h, i, a) => a.indexOf(h) === i).slice(0, 3);
-  seg.push({ kind: 'open', title: 'Tonight', speaker: anchor, graphicId: null, text: `${ctv ? 'Good evening. Here is the news.' : fr ? 'Good evening, ladies and gentlemen. This is Le Téléjournal.' : `Good evening. This is ${show}.`} ${heads.map((h, i) => `${['Tonight', 'Also tonight', 'And'][i]}: ${lower1(h).replace(/\.$/, '')}.`).join(' ')}` });
+  seg.push({ kind: 'open', title: 'Tonight', speaker: anchor, graphicId: null, text: `${ctv ? 'Good evening. Here is the news.' : fr ? 'Good evening, ladies and gentlemen. This is Le Téléjournal.' : `Good evening. This is ${show}.`} ${heads.map((h, i) => `${['Tonight', 'Also tonight', 'And'][i]}: ${stopped(lower1(h))}`).join(' ')}` });
   const CORR = ctv ? ['on Parliament Hill', 'in the foyer of the House of Commons', 'outside the Langevin Block'] : fr ? ['on Parliament Hill', 'in the corridor outside the caucus room'] : ['on Parliament Hill', 'in the Commons foyer', 'on Wellington Street', 'outside the Centre Block'];
   const report = (x, i) => {
     const react = x.issueId ? reaction(S, state, world, x.issueId, hash(outletId, S.wk, i) % 5, { max: 2 }) : [];
     const where = x.topic === 'west' || x.topic === 'energy' ? pk(['in Calgary', 'in Edmonton'], outletId, S.wk) : x.topic === 'atlantic' ? pk(['in Halifax', 'in St. John\'s'], outletId, S.wk) : x.topic === 'unity' ? pk(['in Quebec City', 'in Montreal'], outletId, S.wk) : pk(CORR, outletId, S.wk, i);
     const name = pk(ctv ? ['Craig Ellison', 'Marjorie Tate', 'Don Abernethy'] : fr ? ['Lucie Paquin', 'Marc-André Fiset'] : ['Elaine Prowse', 'Hugh Carmody', 'Peter Vanstone', 'Louise Arcand'], outletId, i, S.wk);
-    const text = [`${x.text || `${x.headline}.`}`, react.length ? `${react[0]}${react[1] ? ` ${react[1]}` : ''}` : megaReaction(S, state, world, hash(outletId, i)), i === 0 ? arithmetic(S, state, hash(outletId, S.wk, 9)) : null, `${name}, ${ctv ? 'CTV News' : fr ? 'Radio-Canada' : 'CBC News'}, ${where.replace(/^(in|on|outside) /, '')}.`].filter(Boolean).join(' ');
+    const text = [x.text || stopped(x.headline), react.length ? `${react[0]}${react[1] ? ` ${react[1]}` : ''}` : megaReaction(S, state, world, hash(outletId, i)), i === 0 ? arithmetic(S, state, hash(outletId, S.wk, 9)) : null, `${name}, ${ctv ? 'CTV News' : fr ? 'Radio-Canada' : 'CBC News'}, ${where.replace(/^(in|on|outside) /, '')}.`].filter(Boolean).join(' ');
     return { kind: 'report', title: truncWords(x.headline, 12), speaker: `${name}, ${where}`, graphicId: null, text };
   };
   seg.push(report(lead, 0));

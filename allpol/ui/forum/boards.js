@@ -3,7 +3,7 @@
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
-import { isSitting, sitsIn, DOC_KINDS, lowerKeep, partyTag, seatsWord, partyLine, ministerOnFile } from '../bridge.js';
+import { isSitting, sitsIn, DOC_KINDS, lowerKeep, partyTag, seatsWord, partyLine, ministerOnFile, stopped } from '../bridge.js';
 import { postsFor, playerThreads, isUnread, ui } from './store.js';
 import { npcHears } from './people.js';
 import * as C from './chatter.js';
@@ -96,7 +96,9 @@ function talkThreads(board, prefix, label) {
           // an answer carries the line it answers, quoted under the poster's name
           const prevText = x.replyToSlot ? textOf.get(x.replyToSlot) : null;
           const quote = prevText && x.prevNpcId ? { who: who(x.prevNpcId), text: C.firstSentence(prevText) } : null;
-          return P('post', x.npcId, wk, /\b(dies|died|dead|death|funeral)\b/i.test(topic) ? 4 + Math.min(2, Math.floor(j / 2)) : Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}`, ...(quote ? { quote } : {}), ...(x.aide ? { title: `Posted in your name by ${x.aide.name}, your ${x.aide.title}` } : {}) });
+          // an answer to the player's own post has the date it has in the player's thread (engine/playerposts.js), after the post
+          const own = x.playerPost ? postsFor((st().playerPosts?.weeks?.[wk] || []).find((y) => y.id === x.postId)?.threadId).find((y) => y.forumSlot === x.slotId) : null;
+          return P('post', x.npcId, wk, own ? own.day : /\b(dies|died|dead|death|funeral)\b/i.test(topic) ? 4 + Math.min(2, Math.floor(j / 2)) : Math.min(4, (x.playerPost ? 3 : 2) + Math.floor(j / 2)), own ? own.time : `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}`, ...(quote ? { quote } : {}), ...(x.aide ? { title: `Posted in your name by ${x.aide.name}, your ${x.aide.title}` } : {}) });
         }) });
       i++;
     }
@@ -740,7 +742,7 @@ function editorialThreads(c) {
     if (f.poll) out.push({ id: `poll-w${wk}`, title: `Poll: ${Object.entries(f.poll.national || {}).filter(([k]) => k !== 'OTH').map(([k, v]) => `${ptag(k)} ${v}`).join(', ')} (${f.poll.pollster})`, starter: extra('fic_pollster_desk', f.poll.pollster || 'Pollster', 'Released to the press'), week: wk, tags: ['Poll'], posts: [P('post', extra('fic_pollster_desk', f.poll.pollster || 'Pollster', 'Released to the press'), wk, 4, '06:00', [`National vote intention, decided voters: ${Object.entries(f.poll.national || {}).map(([k, v]) => `${ptag(k) || k} ${v}%`).join(', ')}.`, ...(f.poll.footnote || [])])] });
     for (const pg of f.pages.slice(0, 3)) {
       const od = (c.w.outlets || []).find((o) => o.id === pg.outlet?.id);
-      out.push({ id: `ed-${wk}-${pg.outlet?.id}`, title: `${pg.outlet?.name}: editorial, ${weekOfLabel(wk)}`, starter: extra(`fic_ed_${pg.outlet?.id}`, `The editors, ${pg.outlet?.name}`, od?.stance || 'Editorial board'), week: wk, posts: [P('post', extra(`fic_ed_${pg.outlet?.id}`, `The editors, ${pg.outlet?.name}`, 'Editorial board'), wk, 5, '05:00', [`${pg.lead?.headline}.`, ...(pg.lead?.body || []), od?.stance ? `(This paper: ${od.stance}.)` : ''].filter(Boolean), { title: 'Editorial' })] });
+      out.push({ id: `ed-${wk}-${pg.outlet?.id}`, title: `${pg.outlet?.name}: editorial, ${weekOfLabel(wk)}`, starter: extra(`fic_ed_${pg.outlet?.id}`, `The editors, ${pg.outlet?.name}`, od?.stance || 'Editorial board'), week: wk, posts: [P('post', extra(`fic_ed_${pg.outlet?.id}`, `The editors, ${pg.outlet?.name}`, 'Editorial board'), wk, 5, '05:00', [stopped(pg.lead?.headline), ...(pg.lead?.body || []), od?.stance ? `(This paper: ${od.stance}.)` : ''].filter(Boolean), { title: 'Editorial' })] });
     }
   }
   return out;
@@ -875,7 +877,7 @@ function broadcastThreads(c) {
   const out = [];
   for (const wk of weeksBack(4).filter((w2) => c.s.press.feed?.[w2]?.tv)) {
     const f = c.s.press.feed[wk];
-    out.push({ id: `tv-${wk}`, title: `${f.tv.show || 'The National'}: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${x.headline}. ${x.text || ''}`)].filter(Boolean))] });
+    out.push({ id: `tv-${wk}`, title: `${f.tv.show || 'The National'}: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${stopped(x.headline)} ${x.text || ''}`)].filter(Boolean))] });
     out.push({ id: `radio-${wk}`, title: `${f.radio?.show || 'The open-line show'}, ${f.radio?.station}: the callers`, starter: f.radio?.host, week: wk, radio: f.radio, posts: [P('post', f.radio?.host?.id || f.radio?.host, wk, 1, '09:05', [C.fill(rng('pat', wk).pick(c.w.templates?.radioPatter || ['You\'re on the air.']))]), ...(f.radio?.callers || []).map((x, i) => P('post', extra(`gen_caller_${wk}_${i}`, `Caller from ${x.from}`, 'Open Line'), wk, 1, `09:${String(10 + i * 6).padStart(2, '0')}`, [x.text]))] });
   }
   return out;

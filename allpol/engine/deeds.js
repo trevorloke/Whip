@@ -9,7 +9,7 @@ import { card, relOf, traitsOf } from './npc.js';
 import { roleOf, ministerTitle } from './who.js';
 import { partyWord } from './parties.js';
 import { weekStart, longDate } from './time.js';
-import { cap1, lowerKeep, lowerOpen, sentences, truncWords, words } from './util.js';
+import { cap1, lowerKeep, lowerOpen, sentences, stopped, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { SOCRED_DEAL } from './rules/balance.js';
 import { rngFrom } from './rng.js';
@@ -291,7 +291,7 @@ const BEAT_WHY = {
 
 // ------------------------------------------------------------------------------------------------ the few that matter
 const CAP = { press: 1, beat: 1, applause: 1, move: 1 };
-const sentence = (t) => { const x = cap1(String(t || '').trim()); return !x ? '' : /[.!?]["']*$/.test(x) ? x : `${x}.`; };
+const sentence = (t) => stopped(cap1(String(t || '').trim()));
 /** The name, with who that is to the player where the rest of the line does not say it ("Alex Jupp, MP for Mississauga North,"). */
 function named(d) {
   const who = String(d.who || '').trim();
