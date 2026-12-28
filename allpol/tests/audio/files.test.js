@@ -177,6 +177,7 @@ test('the index is what tools/audio/build_index.py writes from the records', () 
     want[r.kind === 'music' ? 'music' : 'sfx'][r.id] = { file: r.files[0], v: r.sha256.slice(0, 8), bytes: r.bytes, seconds: r.seconds,
       loop_s: r.loop ? r.loop.period_s : null, lufs: r.measured.integrated_lufs, title: r.title };
     for (const k of ['gain_db', 'ch', 'rate']) if (r[k] != null) want[r.kind === 'music' ? 'music' : 'sfx'][r.id][k] = r[k];
+    if (r.takes) want.sfx[r.id].takes = r.takes.slice(1).map((t) => ({ file: t.file, v: t.sha256.slice(0, 8), bytes: t.bytes, seconds: t.seconds }));
   }
   assert.deepEqual(index, want);
   assert.deepEqual(Object.keys(index.music), Object.keys(index.music).slice().sort(), 'sorted, so the file is stable');

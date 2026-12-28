@@ -1,0 +1,64 @@
+{
+ "v": 1,
+ "id": "room-office-day",
+ "kind": "sfx",
+ "title": "The office by day",
+ "moment": "the office and the in-tray by day",
+ "files": [
+  "sfx/room-office-day.mp3"
+ ],
+ "bytes": 92484,
+ "sha256": "5bc7949a3a395fdf91fa38f66e4ab716953e9507e303857f164ca5837f0d60f5",
+ "seconds": 19.0,
+ "loop": {
+  "period_s": 17.0,
+  "tail_s": 2.0,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded and synthesised",
+ "what": "The air of a building with its fans running (recorded inside a large building), softened, with the faint 120 Hz of the lights added.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -20.1,
+  "centroid_hz": 253,
+  "clipped_samples": 0,
+  "dc": 8.9e-07,
+  "ends": 4e-05,
+  "held_by_peak": false,
+  "join_step_db": -0.5,
+  "swell_db": 1.4
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "recorded and synthesised",
+ "changes": "Made by our own script over the recording \"AMBPrisn_Interior prison background; mostly fan noise\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/SSE_Library_AMBIENCE). The air of a building with its fans running (recorded inside a large building), softened, with the faint 120 Hz of the lights added.",
+ "includes": [
+  {
+   "title": "AMBPrisn_Interior prison background; mostly fan noise",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+   "source_file": "https://archive.org/download/SSE_Library_AMBIENCE/PRISON/AMBPrisn_Interior%20prison%20background%3B%20mostly%20fan%20noise_CS_USC.wav",
+   "source_sha256": "c045484def9e8261ab89fe5fd8cff98fec6f62439ce27d7d100ca671f0245f62",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

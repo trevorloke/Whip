@@ -1,0 +1,57 @@
+{
+ "v": 1,
+ "id": "rubber-stamp",
+ "kind": "sfx",
+ "title": "A rubber stamp",
+ "moment": "a decision is stamped; the fortnight is committed",
+ "files": [
+  "sfx/rubber-stamp.mp3"
+ ],
+ "bytes": 4008,
+ "sha256": "368c0cd04709b36cd8b5264d6dc3b9cc184285df65d0f3b0af503c713466ebbe",
+ "seconds": 0.584,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded and synthesised",
+ "what": "The blow is a real one on hollow wood, dulled; the slap of the rubber and the ink letting go are synthesised.",
+ "measured": {
+  "integrated_lufs": -20.0,
+  "asked_lufs": -20,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -4.8,
+  "centroid_hz": 256,
+  "clipped_samples": 0,
+  "dc": 1.8e-06,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "recorded and synthesised",
+ "changes": "Made by our own script over the recording \"R28-55-Thumps on Large Hollow Wooden Surface\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/Red_Library_Impacts). The blow is a real one on hollow wood, dulled; the slap of the rubber and the ink letting go are synthesised.",
+ "includes": [
+  {
+   "title": "R28-55-Thumps on Large Hollow Wooden Surface",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Impacts",
+   "source_file": "https://archive.org/download/Red_Library_Impacts/R28-55-Thumps%20on%20Large%20Hollow%20Wooden%20Surface.wav",
+   "source_sha256": "5e2e34c1e69af985cd3e4518b714a1ac37cb88208a76103dbd996161f00228f1",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

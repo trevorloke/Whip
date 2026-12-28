@@ -1,0 +1,64 @@
+{
+ "v": 1,
+ "id": "bed-radiator",
+ "kind": "sfx",
+ "title": "The radiator",
+ "moment": "the office in winter",
+ "files": [
+  "sfx/bed-radiator.mp3"
+ ],
+ "bytes": 114948,
+ "sha256": "be0102f9f45cde5b58a1be0d0b764312da977e7a9fc1e13acb84400421696462",
+ "seconds": 18.0,
+ "loop": {
+  "period_s": 16.0,
+  "tail_s": 2.0,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded and synthesised",
+ "what": "Real steam escaping, softened to a valve's breath; the ticks of the iron are synthesised.",
+ "measured": {
+  "integrated_lufs": -32.0,
+  "asked_lufs": -32,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -8.6,
+  "centroid_hz": 1542,
+  "clipped_samples": 0,
+  "dc": 5.7e-06,
+  "ends": 2e-05,
+  "held_by_peak": false,
+  "join_step_db": -1.0,
+  "swell_db": 7.5
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "recorded and synthesised",
+ "changes": "Made by our own script over the recording \"G39-24-Steam Hiss\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/GOLD_TAPE_39_Miscellaneous). Real steam escaping, softened to a valve's breath; the ticks of the iron are synthesised.",
+ "includes": [
+  {
+   "title": "G39-24-Steam Hiss",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+   "source_file": "https://archive.org/download/GOLD_TAPE_39_Miscellaneous/G39-24-Steam%20Hiss.wav",
+   "source_sha256": "fefb32b3b347898c0a2445aae6566f664900d3adeab9e49101f6601454785f2b",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

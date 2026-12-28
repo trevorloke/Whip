@@ -1,0 +1,73 @@
+{
+ "v": 1,
+ "id": "newspaper-thump",
+ "kind": "sfx",
+ "title": "The morning paper lands",
+ "moment": "the paper drops on the desk",
+ "files": [
+  "sfx/newspaper-thump.mp3"
+ ],
+ "bytes": 6609,
+ "sha256": "c90d88f9e585f318efe72fa5fd4556e1a6925114a21357e6f1d6539e580f93cd",
+ "seconds": 0.934,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A blow on hollow wood, dulled, with a newspaper opening over it, put together here.",
+ "measured": {
+  "integrated_lufs": -20.0,
+  "asked_lufs": -20,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -9.1,
+  "centroid_hz": 271,
+  "clipped_samples": 0,
+  "dc": 1.4e-05,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Impacts",
+ "source_file": "https://archive.org/download/Red_Library_Impacts/R28-55-Thumps%20on%20Large%20Hollow%20Wooden%20Surface.wav",
+ "source_title": "R28-55-Thumps on Large Hollow Wooden Surface",
+ "source_sha256": "5e2e34c1e69af985cd3e4518b714a1ac37cb88208a76103dbd996161f00228f1",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R28-55-Thumps on Large Hollow Wooden Surface\" and \"R15-04-Newspaper Being Opened\" (https://archive.org/details/Red_Library_Foley_Props_1) and \"R20-03-Pull Paper Out of Typewriter\" (https://archive.org/details/Red_Library_Communications); hiss reduced where there was some, faded, level set. A blow on hollow wood, dulled, with a newspaper opening over it, put together here.",
+ "includes": [
+  {
+   "title": "R15-04-Newspaper Being Opened",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+   "source_file": "https://archive.org/download/Red_Library_Foley_Props_1/R15-04-Newspaper%20Being%20Opened.wav",
+   "source_sha256": "633fc56066f4866a13bda429c18a79f26a772176e04d6e9d7eeb582ee9496bf0",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  },
+  {
+   "title": "R20-03-Pull Paper Out of Typewriter",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Communications",
+   "source_file": "https://archive.org/download/Red_Library_Communications/R20-03-Pull%20Paper%20Out%20of%20Typewriter.wav",
+   "source_sha256": "b8e74607a33ca375e658f7b8700a76490a504115461b41342544ca5eebb2f5f7",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

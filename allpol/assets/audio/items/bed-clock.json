@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "bed-clock",
+ "kind": "sfx",
+ "title": "The clock on the wall",
+ "moment": "the office",
+ "files": [
+  "sfx/bed-clock.mp3"
+ ],
+ "bytes": 81576,
+ "sha256": "dc739dc97539f08ff03cc9cae22f176bbc8fd2aae267313a924398f25ffe899f",
+ "seconds": 12.228,
+ "loop": {
+  "period_s": 12.128,
+  "tail_s": 0.1,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A mechanical clock.",
+ "measured": {
+  "integrated_lufs": -32.0,
+  "asked_lufs": -32,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -13.8,
+  "centroid_hz": 1591,
+  "clipped_samples": 0,
+  "dc": 3.2e-08,
+  "ends": 0.00012,
+  "held_by_peak": false,
+  "join_step_db": 0.8,
+  "swell_db": 4.6
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Machines_2",
+ "source_file": "https://archive.org/download/Red_Library_Machines_2/R20-16-Mechanical%20Clock%20Tick-Tocks.wav",
+ "source_title": "R20-16-Mechanical Clock Tick-Tocks",
+ "source_sha256": "1105c5da19c24affdebfdb3a8069a5655693c518ed217853a6828c233db65069",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-16-Mechanical Clock Tick-Tocks\"; hiss reduced where there was some, faded, level set. A mechanical clock."
+}

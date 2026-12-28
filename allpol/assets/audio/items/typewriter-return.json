@@ -1,0 +1,57 @@
+{
+ "v": 1,
+ "id": "typewriter-return",
+ "kind": "sfx",
+ "title": "The carriage goes back",
+ "moment": "a post, a message or a draft is sent",
+ "files": [
+  "sfx/typewriter-return.mp3"
+ ],
+ "bytes": 8846,
+ "sha256": "4a9dd1ae8e30578263b96d272ba4b28ca0ae18462d888339e35ec0e6c4020c4c",
+ "seconds": 1.434,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded and synthesised",
+ "what": "The roller and ratchet are a real typewriter's; the one stroke of the margin bell is synthesised.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.8,
+  "centroid_hz": 606,
+  "clipped_samples": 0,
+  "dc": 1.5e-05,
+  "ends": 5e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "recorded and synthesised",
+ "changes": "Made by our own script over the recording \"R16-41-Typewriter Roller Movements\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/Red_Library_Communications). The roller and ratchet are a real typewriter's; the one stroke of the margin bell is synthesised.",
+ "includes": [
+  {
+   "title": "R16-41-Typewriter Roller Movements",
+   "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+   "source": "https://archive.org/details/Red_Library_Communications",
+   "source_file": "https://archive.org/download/Red_Library_Communications/R16-41-Typewriter%20Roller%20Movements.wav",
+   "source_sha256": "5f07f31d267fab787404428202ac22ebd7886300f766b34c17b796000a8618a1",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Cut, cleaned, filtered and laid into the effect."
+  }
+ ]
+}

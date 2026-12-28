@@ -17,6 +17,8 @@ def build():
         # gain_db: how much the player turns the file; ch and rate: how a bed is held once decoded (engine.js)
         for k in ('gain_db', 'ch', 'rate'):
             if r.get(k) is not None: e[k] = r[k]
+        # the other takes of an effect: the engine goes round them
+        if r.get('takes'): e['takes'] = [dict(file=t['file'], v=t['sha256'][:8], bytes=t['bytes'], seconds=t['seconds']) for t in r['takes'][1:]]
         out['music' if r['kind'] == 'music' else 'sfx'][r['id']] = e
     return out
 

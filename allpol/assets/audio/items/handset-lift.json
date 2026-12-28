@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "handset-lift",
+ "kind": "sfx",
+ "title": "The handset is lifted",
+ "moment": "a call is taken",
+ "files": [
+  "sfx/handset-lift.mp3"
+ ],
+ "bytes": 4297,
+ "sha256": "cd40bfb87de2b09edc1b1c6e33319c7dde20532af0fbec7cc64fc65152ca1a9d",
+ "seconds": 0.494,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A telephone receiver lifted from its cradle.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -6.7,
+  "centroid_hz": 1129,
+  "clipped_samples": 0,
+  "dc": 8.4e-06,
+  "ends": 2e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-19-Lift%20and%20Hang%20Up%20Telephone%20Receiver.wav",
+ "source_title": "R20-19-Lift and Hang Up Telephone Receiver",
+ "source_sha256": "7efeb19427f7ba0df0d90425886ef55a2c5c53fdfce35723b878c34a6997123e",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-19-Lift and Hang Up Telephone Receiver\"; hiss reduced where there was some, faded, level set. A telephone receiver lifted from its cradle."
+}

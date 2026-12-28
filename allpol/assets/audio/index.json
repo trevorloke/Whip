@@ -131,5 +131,499 @@
    "gain_db": -2
   }
  },
- "sfx": {}
+ "sfx": {
+  "applause-hall": {
+   "file": "sfx/applause-hall.mp3",
+   "v": "ded27bdf",
+   "bytes": 69340,
+   "seconds": 8.534,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "Applause in a hall",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "bed-clock": {
+   "file": "sfx/bed-clock.mp3",
+   "v": "dc739dc9",
+   "bytes": 81576,
+   "seconds": 12.228,
+   "loop_s": 12.128,
+   "lufs": -32.0,
+   "title": "The clock on the wall",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "bed-radiator": {
+   "file": "sfx/bed-radiator.mp3",
+   "v": "be0102f9",
+   "bytes": 114948,
+   "seconds": 18.0,
+   "loop_s": 16.0,
+   "lufs": -32.0,
+   "title": "The radiator",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "bed-street": {
+   "file": "sfx/bed-street.mp3",
+   "v": "b656d52d",
+   "bytes": 146376,
+   "seconds": 27.5,
+   "loop_s": 25.0,
+   "lufs": -32.0,
+   "title": "The street through the glass",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "crowd-cheer": {
+   "file": "sfx/crowd-cheer.mp3",
+   "v": "b0f37346",
+   "bytes": 49149,
+   "seconds": 6.434,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "A hall cheers",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "crowd-groan": {
+   "file": "sfx/crowd-groan.mp3",
+   "v": "7ab53624",
+   "bytes": 30839,
+   "seconds": 5.784,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "A hall takes it badly",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "denied": {
+   "file": "sfx/denied.mp3",
+   "v": "ddad4ef4",
+   "bytes": 2759,
+   "seconds": 0.414,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "A knuckle on the desk",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "desk-thump": {
+   "file": "sfx/desk-thump-1.mp3",
+   "v": "d65612fb",
+   "bytes": 13159,
+   "seconds": 2.334,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "Members thump their desks",
+   "gain_db": -6,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/desk-thump-2.mp3",
+     "v": "dfd13f78",
+     "bytes": 13162,
+     "seconds": 2.334
+    },
+    {
+     "file": "sfx/desk-thump-3.mp3",
+     "v": "4521dab1",
+     "bytes": 12926,
+     "seconds": 2.334
+    }
+   ]
+  },
+  "division-bell-loop": {
+   "file": "sfx/division-bell-loop.mp3",
+   "v": "10495b54",
+   "bytes": 51980,
+   "seconds": 7.9,
+   "loop_s": 6.0,
+   "lufs": -22.0,
+   "title": "The division bells",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 44100
+  },
+  "file-drawer": {
+   "file": "sfx/file-drawer.mp3",
+   "v": "b4cbe903",
+   "bytes": 12511,
+   "seconds": 1.934,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "A file drawer",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "footsteps-corridor": {
+   "file": "sfx/footsteps-corridor.mp3",
+   "v": "3523d580",
+   "bytes": 25909,
+   "seconds": 3.784,
+   "loop_s": null,
+   "lufs": -30.0,
+   "title": "Footsteps in a corridor",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "handset-down": {
+   "file": "sfx/handset-down.mp3",
+   "v": "db37386c",
+   "bytes": 4321,
+   "seconds": 0.534,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "The handset is put down",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "handset-lift": {
+   "file": "sfx/handset-lift.mp3",
+   "v": "cd40bfb8",
+   "bytes": 4297,
+   "seconds": 0.494,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "The handset is lifted",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "hired-handshake-chair": {
+   "file": "sfx/hired-handshake-chair.mp3",
+   "v": "bbff67e2",
+   "bytes": 18105,
+   "seconds": 2.384,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "A chair pulled up",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "key-press": {
+   "file": "sfx/key-press-1.mp3",
+   "v": "0a1766f6",
+   "bytes": 1850,
+   "seconds": 0.124,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A desk key",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/key-press-2.mp3",
+     "v": "d389f664",
+     "bytes": 1980,
+     "seconds": 0.124
+    },
+    {
+     "file": "sfx/key-press-3.mp3",
+     "v": "75bf458e",
+     "bytes": 1798,
+     "seconds": 0.124
+    }
+   ]
+  },
+  "lamp-switch": {
+   "file": "sfx/lamp-switch-1.mp3",
+   "v": "6367be8c",
+   "bytes": 4919,
+   "seconds": 0.584,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "The desk lamp",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/lamp-switch-2.mp3",
+     "v": "da24bc01",
+     "bytes": 4971,
+     "seconds": 0.584
+    }
+   ]
+  },
+  "murmur-approve": {
+   "file": "sfx/murmur-approve.mp3",
+   "v": "c0e8e97c",
+   "bytes": 29045,
+   "seconds": 5.034,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A murmur of approval",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "murmur-shame": {
+   "file": "sfx/murmur-shame.mp3",
+   "v": "b37d5b0b",
+   "bytes": 25690,
+   "seconds": 4.834,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A murmur against",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "newspaper-thump": {
+   "file": "sfx/newspaper-thump.mp3",
+   "v": "c90d88f9",
+   "bytes": 6609,
+   "seconds": 0.934,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "The morning paper lands",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "page-turn": {
+   "file": "sfx/page-turn-1.mp3",
+   "v": "462cbd6f",
+   "bytes": 5886,
+   "seconds": 0.594,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "A page turns",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/page-turn-2.mp3",
+     "v": "b42f028e",
+     "bytes": 4660,
+     "seconds": 0.474
+    },
+    {
+     "file": "sfx/page-turn-3.mp3",
+     "v": "0c68cfaa",
+     "bytes": 5392,
+     "seconds": 0.534
+    }
+   ]
+  },
+  "paper-settle": {
+   "file": "sfx/paper-settle.mp3",
+   "v": "b222832c",
+   "bytes": 4581,
+   "seconds": 0.584,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A sheet is put down",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "paper-slide": {
+   "file": "sfx/paper-slide-1.mp3",
+   "v": "504e8920",
+   "bytes": 5050,
+   "seconds": 0.624,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A sheet slides out",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/paper-slide-2.mp3",
+     "v": "fa881924",
+     "bytes": 3672,
+     "seconds": 0.394
+    }
+   ]
+  },
+  "pencil-rub": {
+   "file": "sfx/pencil-rub.mp3",
+   "v": "f8e27679",
+   "bytes": 6531,
+   "seconds": 0.854,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "An eraser",
+   "gain_db": -3,
+   "ch": 1
+  },
+  "pencil-tick": {
+   "file": "sfx/pencil-tick-1.mp3",
+   "v": "b1c3c5c4",
+   "bytes": 2997,
+   "seconds": 0.284,
+   "loop_s": null,
+   "lufs": -26.0,
+   "title": "A pencil stroke",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/pencil-tick-2.mp3",
+     "v": "1d60a55c",
+     "bytes": 3362,
+     "seconds": 0.314
+    },
+    {
+     "file": "sfx/pencil-tick-3.mp3",
+     "v": "fa9a8501",
+     "bytes": 2944,
+     "seconds": 0.264
+    }
+   ]
+  },
+  "rain-on-glass": {
+   "file": "sfx/rain-on-glass.mp3",
+   "v": "6ec28c3e",
+   "bytes": 83124,
+   "seconds": 11.6,
+   "loop_s": 9.6,
+   "lufs": -32.0,
+   "title": "Rain on the window",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-chamber": {
+   "file": "sfx/room-chamber.mp3",
+   "v": "296b5023",
+   "bytes": 190152,
+   "seconds": 33.5,
+   "loop_s": 31.0,
+   "lufs": -30.0,
+   "title": "The chamber",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-hall": {
+   "file": "sfx/room-hall.mp3",
+   "v": "6a7e77c0",
+   "bytes": 236016,
+   "seconds": 33.5,
+   "loop_s": 31.0,
+   "lufs": -30.0,
+   "title": "The hall",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-office-day": {
+   "file": "sfx/room-office-day.mp3",
+   "v": "5bc7949a",
+   "bytes": 92484,
+   "seconds": 19.0,
+   "loop_s": 17.0,
+   "lufs": -30.0,
+   "title": "The office by day",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "room-office-night": {
+   "file": "sfx/room-office-night.mp3",
+   "v": "4708b3f0",
+   "bytes": 85356,
+   "seconds": 19.0,
+   "loop_s": 17.0,
+   "lufs": -32.0,
+   "title": "The office by lamplight",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "rubber-stamp": {
+   "file": "sfx/rubber-stamp.mp3",
+   "v": "368c0cd0",
+   "bytes": 4008,
+   "seconds": 0.584,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "A rubber stamp",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "telephone-ring": {
+   "file": "sfx/telephone-ring.mp3",
+   "v": "cba28f48",
+   "bytes": 29224,
+   "seconds": 4.084,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "The telephone rings",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "teletype-loop": {
+   "file": "sfx/teletype-loop.mp3",
+   "v": "60b9ec4b",
+   "bytes": 87588,
+   "seconds": 12.339,
+   "loop_s": 10.839,
+   "lufs": -30.0,
+   "title": "The wire machine",
+   "gain_db": -3,
+   "ch": 1,
+   "rate": 32000
+  },
+  "tv-switch-on": {
+   "file": "sfx/tv-switch-on.mp3",
+   "v": "7b3181af",
+   "bytes": 19451,
+   "seconds": 2.234,
+   "loop_s": null,
+   "lufs": -20.0,
+   "title": "The television comes on",
+   "gain_db": -6,
+   "ch": 1
+  },
+  "typewriter-key": {
+   "file": "sfx/typewriter-key-1.mp3",
+   "v": "d14be38f",
+   "bytes": 4321,
+   "seconds": 0.504,
+   "loop_s": null,
+   "lufs": -24.0,
+   "title": "A typewriter key",
+   "gain_db": -3,
+   "ch": 1,
+   "takes": [
+    {
+     "file": "sfx/typewriter-key-2.mp3",
+     "v": "9bb53b4e",
+     "bytes": 3956,
+     "seconds": 0.494
+    },
+    {
+     "file": "sfx/typewriter-key-3.mp3",
+     "v": "8db90ce6",
+     "bytes": 4086,
+     "seconds": 0.474
+    },
+    {
+     "file": "sfx/typewriter-key-4.mp3",
+     "v": "1079564a",
+     "bytes": 3618,
+     "seconds": 0.444
+    },
+    {
+     "file": "sfx/typewriter-key-5.mp3",
+     "v": "0a3b3d00",
+     "bytes": 4113,
+     "seconds": 0.484
+    }
+   ]
+  },
+  "typewriter-return": {
+   "file": "sfx/typewriter-return.mp3",
+   "v": "4a9dd1ae",
+   "bytes": 8846,
+   "seconds": 1.434,
+   "loop_s": null,
+   "lufs": -22.0,
+   "title": "The carriage goes back",
+   "gain_db": -3,
+   "ch": 1
+  }
+ }
 }

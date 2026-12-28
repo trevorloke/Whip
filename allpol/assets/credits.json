@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 101,
+    "records": 136,
     "share_alike": 7,
     "share_alike_ids": [
       "allons-voir",
@@ -27,7 +27,7 @@
       "photographs-share-alike": 2,
       "renders-textures": 14,
       "generated": 49,
-      "music-sound": 13,
+      "music-sound": 48,
       "party-logos": 4,
       "fonts": 4
     }
@@ -2108,6 +2108,22 @@
           ]
         },
         {
+          "id": "applause-hall",
+          "kind": "sfx",
+          "title": "Applause in a hall",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Applause",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R02-04-Steady Applause\"; hiss reduced where there was some, faded, level set. A hall clapping steadily and then stopping by itself.",
+          "date": null,
+          "files": [
+            "sfx/applause-hall.mp3"
+          ]
+        },
+        {
           "id": "arena-lights",
           "kind": "music",
           "title": "Arena Lights",
@@ -2160,6 +2176,65 @@
           ]
         },
         {
+          "id": "bed-clock",
+          "kind": "sfx",
+          "title": "The clock on the wall",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Machines_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-16-Mechanical Clock Tick-Tocks\"; hiss reduced where there was some, faded, level set. A mechanical clock.",
+          "date": null,
+          "files": [
+            "sfx/bed-clock.mp3"
+          ]
+        },
+        {
+          "id": "bed-radiator",
+          "kind": "sfx",
+          "title": "The radiator",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"G39-24-Steam Hiss\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/GOLD_TAPE_39_Miscellaneous). Real steam escaping, softened to a valve's breath; the ticks of the iron are synthesised.",
+          "date": null,
+          "files": [
+            "sfx/bed-radiator.mp3"
+          ],
+          "includes": [
+            {
+              "title": "G39-24-Steam Hiss",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
+          "id": "bed-street",
+          "kind": "sfx",
+          "title": "The street through the glass",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"AMBTraf_Light traffic on Sunset Blvd\"; hiss reduced where there was some, faded, level set. Light traffic on a city boulevard, everything over 1.6 kHz taken down as a closed window does.",
+          "date": null,
+          "files": [
+            "sfx/bed-street.mp3"
+          ]
+        },
+        {
           "id": "claire-fontaine",
           "kind": "music",
           "title": "À la claire fontaine",
@@ -2176,6 +2251,38 @@
           ]
         },
         {
+          "id": "crowd-cheer",
+          "kind": "sfx",
+          "title": "A hall cheers",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R08-54-Large Crowd Cheering at Event\"; hiss reduced where there was some, faded, level set. A large crowd cheering, brought up quickly and let die away.",
+          "date": null,
+          "files": [
+            "sfx/crowd-cheer.mp3"
+          ]
+        },
+        {
+          "id": "crowd-groan",
+          "kind": "sfx",
+          "title": "A hall takes it badly",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R25-05-Crowd Murmurs and Gasps in Courtroom\"; hiss reduced where there was some, faded, level set. A crowd's sudden breath and the murmur after it, softened over 3.2 kHz; laid over itself three times, out of step.",
+          "date": null,
+          "files": [
+            "sfx/crowd-groan.mp3"
+          ]
+        },
+        {
           "id": "dapper-dan",
           "kind": "music",
           "title": "Dapper Dan",
@@ -2189,6 +2296,120 @@
           "date": null,
           "files": [
             "music/dapper-dan.mp3"
+          ]
+        },
+        {
+          "id": "denied",
+          "kind": "sfx",
+          "title": "A knuckle on the desk",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Doors",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R09-46-Variety of Door Knocks\"; hiss reduced where there was some, faded, level set. One knock on wood, dulled.",
+          "date": null,
+          "files": [
+            "sfx/denied.mp3"
+          ]
+        },
+        {
+          "id": "desk-thump",
+          "kind": "sfx",
+          "title": "Members thump their desks",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Foley_Props_3",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R22-36-Bang on Wooden Table\"; hiss reduced where there was some, faded, level set. Single blows of a hand on a wooden table, twelve to a take, as four people near and far would. No recording of a chamber was used.",
+          "date": null,
+          "files": [
+            "sfx/desk-thump-1.mp3",
+            "sfx/desk-thump-2.mp3",
+            "sfx/desk-thump-3.mp3"
+          ]
+        },
+        {
+          "id": "division-bell-loop",
+          "kind": "sfx",
+          "title": "The division bells",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/division-bell-loop.mp3"
+          ]
+        },
+        {
+          "id": "file-drawer",
+          "kind": "sfx",
+          "title": "A file drawer",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R16-38-Drawers Open Shut\"; hiss reduced where there was some, faded, level set. A drawer run home and shut.",
+          "date": null,
+          "files": [
+            "sfx/file-drawer.mp3"
+          ]
+        },
+        {
+          "id": "footsteps-corridor",
+          "kind": "sfx",
+          "title": "Footsteps in a corridor",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Footsteps_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R10-51-Interior Footsteps\"; hiss reduced where there was some, faded, level set. Paces on a hard floor in a room that answers, getting quieter as if going away.",
+          "date": null,
+          "files": [
+            "sfx/footsteps-corridor.mp3"
+          ]
+        },
+        {
+          "id": "handset-down",
+          "kind": "sfx",
+          "title": "The handset is put down",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-22-1930s Telephone Hang Up\"; hiss reduced where there was some, faded, level set. A telephone receiver hung up.",
+          "date": null,
+          "files": [
+            "sfx/handset-down.mp3"
+          ]
+        },
+        {
+          "id": "handset-lift",
+          "kind": "sfx",
+          "title": "The handset is lifted",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-19-Lift and Hang Up Telephone Receiver\"; hiss reduced where there was some, faded, level set. A telephone receiver lifted from its cradle.",
+          "date": null,
+          "files": [
+            "sfx/handset-lift.mp3"
           ]
         },
         {
@@ -2226,6 +2447,22 @@
           ]
         },
         {
+          "id": "hired-handshake-chair",
+          "kind": "sfx",
+          "title": "A chair pulled up",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Creaks",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R17-41-Wooden Chair\"; hiss reduced where there was some, faded, level set. A wooden chair moved and sat on.",
+          "date": null,
+          "files": [
+            "sfx/hired-handshake-chair.mp3"
+          ]
+        },
+        {
           "id": "hotcake-syrup",
           "kind": "music",
           "title": "Hotcake Syrup",
@@ -2255,6 +2492,41 @@
           "date": null,
           "files": [
             "music/keep-on-burning.mp3"
+          ]
+        },
+        {
+          "id": "key-press",
+          "kind": "sfx",
+          "title": "A desk key",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"MECHClik_Metal clicks; several takes\"; hiss reduced where there was some, faded, level set. Three clicks of a small metal part, softened over 3.8 kHz.",
+          "date": null,
+          "files": [
+            "sfx/key-press-1.mp3",
+            "sfx/key-press-2.mp3",
+            "sfx/key-press-3.mp3"
+          ]
+        },
+        {
+          "id": "lamp-switch",
+          "kind": "sfx",
+          "title": "The desk lamp",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"MECHSwtch_Footsteps; turning off several light switches\"; hiss reduced where there was some, faded, level set. Two of several light switches turned off in a room.",
+          "date": null,
+          "files": [
+            "sfx/lamp-switch-1.mp3",
+            "sfx/lamp-switch-2.mp3"
           ]
         },
         {
@@ -2289,6 +2561,170 @@
               "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
               "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
             }
+          ]
+        },
+        {
+          "id": "murmur-approve",
+          "kind": "sfx",
+          "title": "A murmur of approval",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R07-45-Low Murmurs\"; hiss reduced where there was some, faded, level set. A crowd murmuring low: its rise and its fall, with the middle taken out; laid over itself once, out of step.",
+          "date": null,
+          "files": [
+            "sfx/murmur-approve.mp3"
+          ]
+        },
+        {
+          "id": "murmur-shame",
+          "kind": "sfx",
+          "title": "A murmur against",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R07-33-Angry Large Group\"; hiss reduced where there was some, faded, level set. A large group, angry: one swell and its fall, softened over 2.6 kHz and set back in a room; laid over itself three times, out of step.",
+          "date": null,
+          "files": [
+            "sfx/murmur-shame.mp3"
+          ]
+        },
+        {
+          "id": "newspaper-thump",
+          "kind": "sfx",
+          "title": "The morning paper lands",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Impacts",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R28-55-Thumps on Large Hollow Wooden Surface\" and \"R15-04-Newspaper Being Opened\" (https://archive.org/details/Red_Library_Foley_Props_1) and \"R20-03-Pull Paper Out of Typewriter\" (https://archive.org/details/Red_Library_Communications); hiss reduced where there was some, faded, level set. A blow on hollow wood, dulled, with a newspaper opening over it, put together here.",
+          "date": null,
+          "files": [
+            "sfx/newspaper-thump.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R15-04-Newspaper Being Opened",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            },
+            {
+              "title": "R20-03-Pull Paper Out of Typewriter",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Communications",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
+          "id": "page-turn",
+          "kind": "sfx",
+          "title": "A page turns",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Foley_Props_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R17-54-Turning Magazine Pages\"; hiss reduced where there was some, faded, level set. Three pages of a magazine turned by hand.",
+          "date": null,
+          "files": [
+            "sfx/page-turn-1.mp3",
+            "sfx/page-turn-2.mp3",
+            "sfx/page-turn-3.mp3"
+          ]
+        },
+        {
+          "id": "paper-settle",
+          "kind": "sfx",
+          "title": "A sheet is put down",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Foley_Props_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R19-10-Sheet of Paper Movement and Crumple\"; hiss reduced where there was some, faded, level set. A sheet of paper moved and let go, softened over 3.8 kHz.",
+          "date": null,
+          "files": [
+            "sfx/paper-settle.mp3"
+          ]
+        },
+        {
+          "id": "paper-slide",
+          "kind": "sfx",
+          "title": "A sheet slides out",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-03-Pull Paper Out of Typewriter\" and \"R15-04-Newspaper Being Opened\" (https://archive.org/details/Red_Library_Foley_Props_1); hiss reduced where there was some, faded, level set. A sheet pulled from a typewriter, and a newspaper opened: the swish of each alone.",
+          "date": null,
+          "files": [
+            "sfx/paper-slide-1.mp3",
+            "sfx/paper-slide-2.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R15-04-Newspaper Being Opened",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
+          "id": "pencil-rub",
+          "kind": "sfx",
+          "title": "An eraser",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/pencil-rub.mp3"
+          ]
+        },
+        {
+          "id": "pencil-tick",
+          "kind": "sfx",
+          "title": "A pencil stroke",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/pencil-tick-1.mp3",
+            "sfx/pencil-tick-2.mp3",
+            "sfx/pencil-tick-3.mp3"
           ]
         },
         {
@@ -2327,6 +2763,135 @@
           ]
         },
         {
+          "id": "rain-on-glass",
+          "kind": "sfx",
+          "title": "Rain on the window",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Nature_Rain",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R23-33-Raining from Inside\"; hiss reduced where there was some, faded, level set. Rain heard from inside a room.",
+          "date": null,
+          "files": [
+            "sfx/rain-on-glass.mp3"
+          ]
+        },
+        {
+          "id": "room-chamber",
+          "kind": "sfx",
+          "title": "The chamber",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R08-37-Large Group Murmur\"; hiss reduced where there was some, faded, level set. A large group murmuring in a room, evened and softened over 4.5 kHz.",
+          "date": null,
+          "files": [
+            "sfx/room-chamber.mp3"
+          ]
+        },
+        {
+          "id": "room-hall",
+          "kind": "sfx",
+          "title": "The hall",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Crowds_Indoor_1",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R08-48-Crowd in Reverberant Space\"; hiss reduced where there was some, faded, level set. A crowd in a hall that echoes, evened.",
+          "date": null,
+          "files": [
+            "sfx/room-hall.mp3"
+          ]
+        },
+        {
+          "id": "room-office-day",
+          "kind": "sfx",
+          "title": "The office by day",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"AMBPrisn_Interior prison background; mostly fan noise\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/SSE_Library_AMBIENCE). The air of a building with its fans running (recorded inside a large building), softened, with the faint 120 Hz of the lights added.",
+          "date": null,
+          "files": [
+            "sfx/room-office-day.mp3"
+          ],
+          "includes": [
+            {
+              "title": "AMBPrisn_Interior prison background; mostly fan noise",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
+          "id": "room-office-night",
+          "kind": "sfx",
+          "title": "The office by lamplight",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"AMBPrisn_Interior prison background; mostly fan noise\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/SSE_Library_AMBIENCE). The same air, darker and quieter, with the 120 Hz of the lights added.",
+          "date": null,
+          "files": [
+            "sfx/room-office-night.mp3"
+          ],
+          "includes": [
+            {
+              "title": "AMBPrisn_Interior prison background; mostly fan noise",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
+          "id": "rubber-stamp",
+          "kind": "sfx",
+          "title": "A rubber stamp",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"R28-55-Thumps on Large Hollow Wooden Surface\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/Red_Library_Impacts). The blow is a real one on hollow wood, dulled; the slap of the rubber and the ink letting go are synthesised.",
+          "date": null,
+          "files": [
+            "sfx/rubber-stamp.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R28-55-Thumps on Large Hollow Wooden Surface",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Impacts",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
+          ]
+        },
+        {
           "id": "sundown",
           "kind": "music",
           "title": "Sundown",
@@ -2340,6 +2905,101 @@
           "date": null,
           "files": [
             "music/sundown.mp3"
+          ]
+        },
+        {
+          "id": "telephone-ring",
+          "kind": "sfx",
+          "title": "The telephone rings",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-21-Telephone Rings - Metal Bell\"; hiss reduced where there was some, faded, level set. One ring, about two seconds, of a telephone with a metal bell, and the bell dying away.",
+          "date": null,
+          "files": [
+            "sfx/telephone-ring.mp3"
+          ]
+        },
+        {
+          "id": "teletype-loop",
+          "kind": "sfx",
+          "title": "The wire machine",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-17-Teletype Machine\"; hiss reduced where there was some, faded, level set. A teletype printing.",
+          "date": null,
+          "files": [
+            "sfx/teletype-loop.mp3"
+          ]
+        },
+        {
+          "id": "tv-switch-on",
+          "kind": "sfx",
+          "title": "The television comes on",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: made by our own script",
+          "date": null,
+          "files": [
+            "sfx/tv-switch-on.mp3"
+          ]
+        },
+        {
+          "id": "typewriter-key",
+          "kind": "sfx",
+          "title": "A typewriter key",
+          "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+          "source": "https://archive.org/details/Red_Library_Communications",
+          "licence": "CC0 1.0",
+          "licence_class": "CC0",
+          "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "our_file": "CC0 1.0",
+          "changes": "Cut from \"R20-01-Manual Typewriter in Office\"; hiss reduced where there was some, faded, level set. Five strokes on a manual typewriter in an office.",
+          "date": null,
+          "files": [
+            "sfx/typewriter-key-1.mp3",
+            "sfx/typewriter-key-2.mp3",
+            "sfx/typewriter-key-3.mp3",
+            "sfx/typewriter-key-4.mp3",
+            "sfx/typewriter-key-5.mp3"
+          ]
+        },
+        {
+          "id": "typewriter-return",
+          "kind": "sfx",
+          "title": "The carriage goes back",
+          "author": "Made for the project",
+          "source": "tools/audio/sfx/effects.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "Made by our own script over the recording \"R16-41-Typewriter Roller Movements\" (USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith; CC0 1.0; https://archive.org/details/Red_Library_Communications). The roller and ratchet are a real typewriter's; the one stroke of the margin bell is synthesised.",
+          "date": null,
+          "files": [
+            "sfx/typewriter-return.mp3"
+          ],
+          "includes": [
+            {
+              "title": "R16-41-Typewriter Roller Movements",
+              "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+              "source": "https://archive.org/details/Red_Library_Communications",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Cut, cleaned, filtered and laid into the effect."
+            }
           ]
         },
         {

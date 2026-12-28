@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "paper-settle",
+ "kind": "sfx",
+ "title": "A sheet is put down",
+ "moment": "a sheet or a file closes",
+ "files": [
+  "sfx/paper-settle.mp3"
+ ],
+ "bytes": 4581,
+ "sha256": "b222832ce712a49122c313b65763a76d263902ac3bd52e8b93fcfcde15451532",
+ "seconds": 0.584,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A sheet of paper moved and let go, softened over 3.8 kHz.",
+ "measured": {
+  "integrated_lufs": -26.0,
+  "asked_lufs": -26,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -12.6,
+  "centroid_hz": 1559,
+  "clipped_samples": 0,
+  "dc": 1.2e-06,
+  "ends": 6e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Foley_Props_2",
+ "source_file": "https://archive.org/download/Red_Library_Foley_Props_2/R19-10-Sheet%20of%20Paper%20Movement%20and%20Crumple.wav",
+ "source_title": "R19-10-Sheet of Paper Movement and Crumple",
+ "source_sha256": "9576825aa9327887d025d15da75b9842c9c8add82ca1785e860e9dfb344c0274",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R19-10-Sheet of Paper Movement and Crumple\"; hiss reduced where there was some, faded, level set. A sheet of paper moved and let go, softened over 3.8 kHz."
+}

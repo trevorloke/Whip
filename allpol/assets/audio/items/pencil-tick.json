@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "id": "pencil-tick",
+ "kind": "sfx",
+ "title": "A pencil stroke",
+ "moment": "an hour or an appearance is pencilled into the diary",
+ "files": [
+  "sfx/pencil-tick-1.mp3",
+  "sfx/pencil-tick-2.mp3",
+  "sfx/pencil-tick-3.mp3"
+ ],
+ "bytes": 2997,
+ "sha256": "b1c3c5c4e6493f97c41a21a6c7353eeef3af47dfd3c128980c5935bd5dc9c657",
+ "seconds": 0.284,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "synthesised",
+ "what": "No recording of a pencil was found. Noise shaped by the grain of the paper and the speed of the hand.",
+ "measured": {
+  "integrated_lufs": -26.0,
+  "asked_lufs": -26,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.9,
+  "centroid_hz": 3721,
+  "clipped_samples": 0,
+  "dc": 4.4e-06,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/pencil-tick-1.mp3",
+   "bytes": 2997,
+   "sha256": "b1c3c5c4e6493f97c41a21a6c7353eeef3af47dfd3c128980c5935bd5dc9c657",
+   "seconds": 0.284,
+   "lufs": -26.0,
+   "true_peak_dbtp": -11.9
+  },
+  {
+   "file": "sfx/pencil-tick-2.mp3",
+   "bytes": 3362,
+   "sha256": "1d60a55cfb86b502a20b8fd1861f7468c4bf1ae775c6e76fb2fd3df4d99450ba",
+   "seconds": 0.314,
+   "lufs": -26.0,
+   "true_peak_dbtp": -13.8
+  },
+  {
+   "file": "sfx/pencil-tick-3.mp3",
+   "bytes": 2944,
+   "sha256": "fa9a8501def2546473ad64b2817bba178322a20dde84735c42251f862d9ebcd4",
+   "seconds": 0.264,
+   "lufs": -26.0,
+   "true_peak_dbtp": -10.4
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "synthesised",
+ "changes": "none: made by our own script"
+}

@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "telephone-ring",
+ "kind": "sfx",
+ "title": "The telephone rings",
+ "moment": "a call comes in",
+ "files": [
+  "sfx/telephone-ring.mp3"
+ ],
+ "bytes": 29224,
+ "sha256": "cba28f48c567192bc0d788d30111fb6ec036a922ce677bc6f56505234d1feb02",
+ "seconds": 4.084,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "One ring, about two seconds, of a telephone with a metal bell, and the bell dying away.",
+ "measured": {
+  "integrated_lufs": -20.0,
+  "asked_lufs": -20,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -16.5,
+  "centroid_hz": 2023,
+  "clipped_samples": 0,
+  "dc": 4.5e-08,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-21-Telephone%20Rings%20-%20Metal%20Bell.wav",
+ "source_title": "R20-21-Telephone Rings - Metal Bell",
+ "source_sha256": "413527793cc8551e005548f69d36a6e50725f71428991385349a3f770be70393",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-21-Telephone Rings - Metal Bell\"; hiss reduced where there was some, faded, level set. One ring, about two seconds, of a telephone with a metal bell, and the bell dying away."
+}

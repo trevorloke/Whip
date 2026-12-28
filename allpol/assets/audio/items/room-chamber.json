@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "room-chamber",
+ "kind": "sfx",
+ "title": "The chamber",
+ "moment": "the House, Question Period, a division",
+ "files": [
+  "sfx/room-chamber.mp3"
+ ],
+ "bytes": 190152,
+ "sha256": "296b5023f7c532e548867fc72c2f605025931569c7e68b6de633ca44cffbb867",
+ "seconds": 33.5,
+ "loop": {
+  "period_s": 31.0,
+  "tail_s": 2.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A large group murmuring in a room, evened and softened over 4.5 kHz.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -20.6,
+  "centroid_hz": 502,
+  "clipped_samples": 0,
+  "dc": 7.3e-07,
+  "ends": 2e-05,
+  "held_by_peak": false,
+  "join_step_db": 0.2,
+  "swell_db": 2.3
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+ "source_file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R08-37-Large%20Group%20Murmur.wav",
+ "source_title": "R08-37-Large Group Murmur",
+ "source_sha256": "c274e07ae0497bb23ed336d6618ae220aa757683e33141dd29c6c6a5cce30245",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R08-37-Large Group Murmur\"; hiss reduced where there was some, faded, level set. A large group murmuring in a room, evened and softened over 4.5 kHz."
+}

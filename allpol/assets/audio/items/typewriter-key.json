@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "typewriter-key",
+ "kind": "sfx",
+ "title": "A typewriter key",
+ "moment": "typing: on a line break, at most twice a second",
+ "files": [
+  "sfx/typewriter-key-1.mp3",
+  "sfx/typewriter-key-2.mp3",
+  "sfx/typewriter-key-3.mp3",
+  "sfx/typewriter-key-4.mp3",
+  "sfx/typewriter-key-5.mp3"
+ ],
+ "bytes": 4321,
+ "sha256": "d14be38f8aa14652a2c93ef6848bd7c6170ec305991f78950093029bd8afef3a",
+ "seconds": 0.504,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Five strokes on a manual typewriter in an office.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.9,
+  "centroid_hz": 1715,
+  "clipped_samples": 0,
+  "dc": 2.6e-05,
+  "ends": 9e-05,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/typewriter-key-1.mp3",
+   "bytes": 4321,
+   "sha256": "d14be38f8aa14652a2c93ef6848bd7c6170ec305991f78950093029bd8afef3a",
+   "seconds": 0.504,
+   "lufs": -24.0,
+   "true_peak_dbtp": -11.9
+  },
+  {
+   "file": "sfx/typewriter-key-2.mp3",
+   "bytes": 3956,
+   "sha256": "9bb53b4ea053a41a4fec6ed9f342132001fb2874c6763a5dc157aadc71ffb88e",
+   "seconds": 0.494,
+   "lufs": -24.0,
+   "true_peak_dbtp": -12.9
+  },
+  {
+   "file": "sfx/typewriter-key-3.mp3",
+   "bytes": 4086,
+   "sha256": "8db90ce6a754a9fa7a84c95b4775b4498004d52f1518a3d4b8aee728447b08d9",
+   "seconds": 0.474,
+   "lufs": -23.9,
+   "true_peak_dbtp": -10.8
+  },
+  {
+   "file": "sfx/typewriter-key-4.mp3",
+   "bytes": 3618,
+   "sha256": "1079564a845fd54c307d4a97c865022646692934fe9b63927210b353f6b4f9da",
+   "seconds": 0.444,
+   "lufs": -24.0,
+   "true_peak_dbtp": -10.4
+  },
+  {
+   "file": "sfx/typewriter-key-5.mp3",
+   "bytes": 4113,
+   "sha256": "0a3b3d00216e8e9c68b5e1d863419a7b41a36cd62836106a3631eb2f5575bb1a",
+   "seconds": 0.484,
+   "lufs": -24.0,
+   "true_peak_dbtp": -12.7
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-01-Manual%20Typewriter%20in%20Office.wav",
+ "source_title": "R20-01-Manual Typewriter in Office",
+ "source_sha256": "63287fc79c9d89751453bb8f8b50fa65f046bd48d9912ecfd664f90eddf6f7fc",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-01-Manual Typewriter in Office\"; hiss reduced where there was some, faded, level set. Five strokes on a manual typewriter in an office."
+}

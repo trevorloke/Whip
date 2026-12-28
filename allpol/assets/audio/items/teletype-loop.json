@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "teletype-loop",
+ "kind": "sfx",
+ "title": "The wire machine",
+ "moment": "the wait between turns",
+ "files": [
+  "sfx/teletype-loop.mp3"
+ ],
+ "bytes": 87588,
+ "sha256": "60b9ec4bc23a5e0340ea5f0b4e15415263c18af2e041b1a38e87d26e035d0f67",
+ "seconds": 12.339,
+ "loop": {
+  "period_s": 10.839,
+  "tail_s": 1.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A teletype printing.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -16.7,
+  "centroid_hz": 919,
+  "clipped_samples": 0,
+  "dc": 1.6e-06,
+  "ends": 3e-05,
+  "held_by_peak": false,
+  "join_step_db": -0.1,
+  "swell_db": 3.5
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-17-Teletype%20Machine.wav",
+ "source_title": "R20-17-Teletype Machine",
+ "source_sha256": "f84f96aa26982f98f5c0541d6fe077ac5de7d501b797f6631f517a4312df3a17",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-17-Teletype Machine\"; hiss reduced where there was some, faded, level set. A teletype printing."
+}

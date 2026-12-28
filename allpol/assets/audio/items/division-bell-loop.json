@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "id": "division-bell-loop",
+ "kind": "sfx",
+ "title": "The division bells",
+ "moment": "the bells ring to call the members in",
+ "files": [
+  "sfx/division-bell-loop.mp3"
+ ],
+ "bytes": 51980,
+ "sha256": "10495b54f5a94c722617fc5396b2e4b9c9fcc4f27607100f6c4ad0d8a0b38b96",
+ "seconds": 7.9,
+ "loop": {
+  "period_s": 6.0,
+  "tail_s": 1.9,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 44100,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "synthesised",
+ "what": "One cup gong struck fourteen times a second, down a stone corridor. Re-mastered from -11.6 LUFS.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -13.5,
+  "centroid_hz": 953,
+  "clipped_samples": 0,
+  "dc": 4.5e-06,
+  "ends": 0.00057,
+  "held_by_peak": false,
+  "join_step_db": -1.8,
+  "swell_db": 6.5
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "synthesised",
+ "changes": "none: made by our own script"
+}

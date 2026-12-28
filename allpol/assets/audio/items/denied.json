@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "denied",
+ "kind": "sfx",
+ "title": "A knuckle on the desk",
+ "moment": "an action that cannot be taken",
+ "files": [
+  "sfx/denied.mp3"
+ ],
+ "bytes": 2759,
+ "sha256": "ddad4ef46155b4f4021408cab9485167793494eed17bdb4236ae4980e1d0f540",
+ "seconds": 0.414,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "One knock on wood, dulled.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -7.1,
+  "centroid_hz": 427,
+  "clipped_samples": 0,
+  "dc": 8.5e-07,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Doors",
+ "source_file": "https://archive.org/download/Red_Library_Doors/R09-46-Variety%20of%20Door%20Knocks.wav",
+ "source_title": "R09-46-Variety of Door Knocks",
+ "source_sha256": "7ccd991e0780920aea3e1905daaed01d774cf48c4b9eacbfd0d398aea3d77cb6",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R09-46-Variety of Door Knocks\"; hiss reduced where there was some, faded, level set. One knock on wood, dulled."
+}

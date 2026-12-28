@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "applause-hall",
+ "kind": "sfx",
+ "title": "Applause in a hall",
+ "moment": "an oath, a new leader, a convention speech",
+ "files": [
+  "sfx/applause-hall.mp3"
+ ],
+ "bytes": 69340,
+ "sha256": "ded27bdf2f0ea600c84f9b349dc24e8a315e67c4055dd2566fbac5361dc6ba21",
+ "seconds": 8.534,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A hall clapping steadily and then stopping by itself.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.8,
+  "centroid_hz": 1382,
+  "clipped_samples": 0,
+  "dc": 6.8e-07,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Crowds_Applause",
+ "source_file": "https://archive.org/download/Red_Library_Crowds_Applause/R02-04-Steady%20Applause.wav",
+ "source_title": "R02-04-Steady Applause",
+ "source_sha256": "4524b82ef6485fc77f1aa0632148ebf7456536e10bd81413d4675184eebccf44",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R02-04-Steady Applause\"; hiss reduced where there was some, faded, level set. A hall clapping steadily and then stopping by itself."
+}

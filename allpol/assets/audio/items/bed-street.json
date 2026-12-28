@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "bed-street",
+ "kind": "sfx",
+ "title": "The street through the glass",
+ "moment": "the office by day",
+ "files": [
+  "sfx/bed-street.mp3"
+ ],
+ "bytes": 146376,
+ "sha256": "b656d52ddf69cfccf7cca86780987764bcf2dab2e367a70f57c2032d1ea534d9",
+ "seconds": 27.5,
+ "loop": {
+  "period_s": 25.0,
+  "tail_s": 2.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "Light traffic on a city boulevard, everything over 1.6 kHz taken down as a closed window does.",
+ "measured": {
+  "integrated_lufs": -32.0,
+  "asked_lufs": -32,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -19.2,
+  "centroid_hz": 464,
+  "clipped_samples": 0,
+  "dc": 8.2e-07,
+  "ends": 1e-05,
+  "held_by_peak": false,
+  "join_step_db": -0.3,
+  "swell_db": 2.7
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/SSE_Library_AMBIENCE",
+ "source_file": "https://archive.org/download/SSE_Library_AMBIENCE/TRAFFIC/AMBTraf_Light%20traffic%20on%20Sunset%20Blvd_CS_USC.wav",
+ "source_title": "AMBTraf_Light traffic on Sunset Blvd",
+ "source_sha256": "e74abd2a49f6f8de428dda485b26cc6ed342dd27a1acdd849d51aaf3ca0a25ab",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"AMBTraf_Light traffic on Sunset Blvd\"; hiss reduced where there was some, faded, level set. Light traffic on a city boulevard, everything over 1.6 kHz taken down as a closed window does."
+}

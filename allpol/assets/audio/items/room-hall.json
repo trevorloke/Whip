@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "room-hall",
+ "kind": "sfx",
+ "title": "The hall",
+ "moment": "conventions, headquarters, rallies",
+ "files": [
+  "sfx/room-hall.mp3"
+ ],
+ "bytes": 236016,
+ "sha256": "6a7e77c0fe220dafaee0fd4a9e1bb0f10f25900058f8c70dbd3537a696701981",
+ "seconds": 33.5,
+ "loop": {
+  "period_s": 31.0,
+  "tail_s": 2.5,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "A crowd in a hall that echoes, evened.",
+ "measured": {
+  "integrated_lufs": -30.0,
+  "asked_lufs": -30,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -18.6,
+  "centroid_hz": 633,
+  "clipped_samples": 0,
+  "dc": 6e-07,
+  "ends": 2e-05,
+  "held_by_peak": false,
+  "join_step_db": 0.1,
+  "swell_db": 3.0
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Crowds_Indoor_1",
+ "source_file": "https://archive.org/download/Red_Library_Crowds_Indoor_1/R08-48-Crowd%20in%20Reverberant%20Space.wav",
+ "source_title": "R08-48-Crowd in Reverberant Space",
+ "source_sha256": "2c2a6db8bca96b703f23a466b4d7655479bd15842fd6ba01a59aae3735487921",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R08-48-Crowd in Reverberant Space\"; hiss reduced where there was some, faded, level set. A crowd in a hall that echoes, evened."
+}

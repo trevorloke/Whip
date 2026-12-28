@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "id": "lamp-switch",
+ "kind": "sfx",
+ "title": "The desk lamp",
+ "moment": "the lamp is lit or put out",
+ "files": [
+  "sfx/lamp-switch-1.mp3",
+  "sfx/lamp-switch-2.mp3"
+ ],
+ "bytes": 4919,
+ "sha256": "6367be8c81de826e21ec8cd2e5ca307af69c98277072d39635dc0d7f7f1e84ab",
+ "seconds": 0.584,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Two of several light switches turned off in a room.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -4.7,
+  "centroid_hz": 2502,
+  "clipped_samples": 0,
+  "dc": 5.2e-08,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/lamp-switch-1.mp3",
+   "bytes": 4919,
+   "sha256": "6367be8c81de826e21ec8cd2e5ca307af69c98277072d39635dc0d7f7f1e84ab",
+   "seconds": 0.584,
+   "lufs": -22.0,
+   "true_peak_dbtp": -4.7
+  },
+  {
+   "file": "sfx/lamp-switch-2.mp3",
+   "bytes": 4971,
+   "sha256": "da24bc01f019b7cbe72bdbcd9b90f9cd110bfcba25741499a377c344adbcdc8b",
+   "seconds": 0.584,
+   "lufs": -22.0,
+   "true_peak_dbtp": -4.4
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+ "source_file": "https://archive.org/download/SSE_Library_MECHANICAL/SWITCH/MECHSwtch_Footsteps%3B%20turning%20off%20several%20light%20switches_CS_USC.wav",
+ "source_title": "MECHSwtch_Footsteps; turning off several light switches",
+ "source_sha256": "58dc72a07a4f7ce76ecdc2dd5ba524960a72e2b533aec4e246d042c4e1d5b3ae",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"MECHSwtch_Footsteps; turning off several light switches\"; hiss reduced where there was some, faded, level set. Two of several light switches turned off in a room."
+}

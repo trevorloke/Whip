@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "desk-thump",
+ "kind": "sfx",
+ "title": "Members thump their desks",
+ "moment": "the House approves",
+ "files": [
+  "sfx/desk-thump-1.mp3",
+  "sfx/desk-thump-2.mp3",
+  "sfx/desk-thump-3.mp3"
+ ],
+ "bytes": 13159,
+ "sha256": "d65612fbb39f27f85677abc3c1fa5738ee4beb20d69e8fd2f14041620877a9be",
+ "seconds": 2.334,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Single blows of a hand on a wooden table, twelve to a take, as four people near and far would. No recording of a chamber was used.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -11.1,
+  "centroid_hz": 555,
+  "clipped_samples": 0,
+  "dc": 3e-07,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/desk-thump-1.mp3",
+   "bytes": 13159,
+   "sha256": "d65612fbb39f27f85677abc3c1fa5738ee4beb20d69e8fd2f14041620877a9be",
+   "seconds": 2.334,
+   "lufs": -22.0,
+   "true_peak_dbtp": -11.1
+  },
+  {
+   "file": "sfx/desk-thump-2.mp3",
+   "bytes": 13162,
+   "sha256": "dfd13f78e13f05771742bf2fa51c1569ea45c97dbd59ec47c5457cd8c3e352b3",
+   "seconds": 2.334,
+   "lufs": -22.0,
+   "true_peak_dbtp": -10.3
+  },
+  {
+   "file": "sfx/desk-thump-3.mp3",
+   "bytes": 12926,
+   "sha256": "4521dab119549f17088f14a20c8318a956e4d3a59ad7863f0bcc4bac00efd102",
+   "seconds": 2.334,
+   "lufs": -22.0,
+   "true_peak_dbtp": -11.1
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Foley_Props_3",
+ "source_file": "https://archive.org/download/Red_Library_Foley_Props_3/R22-36-Bang%20on%20Wooden%20Table.wav",
+ "source_title": "R22-36-Bang on Wooden Table",
+ "source_sha256": "d5060997e4f0b0910564b9a02ad8a9fa6f32cdc860e26b522a1f3b877f8005c3",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R22-36-Bang on Wooden Table\"; hiss reduced where there was some, faded, level set. Single blows of a hand on a wooden table, twelve to a take, as four people near and far would. No recording of a chamber was used."
+}

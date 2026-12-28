@@ -62,3 +62,21 @@ versions of the tools, so a rebuild elsewhere can tell whether it had the same i
   one. `check_harmony.py` also checks that no key is struck while it is still held.
 - It quotes no existing tune. `tests/audio/tune.test.js` compares the first twelve notes of each tune with a table
   of well-known openings; that is a guard, not a proof.
+
+## The effects and the rooms (`sfx/`)
+
+Fifty small files cut from real recordings where one was found, and synthesised where none was. Each record says which.
+
+```
+P=python3.12                                   # numpy and scipy; ffmpeg and lame on the path
+$P tools/audio/sfx/build.py WORK_DIR           # recordings (downloaded and checked by sha256) -> assets/audio/sfx and items
+$P tools/audio/sfx/ears.py MODELS OUT.json assets/audio/sfx/*.mp3      # optional: what a tagger and a speech recogniser make of them
+$P tools/audio/sfx/build.py WORK_DIR --ears OUT.json                   # the same files again, with that opinion kept in the records
+$P tools/audio/build_index.py && node tools/credits/build.mjs && $P tools/audio/sfx/page.py
+```
+
+- `effects.py`: the table. One entry an effect: what it is, when it is heard, its level, the recording and the seconds used. `dsp.py`: the tools it uses. `sources.json`: every recording, with its page, file, licence and sha256.
+- Level: a one-shot is set by its loudest 400 ms (EBU R128 momentary), a bed by its integrated loudness, both as heard from two speakers: -20 LUFS in front, -26 for a touch, -30 for a bed; the true peak stays under -3 dBTP.
+- A bed is a period (`loop.period_s`, to the millisecond) plus an end that fades while the next pass comes in under it. Nothing is spliced.
+- Several takes: `takes` in the record and in `index.json`. The engine goes round them.
+- **Heard.** `gain_db` turns an effect down (6 dB in front, 3 dB otherwise) until a person has listened. `design/realism/listen-effects.html` is the page for that. When the owner says yes, write it into `HEARD` in `build.py` and build again; the figures never say that a sound is good.

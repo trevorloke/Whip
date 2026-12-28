@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "key-press",
+ "kind": "sfx",
+ "title": "A desk key",
+ "moment": "any key on the desk",
+ "files": [
+  "sfx/key-press-1.mp3",
+  "sfx/key-press-2.mp3",
+  "sfx/key-press-3.mp3"
+ ],
+ "bytes": 1850,
+ "sha256": "0a1766f690fb42f4996e6fc7b1db705e49a4f625ec8495684ac180b5ec61fb47",
+ "seconds": 0.124,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Three clicks of a small metal part, softened over 3.8 kHz.",
+ "measured": {
+  "integrated_lufs": -26.0,
+  "asked_lufs": -26,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -8.9,
+  "centroid_hz": 1638,
+  "clipped_samples": 0,
+  "dc": 9.7e-07,
+  "ends": 1e-05,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/key-press-1.mp3",
+   "bytes": 1850,
+   "sha256": "0a1766f690fb42f4996e6fc7b1db705e49a4f625ec8495684ac180b5ec61fb47",
+   "seconds": 0.124,
+   "lufs": -26.0,
+   "true_peak_dbtp": -8.9
+  },
+  {
+   "file": "sfx/key-press-2.mp3",
+   "bytes": 1980,
+   "sha256": "d389f6648c31546f9df9ba8002451e7d73e38b5a81b9b4a676ef22b55874fe24",
+   "seconds": 0.124,
+   "lufs": -25.9,
+   "true_peak_dbtp": -4.8
+  },
+  {
+   "file": "sfx/key-press-3.mp3",
+   "bytes": 1798,
+   "sha256": "75bf458ee600c6be744a9eca033dd419ad0b26bb7264d52130a1d6d9d1710aee",
+   "seconds": 0.124,
+   "lufs": -26.0,
+   "true_peak_dbtp": -9.5
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/SSE_Library_MECHANICAL",
+ "source_file": "https://archive.org/download/SSE_Library_MECHANICAL/CLICK/MECHClik_Metal%20clicks%3B%20several%20takes_CS_USC.wav",
+ "source_title": "MECHClik_Metal clicks; several takes",
+ "source_sha256": "367f1ee211ddd42c26e62f336c4f148d6546603190fbb921bb83d49fb4f9d0f8",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"MECHClik_Metal clicks; several takes\"; hiss reduced where there was some, faded, level set. Three clicks of a small metal part, softened over 3.8 kHz."
+}

@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "handset-down",
+ "kind": "sfx",
+ "title": "The handset is put down",
+ "moment": "a call ends",
+ "files": [
+  "sfx/handset-down.mp3"
+ ],
+ "bytes": 4321,
+ "sha256": "db37386c1d12976f40d87f6e6ad695b9baa49678522bf8316ea301df64e55301",
+ "seconds": 0.534,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A telephone receiver hung up.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -7.5,
+  "centroid_hz": 1352,
+  "clipped_samples": 0,
+  "dc": 2.1e-06,
+  "ends": 5e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Communications",
+ "source_file": "https://archive.org/download/Red_Library_Communications/R20-22-1930s%20Telephone%20Hang%20Up.wav",
+ "source_title": "R20-22-1930s Telephone Hang Up",
+ "source_sha256": "7321102513b964e73e746153408a1ae7c9d6b4c6a6ef61c2de40037f889e49b1",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R20-22-1930s Telephone Hang Up\"; hiss reduced where there was some, faded, level set. A telephone receiver hung up."
+}

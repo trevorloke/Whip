@@ -1,0 +1,250 @@
+{
+ "about": "The recordings the effects are cut from. Every one is in the USC Optical Sound Effects Library on archive.org, whose pages carry CC0 1.0 (read on 28 December 2026). sha1 is the one archive.org publishes for the file.",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "collection": "https://archive.org/details/usc-sound-effect-archive",
+ "files": {
+  "angry": {
+   "title": "R07-33-Angry Large Group",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R07-33-Angry%20Large%20Group.wav",
+   "sha1": "acc44a839b96a603f507cf7bad576b89f5887fd0",
+   "sha256": "20c5265862d9ab8f734528e39b6cc82885f9ea61c775ec6f27001a9e1b78a9a1",
+   "save_as": "R07-33-Angry_Large_Group.wav"
+  },
+  "applause": {
+   "title": "R02-04-Steady Applause",
+   "page": "https://archive.org/details/Red_Library_Crowds_Applause",
+   "file": "https://archive.org/download/Red_Library_Crowds_Applause/R02-04-Steady%20Applause.wav",
+   "sha1": "d3c49184c4d6520838a01b8ba4bc72be50e31c4b",
+   "sha256": "4524b82ef6485fc77f1aa0632148ebf7456536e10bd81413d4675184eebccf44",
+   "save_as": "R02-04-Steady_Applause.wav"
+  },
+  "approve": {
+   "title": "R07-45-Low Murmurs",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R07-45-Low%20Murmurs.wav",
+   "sha1": "c4bee384acd37749ecc473e053a11021f0acbcdf",
+   "sha256": "fa9ecd56088028c5ad84fe75fe84f7f4e591d4a43b67da21f43ddf0ea3d4cb73",
+   "save_as": "R07-45-Low_Murmurs.wav"
+  },
+  "chair": {
+   "title": "R17-41-Wooden Chair",
+   "page": "https://archive.org/details/Red_Library_Creaks",
+   "file": "https://archive.org/download/Red_Library_Creaks/R17-41-Wooden%20Chair.wav",
+   "sha1": "f5db53e8971257da314d1736f0e2b07033e0a793",
+   "sha256": "faaf07e54c6e694fd8a8a8c6b453b6c117acd470c08fe72f53a0106656ade536",
+   "save_as": "R17-41-Wooden_Chair.wav"
+  },
+  "chamber": {
+   "title": "R08-37-Large Group Murmur",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R08-37-Large%20Group%20Murmur.wav",
+   "sha1": "3f2c42940703a8f2d6b4a3f53c6563eab1bfd17b",
+   "sha256": "c274e07ae0497bb23ed336d6618ae220aa757683e33141dd29c6c6a5cce30245",
+   "save_as": "R08-37-Large_Group_Murmur.wav"
+  },
+  "cheer": {
+   "title": "R08-54-Large Crowd Cheering at Event",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R08-54-Large%20Crowd%20Cheering%20at%20Event.wav",
+   "sha1": "383a9d2e437f6ef52065de16fc257fc2c4663693",
+   "sha256": "ead0367bc9f56778a0c5185fd4cd46d4b85003e21a6e6cecab65b25e2bb5c147",
+   "save_as": "R08-54-Large_Crowd_Cheering_at_Event.wav"
+  },
+  "click": {
+   "title": "MECHClik_Metal clicks; several takes",
+   "page": "https://archive.org/details/SSE_Library_MECHANICAL",
+   "file": "https://archive.org/download/SSE_Library_MECHANICAL/CLICK/MECHClik_Metal%20clicks%3B%20several%20takes_CS_USC.wav",
+   "sha1": "4b9184ef039a91f33c2353bf10d15a1da153a917",
+   "sha256": "367f1ee211ddd42c26e62f336c4f148d6546603190fbb921bb83d49fb4f9d0f8",
+   "save_as": "MECHClik_Metal_clicks_several_takes_CS_USC.wav"
+  },
+  "clock": {
+   "title": "R20-16-Mechanical Clock Tick-Tocks",
+   "page": "https://archive.org/details/Red_Library_Machines_2",
+   "file": "https://archive.org/download/Red_Library_Machines_2/R20-16-Mechanical%20Clock%20Tick-Tocks.wav",
+   "sha1": "5f2a6730bc09a1cc722fca7bc6c68f6f12949aff",
+   "sha256": "1105c5da19c24affdebfdb3a8069a5655693c518ed217853a6828c233db65069",
+   "save_as": "R20-16-Mechanical_Clock_Tick-Tocks.wav"
+  },
+  "corridor": {
+   "title": "R10-51-Interior Footsteps",
+   "page": "https://archive.org/details/Red_Library_Footsteps_2",
+   "file": "https://archive.org/download/Red_Library_Footsteps_2/R10-51-Interior%20Footsteps.wav",
+   "sha1": "ea4b652619bc4803596c0ad91497233a67c8a805",
+   "sha256": "6841e51790c5c6ae0a4e6b2e867f8204f6527c87114cea79a0c379901e5b40d6",
+   "save_as": "R10-51-Interior_Footsteps.wav"
+  },
+  "drawer": {
+   "title": "R16-38-Drawers Open Shut",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_1",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_1/R16-38-Drawers%20Open%20Shut.wav",
+   "sha1": "e3bb3f526e26d7bde60e3ff5ed3b995b468f2614",
+   "sha256": "6493270788d28c93ccd6c46344ec7e817e282fd7b80894809b09abd6a61d4491",
+   "save_as": "R16-38-Drawers_Open_Shut.wav"
+  },
+  "fan": {
+   "title": "AMBPrisn_Interior prison background; mostly fan noise",
+   "page": "https://archive.org/details/SSE_Library_AMBIENCE",
+   "file": "https://archive.org/download/SSE_Library_AMBIENCE/PRISON/AMBPrisn_Interior%20prison%20background%3B%20mostly%20fan%20noise_CS_USC.wav",
+   "sha1": "a5212a4d9292594dc8ccc579968b9bf17c918b62",
+   "sha256": "c045484def9e8261ab89fe5fd8cff98fec6f62439ce27d7d100ca671f0245f62",
+   "save_as": "AMBPrisn_Interior_prison_background_mostly_fan_noise_CS_USC.wav"
+  },
+  "groan": {
+   "title": "R25-05-Crowd Murmurs and Gasps in Courtroom",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R25-05-Crowd%20Murmurs%20and%20Gasps%20in%20Courtroom.wav",
+   "sha1": "6b6031705b9970cda4b8001315c2e2536ce22dbb",
+   "sha256": "a883740be3b5730b1a9e9247e43415931a414e5abaa375797968e5fb9c9fc5ba",
+   "save_as": "R25-05-Crowd_Murmurs_and_Gasps_in_Courtroom.wav"
+  },
+  "hall": {
+   "title": "R08-48-Crowd in Reverberant Space",
+   "page": "https://archive.org/details/Red_Library_Crowds_Indoor_1",
+   "file": "https://archive.org/download/Red_Library_Crowds_Indoor_1/R08-48-Crowd%20in%20Reverberant%20Space.wav",
+   "sha1": "43c222b84794e82c5b53041e74b45197e8df3352",
+   "sha256": "2c2a6db8bca96b703f23a466b4d7655479bd15842fd6ba01a59aae3735487921",
+   "save_as": "R08-48-Crowd_in_Reverberant_Space.wav"
+  },
+  "handset": {
+   "title": "R20-19-Lift and Hang Up Telephone Receiver",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-19-Lift%20and%20Hang%20Up%20Telephone%20Receiver.wav",
+   "sha1": "3741f9e061878705bde848d85ed31e4ea57713d5",
+   "sha256": "7efeb19427f7ba0df0d90425886ef55a2c5c53fdfce35723b878c34a6997123e",
+   "save_as": "R20-19-Lift_and_Hang_Up_Telephone_Receiver.wav"
+  },
+  "hangup": {
+   "title": "R20-22-1930s Telephone Hang Up",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-22-1930s%20Telephone%20Hang%20Up.wav",
+   "sha1": "3972f8969edbbaf1b48440659a88b1f02317e9d3",
+   "sha256": "7321102513b964e73e746153408a1ae7c9d6b4c6a6ef61c2de40037f889e49b1",
+   "save_as": "R20-22-1930s_Telephone_Hang_Up.wav"
+  },
+  "hollow": {
+   "title": "R28-55-Thumps on Large Hollow Wooden Surface",
+   "page": "https://archive.org/details/Red_Library_Impacts",
+   "file": "https://archive.org/download/Red_Library_Impacts/R28-55-Thumps%20on%20Large%20Hollow%20Wooden%20Surface.wav",
+   "sha1": "0242b6c6f2dd38d22d639fa41b293b920e1bfcda",
+   "sha256": "5e2e34c1e69af985cd3e4518b714a1ac37cb88208a76103dbd996161f00228f1",
+   "save_as": "R28-55-Thumps_on_Large_Hollow_Wooden_Surface.wav"
+  },
+  "knock": {
+   "title": "R09-46-Variety of Door Knocks",
+   "page": "https://archive.org/details/Red_Library_Doors",
+   "file": "https://archive.org/download/Red_Library_Doors/R09-46-Variety%20of%20Door%20Knocks.wav",
+   "sha1": "b162261775f57f79705ac13c923c61ceb1af9d3b",
+   "sha256": "7ccd991e0780920aea3e1905daaed01d774cf48c4b9eacbfd0d398aea3d77cb6",
+   "save_as": "R09-46-Variety_of_Door_Knocks.wav"
+  },
+  "newspaper": {
+   "title": "R15-04-Newspaper Being Opened",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_1",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_1/R15-04-Newspaper%20Being%20Opened.wav",
+   "sha1": "6dec1905cb77ca099f68bccba63a6c6ce339426e",
+   "sha256": "633fc56066f4866a13bda429c18a79f26a772176e04d6e9d7eeb582ee9496bf0",
+   "save_as": "R15-04-Newspaper_Being_Opened.wav"
+  },
+  "pages": {
+   "title": "R17-54-Turning Magazine Pages",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_2/R17-54-Turning%20Magazine%20Pages.wav",
+   "sha1": "bab5fd907d323d2a21facdad3c8db608297afeeb",
+   "sha256": "295fec8c5e932236fb9e9d00d13cf059de93c36b7bb732ce58d5b264df6ad75a",
+   "save_as": "R17-54-Turning_Magazine_Pages.wav"
+  },
+  "pull": {
+   "title": "R20-03-Pull Paper Out of Typewriter",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-03-Pull%20Paper%20Out%20of%20Typewriter.wav",
+   "sha1": "2d7d16923baea76e81e49fef7d0b6ab8b518b26d",
+   "sha256": "b8e74607a33ca375e658f7b8700a76490a504115461b41342544ca5eebb2f5f7",
+   "save_as": "R20-03-Pull_Paper_Out_of_Typewriter.wav"
+  },
+  "rain": {
+   "title": "R23-33-Raining from Inside",
+   "page": "https://archive.org/details/Red_Library_Nature_Rain",
+   "file": "https://archive.org/download/Red_Library_Nature_Rain/R23-33-Raining%20from%20Inside.wav",
+   "sha1": "2052239767c399b4e817956a05a81ca1d1c316a3",
+   "sha256": "8dbec3e5f811bc65206adfce5bcf4c9834439a10aa692a6df0b2822afaf4cc74",
+   "save_as": "R23-33-Raining_from_Inside.wav"
+  },
+  "roller": {
+   "title": "R16-41-Typewriter Roller Movements",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R16-41-Typewriter%20Roller%20Movements.wav",
+   "sha1": "fcd43889300ce60d5539f08e9be513bd081997f7",
+   "sha256": "5f07f31d267fab787404428202ac22ebd7886300f766b34c17b796000a8618a1",
+   "save_as": "R16-41-Typewriter_Roller_Movements.wav"
+  },
+  "sheet": {
+   "title": "R19-10-Sheet of Paper Movement and Crumple",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_2",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_2/R19-10-Sheet%20of%20Paper%20Movement%20and%20Crumple.wav",
+   "sha1": "97dc57a75d890131eb0ab300ab031caf787de7f7",
+   "sha256": "9576825aa9327887d025d15da75b9842c9c8add82ca1785e860e9dfb344c0274",
+   "save_as": "R19-10-Sheet_of_Paper_Movement_and_Crumple.wav"
+  },
+  "steam": {
+   "title": "G39-24-Steam Hiss",
+   "page": "https://archive.org/details/GOLD_TAPE_39_Miscellaneous",
+   "file": "https://archive.org/download/GOLD_TAPE_39_Miscellaneous/G39-24-Steam%20Hiss.wav",
+   "sha1": "0bc62ceef6a0597f9ee2c5bc20ae888fb6934d65",
+   "sha256": "fefb32b3b347898c0a2445aae6566f664900d3adeab9e49101f6601454785f2b",
+   "save_as": "G39-24-Steam_Hiss.wav"
+  },
+  "street": {
+   "title": "AMBTraf_Light traffic on Sunset Blvd",
+   "page": "https://archive.org/details/SSE_Library_AMBIENCE",
+   "file": "https://archive.org/download/SSE_Library_AMBIENCE/TRAFFIC/AMBTraf_Light%20traffic%20on%20Sunset%20Blvd_CS_USC.wav",
+   "sha1": "72eabb0132c7934ae9afd4e26ce847a3f28c40bb",
+   "sha256": "e74abd2a49f6f8de428dda485b26cc6ed342dd27a1acdd849d51aaf3ca0a25ab",
+   "save_as": "AMBTraf_Light_traffic_on_Sunset_Blvd_CS_USC.wav"
+  },
+  "switch": {
+   "title": "MECHSwtch_Footsteps; turning off several light switches",
+   "page": "https://archive.org/details/SSE_Library_MECHANICAL",
+   "file": "https://archive.org/download/SSE_Library_MECHANICAL/SWITCH/MECHSwtch_Footsteps%3B%20turning%20off%20several%20light%20switches_CS_USC.wav",
+   "sha1": "dbd7300635c5cf1b3b2fe7920b84913ab7c77658",
+   "sha256": "58dc72a07a4f7ce76ecdc2dd5ba524960a72e2b533aec4e246d042c4e1d5b3ae",
+   "save_as": "MECHSwtch_Footsteps_turning_off_several_light_switches_CS_USC.wav"
+  },
+  "table": {
+   "title": "R22-36-Bang on Wooden Table",
+   "page": "https://archive.org/details/Red_Library_Foley_Props_3",
+   "file": "https://archive.org/download/Red_Library_Foley_Props_3/R22-36-Bang%20on%20Wooden%20Table.wav",
+   "sha1": "582773567bea17fbbb6b633e2bdbe62814acc5c8",
+   "sha256": "d5060997e4f0b0910564b9a02ad8a9fa6f32cdc860e26b522a1f3b877f8005c3",
+   "save_as": "R22-36-Bang_on_Wooden_Table.wav"
+  },
+  "telephone": {
+   "title": "R20-21-Telephone Rings - Metal Bell",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-21-Telephone%20Rings%20-%20Metal%20Bell.wav",
+   "sha1": "583d2072e1686ba2137689d6eaa0926f7824b619",
+   "sha256": "413527793cc8551e005548f69d36a6e50725f71428991385349a3f770be70393",
+   "save_as": "R20-21-Telephone_Rings_-_Metal_Bell.wav"
+  },
+  "teletype": {
+   "title": "R20-17-Teletype Machine",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-17-Teletype%20Machine.wav",
+   "sha1": "6a3717598e9932733e2350ffa6568a7e94bb0764",
+   "sha256": "f84f96aa26982f98f5c0541d6fe077ac5de7d501b797f6631f517a4312df3a17",
+   "save_as": "R20-17-Teletype_Machine.wav"
+  },
+  "typewriter": {
+   "title": "R20-01-Manual Typewriter in Office",
+   "page": "https://archive.org/details/Red_Library_Communications",
+   "file": "https://archive.org/download/Red_Library_Communications/R20-01-Manual%20Typewriter%20in%20Office.wav",
+   "sha1": "82d920a1f36cb937e9367646eefea196d95dd7c3",
+   "sha256": "63287fc79c9d89751453bb8f8b50fa65f046bd48d9912ecfd664f90eddf6f7fc",
+   "save_as": "R20-01-Manual_Typewriter_in_Office.wav"
+  }
+ }
+}

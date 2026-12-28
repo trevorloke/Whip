@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "file-drawer",
+ "kind": "sfx",
+ "title": "A file drawer",
+ "moment": "a file goes into the drawer",
+ "files": [
+  "sfx/file-drawer.mp3"
+ ],
+ "bytes": 12511,
+ "sha256": "b4cbe903d17584bca35f01534bf86791e0c239ea46180dad77fb7966441e353e",
+ "seconds": 1.934,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A drawer run home and shut.",
+ "measured": {
+  "integrated_lufs": -22.0,
+  "asked_lufs": -22,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -9.2,
+  "centroid_hz": 915,
+  "clipped_samples": 0,
+  "dc": 6.6e-07,
+  "ends": 2e-05,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Foley_Props_1",
+ "source_file": "https://archive.org/download/Red_Library_Foley_Props_1/R16-38-Drawers%20Open%20Shut.wav",
+ "source_title": "R16-38-Drawers Open Shut",
+ "source_sha256": "6493270788d28c93ccd6c46344ec7e817e282fd7b80894809b09abd6a61d4491",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R16-38-Drawers Open Shut\"; hiss reduced where there was some, faded, level set. A drawer run home and shut."
+}

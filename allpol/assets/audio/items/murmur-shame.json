@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "murmur-shame",
+ "kind": "sfx",
+ "title": "A murmur against",
+ "moment": "shame: wordless",
+ "files": [
+  "sfx/murmur-shame.mp3"
+ ],
+ "bytes": 25690,
+ "sha256": "b37d5b0b9cee90dc8f29225200b7accaa299ed115c0d433ec2de95757fb344ec",
+ "seconds": 4.834,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "A large group, angry: one swell and its fall, softened over 2.6 kHz and set back in a room; laid over itself three times, out of step.",
+ "measured": {
+  "integrated_lufs": -26.0,
+  "asked_lufs": -26,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -16.1,
+  "centroid_hz": 762,
+  "clipped_samples": 0,
+  "dc": 1.8e-07,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Crowds_Indoor_2",
+ "source_file": "https://archive.org/download/Red_Library_Crowds_Indoor_2/R07-33-Angry%20Large%20Group.wav",
+ "source_title": "R07-33-Angry Large Group",
+ "source_sha256": "20c5265862d9ab8f734528e39b6cc82885f9ea61c775ec6f27001a9e1b78a9a1",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R07-33-Angry Large Group\"; hiss reduced where there was some, faded, level set. A large group, angry: one swell and its fall, softened over 2.6 kHz and set back in a room; laid over itself three times, out of step."
+}

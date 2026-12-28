@@ -98,3 +98,29 @@ test('the piece a model made says so, with the model, its licence, the words it 
 test('nothing in the game is presented as Indigenous music', () => {
   for (const r of music) assert.doesNotMatch(JSON.stringify(r), /indigenous|first nations?|inuit|\bm[ée]tis\b/i, r.id);
 });
+
+const effects = records.map(([, r]) => r).filter((r) => r.kind === 'sfx');
+const SOURCES = JSON.parse(readFileSync(new URL('tools/audio/sfx/sources.json', root), 'utf8'));
+
+test('an effect says whether it is a recording, made by our own script, or both; every recording in it has its author, page, file, hash, licence and changes', () => {
+  const known = new Map(Object.values(SOURCES.files).map((f) => [f.file, f]));
+  for (const r of effects) {
+    assert.ok(['recorded', 'synthesised', 'recorded and synthesised'].includes(r.made_by) && text(r.what) && text(r.moment), `${r.id}: how it was made, what it is, when it is heard`);
+    const outside = [...(r.made_by === 'recorded' ? [r] : []), ...(r.includes || [])];
+    if (r.made_by === 'synthesised') { assert.equal(r.licence, 'original to the project'); assert.equal(outside.length, 0, `${r.id}: nothing from outside`); } else assert.ok(outside.length >= 1, `${r.id}: names its recording`);
+    for (const o of outside) {
+      for (const k of ['author', 'source', 'source_file', 'licence', 'licence_name', 'licence_url', 'changes']) assert.ok(text(o[k]), `${r.id}: ${k} of ${o.title}`);
+      assert.match(o.source, /^https:\/\/archive\.org\/details\//);
+      assert.equal(known.get(o.source_file)?.sha256, o.source_sha256, `${r.id}: the recording is one of tools/audio/sfx/sources.json, with its hash`);
+      assert.deepEqual([o.licence, o.licence_name, o.licence_url], ['CC0', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/']);
+    }
+  }
+  const credits = readFileSync(new URL('assets/CREDITS.md', root), 'utf8');
+  for (const r of effects) for (const o of [...(r.made_by === 'recorded' ? [r] : []), ...(r.includes || [])]) assert.ok(credits.includes(o.source), `${r.id}: the credits page links ${o.source}`);
+});
+
+test('the sounds of people are recordings: no voice, crowd or clapping is synthesised', () => {
+  const people = effects.filter((r) => /^(murmur|crowd|applause|room-(chamber|hall)|desk-thump|footsteps)/.test(r.id));
+  assert.equal(people.length, 9);
+  for (const r of people) assert.equal(r.made_by, 'recorded', r.id);
+});

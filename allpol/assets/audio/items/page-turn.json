@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "page-turn",
+ "kind": "sfx",
+ "title": "A page turns",
+ "moment": "newspaper and Hansard pages",
+ "files": [
+  "sfx/page-turn-1.mp3",
+  "sfx/page-turn-2.mp3",
+  "sfx/page-turn-3.mp3"
+ ],
+ "bytes": 5886,
+ "sha256": "462cbd6f0b6521a7e85c54c02c4a7eb9c43f8a09ed4703e9e7c9fb79fb125226",
+ "seconds": 0.594,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -3,
+ "level_class": "touch",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "recorded",
+ "what": "Three pages of a magazine turned by hand.",
+ "measured": {
+  "integrated_lufs": -24.0,
+  "asked_lufs": -24,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -12.8,
+  "centroid_hz": 2708,
+  "clipped_samples": 0,
+  "dc": 1.7e-07,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "takes": [
+  {
+   "file": "sfx/page-turn-1.mp3",
+   "bytes": 5886,
+   "sha256": "462cbd6f0b6521a7e85c54c02c4a7eb9c43f8a09ed4703e9e7c9fb79fb125226",
+   "seconds": 0.594,
+   "lufs": -24.0,
+   "true_peak_dbtp": -12.8
+  },
+  {
+   "file": "sfx/page-turn-2.mp3",
+   "bytes": 4660,
+   "sha256": "b42f028eb8e50747e0528f1f577f618d96dceac0a2c791fc7fcb47fb0670b57e",
+   "seconds": 0.474,
+   "lufs": -24.0,
+   "true_peak_dbtp": -11.4
+  },
+  {
+   "file": "sfx/page-turn-3.mp3",
+   "bytes": 5392,
+   "sha256": "0c68cfaa5aad8cd6991d669f339d7c7357c2f1bf36c8cf5d0bb76a878f88754d",
+   "seconds": 0.534,
+   "lufs": -24.0,
+   "true_peak_dbtp": -11.4
+  }
+ ],
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Foley_Props_2",
+ "source_file": "https://archive.org/download/Red_Library_Foley_Props_2/R17-54-Turning%20Magazine%20Pages.wav",
+ "source_title": "R17-54-Turning Magazine Pages",
+ "source_sha256": "295fec8c5e932236fb9e9d00d13cf059de93c36b7bb732ce58d5b264df6ad75a",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R17-54-Turning Magazine Pages\"; hiss reduced where there was some, faded, level set. Three pages of a magazine turned by hand."
+}

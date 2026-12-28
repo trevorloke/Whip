@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "rain-on-glass",
+ "kind": "sfx",
+ "title": "Rain on the window",
+ "moment": "rain, at the office",
+ "files": [
+  "sfx/rain-on-glass.mp3"
+ ],
+ "bytes": 83124,
+ "sha256": "6ec28c3e604af2b5323dc1fc35ff40067eb76ff7ff03c280accc3e82612f1067",
+ "seconds": 11.6,
+ "loop": {
+  "period_s": 9.6,
+  "tail_s": 2.0,
+  "method": "start the next pass exactly one period after the last and let the end of the last lie over its beginning"
+ },
+ "ch": 1,
+ "rate": 32000,
+ "gain_db": -3,
+ "level_class": "bed",
+ "format": "MP3, LAME VBR quality 5, 32 kHz mono",
+ "made_by": "recorded",
+ "what": "Rain heard from inside a room.",
+ "measured": {
+  "integrated_lufs": -32.0,
+  "asked_lufs": -32,
+  "how": "integrated over the file",
+  "played": "from two speakers",
+  "true_peak_dbtp": -24.1,
+  "centroid_hz": 1398,
+  "clipped_samples": 0,
+  "dc": 2.4e-07,
+  "ends": 3e-05,
+  "held_by_peak": false,
+  "join_step_db": 0.1,
+  "swell_db": 1.0
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
+ "source": "https://archive.org/details/Red_Library_Nature_Rain",
+ "source_file": "https://archive.org/download/Red_Library_Nature_Rain/R23-33-Raining%20from%20Inside.wav",
+ "source_title": "R23-33-Raining from Inside",
+ "source_sha256": "8dbec3e5f811bc65206adfce5bcf4c9834439a10aa692a6df0b2822afaf4cc74",
+ "licence": "CC0",
+ "licence_name": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "licence_of_our_file": "CC0 1.0",
+ "how": "recorded",
+ "changes": "Cut from \"R23-33-Raining from Inside\"; hiss reduced where there was some, faded, level set. Rain heard from inside a room."
+}

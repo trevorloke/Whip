@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "tv-switch-on",
+ "kind": "sfx",
+ "title": "The television comes on",
+ "moment": "the picture cuts to air",
+ "files": [
+  "sfx/tv-switch-on.mp3"
+ ],
+ "bytes": 19451,
+ "sha256": "7b3181af88f759bd0459c92f0d9505a2c62e5445203c84ca20e5555b15120265",
+ "seconds": 2.234,
+ "loop": null,
+ "ch": 1,
+ "gain_db": -6,
+ "level_class": "foreground",
+ "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
+ "made_by": "synthesised",
+ "what": "The switch, the falling hum of the degaussing coil and the hiss of an empty channel, made from the known mains and field rates.",
+ "measured": {
+  "integrated_lufs": -20.0,
+  "asked_lufs": -20,
+  "how": "the loudest 400 ms",
+  "played": "from two speakers",
+  "true_peak_dbtp": -8.1,
+  "centroid_hz": 297,
+  "clipped_samples": 0,
+  "dc": 2.4e-05,
+  "ends": 0.0,
+  "held_by_peak": false
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."
+ },
+ "tool": "tools/audio/sfx/build.py",
+ "made": "2026-12-28",
+ "author": "Made for the project",
+ "source": "tools/audio/sfx/effects.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "how": "synthesised",
+ "changes": "none: made by our own script"
+}
