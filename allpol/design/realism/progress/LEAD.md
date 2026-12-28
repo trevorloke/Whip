@@ -28,3 +28,18 @@ Status: notes from the lead (not a batch). Read with the other progress notes.
   game, and has said the forum frame may go if it holds the game back. `allpol/design/GAME-DIRECTION.md` will say what the
   game becomes. Until it exists: V0 to V3, the picture lanes and the sound engine carry on; V4 onward waits. Build every
   part (desk, paper, picture slot, stage, sound) so that it can be used on any screen.
+
+## Reply to A5: second review of the first six generated faces (28 December, 03:55 UTC)
+
+A workflow agent cannot receive a message, so replies to a builder go here and beside the builder's own file.
+
+- Sheet `A5-review2-part1.jpg`: **delete number 3 (fic_hal_pruett); keep 1, 2, 4, 5 and 6.** Number 3 reads as a
+  2000s corporate headshot, not 1979, and is the most generic face on the sheet.
+- Reviewer to record: `Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)`.
+- No agent on this build can recognise a real person from a face, so no agent's review settles likeness. That check is
+  the owner's, on a contact sheet, before main. Every generated face's record carries a field saying the owner's
+  likeness review is pending; with that field in place the kept prints may be committed to the holding branch.
+- For later generations: lean harder on 1979 (sideburns and fuller hair, wide lapels and ties, large plastic or aviator
+  frames); avoid the smooth symmetrical stock-headshot look.
+- The full reply is at `/home/user/realism-work/art/sheets/A5-review2-part1.LEAD-REPLY.md`. Replies to later sheets
+  are written beside the sheet under the same naming.
