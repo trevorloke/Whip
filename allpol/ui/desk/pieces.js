@@ -17,7 +17,7 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const hasOwn = (s) => (s.six || []).some((p) => p.answered && !p.owed) && !(s.folders || []).some((f) => f.taken);
 const OVERWRITES = 'A folder writes over the answers you have pencilled in.';
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
-const dot = (s) => { const t = String(s || '').trim(); return !t || /[.!?”"]$/.test(t) ? t : `${t}.`; };
+const dot = (s) => { const t = String(s || '').trim(); return !t || /[.!?][”’"]?$/.test(t) ? t : `${t}.`; };
 const words = (n) => (['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n));
 /** A list as somebody would say it: Zinck, MacIsaac and Murphy. */
 export const andList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -88,7 +88,7 @@ export function person(p, i, light, { avoid } = {}) {
   const pic = going
     ? `<span class="dk-print is-down${back ? ' has-thing' : ' dk-sheet'}" aria-hidden="true">${back}<span class="dk-pencil">${esc(p.name)}</span></span>`
     : print(p.name, { sizes: '128px', avoid });
-  const said = going ? p.going : firstWords(p.says);
+  const said = firstWords(going ? p.going : p.says);
   return `<div class="dk-who${p.answered ? ' is-answered' : ''}${going ? ' is-going' : ''}">
     <button type="button" class="dk-person" data-dk="card" data-id="${esc(p.id)}" data-focus-key="dk-p-${esc(p.id)}" aria-keyshortcuts="${i + 1}">${pic}
       <span class="dk-slip dk-sheet"><b>${esc(p.name)}</b> <span class="dk-said">${esc(said)}</span>${p.answered ? '' : ` <span class="dk-hours">${esc(p.owed ? `You gave your word${p.hours ? `: ${p.hours}` : ''}` : p.hours || '')}</span>`}</span>

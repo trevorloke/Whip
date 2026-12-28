@@ -25,6 +25,7 @@ const NEAR = (S, side, band) => Math.abs(S * side - (S * side < -band ? -band : 
  *   offer      {says, line} what the other side's fixer has to give at the last call, or null: then he does not ring
  *   title      the question, as a newspaper would put it; day: the ISO date of the vote
  *   sheet      the ids of the names on the card, when they are fixed by hand (else the five nearest to a change of mind)
+ *   deck       the ids that may stand on the card at all: those who have words of their own (else everybody invented)
  *   things(id) → { kind: what it is, in words of its own } for that person, or null: then the stock words stand
  *   voice(situation, id, words) → a line in that person's own voice, or '' for the stock one
  *   level      easy, normal, hard; salt: another draw of the same vote; log: play this list first
@@ -100,7 +101,8 @@ export function openNight(o) {
   /** The five names: those nearest to a change of mind that would help, by the player's own reading (players.js, `sheet`). */
   function pick(V) {
     if (o.sheet) return o.sheet.filter((id) => by.has(id));
-    const five = V.rows.filter((q) => !q.x.fixed && !q.x.you && (!H.inv || H.inv.has(q.x.id)) && (q.x.away ? R.legal(H, C, q.x, { k: 'fetch' }, side, book, 0) : q.S * side < q.x.band + 6))
+    const may = o.deck ? new Set(o.deck) : null;
+    const five = V.rows.filter((q) => (!may || may.has(q.x.id)) && !q.x.fixed && !q.x.you && (!H.inv || H.inv.has(q.x.id)) && (q.x.away ? R.legal(H, C, q.x, { k: 'fetch' }, side, book, 0) : q.S * side < q.x.band + 6))
       .map((q) => ({ id: q.x.id, u: q.x.away ? 2 : NEAR(q.S, side, q.x.band) })).sort((a, b) => a.u - b.u).slice(0, 5).map((q) => q.id);
     if (o.reach && by.has(o.reach.id) && !five.includes(o.reach.id)) five.splice(4, 1, o.reach.id);
     return five;
@@ -135,10 +137,11 @@ export function openNight(o) {
     const known = !!x.sounded;
     const fear = side * x.parts.fear > 12, rides = side * x.parts.ride > 3 && x.why.ride;
     if (ok({ k: 'argue' })) add({ k: 'argue' }, fear ? `Argue the election with ${w.him}` : rides ? `Argue it from ${w.his} own riding` : `Argue it with ${w.him}`, g({ k: 'argue' }), fear ? `${w.He} won by ${margin(x)}.` : rides ? `In ${w.place} it comes down to ${x.why.ride}.` : '');
+    const asked = P.wants.find((k) => ok({ k: 'promise', kind: k }));   // the first thing he asked for that can be given; the second waits behind one more line
     const order = known ? [...P.wants, ...R.KINDS.filter((k) => !P.wants.includes(k))] : R.KINDS;
     for (const kind of order) {
       const m = { k: 'promise', kind }; if (!ok(m)) continue;
-      add(m, W.fill(W.PROMISE[kind], w), g(m), W.priceLine(kind, T.kinds[kind], w, dueDay(kind), book.standing), !(known && P.wants.includes(kind)), W.priceShort(kind, T.kinds[kind], dueDay(kind)));
+      add(m, W.fill(W.PROMISE[kind], w), g(m), W.priceLine(kind, T.kinds[kind], w, dueDay(kind), book.standing), !(known && kind === asked), W.priceShort(kind, T.kinds[kind], dueDay(kind)));
     }
     if (ok({ k: 'favour' })) add({ k: 'favour' }, `Call in the favour ${w.he} owes you`, g({ k: 'favour' }), 'Then you are even.');
     if (ok({ k: 'steady' })) add({ k: 'steady' }, `Steady ${w.him}`, g({ k: 'steady' }), '');

@@ -23,15 +23,21 @@ export const goodSlot = (s) => !!s && s.v === 1 && Number.isInteger(s.luck) && [
 /** The files that the words come from; load(read) reads each once. read(path) → the JSON of data/<path>. */
 export const FILES = ['december.json', 'matters/december.json', 'matters/things.json', ...['riding', 'association', 'house', 'file', 'caucus', 'press'].map((f) => `matters/${f}.json`)];
 export async function load(read) {
-  const [save, words, things, ...matters] = await Promise.all(FILES.map(read));
+  const [save, ...rest] = await Promise.all(FILES.map(read)), [words, things, ...matters] = rest.map((x) => printed(x));
   const by = new Map(matters.flat().map((m) => [m.id, m]));
   return { save, words, things: things.things, stepOf: (who, id) => by.get(words.cast[who].matter).steps.find((s) => s.id === id) };
+}
+/** The words as a printer sets them: real apostrophes and quotation marks. What somebody says out loud stands in marks already, so what he quotes gets single ones. */
+export function printed(x, said = false) {
+  if (typeof x === 'string') return x.replace(/(^|[\s(—“])"/g, said ? '$1‘' : '$1“').replace(/"/g, said ? '’' : '”').replace(/(^|[\s(—“])'/g, '$1‘').replace(/'/g, '’');
+  if (Array.isArray(x)) return x.map((y) => printed(y, said));
+  return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, printed(y, k === 'stories' ? null : said !== null && (said || k === 'says' || k === 'last_time' || k === 'going'))])) : x;
 }
 export function wordsFor(sex, call) {
   const f = sex === 'f';
   return { He: f ? 'She' : 'He', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', His: f ? 'Her' : 'His', himself: f ? 'herself' : 'himself', Name: call };
 }
-const dot = (s) => (/[.!?”"]$/.test(s) ? s : `${s}.`);
+const dot = (s) => (/[.!?][”’"]?$/.test(s) ? s : `${s}.`);
 
 // ------------------------------------------------------------------------------------------------ the numbers of B4
 const TRUST = { Friend: 74, Warm: 62, Civil: 51, Cool: 38, Going: 28 };
@@ -56,7 +62,7 @@ const RECORD = { petersen: [6, 9], chan: [5, 8] };
 const WHY = {
   ernst: { yes: 'you stayed until it was ten minutes long', no: 'you told him no, and not the whip', left: 'you never said whether you were coming' },
   burry: { yes: 'you sat down with the man who sells the oil', no: 'you said no while there was still time', left: 'she had to tell Mrs. Doyle why you were not there' },
-  zinck: { yes: 'you said "go"', no: 'you said no, and he could plan for that', left: 'he held the launch an hour for you' },
+  zinck: { yes: 'you said “go”', no: 'you said no, and he could plan for that', left: 'he held the launch an hour for you' },
 };
 const DID_NOT_COME = 'you said yes, and did not come';
 /** The two whose own "last time" is not Mrs. Parsons's: what an answer does. What is not said here is the card's own line. */
@@ -227,7 +233,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const plates = [{ label: `Member for ${save.you.riding}`, weeksLeft: half && fell() ? weeks : null, gap: null }, ...save.you.posts.map((label) => ({ label, weeksLeft: null, gap: half && fell() ? 'It went with the House' : null }))];
     return {
       you: { name: save.you.name, office: save.you.office, room: save.you.room }, when: { line: half ? '17 to 30 December 1979' : '3 to 16 December 1979', from: longDate(f.from) },
-      notice: { line: half && fell() ? f.notice.line.replace(/^There is an election\./, `There is an election on ${base.polling_day}.`) : f.notice.line, day: fill(f.notice.day, base), kind: half ? 'question' : 'vote', id: null, lines: f.notice.lines, ask: half ? { id: 'ask:parsons', label: 'See what Mrs. Parsons wants' } : { id: 'ask:macisaac', label: 'See what Mr. MacIsaac wants' } },
+      notice: { line: half && fell() ? f.notice.line.replace(/^There is an election\./, `There is an election on ${base.polling_day}.`) : f.notice.line, day: half && !fell() ? null : fill(f.notice.day, base), kind: half ? 'question' : 'vote', id: null, lines: f.notice.lines, ask: half ? { id: 'ask:parsons', label: 'See what Mrs. Parsons wants' } : { id: 'ask:macisaac', label: 'See what Mr. MacIsaac wants' } },
       next: null, quiet: null, six: all.map((p, i) => person(half, p, i)),
       shadow: { who: 'smeltzer', name: M.rival.name, line: M.rival.wants, move: f.shadow.move, day: f.shadow.day },
       diary: { open: 224, planned: Math.min(224, planned), evenings: works() && !half ? 'Evenings on the telephone come out of home, and not out of these hours.' : null, tired: null, over: overLine(half), lines },
@@ -276,7 +282,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
   /** The first line whose conditions are true. */
   function story(half) {
     const you = () => { const r = vote().record; return r.changed || r.vote ? 'turned' : r.rang ? 'worked' : 'idle'; };
-    const is = (k, v) => (k === 'vote' ? v === (fell() ? 'falls' : 'stands') : k === 'you' ? v === you() : cards(half).some((p) => p.who === k) && [].concat(v).includes({ keep: 'yes', break: 'left', later: 'no' }[result(half, k).how] || result(half, k).how));
+    const is = (k, v) => (k === 'vote' ? v === (fell() ? 'falls' : 'stands') : k === 'you' ? v === you() : v === 'gone' ? losses(half).some((x) => x.who === k) : cards(half).some((p) => p.who === k) && [].concat(v).includes({ keep: 'yes', break: 'left', later: 'no' }[result(half, k).how] || result(half, k).how));
     return fill(M.morning.stories[keyOf(half)].find((s) => Object.entries(s.when).every(([k, v]) => is(k, v))).says, base);
   }
   /** The days that nobody had asked for: what was pencilled for them still happens. */

@@ -128,7 +128,7 @@ export async function prepare({ log = () => {} } = {}) {
     v: 1, note: 'Made by tools/bench/prepare.mjs from the engine as it was that day; never edited by hand. It feeds the address #december and nothing else, and goes with it (G9j).',
     seed: SEED, week: DESK, date: '1979-12-03', polling: mondayOf(polling),
     you: { name: YOU.name, title: 'Mrs.', party: 'PC', office: 'Member of Parliament for Saint John', room: 'room-mp-office', riding: ridings[p.ridingId].name, posts: ['Committee on Transport'], majority: first - second },
-    house: { party: 'PC', youId: playerId, day: '1979-12-13', title: 'The New Democratic amendment to the budget', noun: 'the amendment', style: 'steady', rival: words.kerr.name, mate: words.cast.macisaac.name, reach: 'npc_cyril_symes', inv: [...house.inv], who: {}, vote, record, npcs, ridings },
+    house: { party: 'PC', youId: playerId, day: '1979-12-13', title: 'The New Democratic amendment to the budget', noun: 'the amendment', style: 'steady', rival: words.kerr.name, mate: words.cast.macisaac.name, reach: 'npc_cyril_symes', deck: Object.keys(NAMED), inv: [...house.inv], who: {}, vote, record, npcs, ridings },
     names, odds: null,
   };
   save.house.who = nameSeats(house, record, words);

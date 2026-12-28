@@ -25,7 +25,7 @@ export function openVote({ save, words = null, salt = 0, log = null, reach = nul
   return openNight({
     house, vote: H.vote, youId: H.youId, day: H.day, title: H.title, noun: H.noun, salt, log,
     broker: { style: H.style, book: newBook({ standing: 60, word: 55 }) },
-    who: (id) => H.who[id], rival: { name: H.rival }, mate: { name: H.mate },
+    who: (id) => H.who[id], deck: H.deck, rival: { name: H.rival }, mate: { name: H.mate },
     reach: reach ? { id: H.reach, ...reach } : null,
     offer: words ? { says: words.kerr.last_call.says, line: words.kerr.last_call.offer } : null,
     things: words ? (id) => Object.values(words.members).find((m) => m.name === H.who[id]?.name)?.offer || null : undefined,

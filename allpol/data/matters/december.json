@@ -455,7 +455,7 @@
         { "when": { "vote": "falls" }, "says": "It fell. You have an election, and a drawer full of things that you had meant to do." }
       ],
       "recess": [
-        { "when": { "burry": "left", "parsons": ["yes"] }, "says": "You knocked on sixty-one doors, and missed the one with the keys on the desk." },
+        { "when": { "burry": "gone", "parsons": ["yes"] }, "says": "You knocked on sixty-one doors, and missed the one with the keys on the desk." },
         { "when": { "crowell": "yes", "burry": ["no", "left"] }, "says": "Seven people have your flat for the winter. Mrs. Doyle does not." },
         { "when": { "burry": "yes", "crowell": ["no", "left"] }, "says": "You had one flat. You gave it to the people you already knew." },
         { "when": { "parsons": "yes", "vail": ["no", "left"] }, "says": "You kept your association, one doorstep at a time, and lost a sentence in Ottawa." },
@@ -466,7 +466,7 @@
         { "when": {}, "says": "It was a quiet Christmas. Several people noticed how quiet." }
       ],
       "campaign": [
-        { "when": { "burry": "left" }, "says": "You have an election to win, and the woman who knows every door has left you her keys." },
+        { "when": { "burry": "gone" }, "says": "You have an election to win, and the woman who knows every door has left you her keys." },
         { "when": { "parsons": "yes", "dykeman": ["no", "left"] }, "says": "You spent the night on doorsteps. The paper had the question all to itself." },
         { "when": { "dykeman": "yes", "parsons": ["no", "left"] }, "says": "You gave the paper a straight answer, and Keith Smeltzer the doorsteps." },
         { "when": { "zinck": "yes" }, "says": "The campaign has begun. One man in {town} knows exactly what it is about." },

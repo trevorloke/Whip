@@ -15,7 +15,7 @@
         "wants": "you to phone five members over three evenings, before the bells",
         "gives": "three evenings on the telephone, and your supper at home on each of them",
         "loses": "{He} goes into the vote one short, and {he} knows it.",
-        "yes": { "did": "{Name} has your five answers in {his} wallet, behind the picture of {his} mother.", "to": "hospital" },
+        "yes": { "did": "{Name} has the card with your pencil on it in {his} wallet, behind the picture of {his} mother.", "to": "hospital" },
         "word": { "did": "{Name} phoned the five {himself}, and two hung up. {He} wrote down that the next vote is yours.", "to": "next_vote" },
         "no": { "did": "{Name} thanked you for not making {him} guess. Then {he} put a question mark beside your name.", "to": "question_mark" },
         "left": { "did": "{Name} sat by the telephone until midnight. {He} has stopped writing your name on the card.", "to": "question_mark" }
