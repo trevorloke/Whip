@@ -1,0 +1,67 @@
+{
+  "id": "room-senate-office",
+  "kind": "picture",
+  "title": "Study in the residence of the Ambassador of Italy, Washington, D.C.",
+  "files": [
+    {
+      "file": "room-senate-office-1920.0e24a80d.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 98311,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "room-senate-office-1280.1269205e.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 60975,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "room-senate-office-640.0622fa0a.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 18589,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "room-senate-office-1280.dc40b95d.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 96740,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.38,
+    0.42
+  ],
+  "avg": "#594136",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2011631323/",
+  "date": "between 1980 and 2006",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 3641x2048 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (3641x2048 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

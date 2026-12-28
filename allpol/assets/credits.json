@@ -10,8 +10,8 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 191,
-    "share_alike": 14,
+    "records": 217,
+    "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
       "claire-fontaine",
@@ -24,14 +24,16 @@
       "place-wellington",
       "region-bc",
       "region-ontario-town",
+      "room-union-hall",
       "title-hill-dusk",
+      "wire-church-basement",
       "wire-hill-snow",
       "wire-wharf"
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 52,
-      "photographs-share-alike": 9,
+      "photographs": 76,
+      "photographs-share-alike": 11,
       "renders-textures": 21,
       "generated": 49,
       "music-sound": 60,
@@ -98,6 +100,44 @@
           ]
         },
         {
+          "id": "event-convention-hall",
+          "kind": "picture",
+          "title": "General views of convention hall",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017657517/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3200x1800 px of that copy (from 200,545); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. An American party convention of 1956, cut so that no sign, portrait or flag of it is in the picture. Cropped to 16:9 (3200x1800 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1956-08",
+          "files": [
+            "event-convention-hall-1920.75927021.avif",
+            "event-convention-hall-1280.311f336f.avif",
+            "event-convention-hall-640.07c82270.avif",
+            "event-convention-hall-1280.aa754995.webp"
+          ]
+        },
+        {
+          "id": "event-debate-studio",
+          "kind": "picture",
+          "title": "WETA - TV",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636791/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3540x1991 px of that copy (from 40,250); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --heal 1256,714,177,142 --heal 1595,675,264,214,-382,0 --heal 480,724,280,186,731,0 --heal 3034,634,436,336,-605,15: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The station's sign on two monitors is made blank, and a man's face on two others is covered with the picture of the monitor beside it. Cropped to 16:9 (3540x1991 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1969-11-25",
+          "files": [
+            "event-debate-studio-1920.ec57d660.avif",
+            "event-debate-studio-1280.2fdd013a.avif",
+            "event-debate-studio-640.16be953d.avif",
+            "event-debate-studio-1280.c95d6dd6.webp"
+          ]
+        },
+        {
           "id": "event-division-lobby",
           "kind": "picture",
           "title": "Commons-doorway.jpg",
@@ -114,6 +154,25 @@
             "event-division-lobby-1280.870578bf.avif",
             "event-division-lobby-640.99273434.avif",
             "event-division-lobby-1280.37976e2f.webp"
+          ]
+        },
+        {
+          "id": "event-election-night",
+          "kind": "picture",
+          "title": "People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2024630541/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3280x1845 px of that copy (from 90,495); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. It stands for a counting room, not for a place in Canada. Cropped to 16:9 (3280x1845 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1976-08-16",
+          "files": [
+            "event-election-night-1920.b4eb1d1b.avif",
+            "event-election-night-1280.5b888dc4.avif",
+            "event-election-night-640.ea9ff294.avif",
+            "event-election-night-1280.db24796a.webp"
           ]
         },
         {
@@ -286,6 +345,25 @@
           ]
         },
         {
+          "id": "inst-press-club",
+          "kind": "picture",
+          "title": "Upscale bar",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011635616/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 3619x2036 px of that copy (from 0,700); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.1 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The bar is not named at the source. Cropped to 16:9 (3619x2036 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "between 1980 and 1990",
+          "files": [
+            "inst-press-club-1920.5599ceab.avif",
+            "inst-press-club-1280.ba1b41f4.avif",
+            "inst-press-club-640.bc75d5ba.avif",
+            "inst-press-club-1280.19ced4a9.webp"
+          ]
+        },
+        {
           "id": "inst-rideau-hall",
           "kind": "picture",
           "title": "Rideau Hall (8924873686).jpg",
@@ -357,6 +435,25 @@
             "oath-rideau-hall-1280.ef7b4fdb.avif",
             "oath-rideau-hall-640.4e6e27ed.avif",
             "oath-rideau-hall-1280.b3146c4b.webp"
+          ]
+        },
+        {
+          "id": "place-backroom-booth",
+          "kind": "picture",
+          "title": "Restaurant table setting",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011635903/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 3573x2010 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. Cropped to 16:9 (3573x2010 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "between 1980 and 1990",
+          "files": [
+            "place-backroom-booth-1920.841dfc1b.avif",
+            "place-backroom-booth-1280.f64d2805.avif",
+            "place-backroom-booth-640.3347a5fa.avif",
+            "place-backroom-booth-1280.f866063d.webp"
           ]
         },
         {
@@ -489,6 +586,25 @@
             "place-foyer-1280.29981368.avif",
             "place-foyer-640.fa486e1e.avif",
             "place-foyer-1280.33f727e1.webp"
+          ]
+        },
+        {
+          "id": "place-hot-room",
+          "kind": "picture",
+          "title": "Reporters in press room observe the first presidential debate on television, Philadelphia, Pennsylvania",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2005684043/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1976-09-23",
+          "files": [
+            "place-hot-room-1920.7f54ba04.avif",
+            "place-hot-room-1280.bb38e5c5.avif",
+            "place-hot-room-640.8320fe68.avif",
+            "place-hot-room-1280.70173a0b.webp"
           ]
         },
         {
@@ -679,6 +795,100 @@
           ]
         },
         {
+          "id": "room-backroom",
+          "kind": "picture",
+          "title": "View of the U.S. News & World Report booth in the White House press room, showing partitioned area with desk, typewriter, camera, and telephone",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2026165526/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3500x1969 px of that copy (from 30,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A magazine's booth in a press room in Washington, D.C.; it stands for a party's back room. Cropped to 16:9 (3500x1969 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1961",
+          "files": [
+            "room-backroom-1920.996ca96d.avif",
+            "room-backroom-1280.9e25217d.avif",
+            "room-backroom-640.0425fd6b.avif",
+            "room-backroom-1280.1fef752f.webp"
+          ]
+        },
+        {
+          "id": "room-boardroom",
+          "kind": "picture",
+          "title": "Office building conference room",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011635995/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 3583x2015 px of that copy (from 0,420); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The building is not named at the source. Cropped to 16:9 (3583x2015 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "between 1980 and 1990",
+          "files": [
+            "room-boardroom-1920.4bbbaaec.avif",
+            "room-boardroom-1280.2ab9d3ca.avif",
+            "room-boardroom-640.3e5aff17.avif",
+            "room-boardroom-1280.eec84562.webp"
+          ]
+        },
+        {
+          "id": "room-campaign-office",
+          "kind": "picture",
+          "title": "Congressional mail being opened",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2018654099/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2130x1198 px of that copy (from 57,272); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A legislator's mail desk in Washington, D.C.; the person at the desk is outside the part used. Cropped to 16:9 (2130x1198 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1974-02-27",
+          "files": [
+            "room-campaign-office-1920.1fc59ad1.avif",
+            "room-campaign-office-1280.1e26cb50.avif",
+            "room-campaign-office-640.2d864c55.avif",
+            "room-campaign-office-1280.be818aa4.webp"
+          ]
+        },
+        {
+          "id": "room-constituency-office",
+          "kind": "picture",
+          "title": "Street view in Russell, Iowa, showing cars and a tractor parked in front of store fronts",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2025170313/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3184x1791 px of that copy (from 330,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --heal 573,1602,198,30 --heal 541,1693,48,30 --heal 1203,1370,122,42 --heal 2256,1388,152,62 --heal 2688,1598,162,40 --heal 2924,1513,104,26: levels, halation, the stock's curves, a slight fall-off of light). The names on the shop signs, a van and a tractor are made blank. A black and white photograph. The street is in Russell, Iowa; it stands for the main street of a farm town, not for a named place in Canada. Cropped to 16:9 (3184x1791 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1968",
+          "files": [
+            "room-constituency-office-1920.c1820496.avif",
+            "room-constituency-office-1280.da29c2ff.avif",
+            "room-constituency-office-640.46f7ca0f.avif",
+            "room-constituency-office-1280.1042344c.webp"
+          ]
+        },
+        {
+          "id": "room-council-chamber",
+          "kind": "picture",
+          "title": "Vancouver City Hall - 15438767361.jpg",
+          "author": "GoToVan",
+          "source": "https://commons.wikimedia.org/wiki/File:Vancouver_City_Hall_-_15438767361.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2014-10-05 06:59:14",
+          "files": [
+            "room-council-chamber-1280.e17beda6.avif",
+            "room-council-chamber-640.f5cad0a4.avif",
+            "room-council-chamber-1280.133209f8.webp"
+          ]
+        },
+        {
           "id": "room-legislature",
           "kind": "picture",
           "title": "Saskatchewan-Legislature-Chamber.jpg",
@@ -695,6 +905,44 @@
             "room-legislature-1280.579d862c.avif",
             "room-legislature-640.dec3f7b2.avif",
             "room-legislature-1280.c594e89a.webp"
+          ]
+        },
+        {
+          "id": "room-lobby-lunch",
+          "kind": "picture",
+          "title": "Historic view of the Willard Room Restaurant located in the Willard Hotel, Washington, D.C.",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011631427/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 3579x2013 px of that copy (from 0,330); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.1 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The Willard Hotel in Washington, D.C. It stands for a good restaurant, not for a place in Ottawa. Cropped to 16:9 (3579x2013 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "between 1980 and 2006; the record says the 1980s",
+          "files": [
+            "room-lobby-lunch-1920.cec270b8.avif",
+            "room-lobby-lunch-1280.cab1e539.avif",
+            "room-lobby-lunch-640.ca0679f8.avif",
+            "room-lobby-lunch-1280.aa503358.webp"
+          ]
+        },
+        {
+          "id": "room-senate-office",
+          "kind": "picture",
+          "title": "Study in the residence of the Ambassador of Italy, Washington, D.C.",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011631323/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 3641x2048 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (3641x2048 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "between 1980 and 2006",
+          "files": [
+            "room-senate-office-1920.0e24a80d.avif",
+            "room-senate-office-1280.1269205e.avif",
+            "room-senate-office-640.0622fa0a.avif",
+            "room-senate-office-1280.dc40b95d.webp"
           ]
         },
         {
@@ -865,6 +1113,40 @@
           ]
         },
         {
+          "id": "wire-assembly-line",
+          "kind": "picture",
+          "title": "INSTALLING TRANSMISSION ON THE CADILLAC ASSEMBLY LINE - NARA - 549720.jpg",
+          "author": "Joe Clark",
+          "source": "https://commons.wikimedia.org/wiki/File:INSTALLING_TRANSMISSION_ON_THE_CADILLAC_ASSEMBLY_LINE_-_NARA_-_549720.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1770x1180 px of that copy (from 60,40); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The worker is seen from behind. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "June 1973",
+          "files": [
+            "wire-assembly-line-1200.788be18b.avif",
+            "wire-assembly-line-716.c8ee713f.avif"
+          ]
+        },
+        {
+          "id": "wire-ballot-count",
+          "kind": "picture",
+          "title": "People seated at tables, checking mail-in voter registrations at the John A. Wilson District Building, Washington, D.C.",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2024630541/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1950x1300 px of that copy (from 150,640); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). People check papers at long tables, from behind or far off; it stands for a count. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1976-08-16",
+          "files": [
+            "wire-ballot-count-1200.2c512f21.avif",
+            "wire-ballot-count-716.b244078f.avif"
+          ]
+        },
+        {
           "id": "wire-bank-front",
           "kind": "picture",
           "title": "Bank of Canada.jpg",
@@ -899,6 +1181,40 @@
           ]
         },
         {
+          "id": "wire-conference-table",
+          "kind": "picture",
+          "title": "New Senate Office Building, Washington, D.C. Government Operations Committee hearing room",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2025164449/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3360x2240 px of that copy (from 90,110); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The room is empty. It stands for a committee or conference room, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1959-02-27",
+          "files": [
+            "wire-conference-table-1200.c5da6521.avif",
+            "wire-conference-table-716.ba72e196.avif"
+          ]
+        },
+        {
+          "id": "wire-convention-floor",
+          "kind": "picture",
+          "title": "General views of convention hall",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017657517/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1695x1130 px of that copy (from 1690,1215); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Delegates stand among the long tables, seen from behind. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1956-08",
+          "files": [
+            "wire-convention-floor-1200.2c2f8d43.avif",
+            "wire-convention-floor-716.a0e78bfb.avif"
+          ]
+        },
+        {
           "id": "wire-dead-lake",
           "kind": "picture",
           "title": "DOCUMERICA 412-DA-12303: misty morning on Twitchell Lake",
@@ -913,6 +1229,57 @@
           "files": [
             "wire-dead-lake-1200.fa564376.avif",
             "wire-dead-lake-716.99eba576.avif"
+          ]
+        },
+        {
+          "id": "wire-embassy-gate",
+          "kind": "picture",
+          "title": "Norwegian Embassy, Washington, D.C.",
+          "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2011635265/",
+          "licence": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 2400x1600 px of that copy (from 1190,1060); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Cut to the fence and the side of the house, with no flag; it stands for an embassy, not for a named one. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "between 1980 and 2006",
+          "files": [
+            "wire-embassy-gate-1200.7dab3f5c.avif",
+            "wire-embassy-gate-716.7e74e37d.avif"
+          ]
+        },
+        {
+          "id": "wire-factory-gate",
+          "kind": "picture",
+          "title": "View through a locked chain link fence and gate at the Hudson Motor Company factory, Detroit, Michigan",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2022887113/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3360x2240 px of that copy (from 60,100); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The place is Detroit; it stands for a closed plant, not for a named one. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1958-01-23",
+          "files": [
+            "wire-factory-gate-1200.66907e43.avif",
+            "wire-factory-gate-716.a6c4b366.avif"
+          ]
+        },
+        {
+          "id": "wire-gas-queue",
+          "kind": "picture",
+          "title": "Gas stations - line ups",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2018654095/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3360x2240 px of that copy (from 100,140); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The number plates, a maker's name and two small signs are made blank. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1974-02-26",
+          "files": [
+            "wire-gas-queue-1200.dac1c9fc.avif",
+            "wire-gas-queue-716.4729cc6b.avif"
           ]
         },
         {
@@ -967,6 +1334,23 @@
           ]
         },
         {
+          "id": "wire-hospital",
+          "kind": "picture",
+          "title": "Washington Hospital Center",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017645450/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 180,110); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). No patient is in the picture; two people stand far down the corridor. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1965",
+          "files": [
+            "wire-hospital-1200.166d8215.avif",
+            "wire-hospital-716.b3b28b98.avif"
+          ]
+        },
+        {
           "id": "wire-housing-street",
           "kind": "picture",
           "title": "DOCUMERICA 412-DA-5459: recently built houses",
@@ -984,6 +1368,40 @@
           ]
         },
         {
+          "id": "wire-pensioners",
+          "kind": "picture",
+          "title": "D.C. Public Welfare Office waiting room",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017646220/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2250x1500 px of that copy (from 250,850); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Cut to the backs of those who wait; no face is shown. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1971-01-26",
+          "files": [
+            "wire-pensioners-1200.991ac4a9.avif",
+            "wire-pensioners-716.d7d914c9.avif"
+          ]
+        },
+        {
+          "id": "wire-polling-queue",
+          "kind": "picture",
+          "title": "Voting in Washington, D.C. (Cardozo High School)",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2016646602/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2100x1400 px of that copy (from 100,600); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The queue is seen from across the street. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1964-11",
+          "files": [
+            "wire-polling-queue-1200.3bce0b4d.avif",
+            "wire-polling-queue-716.6b25ca5d.avif"
+          ]
+        },
+        {
           "id": "wire-pumpjacks",
           "kind": "picture",
           "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
@@ -998,6 +1416,23 @@
           "files": [
             "wire-pumpjacks-1200.f923cdbe.avif",
             "wire-pumpjacks-716.27595b03.avif"
+          ]
+        },
+        {
+          "id": "wire-scrum",
+          "kind": "picture",
+          "title": "Microphones at an interview after a committee hearing, Washington, D.C.",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2022632583/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1545x1030 px of that copy (from 45,1360); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Only the microphones and the dark cloth behind them are kept: no face, and nothing that says who is speaking. The title is ours: the record's names the speaker. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1963-02-01",
+          "files": [
+            "wire-scrum-1200.7d165b33.avif",
+            "wire-scrum-716.756962b0.avif"
           ]
         }
       ]
@@ -1121,6 +1556,25 @@
           ]
         },
         {
+          "id": "room-union-hall",
+          "kind": "picture",
+          "title": "Michigan History Museum July 2018 23 (Union Hall).jpg",
+          "author": "Michael Barera",
+          "source": "https://commons.wikimedia.org/wiki/File:Michigan_History_Museum_July_2018_23_(Union_Hall).jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 1920,1180); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.35 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). A union hall rebuilt in the Michigan History Museum, Lansing; the wall panels and the screen are outside the part used. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2018-07-03",
+          "files": [
+            "room-union-hall-1920.cd56c064.avif",
+            "room-union-hall-1280.ce0b84b5.avif",
+            "room-union-hall-640.837e9bc4.avif",
+            "room-union-hall-1280.3e8fce98.webp"
+          ]
+        },
+        {
           "id": "title-hill-dusk",
           "kind": "picture",
           "title": "Ottawa - ON - Parlamentshügel nachts.jpg",
@@ -1137,6 +1591,23 @@
             "title-hill-dusk-1280.49327d2a.avif",
             "title-hill-dusk-640.722a01b1.avif",
             "title-hill-dusk-1280.b5de79b7.webp"
+          ]
+        },
+        {
+          "id": "wire-church-basement",
+          "kind": "picture",
+          "title": "Michigan History Museum July 2018 23 (Union Hall).jpg",
+          "author": "Michael Barera",
+          "source": "https://commons.wikimedia.org/wiki/File:Michigan_History_Museum_July_2018_23_(Union_Hall).jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1695x1130 px of that copy (from 2144,1280); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). It stands for a parish hall set out for a meeting. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2018-07-03",
+          "files": [
+            "wire-church-basement-1200.d8982b90.avif",
+            "wire-church-basement-716.d337e520.avif"
           ]
         },
         {

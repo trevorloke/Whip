@@ -1,0 +1,67 @@
+{
+  "id": "place-backroom-booth",
+  "kind": "picture",
+  "title": "Restaurant table setting",
+  "files": [
+    {
+      "file": "place-backroom-booth-1920.841dfc1b.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 74618,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-backroom-booth-1280.f64d2805.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 48128,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-backroom-booth-640.3347a5fa.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 21129,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-backroom-booth-1280.f866063d.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 95364,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.45,
+    0.45
+  ],
+  "avg": "#594f50",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2011635903/",
+  "date": "between 1980 and 1990",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 3573x2010 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. Cropped to 16:9 (3573x2010 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

@@ -207,6 +207,11 @@ def strip_html(s):
     return re.sub(r'\s+', ' ', html.unescape(s)).strip()
 
 
+def plain_date(s):
+    """The date as a reader sees it: Commons appends its own machine-readable copy (\"date QS:P571,+1973-06-...\")."""
+    return re.sub(r'\s*date QS:.*$', '', s or '').strip()
+
+
 def year_of(datestr):
     m = re.search(r'(1[89]\d\d|20\d\d)', datestr or '')
     return int(m.group(1)) if m else None
@@ -241,7 +246,7 @@ def imageinfo(titles, width, cache_dir):
                 'title': t, 'source_page': ii.get('descriptionurl'), 'original_url': ii.get('url'), 'thumb_url': ii.get('thumburl'),
                 'width': ii.get('width'), 'height': ii.get('height'), 'mime': ii.get('mime'), 'bytes': ii.get('size'), 'sha1': ii.get('sha1'),
                 'uploader': ii.get('user'), 'author': strip_html(em.get('Artist')), 'credit': strip_html(em.get('Credit')),
-                'attribution': strip_html(em.get('Attribution')), 'date': strip_html(em.get('DateTimeOriginal')) or '',
+                'attribution': strip_html(em.get('Attribution')), 'date': plain_date(strip_html(em.get('DateTimeOriginal'))),
                 'description': strip_html(em.get('ImageDescription'))[:400], 'licence_stated': strip_html(em.get('LicenseShortName')),
                 'licence_code': em.get('License'), 'licence_url': em.get('LicenseUrl') or '', 'usage_terms': strip_html(em.get('UsageTerms')),
                 'restrictions': em.get('Restrictions') or '', 'categories': em.get('Categories') or '',

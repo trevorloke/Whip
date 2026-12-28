@@ -1,0 +1,67 @@
+{
+  "id": "room-union-hall",
+  "kind": "picture",
+  "title": "Michigan History Museum July 2018 23 (Union Hall).jpg",
+  "files": [
+    {
+      "file": "room-union-hall-1920.cd56c064.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 66239,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "room-union-hall-1280.ce0b84b5.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 40510,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "room-union-hall-640.837e9bc4.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 17272,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "room-union-hall-1280.3e8fce98.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 78082,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.62,
+    0.42
+  ],
+  "avg": "#594334",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Michael Barera",
+  "source": "https://commons.wikimedia.org/wiki/File:Michigan_History_Museum_July_2018_23_(Union_Hall).jpg",
+  "date": "2018-07-03",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 1920,1180); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.35 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). A union hall rebuilt in the Michigan History Museum, Lansing; the wall panels and the screen are outside the part used. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

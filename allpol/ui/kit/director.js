@@ -79,7 +79,8 @@ export function titleChain(d) {
   return d.season === 'autumn' ? ['title-hill-autumn'] : d.season === 'spring' ? ['title-hill-spring', 'title-hill'] : ['title-hill'];
 }
 /** Rooms lit by their own lamps: the same picture serves an evening sitting (warmer, ui/styles/stage.css). */
-export const INDOORS = new Set(['place-commons', 'place-commons-gov', 'place-commons-opp', 'place-commons-chair', 'place-senate', 'room-legislature']);
+export const INDOORS = new Set(['place-commons', 'place-commons-gov', 'place-commons-opp', 'place-commons-chair', 'place-senate', 'room-legislature',
+  'room-council-chamber', 'room-union-hall', 'room-boardroom', 'room-campaign-office', 'room-lobby-lunch']);
 /** Does a photograph's own season and hour (index tags; null: any) agree with the clock? Dusk and night are one light. */
 export function fits(file, d, id = '') {
   if (!file) return false;

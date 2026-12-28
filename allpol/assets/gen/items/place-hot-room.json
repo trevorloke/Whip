@@ -1,0 +1,67 @@
+{
+  "id": "place-hot-room",
+  "kind": "picture",
+  "title": "Reporters in press room observe the first presidential debate on television, Philadelphia, Pennsylvania",
+  "files": [
+    {
+      "file": "place-hot-room-1920.7f54ba04.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 70303,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-hot-room-1280.bb38e5c5.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 45193,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-hot-room-640.8320fe68.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19043,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-hot-room-1280.70173a0b.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 95772,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.45,
+    0.45
+  ],
+  "avg": "#4b4846",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2005684043/",
+  "date": "1976-09-23",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

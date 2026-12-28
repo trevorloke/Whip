@@ -1,0 +1,67 @@
+{
+  "id": "inst-press-club",
+  "kind": "picture",
+  "title": "Upscale bar",
+  "files": [
+    {
+      "file": "inst-press-club-1920.5599ceab.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 111226,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "inst-press-club-1280.ba1b41f4.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 56231,
+      "cap": 70000,
+      "quality": 56
+    },
+    {
+      "file": "inst-press-club-640.bc75d5ba.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 22229,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "inst-press-club-1280.19ced4a9.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 99400,
+      "cap": 112000,
+      "quality": 82
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.7,
+    0.42
+  ],
+  "avg": "#865b49",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Carol M. Highsmith (Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2011635616/",
+  "date": "between 1980 and 1990",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 3619x2036 px of that copy (from 0,700); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.1 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The bar is not named at the source. Cropped to 16:9 (3619x2036 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

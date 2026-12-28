@@ -1,0 +1,58 @@
+{
+  "id": "room-council-chamber",
+  "kind": "picture",
+  "title": "Vancouver City Hall - 15438767361.jpg",
+  "files": [
+    {
+      "file": "room-council-chamber-1280.e17beda6.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 54202,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "room-council-chamber-640.f5cad0a4.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 15805,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "room-council-chamber-1280.133209f8.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 88382,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.45,
+    0.45
+  ],
+  "avg": "#5f392e",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "GoToVan",
+  "source": "https://commons.wikimedia.org/wiki/File:Vancouver_City_Hall_-_15438767361.jpg",
+  "date": "2014-10-05 06:59:14",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}

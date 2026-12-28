@@ -162,6 +162,9 @@ const HOLD = {
   'room-mp-office.day-2': [.76, .62], 'room-mp-office.lamp-2': [.76, .62],
   'win-night': [.27, .39], 'win-dusk': [.27, .39], 'win-morning': [.27, .41],
   'place-commons': [.48, .42], 'place-caucus-door': [.68, .65], 'event-division-lobby': [.68, .76], 'place-foyer': [.8, .74],
+  'room-council-chamber': [.18, .3], 'room-union-hall': [.05, .15], 'room-boardroom': [.36, .28], 'room-lobby-lunch': [.45, .45], 'room-senate-office': [.32, .28],
+  'room-backroom': [.45, .52], 'room-campaign-office': [.22, .2], 'room-constituency-office': [.62, .64], 'place-hot-room': [.08, .12],
+  'event-convention-hall': [.52, .45], 'event-election-night': [.6, .5], 'event-debate-studio': [.3, .4],
 };
 /**
  * The photograph of a slot for the stage (ui/kit/director.js): { id, html, widths, w, h, focal, tall: { w, h, focal } |

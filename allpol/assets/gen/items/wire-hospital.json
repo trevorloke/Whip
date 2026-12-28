@@ -1,0 +1,53 @@
+{
+  "id": "wire-hospital",
+  "kind": "picture",
+  "title": "Washington Hospital Center",
+  "subjects": [
+    "medicare",
+    "health"
+  ],
+  "files": [
+    {
+      "file": "wire-hospital-1200.166d8215.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 74203,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-hospital-716.b3b28b98.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 29934,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#a4a4a4",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2017645450/",
+  "date": "1965",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 180,110); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). No patient is in the picture; two people stand far down the corridor. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}
