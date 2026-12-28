@@ -16,6 +16,8 @@
 //   date, tool, made, reviewed, reviewed_by
 //   includes              outside work inside our own (the photograph behind the rendered window): [{title, author, source,
 //                         licence, licence_name, licence_url, changes}], each under one of the four outside licences
+//   credit_line           sound: the credit a recording's maker or licence asks for, word for word
+//   share_alike_notice    sound: that our cut is under the recording's own licence, naming the file as assets/audio/<file>
 //   made_with             sample sets and models used, with their own licences as stated: [{name, author, source, licence,
 //                         licence_note, sha256}]. The audio records call this list `samples`; both names are read.
 // A generated record also carries model, model_licence, checkpoint_sha256, prompt_hash, seed and two names in reviewed_by.

@@ -13,6 +13,7 @@
 // - Groups, in order: photographs; photographs under share-alike; renders and textures; generated pictures; music
 //   and sound; then the two hand-written tables, party logos and fonts.
 // - Each distinct sample set a piece of music was rendered with is listed once, with its author and licence.
+// - Under the table of music and sound: each recording's credit line, and each share-alike notice with a link to our file.
 // - The share-alike count is printed and written into both files.
 // - The real-people layer (assets/people/) is left out entirely while assets/people/index.json says it is disabled.
 // --check writes nothing and exits 1 when either file on disk differs from what would be written.
@@ -26,7 +27,7 @@ export const GROUPS = [
   { id: 'photographs-share-alike', title: 'Photographs under share-alike', note: 'Real photographs under a CC BY-SA licence. Our cropped and graded file of each is offered under that same licence.' },
   { id: 'renders-textures', title: 'Renders and textures', note: 'Made for the game by the scripts in allpol/tools/. Original to the project; an outside photograph inside a render has its own line.' },
   { id: 'generated', title: 'Generated pictures', note: 'Made on our own machine by an open model from fixed prompts. They depict no real person and no real building, and carry no lettering. Two people looked at every one.' },
-  { id: 'music-sound', title: 'Music and sound', note: 'Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.' },
+  { id: 'music-sound', title: 'Music and sound', note: 'Music written and rendered for the game, with the sample sets each piece uses; recordings by musicians, under the licences they chose; and effects cut from recordings or made by our own scripts. A recording inside one of our own sounds has its own line.' },
   { id: 'party-logos', title: 'Party logos', note: 'The four parties\' real logos of the period, used only to identify the parties.', fixed: true },
   { id: 'fonts', title: 'Fonts', note: 'Web fonts loaded from Google Fonts.', fixed: true },
 ];
@@ -50,6 +51,7 @@ function rowOf(e) {
   };
   if (Array.isArray(r.includes) && r.includes.length) row.includes = r.includes.map((i) => ({ title: i.title || null, author: i.author, source: i.source, licence: display(i.licence, i.licence_name), licence_class: i.licence, licence_url: i.licence_url || null, changes: i.changes }));
   if (madeWith(r).length) row.made_with = madeWith(r).map((m) => ({ name: m.name, author: m.author || null, source: m.source || null, licence: m.licence, licence_note: m.licence_note || null, sha256: m.sha256 || null }));
+  if (r.kind === 'music' || r.kind === 'sfx') Object.assign(row, { recording: r.how === 'recorded', made_by: r.made_by || null, credit_line: r.credit_line || null, share_alike_notice: r.share_alike_notice || null });
   if (r.licence === GENERATED) Object.assign(row, { model: r.model, model_licence: r.model_licence, checkpoint_sha256: r.checkpoint_sha256, prompt_hash: r.prompt_hash, seed: r.seed, reviewed_by: r.reviewed_by });
   return row;
 }
@@ -75,6 +77,23 @@ const cell = (s) => String(s ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '/'
 const link = (text, url) => (url && /^https?:/.test(url) ? `[${cell(text)}](${url})` : cell(text));
 const sourceCell = (src) => { const s = String(src || ''); if (!/^https?:/.test(s)) return /^[\w./-]+$/.test(s) && /[./]/.test(s) ? `\`${s}\`` : cell(s); const host = /commons\.wikimedia\.org/.test(s) ? 'Wikimedia Commons' : /loc\.gov/.test(s) ? 'Library of Congress' : /archive\.org/.test(s) ? 'Internet Archive' : new URL(s).hostname; return `[${host}](${s})`; };
 
+/** What a sound is made with: a recording, our own script, both, or the sample sets and models its record names. */
+function soundOf(r) {
+  const sets = (r.made_with || []).map((m) => cell(m.name));
+  if (sets.length) return sets.join('; ');
+  if (r.recording) return 'recording';
+  return (r.includes || []).length ? 'recording and our own script' : 'our own script';
+}
+/** Under the table: the credit each musician's licence asks for, and the notice of each share-alike recording with a link to our file of it. */
+function creditLines(rows) {
+  const lines = rows.filter((r) => r.credit_line), shared = rows.filter((r) => r.share_alike_notice), out = [];
+  const titles = new Map(); // one line may be the credit for several pieces: printed once, with each piece it is for
+  for (const r of lines) titles.set(r.credit_line.trim(), [...(titles.get(r.credit_line.trim()) || []), r.title]);
+  if (lines.length) out.push('### Credit lines', '', 'The credit for each recording, in the form its maker or its licence asks for.', '', ...[...titles].map(([line, of]) => `- **${of.join('; ')}.** ${line}`), '');
+  if (shared.length) out.push('### Recordings under share-alike', '', ...shared.map((r) => `- **${r.title}.** ${r.files.reduce((t, f) => t.replaceAll(`assets/audio/${f}`, `[assets/audio/${f}](audio/${f})`), r.share_alike_notice.trim())}`), '');
+  return out;
+}
+
 function tableFor(group, rows) {
   const out = [];
   if (group.id === 'generated') {
@@ -84,7 +103,10 @@ function tableFor(group, rows) {
   }
   if (group.id === 'music-sound') {
     out.push('| Piece | What | Author | Source | Licence | Made with | Changes |', '|---|---|---|---|---|---|---|');
-    for (const r of rows) out.push(`| \`${r.id}\` | ${cell(r.title)} | ${cell(r.author)} | ${sourceCell(r.source)} | ${link(r.licence, r.licence_url)} | ${(r.made_with || []).map((m) => cell(m.name)).join('; ') || 'nothing from outside'} | ${cell(r.changes)} |`);
+    for (const r of rows) {
+      out.push(`| \`${r.id}\` | ${cell(r.title)} | ${cell(r.author)} | ${sourceCell(r.source)} | ${link(r.licence, r.licence_url)} | ${soundOf(r)} | ${cell(r.changes)} |`);
+      for (const i of r.includes || []) out.push(`| \`${r.id}\`, inside it | ${cell(i.title)} | ${cell(i.author)} | ${sourceCell(i.source)} | ${link(i.licence, i.licence_url)} | recording | ${cell(i.changes)} |`);
+    }
     return out;
   }
   const outside = group.id.startsWith('photographs');
@@ -129,6 +151,7 @@ export function credits(assets = path.join(ALLPOL, 'assets')) {
   for (const g of GROUPS.filter((x) => !x.fixed)) {
     md.push(`## ${g.title}`, '', g.note, '');
     if (rows[g.id].length) md.push(...tableFor(g, rows[g.id]), ''); else md.push('None in this build.', '');
+    if (g.id === 'music-sound') md.push(...creditLines(rows[g.id]));
     if (g.id === 'music-sound' && sampleSets.length) {
       md.push('### Sample sets', '', 'The instruments are played from these sample sets. Each is listed once, with its author and its licence as its own notes state it.', '',
         '| Sample set | Author | Source | Licence | Used in |', '|---|---|---|---|---|',
