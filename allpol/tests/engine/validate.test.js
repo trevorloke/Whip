@@ -177,13 +177,19 @@ test('world_turn: no wrongdoing is invented next to a real name', async () => {
   const v = await check({ column: `Nobody asked whether ${real.name} was arrested in Ottawa.`, story_2_body: `The minister of External Affairs, ${real.name}, spoke for an hour.` });
   assert.equal(v.value.column, '');
   assert.ok(v.value.story_2_body, 'External Affairs is a department');
-  for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`, `${real.name} opened the debate on the Criminal Code.`, `${real.name} stole the show.`]) assert.ok((await check({ column: good })).value.column, good);
+  for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`, `${real.name} opened the debate on the Criminal Code.`, `${real.name} stole the show.`,
+    `${real.name} forged a deal with Alberta.`, `The answer lies with ${real.name}.`, `The work paid off for ${real.name}.`, `An early vote would be political suicide, ${real.name} was told.`, `${real.name} called the tax an assault on the outports.`, 'The Minister of Justice opened the debate on the Criminal Code.', 'The minister for External Affairs spoke first.', `The town wants drinking water, ${real.name} was told.`]) assert.ok((await check({ column: good })).value.column, good);
 });
 test('world_turn: a sentence that accuses a real person is not printed, whatever word it uses and whoever it is', async () => {
   const kept = [];
-  for (const does of ['is corrupt', 'stole the money', 'was arrested', 'is a liar', 'lied to the House', 'took bribes', 'was jailed', 'went to prison', 'had an affair', 'is a criminal', 'was a thief', 'was drunk', 'was charged with theft', 'is under arrest', 'sold heroin']) if ((await check({ column: `The House met on Tuesday. Joe Clark ${does}, a man on Reid Street said.` })).value.column) kept.push(does);
+  for (const does of ['is corrupt', 'stole the money', 'was arrested', 'is a liar', 'lied to the House', 'took bribes', 'was jailed', 'went to prison', 'had an affair', 'is a criminal', 'was a thief', 'was drunk', 'was charged with theft', 'is under arrest', 'sold heroin',
+    'cheated on his taxes', 'is on the take', 'was caught lying', 'told a lie', 'is guilty of perjury', 'covered up the spill', 'is in a conflict of interest', 'is under investigation', 'takes union money under the table', 'has a drinking problem', 'is seriously ill', 'is cracking up', 'had a heart attack', 'suffered a nervous breakdown', 'slept with an aide', 'left his wife']) if ((await check({ column: `The House met on Tuesday. Joe Clark ${does}, a man on Reid Street said.` })).value.column) kept.push(does);
   // the name with a possessive, or a short or common one ("Mr. Fox"), is a name all the same
-  for (const line of ["Nobody would talk about Clark's bribes.", 'Bob Rae is corrupt.', 'It was Mr. Rae who stole the money.', 'Francis Fox is a crook.']) if ((await check({ column: line })).value.column) kept.push(line);
+  for (const line of ["Nobody would talk about Clark's bribes.", 'Bob Rae is corrupt.', 'It was Mr. Rae who stole the money.', 'Francis Fox is a crook.',
+    // and so is whoever is meant by the office alone
+    'The Prime Minister was arrested on Tuesday.', 'She said the Minister of Finance lied to the House.', 'The premier took bribes.',
+    // the word need not stand right beside the name
+    'Joe Clark, she was told at supper, hates Quebec and has a mistress.', 'John Crosbie spoke for an hour on the dollar. He was drunk.']) if ((await check({ column: line })).value.column) kept.push(line);
   assert.deepEqual(kept, []);
 });
 test('world_turn: a word the request used of one thing is not thereby allowed beside every real person', async () => {
