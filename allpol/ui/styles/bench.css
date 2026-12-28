@@ -22,7 +22,7 @@
 /* every sheet shows the piece of lamplight that falls where it lies */
 .ct-paper { box-sizing: border-box; color: var(--dk-ink); border-radius: 2px;
   background-color: var(--dk-paper-c);
-  background-image: radial-gradient(circle calc(var(--lr) - var(--night) * 130px) at calc(var(--lx) - var(--x, 0px)) calc(var(--ly) - var(--y, 0px)), rgba(255, 246, 220, calc(.62 - var(--night) * .16)), rgba(255, 238, 200, calc(.36 - var(--night) * .14)) 55%, rgba(255, 234, 190, calc(.2 - var(--night) * .04))), var(--m-paper), var(--dk-paper);
+  background-image: radial-gradient(circle calc(var(--lr) - var(--night) * 130px) at calc(var(--lx) - var(--x, 0px)) calc(var(--ly) - var(--y, 0px)), rgba(255, 246, 220, calc(.62 - var(--night) * .16)), rgba(255, 238, 200, calc(.36 - var(--night) * .14)) 55%, rgba(255, 236, 196, calc(.26 - var(--night) * .02))), var(--m-paper), var(--dk-paper);
   background-size: auto, 512px 512px, var(--dk-w) var(--dk-h); background-repeat: repeat, repeat, no-repeat;
   background-position: 0 0, 0 0, calc(-1 * var(--x, 0px)) calc(-1 * var(--y, 0px)); background-blend-mode: normal, multiply, normal;
   box-shadow: inset 1px 1px 0 rgba(255, 250, 232, .5), inset -1px -1px 0 rgba(70, 48, 16, .28), var(--dk-sh); }
@@ -97,7 +97,8 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 .ct-moves { padding: 8px 0 0 !important; }
 .ct-moves li { padding: 2px 0 8px; } .ct-moves li + li { border-top: 1px solid rgba(50, 74, 104, .32); }
 .ct-moves p { font: 400 14px/19px var(--f-typed); }
-.ct-move { -webkit-appearance: none; appearance: none; display: flex; align-items: center; width: 100%; min-height: 49px; padding: 4px 0; border: 0; background: none; color: var(--p-blue); font: 700 16px/21px var(--f-typed); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
+.ct-move:not(.k-key) { border: 0; background: none; padding: 4px 0; }
+.ct-move { -webkit-appearance: none; appearance: none; display: flex; align-items: center; width: 100%; min-height: 49px; color: var(--p-blue); font: 700 16px/21px var(--f-typed); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
 .ct-move:not(.k-key):hover { color: var(--p-red); }
 .ct .k-key { min-height: 49px; padding: 9px 18px 12px; font: 700 16px/20px var(--f-sans); letter-spacing: 0; text-transform: none; text-decoration: none; }
 .ct .ct-move.k-key { width: 100%; color: var(--key-ink); justify-content: center; text-align: center; margin: 0 0 7px; }
