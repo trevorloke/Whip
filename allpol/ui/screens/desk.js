@@ -103,7 +103,7 @@ function lit(light) {
 function attach(root, src) {
   here?.leave();
   const desk = root.querySelector('.dk'), stage = desk.querySelector('.dk-stage'), { game } = src, open = src.open || {};
-  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false, turns = 0;
+  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false, turns = 0, moved = performance.now(), last = null;
   const drawn = new Map(things(s, light, src).map(([k, html]) => [k, html]));
   installPlateErrors(document);
 
@@ -175,6 +175,7 @@ function attach(root, src) {
     stage.appendChild(el);
     for (const k of stage.children) if (k !== el) k.inert = true;
     up = { kind, id, el, opener };
+    if (!again) moved = performance.now();
     relay();
     const sheet = el.querySelector('.dk-held');
     if (again) { (key && el.querySelector(`[data-focus-key="${CSS.escape(key)}"]`) || sheet).focus({ preventScroll: true }); return; }
@@ -192,7 +193,7 @@ function attach(root, src) {
   function lower({ quiet } = {}) {
     if (!up) return;
     const { el, opener } = up;
-    up = null;
+    up = null; moved = performance.now();
     el.remove();
     for (const k of stage.children) k.inert = false;
     if (!quiet) moment('close-sheet');
@@ -255,6 +256,10 @@ function attach(root, src) {
   function onClick(e) {
     const el = e.target.closest?.('[data-dk]');
     if (!el || !desk.contains(el) || el.disabled) return;
+    // the second half of a double click belongs to what the first half pressed, never to what came up under the pointer
+    const quick = performance.now() - moved < 500, same = last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24;
+    if (e.detail && quick && (e.detail > 1 || same)) return;
+    last = e.detail ? { x: e.clientX, y: e.clientY } : null;
     if (!isStage() && el.dataset.dk === 'rub' && el.classList.contains('dk-mark')) el.blur();
     go[el.dataset.dk]?.(el);
   }
@@ -262,6 +267,7 @@ function attach(root, src) {
   function onKey(e) {
     if (!desk.isConnected) { leave(); return; }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || desk.classList.contains('is-sitting')) return;
+    if (e.repeat && e.key !== 'Tab') return;              // a key that is held down is pressed once
     if (document.querySelector('.pr-dialog-veil')) return;
     if (up) {
       if (e.key === 'Escape') { e.preventDefault(); lower(); return; }

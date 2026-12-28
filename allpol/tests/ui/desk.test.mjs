@@ -353,3 +353,35 @@ test('a page that is left with a card open does not hold the next page still', T
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('a double click opens a card and answers nothing, and so does a key that is held down', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    for (let i = 0; i < 6; i++) {
+      await t.open('chair=0');
+      const name = await t.page.innerText(`.dk-person .dk-slip b >> nth=${i}`);
+      await t.page.dblclick(`.dk-person .dk-hours >> nth=${i}`);
+      await t.page.waitForTimeout(80);
+      assert.deepEqual(await t.log(), [], `${name}: nobody was answered`);
+      assert.equal(await title(t), name);
+    }
+    // put down with a double click: the second click opens nothing
+    const at = await t.page.locator('button[data-dk=close]').boundingBox();
+    await t.page.mouse.dblclick(at.x + 20, at.y + at.height / 2);
+    assert.equal(await title(t), null);
+    // the red key, twice: the question stands
+    await t.page.dblclick('.dk-end');
+    await t.page.waitForTimeout(80);
+    assert.match(await title(t), /The diary is empty/);
+    assert.equal(await ready(t), 'desk');
+    await t.key('Escape');
+    for (let i = 0; i < 6; i++) await t.page.keyboard.down('1');
+    await t.page.waitForTimeout(80);
+    await t.page.keyboard.up('1');
+    assert.deepEqual(await t.log(), []);
+    assert.equal(await title(t), 'Norman Hendriks');
+    await t.key('1');
+    assert.equal((await t.log()).length, 1, 'and pressed again it answers');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
