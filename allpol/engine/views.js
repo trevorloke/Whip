@@ -30,7 +30,7 @@ import { awayView, instructionsView, aideStop } from './aides.js';
 import { letterOptions } from './post.js';
 import { pollingBrief, campaignView, electionsView } from './elections.js';
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
-import { weekLabel, turnLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek, dayLabel, weekdayIndex } from './time.js';
+import { weekLabel, turnLabel, era as eraOf, diary, sittingInfo, longDate, weekStart, addDays, isSitting as isSittingWeek, dayLabel, weekdayIndex } from './time.js';
 import { ACTIVITIES, FIXED_SITTING, FIXED_RECESS } from './rules/activities.js';
 const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
@@ -53,6 +53,11 @@ import { round, clamp } from './util.js';
 import { historyView, membershipTag, partyTurn } from './party.js';
 import { sitsOutside } from './parties.js';
 import { netAverage } from './compact.js';
+import { view as asksView } from './asks.js';
+import { folders, standing, diary as fortnight } from './claims.js';
+import { nextMove } from './rivals.js';
+import { notice, step as nextStep, quiet } from './next.js';
+import { book } from './word.js';
 
 const PARTY_SET = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
 const band3 = (v) => (v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
@@ -479,11 +484,38 @@ export function diaryView(state, world) {
   return safe(() => diary(world, state.week, { sitting: !!state.house.sitting, member: posn === 'mp', caucus: (posn === 'mp' || posn === 'senator') && !sitsOutside(state) && !state.flags?.campaign, travel: world.ridingById[p.ridingId]?.travelBand || 0, extra: safe(() => conventionDiary(state, world), []) }), []);
 }
 
+/**
+ * The desk of a fortnight: the shape `sheet` of GAME-DIRECTION.md Appendix 3, every string ready to print. It is put
+ * together from what the modules answer, and a part that a later batch builds is empty until then. (view('desk') above is
+ * the old desk, with another shape, and ten files read it.)
+ */
+export function sheetView(state, world) {
+  const p = state.player, day = (iso) => longDate(iso, false);
+  return {
+    you: { name: p.name, office: roleOf(state, world, p.id), room: p.position === 'mp' ? 'room-mp-office' : null },
+    when: { line: datesLine(state.week, 2), from: day(weekStart(state.week)) },
+    notice: notice(state, world), next: nextStep(state, world), quiet: quiet(state, world),
+    six: asksView(state, world), shadow: nextMove(state, world), diary: fortnight(state, world), folders: folders(state, world), plates: standing(state, world),
+    owed: book(state, world), rooms: null, news: safe(() => newsOf(state), null),
+  };
+}
+/** The dates of a fortnight as the desk prints them: "3 to 16 December 1979". */
+export function datesLine(week, weeks = 2) {
+  const a = longDate(weekStart(week), false).split(' '), b = longDate(addDays(weekStart(week + weeks - 1), 6), false).split(' ');
+  return `${a.filter((x, i) => i === 0 || a.slice(i).join() !== b.slice(i).join()).join(' ')} to ${b.join(' ')}`;
+}
+/** The paper that lies on the desk: the front page of the last fortnight, in one line. */
+function newsOf(state) {
+  const page = [state.week - 1, state.week - 2].map((w) => state.press.feed[w]?.pages?.[0]).find(Boolean);
+  return page?.lead?.headline ? { paper: page.outlet?.name || '', line: page.lead.headline } : null;
+}
+
 /** Dispatch by name: 'desk', 'thread:<id>', 'feed:<week>', … (ARCH §8.1). */
 export function view(state, world, name, opts = {}) {
   const [k, arg] = String(name).split(/:(.*)/s);
   switch (k) {
     case 'desk': return deskView(state, world, opts);
+    case 'sheet': return sheetView(state, world);
     case 'intray': return intrayView(state, world);
     case 'threads': return threadsView(state, world);
     case 'thread': return threadView(state, world, arg);

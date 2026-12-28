@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { game, playTo, getWorld } from './_helpers.js';
 import { newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
-import { fastForward as ffBatch, beginWeek } from '../../engine/turn.js';
+// running on has a file of its own since G1a, and takes its limit, its stops and its keeper as arguments; what it does is unchanged
+import { fastForward as ffBatch } from '../../engine/forward.js';
+import { beginWeek } from '../../engine/turn.js';
 import { POSITIONS } from '../../engine/creation.js';
 import { createMockGM } from '../../engine/gm.js';
 import { clone, surnameOf } from '../../engine/util.js';
@@ -36,7 +38,7 @@ test('a fast-forward leaves nobody on read: every call, letter, request and card
   const g = await atWrap(await game({ seed: 7 }));
   assert.equal(g.view('desk').canFastForward, true);
   const fromWeek = g.week;
-  const r = await ffBatch(g.state, g.world, g.gm, { maxWeeks: 6 });
+  const r = await ffBatch(g.state, g.world, { gm: g.gm, weeks: 6 });
   g.state = r.state;
   assert.ok(r.weeks.length >= 4, 'the weeks ran');
   for (const w of r.wraps) assert.deepEqual(w.idle.lapsed, [], `week ${w.week}: no call lapsed unanswered while the member was away`);
@@ -76,7 +78,7 @@ test('a surname of two words is a surname of two words, in a reply and in what t
   g.state.player.name = 'Anne De Grandpré';
   const writer = Object.values(g.world.npcs).find((n) => n.name === 'Roland de Corneille');
   slip(g, { from: writer.id, subject: 'The arena roof', text: 'Please call about the arena roof.' });
-  const r = await ffBatch(g.state, g.world, g.gm, { maxWeeks: 2 });
+  const r = await ffBatch(g.state, g.world, { gm: g.gm, weeks: 2 });
   g.state = r.state;
   const all = JSON.stringify(g.awayReport());
   assert.match(all, /Mr\. de Corneille/);

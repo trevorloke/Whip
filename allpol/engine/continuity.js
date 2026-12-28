@@ -20,6 +20,7 @@ import { raceSupport } from './recordplay.js';
 import { dissolveBills, newSession } from './legislation.js';
 import { confidenceBusiness, appetite, tickConfidence, accordsOf, endAccord } from './confidence.js';
 import { CONFIDENCE } from './rules/balance.js';
+import { place } from './steps.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -78,9 +79,10 @@ export function tickElections(state, world) {
   const p = state.player;
   const oldGov = state.government?.party;
   const oldSeats = Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats || 0]));
+  const extraPts = place(6, state, world);   // what the campaign was worth at home (steps.js; nothing under the old rules)
   const wasMp = !p.position || p.position === 'mp';
   if (wasMp || p.position === 'candidate') p.candidateLost = false;
-  const full = generalElection(state, world, { seedKey: `election-w${state.week}` });
+  const full = generalElection(state, world, { seedKey: `election-w${state.week}`, extraPts });
   const report = generalReport(state, world, full, { prevSeats: oldSeats, oldGov });
   const { byRiding, prev, ...res } = full; void byRiding; void prev;
   for (const [rid, be] of Object.entries(state.house.byElections || {})) if (be.status !== 'held') delete state.house.byElections[rid]; // the general election fills every vacancy
@@ -99,6 +101,7 @@ export function tickElections(state, world) {
   // a candidate who was not a member before: beaten, never stranded (elections.afterLossOptions: here again, another
   // riding, or back to the old work)
   else if (p.position === 'candidate' && p.candidateLost) { p.candidateLost = false; p.contest = { ...(p.contest || {}), kind: 'lost', election: 'general', ridingId: p.ridingId, heldWeek: state.week, result: night, from: p.contest?.from || p.formerPosition || null }; }
+  place(7, state, world, { result: full });   // the seat, the posts and the rivals follow it
   // the government: the largest party's leader
   const g = state.government;
   // a party that wins while it is still choosing its leader settles it that night: the delegates' choice, not the

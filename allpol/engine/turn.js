@@ -26,7 +26,7 @@ import { tickMenaces } from './menaces.js';
 import { tickRiding, doorstepFacts, initRiding } from './riding.js';
 import { tickWorld, addDriver } from './world.js';
 import { initEconomy } from './econ.js';
-import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
+import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
 import { tickCabinet } from './cabinet.js';
 import { tickLeaderOffice } from './leader.js';
@@ -36,8 +36,8 @@ import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWe
 import { situation, forumSlots, deskForumPost, DESK_THREAD_POSTS, adviceDue, deskAdvice } from './copydesk.js';
 import { liveLines, raceDebateWeeks } from './live.js';
 import { checkMilestones } from './milestones.js';
-import { tellTurn } from './turnwords.js';
-import { weekDeeds } from './deeds.js';
+import { weekDeeds, weekActs } from './deeds.js';
+import { newWeek, place } from './steps.js';
 import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
 import { tickContinuity, scheduleConfidence } from './continuity.js';
@@ -48,7 +48,7 @@ import { openOfficeWeek, proposeSchedule } from './office.js';
 import { tickRecord } from './recordplay.js';
 import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
-import { sweep as aidesSweep, beginAway, endAway, aideStop, lapsePost } from './aides.js';
+import { lapsePost } from './aides.js';
 import { deliverPost } from './post.js';
 import { compactState } from './compact.js';
 
@@ -154,13 +154,17 @@ export function briefing(state, world) {
 /**
  * Resolve the open week in strict code order, and write it up at the desk. Works on a clone so a failure never
  * corrupts the live game. Returns {state, wrap}.
- * @param {{hold?: boolean, halfVariance?: boolean, onProgress?: function, bundle?: number[]}} opts
+ * The new rules are called at the seven places of steps.js. Each does nothing in a game with the old rules, and an old
+ * rule that they retire stands behind newWeek(state).
+ * @param {{hold?: boolean, halfVariance?: boolean, onProgress?: function, bundle?: number[], half?: 1|2}} opts
  *   bundle: the earlier weeks of the same turn (the first week of a two-week turn, the quiet weeks of a fast-forward):
  *   the papers of its last week carry their stories too
+ *   half: which week of its fortnight this is; what was answered at the desk is taken in once, before the first
  */
 export async function resolveWeek(state0, world, opts = {}) {
-  const { hold = false, halfVariance = false, onProgress = null, bundle = null } = opts;
+  const { hold = false, halfVariance = false, onProgress = null, bundle = null, half = 1 } = opts;
   const state = clone(state0);
+  const anew = newWeek(state);
   const p = state.player;
   const wk = state.week;
   const step = (n, label) => onProgress && onProgress({ step: n, label });
@@ -175,6 +179,7 @@ export async function resolveWeek(state0, world, opts = {}) {
     for (const v of state.house.pendingVotes) if (v.week <= wk) v.playerVote = null;
     p.skipBlocks = []; p.acceptBlocks = [];
   } else p.nmr.consecutive = 0;
+  if (half === 1) place(1, state, world, { hold });
   // 1. world tick
   step(1, 'The world turns');
   const W = tickWorld(state, world, { halfVariance });
@@ -206,6 +211,7 @@ export async function resolveWeek(state0, world, opts = {}) {
   step(5, 'Your week');
   const acts = resolveActivities(state, world, { mult: hold ? NMR.holdMult : 1, halfVariance, hold });
   fixedBlockEffects(state, world);
+  place(2, state, world, { hold, half });
   if (!hold) aideDrafts(state, world);
   processSocial(state, world);
   tickArcs(state, world);
@@ -238,6 +244,7 @@ export async function resolveWeek(state0, world, opts = {}) {
   const menaces = tickMenaces(state, world, { halfVariance });
   // 10. House: divisions due this week (the December vote if no anchor carried it), committees
   step(10, 'The House');
+  place(5, state, world, { hold, half });
   const divisions = [];
   // the week's divisions in the order the House takes them, day by day; once the government has lost the confidence of
   // the House, or Parliament is dissolved, the rest of the week's business dies on the Order Paper
@@ -272,17 +279,21 @@ export async function resolveWeek(state0, world, opts = {}) {
   }
   // the rest of the week's Order Paper: first readings, committee reports, report stage, the Senate, the estimates
   const legislation = resolvePaper(state, world, wk);
-  if (wk === HOUSE.committeeWeek) assignCommittee(state, world);
+  // posts and committees: under the new rules what is lost, and who is chosen, is settled first, and the whip fills the
+  // committees only when that asks for it
+  const posts = place(3, state, world, { hold, half });
+  if (anew ? posts.assign : wk === HOUSE.committeeWeek) assignCommittee(state, world);
   // 11. vacancies and selection rounds
   let debrief = null;
   // the rounds run every quarter, at the session's selection weeks and on a vacancy, for every position (careers.js)
-  { const ds = careerRounds(state, world, wk); if (ds.length) debrief = ds.find((d) => d.won) || ds[ds.length - 1]; }
+  { const ds = anew ? place(4, state, world, { hold, half }) : careerRounds(state, world, wk); if (ds.length) debrief = ds.find((d) => d.won) || ds[ds.length - 1]; }
   tickLadder(state, world);   // the position's own patrons, and a mayor's or a provincial member's election (ladders.js)
   // 12. careers: bars, objectives, NMR, next door
   const barSlips = checkBars(state, world);
   for (const s of barSlips) if (!state.inbox.slips.some((x) => x.id === s.id)) state.inbox.slips.push(s);
   const objectives = checkObjectives(state, world);
-  const rivalNews = quarterOf(wk + 1) !== quarterOf(wk) ? driftRivals(state, world) : [];
+  // under the new rules nothing about a rival is thrown for at the end of a quarter (rivals.js)
+  const rivalNews = !anew && quarterOf(wk + 1) !== quarterOf(wk) ? driftRivals(state, world) : [];
   const beats = advanceStorylines(state, world);
   // 13. riding
   tickRiding(state, world, { halfVariance });
@@ -368,7 +379,9 @@ export async function resolveWeek(state0, world, opts = {}) {
     nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, playerPosts: postFx, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };
   // what people did about the player this week, and why (deeds.js); the turn picks the few that matter (turnwords.js)
-  wrap.deeds = weekDeeds(state, world, { promises, lapsed: waiting.filter((x) => idle.lapsed.includes(x.id)), moves, objectives, beats, applause, pages: feed.pages, sources });
+  const lapsed = waiting.filter((x) => idle.lapsed.includes(x.id));
+  weekActs(state, { promises, lapsed });
+  wrap.deeds = weekDeeds(state, world, { promises, lapsed, moves, objectives, beats, applause, pages: feed.pages, sources });
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
   if (state.ending) wrap.ending = state.ending;
@@ -478,11 +491,11 @@ function pruneFeeds(state) {
  * Returns a reason in words, or null. A two-week turn does not run such a week on its own, and a fast-forward stops
  * before it (a nomination challenge or a confidence matter is never slept through).
  */
-export function playerNeeded(state, world, n = state.week + 1) {
+export function playerNeeded(state, world, n = state.week + 1, { votes = true } = {}) {
   const s = state, p = s.player;
   // a routine division is on the Order Paper a turn ahead and the player settles it with this turn's business; a
   // confidence vote, or a set piece, is a night of its own
-  const v = s.house.pendingVotes.find((x) => (x.week === n && (x.confidence || x.setPiece)) || (x.confidence && x.week <= n));
+  const v = votes && s.house.pendingVotes.find((x) => (x.week === n && (x.confidence || x.setPiece)) || (x.confidence && x.week <= n));
   if (v) return v.confidence ? 'A vote of confidence is due in the House.' : 'A vote is due in the House.';
   if (s.electionDue && s.electionDue.week === n) return 'The country votes.';
   if ((s.races || []).some((r) => r.status === 'open' && r.conventionWeek === n && r.party === p.party)) return 'Your party chooses its leader.';
@@ -493,53 +506,8 @@ export function playerNeeded(state, world, n = state.week + 1) {
   if (Object.values(s.house.byElections || {}).some((b) => b.status === 'called' && b.playerCandidate && b.pollingWeek === n)) return 'Polling day in your by-election.';
   return null;
 }
-/** Can the coming weeks fast-forward? Recess, no stop due. */
-export function canFastForward(state, world) {
-  return !isSitting(world, state.week + 1) && !stopConditions(state, world, state.week + 1).length && !state.ending && !aideStop(state, world) && !playerNeeded(state, world, state.week + 1);
-}
-/**
- * Fast-forward up to `maxWeeks` recess weeks from the wrap of the current week: each with the Standing Plan and halved
- * variance, written at the desk; then the one request of a turn, about all of the weeks together (turnwords.js).
- * Returns {state, weeks, stopReason, wraps}.
- */
-export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress = null, onDesk = null } = {}) {
-  let state = state0;
-  const weeks = [];
-  const wraps = [];
-  let stopReason = null;
-  let last = null;
-  const lapsedCards = [];
-  // the player's aides keep the office going: everything that was waiting, and everything that arrives, is answered,
-  // accepted, declined or held in the player's name (aides.js); nothing is left on read
-  beginAway(state, world, { maxWeeks });
-  for (let i = 0; i < maxWeeks; i++) {
-    const w = state.week + 1;
-    if (isSitting(world, w)) { stopReason = { kind: 'sitting', text: 'The House sits.' }; break; }
-    const stops = stopConditions(state, world, w, last);
-    if (stops.length) { stopReason = stops[0]; break; }
-    // a week the player has a part in (election day, a convention, a nomination meeting) is never slept through
-    const part = playerNeeded(state, world, w);
-    if (part) { stopReason = { kind: 'needed', text: part }; break; }
-    // something only the player can answer, of a kind the player asked to be stopped for
-    const need = aideStop(state, world);
-    if (need) { stopReason = need; break; }
-    if (i === 0) aidesSweep(state, world, { mode: 'ff' });
-    beginWeek(state, world, { autoPlan: true });
-    aidesSweep(state, world, { mode: 'ff' });
-    // the papers of the week the batch is expected to end on, which are the ones the player reads, carry its earlier
-    // weeks' stories too
-    const lastOne = i === maxWeeks - 1 || isSitting(world, w + 1) || stopConditions(state, world, w + 1).length > 0;
-    const r = await resolveWeek(state, world, { halfVariance: true, onProgress, bundle: lastOne ? weeks.slice() : null });
-    state = r.state;
-    last = r.resolve;
-    weeks.push(w); wraps.push(r.wrap);
-    if (state.ending) break;
-    if (r.resolve.menaces.surfaced.length || r.resolve.menaces.crossings.length) { stopReason = { kind: 'scandal', text: r.resolve.menaces.surfaced.length ? 'Something from your past has surfaced in the papers. Read the wrap.' : 'A rumour about you has crossed a line.' }; break; }
-  }
-  endAway(state, world, { weeks, stop: stopReason });
-  if (weeks.length) await tellTurn(state, world, gm, { wraps, away: true, onDesk, onProgress });
-  return { state, weeks, stopReason, wraps, wrap: wraps[wraps.length - 1] || null, lapsed: lapsedCards };
-}
+// the run itself, its limit, its stops and who keeps the diary meanwhile: forward.js
+export { canFastForward } from './forward.js';
 
 /** Score a judged document now (the judgement is shown at once; effects apply at Resolve, D13). */
 export function judgeDocument(state, world, doc, gmResult, { desk = false, qpSecond = null } = {}) {

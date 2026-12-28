@@ -3,9 +3,11 @@
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
 import { seekAccord as seekAccordC } from './confidence.js';
 import { institutionView, institutionAct, instShown } from './institutions.js';
-import { loadWorld } from './data.js';
+import { loadWorld, loadGameData } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN, settleLocalPeople } from './creation.js';
-import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, playerNeeded } from './turn.js';
+import { startGame, beginWeek, resolveWeek, judgeDocument, playerNeeded } from './turn.js';
+import { fastForward as ffBatch, canFastForward } from './forward.js';
+import { newWeek, begin as beginRules, ensureAll, firstDay, keeperOf, pauseFor, endOfFortnight } from './steps.js';
 import { tellTurn } from './turnwords.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
@@ -47,18 +49,33 @@ import * as leaderC from './leader.js';
 import * as laddersC from './ladders.js';
 import * as careerC from './careerchange.js';
 import { withGameYear, yearOf } from './gameyear.js';
+import { act } from './acts.js';
+import * as asksC from './asks.js';
+import * as claimsC from './claims.js';
+import * as countC from './count.js';
+import * as wordC from './word.js';
+import * as nextC from './next.js';
+import * as morningC from './morning.js';
+import * as argueC from './argue.js';
+import * as openingC from './opening.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
 
 /**
- * Start a new game from creation choices. opts: {seed, gmMode, gm, store, now, settings}.
+ * Start a new game from creation choices. opts: {seed, gmMode, gm, store, now, settings, rules}.
+ * rules: 'new' for the claims, the desk and the count; 'old', as today, for every other game (G11 turns the new ones on
+ * for all). The new rules bring their own data files, which no other game waits for.
  * @returns {Promise<Game>}
  */
 export async function newGame(world, choices, opts = {}) {
+  const anew = opts.rules === 'new';
+  if (anew) await loadGameData(world);
   const state = finalize(world, choices, opts.seed ?? 1, { settings: opts.settings });
   state.settings.gmMode = opts.gmMode || state.settings.gmMode;
+  if (anew) beginRules(state, world);
   startGame(state, world);
+  if (anew) firstDay(state, world);
   const g = new Game(world, state, opts);
   return g;
 }
@@ -67,6 +84,7 @@ export async function loadGame(world, slotOrSave, opts = {}) {
   const store = opts.store || defaultStore();
   const state = typeof slotOrSave === 'string' ? await loadSlot(store, slotOrSave) : restore(slotOrSave);
   if (!state) throw new Error('No such save.');
+  if (newWeek(state)) await loadGameData(world);
   // a game loaded from a slot keeps saving to it: it never writes over another game's autosave
   return new Game(world, state, { ...opts, store, slot: typeof slotOrSave === 'string' ? slotOrSave : opts.slot });
 }
@@ -74,7 +92,7 @@ export async function listSaves(store = defaultStore()) { return listSlots(store
 export async function deleteSave(slot, store = defaultStore()) { return deleteSlot(store, slot); }
 /** Move the autosave to a dated slot of its own (a new game is about to take 'auto'). Returns the new slot or null. */
 export async function archiveAutosave(store = defaultStore(), opts = {}) { return archiveSlot(store, 'auto', opts); }
-export async function importSave(world, file, opts = {}) { const state = await importFile(file); return new Game(world, state, opts); }
+export async function importSave(world, file, opts = {}) { const state = await importFile(file); if (newWeek(state)) await loadGameData(world); return new Game(world, state, opts); }
 
 const VOTES = new Set(['yea', 'nay', 'abstain', 'absent']);
 
@@ -97,6 +115,8 @@ export class Game {
     this.gm.onNotice?.((text, info) => this.emit('gm-notice', { text, ...info }));
     // a save from before the builder gets a biography written from what it holds
     try { withGameYear(yearOf(state), () => backstory.adoptOldSave(state, world)); } catch { /* an unreadable old sheet keeps what it had */ }
+    // and every part of the state that a later batch added is made where it is missing (steps.js)
+    ensureAll(state, world);
   }
   // -------------------------------------------------------------------------------------------- events
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
@@ -315,12 +335,12 @@ export class Game {
     const prep = prepareExchange(s, w, threadId, text);
     if (!prep.ok) return { threadId, error: prep.error, allowance: { used: s.allowance.used, cap: s.allowance.cap } };
     const t = s.threads[threadId];
-    if (t.unsolicited) { const out = deliverUnanswered(s, threadId, prep.text); this.changed(); return out; }
+    if (t.unsolicited) { const out = deliverUnanswered(s, threadId, prep.text); act(s, t.npcId, { k: 'wrote', ref: t.id }); this.changed(); return out; }
     const payload = buildPayload(s, w, 'npc_turn', { thread: t, text: prep.text, menus: prep.menus, exchangeNo: prep.exchangeNo, cap: prep.cap });
     const res = await this.gm.call('npc_turn', payload, { onDelta });
     const reply = res?.ok ? res.result : { reply: 'Let me get back to you on that.', mood: 'neutral', intent: 'no_change' };
     const out = applyReply(s, w, threadId, prep.text, reply, { exchangeNo: prep.exchangeNo, hours: prep.hours, desk: !!res?.desk || !res?.ok });
-    if (t.channel !== 'scrum') aides.returnCalls(s, w, t.npcId); // a call they had left is returned by this one
+    if (t.channel !== 'scrum') { aides.returnCalls(s, w, t.npcId); act(s, t.npcId, { k: 'talk', ref: t.id }); } // a call they had left is returned by this one
     // an interview: what was just said goes into the reporter's notebook, on the record or on background
     const noted = gallery.noteQuote(s, w, threadId);
     if (noted) out.noted = { text: noted.text, background: noted.background };
@@ -553,31 +573,46 @@ export class Game {
   /** Commit and resolve the week. @returns {Promise<WrapView>} */
   async endWeek(opts = {}) {
     this.requireOpen();
-    // What was done at the desk is saved first, and nothing is saved again until the desk has the turn whole: a page closed
-    // before that comes back to the desk as it stood, and one closed while the game master writes, to the finished turn.
-    await this.flushAutosave();
-    this.midTurn = true;
-    try { await this._writeTurn(opts); } finally { this.midTurn = false; }
-    await this.autosave();
-    this.changed();
+    await this.midway(() => this._writeTurn(opts));
     return wrapView(this.state, this.world, this.state.week);
   }
-  async _writeTurn({ onProgress = null, hold = false } = {}) {
-    // owner feedback 7 Dec: a turn covers two weeks. The plan stands for both; the second week runs on its own
-    // unless something next week needs the player (a stop: a set piece, a confidence vote, a deadline, the leader).
-    const pair = this.pairsNext({ hold });
-    const r = await resolveWeek(this.state, this.world, { hold, onProgress });
-    this.state = r.state;
-    let first = null;
-    if (pair && !this.state.ending && !r.resolve.menaces.surfaced.length) {
-      first = r.wrap;
-      const p = this.state.player;
-      const plan = (p.hours.plan || []).map((a) => ({ ...a }));
-      const accept = [...(p.acceptBlocks || [])], skip = [...(p.skipBlocks || [])];
-      beginWeek(this.state, this.world);
-      if (!p.hours.plan.length) p.hours.plan = plan.filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(this.state, this.world, [a]).ok);
-      p.acceptBlocks = accept; p.skipBlocks = skip;
-      const r2 = await resolveWeek(this.state, this.world, { onProgress, bundle: [first.week] });
+  /**
+   * What was done at the desk is saved first, and nothing is saved again until the desk has the turn whole: a page closed
+   * before that comes back to the desk as it stood, and one closed while the game master writes, to the finished turn.
+   */
+  async midway(write) {
+    await this.flushAutosave();
+    this.midTurn = true;
+    let r = null;
+    try { r = await write(); } finally { this.midTurn = false; }
+    await this.autosave();
+    this.changed();
+    return r;
+  }
+  /**
+   * Write the turn. `whole`: a fortnight of the new desk, which is never cut to one week. It stops in its middle for a
+   * count, or for a day the player must be there for, and says so; called again, it goes on from its second week.
+   */
+  async _writeTurn({ onProgress = null, hold = false, whole = false } = {}) {
+    let first = this.state.desk?.half ? this.state.lastWrap : null;
+    if (!first) {
+      // owner feedback 7 Dec: a turn covers two weeks. The plan stands for both; the second week runs on its own
+      // unless something next week needs the player (a stop: a set piece, a confidence vote, a deadline, the leader).
+      const pair = whole || this.pairsNext({ hold });
+      const r = await resolveWeek(this.state, this.world, { hold, onProgress });
+      this.state = r.state;
+      if (pair && !this.state.ending && (whole || !r.resolve.menaces.surfaced.length)) {
+        first = r.wrap;
+        this.openSecondWeek();
+        if (whole) {
+          this.state.desk.half = { week: first.week, seen: null, stop: null };
+          const stop = this.pauseHere();
+          if (stop) return stop;
+        }
+      }
+    }
+    if (first) {
+      const r2 = await resolveWeek(this.state, this.world, { onProgress, bundle: [first.week], half: 2 });
       this.state = r2.state;
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];
@@ -590,17 +625,29 @@ export class Game {
       w.chapter = w.chapter || first.chapter;
       w.firstWeek = { week: first.week, summary: first.summary, net: first.net, ledger: first.ledger };
     }
+    if (this.state.desk?.half) this.state.desk.half = null;
+    endOfFortnight(this.state, this.world);
     // the turn is finished and written up, and saved so; now the game master is asked about it, once, for the pieces
     // that count most. Whoever closes the page while that is being written comes back to the finished turn.
     await tellTurn(this.state, this.world, this.gm, { wraps: first ? [first, this.state.lastWrap] : [this.state.lastWrap], onProgress, onDesk: () => { this.midTurn = false; return this.autosave(); } });
     for (const m of this.state.lastWrap.milestones || []) this.emit('milestone', m);
     for (const x of this.state.lastWrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
     for (const x of this.state.lastWrap.institutions || []) if (x.urgent) this.emit('wire', { text: x.text, urgent: false });
+    return null;
+  }
+  /** The second week of a turn opens on its own: the diary stays as it was pencilled. */
+  openSecondWeek() {
+    const p = this.state.player;
+    const plan = (p.hours.plan || []).map((a) => ({ ...a }));
+    const accept = [...(p.acceptBlocks || [])], skip = [...(p.skipBlocks || [])];
+    beginWeek(this.state, this.world);
+    if (!p.hours.plan.length) p.hours.plan = plan.filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(this.state, this.world, [a]).ok);
+    p.acceptBlocks = accept; p.skipBlocks = skip;
   }
   /** Whether this turn will also run next week (a two-week turn). */
   pairsNext({ hold = false } = {}) {
     const s = this.state;
-    if (hold || (s.settings.turnWeeks ?? 2) < 2 || s.ending) return false;
+    if (hold || (s.settings.turnWeeks ?? 2) < 2 || s.ending || s.desk?.half) return false;
     const n = s.week + 1;
     if (stopConditions(s, this.world, n).length) return false;
     if (playerNeeded(s, this.world, n)) return false;
@@ -620,12 +667,69 @@ export class Game {
   /** From a wrap, fast-forward a recess batch. @returns {Promise<{weeks, stopReason, wrap}>} */
   async fastForward({ onProgress = null, maxWeeks = 12 } = {}) {
     if (this.state.phase !== 'wrap') throw new Error('Fast-forward starts from a wrap.');
-    const r = await ffBatch(this.state, this.world, this.gm, { maxWeeks, onProgress, onDesk: (s) => { this.state = s; return this.autosave(); } });
+    return this.runOn({ weeks: maxWeeks, keeper: 'office', onProgress });
+  }
+  async runOn({ weeks, keeper, onProgress = null }) {
+    const r = await ffBatch(this.state, this.world, { weeks, keeper, gm: this.gm, onProgress, onDesk: (s) => { this.state = s; return this.autosave(); } });
     this.state = r.state;
     this.lastFF = { weeks: r.weeks, stopReason: r.stopReason, lapsed: r.lapsed || [] };
     await this.autosave();
     this.changed();
     return { weeks: r.weeks, stopReason: r.stopReason, wrap: r.weeks.length ? wrapView(this.state, this.world, this.state.week) : null };
+  }
+
+  // -------------------------------------------------------------------------------------------- the desk (steps.js)
+  // The new rules, one line for each thing a player can do (GAME-DIRECTION.md Appendix 3). A module answers, never the
+  // screen; in a game with the old rules nothing is asked and nothing is open.
+  /** Say what was done, once the desk has it. */
+  did(r) { if (r?.ok !== false) this.changed(); return r; }
+  /** The desk of this fortnight: the shape `sheet`. (view('desk') is the old one, with another shape.) */
+  desk() { return this.view('sheet'); }
+  answer(askId, how) { this.requireOpen(); return this.did(asksC.answer(this.state, this.world, askId, how)); }
+  takeFolder(id) { this.requireOpen(); return this.did(claimsC.takeFolder(this.state, this.world, id)); }
+  clearDiary() { this.requireOpen(); return this.did(claimsC.clearDiary(this.state, this.world)); }
+  setClaim(claim, hours) { this.requireOpen(); return this.did(claimsC.give(this.state, this.world, claim, hours)); }
+  settleWord(id, how) { this.requireOpen(); return this.did(wordC.answer(this.state, this.world, id, how)); }
+  setAim(aim) { return this.did(nextC.setAim(this.state, this.world, aim)); }
+  /** A vote in the House or a small count, in one shape; null when nothing is counted under that name. */
+  count(id) { return keeperOf(this.state, id).view(this.state, this.world, id); }
+  countMove(id, who, m = {}) { this.requireOpen(); return this.did(keeperOf(this.state, id).move(this.state, this.world, id, who, m)); }
+  countNight(id) { this.requireOpen(); return this.did(keeperOf(this.state, id).night(this.state, this.world, id)); }
+  bells(id) { return keeperOf(this.state, id).bells(this.state, this.world, id); }
+  declare(voteId, how) { this.requireOpen(); return this.did(countC.declare(this.state, this.world, voteId, how)); }
+  lastCall(how) { this.requireOpen(); return this.did(countC.lastCall(this.state, this.world, how)); }
+  /**
+   * End the fortnight, both weeks of it. Returns the morning page; or {pause, kind, line, week} when a count, or a day the
+   * player has a part in, falls inside it: once that is played, this is called again and the fortnight goes on.
+   */
+  async endFortnight({ onProgress = null } = {}) {
+    this.requireOpen();
+    if (!newWeek(this.state)) { await this.endWeek({ onProgress }); return this.morning(); }
+    const stop = this.pauseHere();
+    if (stop) { this.changed(); return stop; }
+    const paused = await this.midway(() => this._writeTurn({ onProgress, whole: true }));
+    return paused || this.morning();
+  }
+  /** What the open week stops for, once (steps.js pauseFor): a count until it is played, a day until it has been shown. */
+  pauseHere() {
+    const half = this.state.desk.half, stop = pauseFor(this.state, this.world, { half: half ? 2 : 1 });
+    if (half) { half.stop = stop; if (stop?.kind === 'day') half.seen = stop.week; }
+    return stop;
+  }
+  /** A fortnight that stands still in its middle, for whoever opens the game there: what it waits for, or null. */
+  paused() { return this.state.desk?.half?.stop || null; }
+  /** The morning after: the shape `morning`. */
+  morning() { return morningC.page(this.state, this.world); }
+  /** Better words for a turn, when they come late: laid down only if that turn is still the last one. */
+  words(turnId, texts) { const done = morningC.words(this.state, turnId, texts); if (done) this.changed(); return done; }
+  rooms() { return argueC.rooms(this.state, this.world); }
+  room(id) { return argueC.room(this.state, this.world, id); }
+  argue(roomId, o = {}) { this.requireOpen(); return this.did(argueC.argue(this.state, this.world, roomId, o)); }
+  opening(choice) { return this.did(openingC.choose(this.state, this.world, choice)); }
+  /** Run on to a week, with somebody keeping the diary: 'office' (the aides' standing orders) or null (nobody). */
+  async forward({ to = null, keeper = null, onProgress = null } = {}) {
+    if (this.state.phase !== 'wrap') throw new Error('Running on starts from the morning page.');
+    return this.runOn({ weeks: to == null ? 12 : Math.max(0, to - this.state.week), keeper, onProgress });
   }
 
   // -------------------------------------------------------------------------------------------- housekeeping
