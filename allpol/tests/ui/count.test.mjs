@@ -187,6 +187,8 @@ for (const width of [1280, 390]) {
       assert.match(await page.locator('.ct-move.k-key').textContent(), /^Promise him a day/);
       assert.match(await page.locator('.ct-moves li').first().locator('p').textContent(), /Two hours\. (Should|Might) be enough\. You would owe it by 4 February 1980\. Keeping it takes ten hours\./);
       await press('.ct-more'); await whole(t, 'every move of a name', width);
+      const rest = await page.evaluate(() => [[...document.querySelectorAll('.ct-worth')].map((e) => e.textContent), [...document.querySelectorAll('.is-rest p')].map((e) => e.textContent)]);
+      assert.match(rest[0][0], /^Should be enough, two hours each\.$/); assert.equal(new Set(rest[0]).size, rest[0].length); assert.ok(rest[1].length >= 5 && rest[1].every((x) => !/enough|Two hours\./.test(x)), 'what the moves share is said once, above them');
       await press('.ct-move.k-key'); assert.match(await page.locator('.ct-iou').textContent(), /I owe Mr\. Paquette.*by 4 February 1980/);
       if (phone) await press('[data-do=shut]');
       const five = await page.locator('.ct-foot').textContent(); assert.match(five, /Two hours left tonight/);

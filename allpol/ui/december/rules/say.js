@@ -88,6 +88,11 @@ export function priceLine(kind, K, w, due, standing) {
   const pay = [K.h ? hoursOf(K.h) : '', K.s ? `${num(K.s)} of your ${Math.round(standing)} points with the whip` : ''].filter(Boolean).join(' and ');
   return `You would owe it ${OPEN[kind] ? 'until' : 'by'} ${longDate(due)}.${pay ? ` Keeping it takes ${pay}.` : ''}`;
 }
+/** The same price where several promises stand under one another. */
+export function priceShort(kind, K, due) {
+  const pay = [K.h ? hoursOf(K.h) : '', K.s ? `${num(K.s)} points with the whip` : ''].filter(Boolean).join(', ');
+  return `Owed ${OPEN[kind] ? 'until' : 'by'} ${longDate(due)}${pay ? `: ${pay}` : ''}.`;
+}
 /** The one thing that he wants most, short enough for a line on the card. */
 export const wantShort = (kind, w) => fill(OWED[kind], w);
 export function wantsLine(wants, w, canProject) {

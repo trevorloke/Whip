@@ -97,6 +97,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 .ct-moves { padding: 8px 0 0 !important; }
 .ct-moves li { padding: 2px 0 8px; } .ct-moves li + li { border-top: 1px solid rgba(50, 74, 104, .32); }
 .ct-moves p { font: 400 14px/19px var(--f-typed); }
+.ct-worth { font: 700 14px/19px var(--f-typed); padding: 11px 0 3px; margin: 2px 0 0; border-top: 1px solid rgba(120, 42, 30, .55); } .ct-moves.is-rest { padding-top: 0 !important; } .ct-moves.is-rest li { padding: 0 0 7px; } .ct-moves.is-rest .ct-move { min-height: 45px; }
 .ct-move:not(.k-key) { border: 0; background: none; padding: 4px 0; }
 .ct-move { -webkit-appearance: none; appearance: none; display: flex; align-items: center; width: 100%; min-height: 49px; color: var(--p-blue); font: 700 16px/21px var(--f-typed); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
 .ct-move:not(.k-key):hover { color: var(--p-red); }
@@ -126,12 +127,15 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 /* ------------------------------------------------------------------------------------------------ the stage, 1152 and up */
 @media (min-width: 1152px) {
   .ct-stage { width: var(--vw, 1280px); height: var(--vh, 800px); transform: scale(var(--s, 1)); transform-origin: 0 0; }
+  /* an opened name can make the page longer than the window: the desk's picture keeps its size, and its foot goes into the dark */
+  .ct-top .dk-top img { bottom: auto; height: var(--wh, 800px); -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
   .ct-part { position: absolute; }
   .ct-part[data-part="phone"] { left: 34px; top: 222px; transform: rotate(-4deg); }
   .ct-part[data-part="card"] { left: 412px; top: 34px; width: 494px; transform: rotate(-.5deg); }
   .ct-part[data-part="slip"] { left: 928px; top: 26px; width: 330px; transform: rotate(.6deg); }
   .ct-part[data-part="notes"] { left: 44px; top: 548px; width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
   .ct-part[data-part="foot"] { left: 928px; bottom: 14px; width: 330px; }
+  .ct-part:is([data-part="slip"], [data-part="foot"]) .ct-paper { background-size: auto, 512px 512px, var(--dk-w) max(var(--dk-h), var(--vh, 800px)); }
   .ct[data-phase="bells"] .ct-part[data-part="foot"] { bottom: auto; top: 60px; } .ct-foot.is-day { flex-direction: column; align-items: stretch; padding: 18px 20px 20px; gap: 14px; }
   .ct-part[data-part="call"] { left: 412px; top: 210px; width: 560px; transform: rotate(-.7deg); }
   .ct-iou { position: relative; margin-top: calc(min(var(--i), 1) * -10px); left: calc(var(--i) * 14px); width: 318px; transform: rotate(calc(-1.4deg + var(--i) * 1.7deg)); }

@@ -83,13 +83,18 @@ function slip(v, U) {
   if (!p || v.phase !== 'evening') return '';
   const can = p.moves.filter((m) => m.can), plain = can.filter((m) => !m.tier);
   // two ways lie open, the likeliest and one of the other kind (a promise beside a call that promises nothing); the rest is a click away
-  const other = plain.slice(1).find((m) => (m.k === 'promise') !== (plain[0].k === 'promise')) || plain[1], near = [plain[0], other].filter(Boolean), far = can.filter((m) => !near.includes(m)), shown = U.more ? [...near, ...far] : near;
-  const line = (m, i) => {
+  const other = plain.slice(1).find((m) => (m.k === 'promise') !== (plain[0].k === 'promise')) || plain[1], near = [plain[0], other].filter(Boolean), far = can.filter((m) => !near.includes(m));
+  const line = (m, i, terse) => {
     // on the last evening the price is what stands out
     const last = v.round === v.rounds, strong = (t, on) => (on ? `<b>${esc(t)}</b>` : esc(t));
     const under = [strong(m.hours ? `${cap(hoursOf(m.hours))}${last ? ' out of your home' : ''}.` : 'None of your hours.', last && m.hours), m.guess ? strong(`${m.guess}.`, !last) : ''].filter(Boolean).join(' ');
-    return `<li><button type="button" class="ct-move${i || p.settled ? '' : ' k-key'}" data-do="move" data-k="${esc(m.k)}" data-kind="${esc(m.kind || '')}" data-fk="m-${i}"${i < 9 ? ` aria-keyshortcuts="${i + 1}"` : ''}><span>${esc(m.label)}</span></button><p>${under}${m.owe ? ` ${strong(m.owe, last && m.k === 'promise')}` : ''}</p></li>`;
+    const owe = (terse && m.short) || m.owe, text = [terse ? '' : under, owe && strong(owe, last && m.k === 'promise')].filter(Boolean).join(' ');
+    return `<li><button type="button" class="ct-move${i || p.settled ? '' : ' k-key'}" data-do="move" data-k="${esc(m.k)}" data-kind="${esc(m.kind || '')}" data-fk="m-${i}"${i < 9 ? ` aria-keyshortcuts="${i + 1}"` : ''}><span>${esc(m.label)}</span></button>${text ? `<p>${text}</p>` : ''}</li>`;
   };
+  // the rest stands under what it is worth and what it takes tonight, said once
+  const head = (m) => `${[m.guess, m.hours ? `${hoursOf(m.hours)}${v.round === v.rounds ? ' out of your home' : ''}` : 'none of your hours'].filter(Boolean).join(', ')}.`;
+  const rest = !U.more ? '' : [...new Set(far.map(head))].map((h) => { const of = far.filter((m) => head(m) === h);
+    return `<h3 class="ct-worth">${esc(cap(of.length > 1 ? h.replace(/(hours?)( out|\.)/, '$1 each$2') : h))}</h3><ol class="ct-moves is-rest">${of.map((m) => line(m, near.length + far.indexOf(m), true)).join('')}</ol>`; }).join('');
   const facts = [p.wants && ['Wants', p.wants], p.putsOff && ['What puts him off', p.putsOff], p.seenWith && ['Seen', p.seenWith]].filter(Boolean).map(([k, t]) => [k === 'What puts him off' && p.he === 'she' ? 'What puts her off' : k, t]);
   return `<section class="ct-slip ct-paper" aria-labelledby="ct-who"><button type="button" class="k-text ct-back" data-do="shut" data-fk="shut">Back to the card</button><p class="ct-slip-hours">${esc(v.hoursLine.replace(/ tonight.*$/, ''))}</p>`
     + `<header>${print(p, '132px', U.avoid)}<div><h2 id="ct-who" tabindex="-1">${esc(p.name)}</h2><p>${esc([p.age, p.party, p.place].filter(Boolean).join(', '))}</p><p class="ct-lean is-${esc(p.pen)}"><em>${esc(p.lean)}</em><small>${esc(low(p.sure))}</small></p></div></header>`
@@ -98,7 +103,7 @@ function slip(v, U) {
     + (U.after?.id === p.id && U.after.card ? `<p class="ct-after is-card">On the card: ${esc(U.after.card)}</p>` : '')
     + (facts.length ? `<dl class="ct-facts">${facts.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : '')
     + [...p.promised, p.note].filter(Boolean).map((t) => `<p class="ct-note">${esc(t)}</p>`).join('')
-    + (shown.length ? `<ol class="ct-moves">${shown.map(line).join('')}</ol>` : `<p class="ct-note">${v.hoursLeft ? `There is nothing more to do about ${p.he === 'she' ? 'her' : 'him'} tonight.` : 'There is no hour left for it tonight.'}</p>`)
+    + (near.length ? `<ol class="ct-moves">${near.map((m, i) => line(m, i)).join('')}</ol>${rest}` : `<p class="ct-note">${v.hoursLeft ? `There is nothing more to do about ${p.he === 'she' ? 'her' : 'him'} tonight.` : 'There is no hour left for it tonight.'}</p>`)
     + (far.length ? `<button type="button" class="k-text ct-more" data-do="more" data-fk="more" aria-expanded="${!!U.more}">${U.more ? 'Fewer' : `More you could try (${far.length})`}</button>` : '') + '</section>';
 }
 /** What lies under the telephone: the whip's word on the first evening, your own promises on the second, the bill on the third. */
@@ -161,8 +166,8 @@ function attach(root, src) {
       stage.style.setProperty('--s', s.toFixed(5)); stage.style.setProperty('--vw', `${Math.ceil(view.clientWidth / s)}px`);
       const end = (k, room) => { const el = q(`[data-part="${k}"]`); return el.childElementCount ? el.offsetTop + el.offsetHeight + room : 0; };
       const low = Math.max(end('card', 18), end('notes', 18), end('slip', q('[data-part="foot"]').offsetHeight + 28)), h = Math.max(STAGE.h, innerHeight / s, low);
-      stage.style.setProperty('--vh', `${Math.ceil(h)}px`); view.style.height = `${Math.floor(h * s)}px`;
-    } else { for (const k of ['--s', '--vw', '--vh']) stage.style.removeProperty(k); view.style.height = ''; }
+      stage.style.setProperty('--vh', `${Math.ceil(h)}px`); stage.style.setProperty('--wh', `${Math.ceil(Math.max(STAGE.h, innerHeight / s))}px`); view.style.height = `${Math.floor(h * s)}px`;
+    } else { for (const k of ['--s', '--vw', '--vh', '--wh']) stage.style.removeProperty(k); view.style.height = ''; }
     const at = [...stage.querySelectorAll('.ct-paper')].map((el) => { let x = 0, y = 0; for (let e = el; e && e !== stage; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [el, x, y]; });
     for (const [el, x, y] of at) { el.style.setProperty('--x', `${x}px`); el.style.setProperty('--y', `${y}px`); }
   }

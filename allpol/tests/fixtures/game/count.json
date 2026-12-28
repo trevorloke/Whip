@@ -88,6 +88,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -98,6 +99,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -108,6 +110,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -118,6 +121,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -128,6 +132,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -138,6 +143,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -148,6 +154,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -213,6 +220,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -223,6 +231,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -233,6 +242,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -243,6 +253,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -253,6 +264,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -263,6 +275,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -273,6 +286,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -348,6 +362,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -358,6 +373,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -368,6 +384,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -378,6 +395,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -388,6 +406,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -398,6 +417,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -408,6 +428,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -473,6 +494,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -483,6 +505,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -493,6 +516,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -503,6 +527,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -513,6 +538,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -523,6 +549,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -533,6 +560,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -598,6 +626,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -608,6 +637,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -618,6 +648,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -628,6 +659,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -638,6 +670,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -648,6 +681,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -658,6 +692,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -833,6 +868,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -843,6 +879,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -853,6 +890,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -863,6 +901,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -873,6 +912,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -883,6 +923,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -893,6 +934,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -928,6 +970,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 0,
       "can": true
      },
@@ -938,6 +981,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 0,
       "can": true
      },
@@ -958,6 +1002,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -968,6 +1013,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -978,6 +1024,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -988,6 +1035,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -998,6 +1046,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1073,6 +1122,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1083,6 +1133,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1093,6 +1144,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1103,6 +1155,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -1113,6 +1166,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -1123,6 +1177,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1133,6 +1188,7 @@
       "hours": 2,
       "guess": "Should be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }
@@ -1198,6 +1254,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 10 March 1980. Keeping it takes eight hours and six of your 50 points with the whip.",
+      "short": "Owed by 10 March 1980: eight hours, six points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1208,6 +1265,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it until 9 June 1980. Keeping it takes eight of your 50 points with the whip.",
+      "short": "Owed until 9 June 1980: eight points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1218,6 +1276,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 18 February 1980. Keeping it takes two hours and ten of your 50 points with the whip.",
+      "short": "Owed by 18 February 1980: two hours, ten points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1228,6 +1287,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 4 February 1980. Keeping it takes ten hours.",
+      "short": "Owed by 4 February 1980: ten hours.",
       "tier": 1,
       "can": true
      },
@@ -1238,6 +1298,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 7 January 1980. Keeping it takes six hours.",
+      "short": "Owed by 7 January 1980: six hours.",
       "tier": 1,
       "can": true
      },
@@ -1248,6 +1309,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it until 24 December 1979. Keeping it takes three hours and four of your 50 points with the whip.",
+      "short": "Owed until 24 December 1979: three hours, four points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1258,6 +1320,7 @@
       "hours": 2,
       "guess": "Might be enough",
       "owe": "You would owe it by 17 December 1979. Keeping it takes three of your 50 points with the whip.",
+      "short": "Owed by 17 December 1979: three points with the whip.",
       "tier": 1,
       "can": true
      }

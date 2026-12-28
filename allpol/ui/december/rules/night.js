@@ -120,7 +120,7 @@ export function openNight(o) {
   function movesFor(x, P, w, q) {
     if (n.phase !== 'evening') return [];
     const left = hoursLeft(), out = [], r = n.round;
-    const add = (m, label, guess, owe, more) => out.push({ k: m.k, kind: m.kind || null, label, hours: T.h[m.k] ?? 0, guess, owe: owe || '', tier: more ? 1 : 0, can: (T.h[m.k] ?? 0) <= left });
+    const add = (m, label, guess, owe, more, short) => out.push({ k: m.k, kind: m.kind || null, label, hours: T.h[m.k] ?? 0, guess, owe: owe || '', ...(short ? { short } : {}), tier: more ? 1 : 0, can: (T.h[m.k] ?? 0) <= left });
     const ok = (m) => R.legal(H, C, x, m, side, book, r) && (!H.inv || H.inv.has(x.id));
     const g = (m) => W.guessWord(likely(x, expected(H, C, x, m, side, book), q));
     if (o.reach && o.reach.id === x.id && !n.reached && !x.away) out.push({ k: 'reach', kind: null, label: `Let ${o.reach.by} speak to ${w.him}`, hours: 0, guess: W.guessWord(likely(x, REACH, q)), owe: o.reach.line || '', tier: 0, can: true });
@@ -132,7 +132,7 @@ export function openNight(o) {
     const order = known ? [...P.wants, ...R.KINDS.filter((k) => !P.wants.includes(k))] : R.KINDS;
     for (const kind of order) {
       const m = { k: 'promise', kind }; if (!ok(m)) continue;
-      add(m, W.fill(W.PROMISE[kind], w), g(m), W.priceLine(kind, T.kinds[kind], w, dueDay(kind), book.standing), !(known && P.wants.includes(kind)));
+      add(m, W.fill(W.PROMISE[kind], w), g(m), W.priceLine(kind, T.kinds[kind], w, dueDay(kind), book.standing), !(known && P.wants.includes(kind)), W.priceShort(kind, T.kinds[kind], dueDay(kind)));
     }
     if (ok({ k: 'favour' })) add({ k: 'favour' }, `Call in the favour ${w.he} owes you`, g({ k: 'favour' }), 'Then you are even.');
     if (ok({ k: 'steady' })) add({ k: 'steady' }, `Steady ${w.him}`, g({ k: 'steady' }), '');
