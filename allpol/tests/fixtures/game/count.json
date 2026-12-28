@@ -13,6 +13,10 @@
   "forecast": 36,
   "guess": "Your whip gives it one chance in three. The other side has three evenings too.",
   "bar": {
+   "ends": [
+    "falls",
+    "stands"
+   ],
    "at": 47,
    "soft": 12
   },
@@ -38,6 +42,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -81,7 +87,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Bellechasse, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -91,7 +97,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -101,7 +107,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -121,7 +127,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -131,7 +137,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -161,6 +167,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -204,7 +212,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Rimouski, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -214,7 +222,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -224,7 +232,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -244,7 +252,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -254,7 +262,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -284,6 +292,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -297,7 +307,7 @@
       "label": "Let Dorothy Zinck speak to her",
       "hours": 0,
       "guess": "Should be enough",
-      "owe": "She sat beside Mrs. Armstrong on the Transport committee for two years. It takes none of your hours.",
+      "owe": "She sat beside Mrs. Armstrong on the Transport committee for two years.",
       "tier": 0,
       "can": true
      },
@@ -337,7 +347,7 @@
       "label": "Promise to move her project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe her a project for Sault Ste. Marie, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -347,7 +357,7 @@
       "label": "Promise her your vote, once, when she asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her your vote, once, when she asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe her your vote, once, when she asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -357,7 +367,7 @@
       "label": "Promise to speak for her committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -377,7 +387,7 @@
       "label": "Promise to clear her file",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe her one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe her one file off her desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -387,7 +397,7 @@
       "label": "Promise to stand beside her if she is blamed",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe her somebody beside her if she is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe her cover if she is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -417,6 +427,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": true,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -460,7 +472,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Parkdale—High Park, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -470,7 +482,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -480,7 +492,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -500,7 +512,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -510,7 +522,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -540,6 +552,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -583,7 +597,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Welland, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -593,7 +607,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -603,7 +617,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -623,7 +637,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -633,7 +647,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -697,6 +711,10 @@
   "forecast": 77,
   "guess": "Your whip gives it three chances in four.",
   "bar": {
+   "ends": [
+    "falls",
+    "stands"
+   ],
    "at": 61,
    "soft": 12
   },
@@ -722,6 +740,8 @@
     "sure": "He told you himself",
     "pen": "ink",
     "moved": "",
+    "want": "a day in Bellechasse",
+    "settled": true,
     "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
     "putsOff": "Nothing he would admit to.",
     "seenWith": "",
@@ -767,6 +787,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -810,7 +832,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Rimouski, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -820,7 +842,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -830,7 +852,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -850,7 +872,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -860,7 +882,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -885,11 +907,13 @@
     "party": "New Democrat",
     "age": 44,
     "face": null,
-    "lean": "Leaning to you",
-    "key": "with",
+    "lean": "In the corridor",
+    "key": "away",
     "sure": "She told you herself",
     "pen": "ink",
     "moved": "",
+    "want": "a project for Sault Ste. Marie, moved along",
+    "settled": true,
     "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
     "putsOff": "Being pushed. Press her and you lose ground.",
     "seenWith": "Mr. MacIsaac has spoken to her.",
@@ -903,7 +927,7 @@
       "label": "Promise to move her project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe her a project for Sault Ste. Marie, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 0,
       "can": true
      },
@@ -913,7 +937,7 @@
       "label": "Promise her your vote, once, when she asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her your vote, once, when she asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe her your vote, once, when she asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 0,
       "can": true
      },
@@ -933,7 +957,7 @@
       "label": "Promise to speak for her committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe her a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -953,7 +977,7 @@
       "label": "Promise to clear her file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe her one file off her desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -963,7 +987,7 @@
       "label": "Promise to stand beside her if she is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe her somebody beside her if she is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe her cover if she is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1003,6 +1027,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": true,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -1046,7 +1072,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Parkdale—High Park, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1056,7 +1082,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1066,7 +1092,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1086,7 +1112,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -1096,7 +1122,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Should be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1126,6 +1152,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "Mr. MacIsaac has spoken to him.",
@@ -1169,7 +1197,7 @@
       "label": "Promise to move his project along",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him a project moved along, by 10 March 1980. It takes eight hours, and six of your 50 points with the whip.",
+      "owe": "You would owe him a project for Welland, moved along, by 10 March 1980. It takes eight hours, and uses up six of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1179,7 +1207,7 @@
       "label": "Promise him your vote, once, when he asks",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him your vote, once, when he asks, by 9 June 1980. It uses up eight of your 50 points with the whip.",
+      "owe": "You would owe him your vote, once, when he asks, until 9 June 1980. It uses up eight of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1189,7 +1217,7 @@
       "label": "Promise to speak for his committee seat",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and ten of your 50 points with the whip.",
+      "owe": "You would owe him a word for the committee seat, by 18 February 1980. It takes two hours, and uses up ten of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1209,7 +1237,7 @@
       "label": "Promise to clear his file",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him one file cleared, by 7 January 1980. It takes six hours.",
+      "owe": "You would owe him one file off his desk, by 7 January 1980. It takes six hours.",
       "tier": 1,
       "can": true
      },
@@ -1219,7 +1247,7 @@
       "label": "Promise to stand beside him if he is blamed",
       "hours": 2,
       "guess": "Might be enough",
-      "owe": "You would owe him somebody beside him if he is blamed, by 24 December 1979. It takes three hours, and four of your 50 points with the whip.",
+      "owe": "You would owe him cover if he is blamed, until 24 December 1979. It takes three hours, and uses up four of your 50 points with the whip.",
       "tier": 1,
       "can": true
      },
@@ -1269,6 +1297,7 @@
     "to": "Mr. Paquette",
     "thing": "A day in Bellechasse",
     "by": "4 February 1980",
+    "line": "a day in Bellechasse, by 4 February 1980",
     "hours": "Ten hours",
     "when": "if"
    }
@@ -1293,6 +1322,10 @@
   "forecast": 86,
   "guess": "Your whip gives it nine chances in ten.",
   "bar": {
+   "ends": [
+    "falls",
+    "stands"
+   ],
    "at": 62,
    "soft": 13
   },
@@ -1318,6 +1351,8 @@
     "sure": "He told you himself",
     "pen": "ink",
     "moved": "",
+    "want": "a day in Bellechasse",
+    "settled": true,
     "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
     "putsOff": "Nothing he would admit to.",
     "seenWith": "",
@@ -1342,6 +1377,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -1359,11 +1396,13 @@
     "party": "New Democrat",
     "age": 44,
     "face": null,
-    "lean": "Leaning to you",
-    "key": "with",
+    "lean": "In the corridor",
+    "key": "away",
     "sure": "She told you herself",
     "pen": "ink",
     "moved": "",
+    "want": "a project for Sault Ste. Marie, moved along",
+    "settled": true,
     "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
     "putsOff": "Being pushed. Press her and you lose ground.",
     "seenWith": "Mr. MacIsaac has spoken to her.",
@@ -1386,6 +1425,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": true,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -1408,6 +1449,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "Mr. MacIsaac has spoken to him.",
@@ -1448,6 +1491,7 @@
     "to": "Mr. Paquette",
     "thing": "A day in Bellechasse",
     "by": "4 February 1980",
+    "line": "a day in Bellechasse, by 4 February 1980",
     "hours": "Ten hours",
     "when": "if"
    }
@@ -1461,7 +1505,7 @@
   "lastCall": {
    "who": "Gerald Kerr",
    "says": "If it falls tomorrow there’s an election, and my own organizers stay out of Saint John. All you need is a cold.",
-   "offer": "His own organizers stay out of Saint John."
+   "offer": "It would be worth something to you at home, and he has kept his word before."
   }
  },
  "before": {
@@ -1476,6 +1520,10 @@
   "forecast": 86,
   "guess": "Your whip gives it nine chances in ten.",
   "bar": {
+   "ends": [
+    "falls",
+    "stands"
+   ],
    "at": 62,
    "soft": 13
   },
@@ -1501,6 +1549,8 @@
     "sure": "He told you himself",
     "pen": "ink",
     "moved": "",
+    "want": "a day in Bellechasse",
+    "settled": true,
     "wants": "A day of yours in Bellechasse. After that, somebody beside him if he is blamed.",
     "putsOff": "Nothing he would admit to.",
     "seenWith": "",
@@ -1525,6 +1575,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -1542,11 +1594,13 @@
     "party": "New Democrat",
     "age": 44,
     "face": null,
-    "lean": "Leaning to you",
-    "key": "with",
+    "lean": "In the corridor",
+    "key": "away",
     "sure": "She told you herself",
     "pen": "ink",
     "moved": "",
+    "want": "a project for Sault Ste. Marie, moved along",
+    "settled": true,
     "wants": "A project for Sault Ste. Marie, moved along. After that, a vote of yours, once, when she asks.",
     "putsOff": "Being pushed. Press her and you lose ground.",
     "seenWith": "Mr. MacIsaac has spoken to her.",
@@ -1569,6 +1623,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": true,
     "wants": "",
     "putsOff": "",
     "seenWith": "",
@@ -1591,6 +1647,8 @@
     "sure": "They say",
     "pen": "faint",
     "moved": "",
+    "want": "",
+    "settled": false,
     "wants": "",
     "putsOff": "",
     "seenWith": "Mr. MacIsaac has spoken to him.",
@@ -1631,6 +1689,7 @@
     "to": "Mr. Paquette",
     "thing": "A day in Bellechasse",
     "by": "4 February 1980",
+    "line": "a day in Bellechasse, by 4 February 1980",
     "hours": "Ten hours",
     "when": "if"
    }
@@ -1655,6 +1714,7 @@
   "blocks": [
    {
     "party": "LIB",
+    "gov": false,
     "name": "Liberals",
     "vote": "yea",
     "n": 110,
@@ -1668,6 +1728,7 @@
    },
    {
     "party": "NDP",
+    "gov": false,
     "name": "New Democrats",
     "vote": "yea",
     "n": 25,
@@ -1680,6 +1741,7 @@
    },
    {
     "party": "PC",
+    "gov": true,
     "name": "Progressive Conservatives",
     "vote": "nay",
     "n": 133,
@@ -1703,6 +1765,7 @@
     "sir": "Mr. Paquette",
     "place": "Bellechasse",
     "party": "Créditiste",
+    "gov": false,
     "face": null,
     "last": "Last night: firm with you",
     "vote": "nay",
@@ -1716,6 +1779,7 @@
     "sir": "Mr. Henderson",
     "place": "Parkdale—High Park",
     "party": "Liberal",
+    "gov": false,
     "face": null,
     "last": "Last night: in the corridor",
     "vote": "yea",
@@ -1729,6 +1793,7 @@
     "sir": "Mr. Smith",
     "place": "Welland",
     "party": "Liberal",
+    "gov": false,
     "face": null,
     "last": "Last night: leaning against",
     "vote": "away",
@@ -1742,6 +1807,7 @@
     "sir": "Mr. Roy",
     "place": "Rimouski",
     "party": "Créditiste",
+    "gov": false,
     "face": null,
     "last": "Last night: leaning to you",
     "vote": "away",
@@ -1755,12 +1821,13 @@
     "sir": "Mrs. Armstrong",
     "place": "Sault Ste. Marie",
     "party": "New Democrat",
+    "gov": false,
     "face": null,
-    "last": "Last night: leaning to you",
+    "last": "Last night: in the corridor",
     "vote": "away",
     "how": "away",
     "did": "An empty chair, and a glass of water on the desk.",
-    "more": "Last night she told you something else."
+    "more": ""
    }
   ],
   "you": {

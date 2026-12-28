@@ -62,8 +62,8 @@ for (const seed of [301, 302, 303, 304, 305, 307, 308]) {
   const L = J(`${LEAD}/../critics/producer-work/game-44.json`), v = L.votes.find((x) => x.week === 28 && x.confidence);
   const g = keepGame(L, [v.ep]); const { engine, ...vote } = v; void engine;
   out.december = { game: g.game, party: 'PC', youId: L.playerId, style: 'steady', day: '1979-12-13', vote: { ...vote, ep: g.at[v.ep] }, title: 'The New Democratic amendment to the budget', rival: { name: 'Gerald Kerr' }, mate: { name: 'Wendell MacIsaac' },
-    reach: { id: 'npc_cyril_symes', by: 'Dorothy Zinck', line: 'She sat beside Mrs. Armstrong on the Transport committee for two years. It takes none of your hours.' },
-    offer: { says: 'If it falls tomorrow there’s an election, and my own organizers stay out of Saint John. All you need is a cold.', line: 'His own organizers stay out of Saint John.' } };
+    reach: { id: 'npc_cyril_symes', by: 'Dorothy Zinck', line: 'She sat beside Mrs. Armstrong on the Transport committee for two years.' },
+    offer: { says: 'If it falls tomorrow there’s an election, and my own organizers stay out of Saint John. All you need is a cold.', line: 'It would be worth something to you at home, and he has kept his word before.' } };
   const nm = (id, name, age, gender = 'm', title) => { out.who[id] = { name, age, gender, ...(title ? { title } : {}) }; };
   nm('npc_adrien_lambert', 'Albert Paquette', 62); nm('npc_eudore_allard', 'Laurent Roy', 51); nm('npc_cyril_symes', 'Donna Armstrong', 44, 'f'); nm('npc_jesse_flis', 'Ross Henderson', 57); nm('npc_gilbert_parent', 'Rick Smith', 34);
   nm('npc_paul_mcrae', 'James Truax', 46); nm('npc_robert_bockstael', 'Cecil Olson', 60); nm('npc_ken_robinson', 'Kenneth Van Dusen', 51); nm('npc_terry_sargeant', 'Randy Fehr', 36); nm('npc_roland_de_corneille', 'Clifford Ferreira', 53); nm('pc_0', 'Nora Breen', 46, 'f', 'Miss');
