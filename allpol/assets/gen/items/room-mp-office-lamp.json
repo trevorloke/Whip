@@ -1,0 +1,189 @@
+{
+  "id": "room-mp-office-lamp",
+  "frame_of": "room-mp-office",
+  "frame": "lamp",
+  "kind": "picture",
+  "title": "A member's desk by lamplight, the Peace Tower lit beyond the window",
+  "files": [
+    {
+      "file": "room-mp-office-lamp-1920.0287e184.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 38322,
+      "cap": 140000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-lamp-1280.024cbe2a.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 24010,
+      "cap": 70000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-lamp-640.56520ec2.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 10794,
+      "cap": 24000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-lamp-1280.bd4eb64c.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 60872,
+      "cap": 112000,
+      "quality": 90
+    },
+    {
+      "file": "room-mp-office-lamp-780x975.8b9272ff.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 20024,
+      "cap": 60000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-lamp-back-1280.9bcf93e8.avif",
+      "type": "avif",
+      "layer": "back",
+      "w": 1280,
+      "h": 720,
+      "bytes": 7522,
+      "cap": 70000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-lamp-front-1280.fcd6fb99.avif",
+      "type": "avif",
+      "layer": "front",
+      "w": 1280,
+      "h": 720,
+      "bytes": 26649,
+      "cap": 70000,
+      "quality": 58
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0
+  ],
+  "avg": "#4d3924",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.622,
+      0.5
+    ]
+  },
+  "season": null,
+  "hour": "night",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/desk.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+      "author": "Robert Linsdell from St. Andrews, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+      "licence": "CC BY",
+      "licence_name": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "changes": "Our plate title-hill-night, made from it, stands behind the window glass and is thrown out of focus by the lens."
+    },
+    {
+      "title": "Wood Table Worn",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+    },
+    {
+      "title": "Fabric Leather 02",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/fabric_leather_02",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+    },
+    {
+      "title": "Painted Plaster Wall",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+    },
+    {
+      "title": "Book Encyclopedia Set 01",
+      "author": "John Malcolm",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+    },
+    {
+      "title": "Mantel Clock 01",
+      "author": "Yann Kervran, Rico Cilliers",
+      "source": "https://polyhaven.com/a/mantel_clock_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+    },
+    {
+      "title": "Stationery Supplies",
+      "author": "Mateusz Sadek",
+      "source": "https://polyhaven.com/a/stationery_supplies",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+    },
+    {
+      "title": "Round Spectacles",
+      "author": "Sean Buckley",
+      "source": "https://polyhaven.com/a/round_spectacles",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A9"
+  ]
+}

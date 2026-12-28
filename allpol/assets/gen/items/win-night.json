@@ -4,50 +4,50 @@
   "title": "The Peace Tower at night through an office window, a lit desk lamp before it",
   "files": [
     {
-      "file": "win-night-1280.9f5e3d26.avif",
+      "file": "win-night-1280.59e11f0b.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 14473,
+      "bytes": 14460,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-night-640.a9e87b8d.avif",
+      "file": "win-night-640.dc84a40a.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 6612,
+      "bytes": 6588,
       "cap": 12000,
       "quality": 58
     },
     {
-      "file": "win-night-780x975.a8da0449.avif",
+      "file": "win-night-780x975.f32c3019.avif",
       "type": "avif",
       "crop": "tall",
       "w": 780,
       "h": 975,
-      "bytes": 16187,
+      "bytes": 16045,
       "cap": 24000,
       "quality": 58
     },
     {
-      "file": "win-night-back-1280.261137d5.avif",
+      "file": "win-night-back-1280.8688606b.avif",
       "type": "avif",
       "layer": "back",
       "w": 1280,
       "h": 720,
-      "bytes": 6761,
+      "bytes": 6635,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-night-front-1280.436fcd50.avif",
+      "file": "win-night-front-1280.16ce5d6e.avif",
       "type": "avif",
       "layer": "front",
       "w": 1280,
       "h": 720,
-      "bytes": 21538,
+      "bytes": 21239,
       "cap": 30000,
       "quality": 58
     }

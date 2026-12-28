@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 151,
+    "records": 155,
     "share_alike": 7,
     "share_alike_ids": [
       "allons-voir",
@@ -25,7 +25,7 @@
     "groups": {
       "photographs": 23,
       "photographs-share-alike": 2,
-      "renders-textures": 17,
+      "renders-textures": 21,
       "generated": 49,
       "music-sound": 60,
       "party-logos": 4,
@@ -738,6 +738,426 @@
           ]
         },
         {
+          "id": "room-mp-office",
+          "kind": "picture",
+          "title": "A member's desk by day: a leather pad, a letter, a brass nameplate, a lamp, the window behind",
+          "author": "AllPol project",
+          "source": "tools/blender/desk.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "room-mp-office-1920.4d33dca0.avif",
+            "room-mp-office-1280.18a125b2.avif",
+            "room-mp-office-640.24f76118.avif",
+            "room-mp-office-1280.650e75b2.webp",
+            "room-mp-office-780x975.40dd270c.avif",
+            "room-mp-office-back-1280.80a71e1a.avif",
+            "room-mp-office-front-1280.3a4deb14.avif"
+          ],
+          "includes": [
+            {
+              "title": "The Parliament of Canada (27249878088).jpg",
+              "author": "Michel Rathwell from Cornwall, Canada",
+              "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+              "licence": "CC BY 2.0",
+              "licence_class": "CC BY",
+              "licence_url": "https://creativecommons.org/licenses/by/2.0",
+              "changes": "Our plate title-hill, made from it, stands behind the window glass and is thrown out of focus by the lens."
+            },
+            {
+              "title": "Wood Table Worn",
+              "author": "Dimitrios Savva, Rico Cilliers",
+              "source": "https://polyhaven.com/a/wood_table_worn",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+            },
+            {
+              "title": "Fabric Leather 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/fabric_leather_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+            },
+            {
+              "title": "Painted Plaster Wall",
+              "author": "Amal Kumar",
+              "source": "https://polyhaven.com/a/painted_plaster_wall",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+            },
+            {
+              "title": "Book Encyclopedia Set 01",
+              "author": "John Malcolm",
+              "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+            },
+            {
+              "title": "Mantel Clock 01",
+              "author": "Yann Kervran, Rico Cilliers",
+              "source": "https://polyhaven.com/a/mantel_clock_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+            },
+            {
+              "title": "Stationery Supplies",
+              "author": "Mateusz Sadek",
+              "source": "https://polyhaven.com/a/stationery_supplies",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+            }
+          ]
+        },
+        {
+          "id": "room-mp-office-day-2",
+          "kind": "picture",
+          "title": "A member's desk by day, nearer the papers",
+          "author": "AllPol project",
+          "source": "tools/blender/desk.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "room-mp-office-day-2-1920.b51a291b.avif",
+            "room-mp-office-day-2-1280.cd62d658.avif",
+            "room-mp-office-day-2-640.f04af53e.avif",
+            "room-mp-office-day-2-1280.d2dcf374.webp",
+            "room-mp-office-day-2-780x975.8f4635ac.avif",
+            "room-mp-office-day-2-back-1280.4c7faa47.avif",
+            "room-mp-office-day-2-front-1280.77152a85.avif"
+          ],
+          "includes": [
+            {
+              "title": "The Parliament of Canada (27249878088).jpg",
+              "author": "Michel Rathwell from Cornwall, Canada",
+              "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+              "licence": "CC BY 2.0",
+              "licence_class": "CC BY",
+              "licence_url": "https://creativecommons.org/licenses/by/2.0",
+              "changes": "Our plate title-hill, made from it, stands behind the window glass and is thrown out of focus by the lens."
+            },
+            {
+              "title": "Wood Table Worn",
+              "author": "Dimitrios Savva, Rico Cilliers",
+              "source": "https://polyhaven.com/a/wood_table_worn",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+            },
+            {
+              "title": "Fabric Leather 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/fabric_leather_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+            },
+            {
+              "title": "Painted Plaster Wall",
+              "author": "Amal Kumar",
+              "source": "https://polyhaven.com/a/painted_plaster_wall",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+            },
+            {
+              "title": "Book Encyclopedia Set 01",
+              "author": "John Malcolm",
+              "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+            },
+            {
+              "title": "Mantel Clock 01",
+              "author": "Yann Kervran, Rico Cilliers",
+              "source": "https://polyhaven.com/a/mantel_clock_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+            },
+            {
+              "title": "Stationery Supplies",
+              "author": "Mateusz Sadek",
+              "source": "https://polyhaven.com/a/stationery_supplies",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+            }
+          ]
+        },
+        {
+          "id": "room-mp-office-lamp",
+          "kind": "picture",
+          "title": "A member's desk by lamplight, the Peace Tower lit beyond the window",
+          "author": "AllPol project",
+          "source": "tools/blender/desk.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "room-mp-office-lamp-1920.0287e184.avif",
+            "room-mp-office-lamp-1280.024cbe2a.avif",
+            "room-mp-office-lamp-640.56520ec2.avif",
+            "room-mp-office-lamp-1280.bd4eb64c.webp",
+            "room-mp-office-lamp-780x975.8b9272ff.avif",
+            "room-mp-office-lamp-back-1280.9bcf93e8.avif",
+            "room-mp-office-lamp-front-1280.fcd6fb99.avif"
+          ],
+          "includes": [
+            {
+              "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+              "author": "Robert Linsdell from St. Andrews, Canada",
+              "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+              "licence": "CC BY 2.0",
+              "licence_class": "CC BY",
+              "licence_url": "https://creativecommons.org/licenses/by/2.0",
+              "changes": "Our plate title-hill-night, made from it, stands behind the window glass and is thrown out of focus by the lens."
+            },
+            {
+              "title": "Wood Table Worn",
+              "author": "Dimitrios Savva, Rico Cilliers",
+              "source": "https://polyhaven.com/a/wood_table_worn",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+            },
+            {
+              "title": "Fabric Leather 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/fabric_leather_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+            },
+            {
+              "title": "Painted Plaster Wall",
+              "author": "Amal Kumar",
+              "source": "https://polyhaven.com/a/painted_plaster_wall",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+            },
+            {
+              "title": "Book Encyclopedia Set 01",
+              "author": "John Malcolm",
+              "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+            },
+            {
+              "title": "Mantel Clock 01",
+              "author": "Yann Kervran, Rico Cilliers",
+              "source": "https://polyhaven.com/a/mantel_clock_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+            },
+            {
+              "title": "Stationery Supplies",
+              "author": "Mateusz Sadek",
+              "source": "https://polyhaven.com/a/stationery_supplies",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+            }
+          ]
+        },
+        {
+          "id": "room-mp-office-lamp-2",
+          "kind": "picture",
+          "title": "A member's desk by lamplight, nearer the papers",
+          "author": "AllPol project",
+          "source": "tools/blender/desk.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": null,
+          "files": [
+            "room-mp-office-lamp-2-1920.3c8830a9.avif",
+            "room-mp-office-lamp-2-1280.b506acd7.avif",
+            "room-mp-office-lamp-2-640.ac660a9e.avif",
+            "room-mp-office-lamp-2-1280.ad903363.webp",
+            "room-mp-office-lamp-2-780x975.bc7be5ed.avif",
+            "room-mp-office-lamp-2-back-1280.514c4275.avif",
+            "room-mp-office-lamp-2-front-1280.10a7ecab.avif"
+          ],
+          "includes": [
+            {
+              "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+              "author": "Robert Linsdell from St. Andrews, Canada",
+              "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+              "licence": "CC BY 2.0",
+              "licence_class": "CC BY",
+              "licence_url": "https://creativecommons.org/licenses/by/2.0",
+              "changes": "Our plate title-hill-night, made from it, stands behind the window glass and is thrown out of focus by the lens."
+            },
+            {
+              "title": "Wood Table Worn",
+              "author": "Dimitrios Savva, Rico Cilliers",
+              "source": "https://polyhaven.com/a/wood_table_worn",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+            },
+            {
+              "title": "Fabric Leather 02",
+              "author": "Rob Tuytel",
+              "source": "https://polyhaven.com/a/fabric_leather_02",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+            },
+            {
+              "title": "Painted Plaster Wall",
+              "author": "Amal Kumar",
+              "source": "https://polyhaven.com/a/painted_plaster_wall",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+            },
+            {
+              "title": "Book Encyclopedia Set 01",
+              "author": "John Malcolm",
+              "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+            },
+            {
+              "title": "Mantel Clock 01",
+              "author": "Yann Kervran, Rico Cilliers",
+              "source": "https://polyhaven.com/a/mantel_clock_01",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+            },
+            {
+              "title": "Stationery Supplies",
+              "author": "Mateusz Sadek",
+              "source": "https://polyhaven.com/a/stationery_supplies",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+            },
+            {
+              "title": "Round Spectacles",
+              "author": "Sean Buckley",
+              "source": "https://polyhaven.com/a/round_spectacles",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+            },
+            {
+              "title": "Old Room",
+              "author": "Sergej Majboroda",
+              "source": "https://polyhaven.com/a/old_room",
+              "licence": "CC0 1.0",
+              "licence_class": "CC0",
+              "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+            }
+          ]
+        },
+        {
           "id": "win-dusk",
           "kind": "picture",
           "title": "The Centre Block at dusk through an office window, a lit desk lamp before it",
@@ -750,11 +1170,11 @@
           "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
           "date": null,
           "files": [
-            "win-dusk-1280.8e757d6f.avif",
-            "win-dusk-640.d63d18e3.avif",
-            "win-dusk-780x975.910b7178.avif",
-            "win-dusk-back-1280.f7e19245.avif",
-            "win-dusk-front-1280.472c1f6c.avif"
+            "win-dusk-1280.02bef803.avif",
+            "win-dusk-640.adf9d16a.avif",
+            "win-dusk-780x975.4b3193bf.avif",
+            "win-dusk-back-1280.4c518ea7.avif",
+            "win-dusk-front-1280.e67ec1cd.avif"
           ],
           "includes": [
             {
@@ -817,11 +1237,11 @@
           "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
           "date": null,
           "files": [
-            "win-morning-1280.84c0b6ad.avif",
-            "win-morning-640.30ec4f4d.avif",
-            "win-morning-780x975.463ec7ae.avif",
-            "win-morning-back-1280.afc2dad6.avif",
-            "win-morning-front-1280.704906aa.avif"
+            "win-morning-1280.d3c6338e.avif",
+            "win-morning-640.67125677.avif",
+            "win-morning-780x975.7e1a3632.avif",
+            "win-morning-back-1280.8c9f7502.avif",
+            "win-morning-front-1280.afacf3bf.avif"
           ],
           "includes": [
             {
@@ -884,11 +1304,11 @@
           "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
           "date": null,
           "files": [
-            "win-night-1280.9f5e3d26.avif",
-            "win-night-640.a9e87b8d.avif",
-            "win-night-780x975.a8da0449.avif",
-            "win-night-back-1280.261137d5.avif",
-            "win-night-front-1280.436fcd50.avif"
+            "win-night-1280.59e11f0b.avif",
+            "win-night-640.dc84a40a.avif",
+            "win-night-780x975.f32c3019.avif",
+            "win-night-back-1280.8688606b.avif",
+            "win-night-front-1280.16ce5d6e.avif"
           ],
           "includes": [
             {

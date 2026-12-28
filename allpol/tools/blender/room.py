@@ -399,6 +399,16 @@ def clock(loc, rz, hour, minute):
     return objs
 
 
+def books(names, loc):
+    """Bound volumes with their gilt worn down: the lettering on the spines is there and cannot be read."""
+    objs = bring('book_encyclopedia_set_01', names, loc=loc)
+    for m in {s.material for o in objs for s in o.material_slots if s.material}:
+        for n in m.node_tree.nodes:
+            if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 256:
+                n.image.scale(256, 256)
+    return objs
+
+
 def clear_glass(objs, tint=(0.97, 0.98, 0.97)):
     """Thin clear glass for the lenses of a model whose own glass renders black."""
     m = bpy.data.materials.get('thin-glass')
@@ -837,9 +847,14 @@ def _denoise(col, alb, nrm, tmp):
     _pfm(tmp + '/c.pfm', col)
     cmd = [exe, '--hdr', tmp + '/c.pfm', '-o', tmp + '/o.pfm']
     if alb is not None:
+        # the guides are noisy too where the lens blurs: clean them first, or their grain comes through
         _pfm(tmp + '/a.pfm', np.clip(alb, 0, 1))
         _pfm(tmp + '/n.pfm', nrm)
-        cmd += ['--alb', tmp + '/a.pfm', '--nrm', tmp + '/n.pfm']
+        for flag, f in (('--alb', 'a'), ('--nrm', 'n')):
+            r = subprocess.run([exe, flag, f'{tmp}/{f}.pfm', '-o', f'{tmp}/{f}c.pfm'], capture_output=True, text=True)
+            if r.returncode or not os.path.exists(f'{tmp}/{f}c.pfm'):
+                raise SystemExit('the denoiser failed on a guide: ' + r.stdout[-400:] + r.stderr[-400:])
+        cmd += ['--alb', tmp + '/ac.pfm', '--nrm', tmp + '/nc.pfm', '--clean_aux']
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode or not os.path.exists(tmp + '/o.pfm'):
         raise SystemExit('the denoiser failed: ' + r.stdout[-400:] + r.stderr[-400:])

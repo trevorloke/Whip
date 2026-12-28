@@ -26,7 +26,7 @@ front += R.lamp(K, (-0.255, 0.20, 0), rz=0.10, lit=frame != 'morning', power=46.
 front += R.files(K, (0.43, 0.42, 0), rz=-0.18, n=4, seed=3, top=K.typed)
 if frame != 'morning':                                                     # they would stand in the low sun
     names = [f'book_encyclopedia_set_01_book{n:02d}' for n in range(9, 16)]
-    front += R.bring('book_encyclopedia_set_01', names, loc=(0.40, 0.66, 0.0), rot=(0, 0, 0.0))
+    front += R.books(names, (0.40, 0.66, 0.0))
 if frame == 'morning':
     front += R.newspaper(K, (0.10, 0.36, 0.0), rz=0.22)
     front += R.bring('tea_set_01', ['tea_set_01_saucer_circular_04'], loc=(-0.153 + 0.02, -0.188 + 0.50, 0))

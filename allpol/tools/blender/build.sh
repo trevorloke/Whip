@@ -48,10 +48,10 @@ for id in "${ALL[@]}"; do
     win-dusk)    args+=(--hour dusk    --focal 0.40,0.30 --tall-crop 40,0,783,978  --tall-focal 0.40,0.47);;
     win-night)   args+=(--hour night   --focal 0.40,0.30 --tall-crop 40,0,783,978  --tall-focal 0.40,0.47);;
     win-morning) args+=(--hour morning --focal 0.50,0.30 --tall-crop 60,0,783,978 --tall-focal 0.45,0.47);;
-    room-mp-office)        args+=(--hour day   --focal 0.45,0.52 --tall-crop 330,0,1152,1440);;
-    room-mp-office-day-2)  args+=(--hour day   --focal 0.45,0.52 --tall-crop 330,0,1152,1440 --frame-of room-mp-office --frame day-2);;
-    room-mp-office-lamp)   args+=(--hour night --focal 0.45,0.52 --tall-crop 330,0,1152,1440 --frame-of room-mp-office --frame lamp);;
-    room-mp-office-lamp-2) args+=(--hour night --focal 0.45,0.52 --tall-crop 330,0,1152,1440 --frame-of room-mp-office --frame lamp-2);;
+    room-mp-office)        args+=(--hour day   --focal 0.50,0.125 --tall-crop 90,0,1152,1440 --tall-focal 0.42,0.50);;
+    room-mp-office-day-2)  args+=(--hour day   --focal 0.45,0.58 --tall-crop 240,0,1152,1440 --tall-focal 0.45,0.50 --frame-of room-mp-office --frame day-2);;
+    room-mp-office-lamp)   args+=(--hour night --focal 0.50,0.125 --tall-crop 90,0,1152,1440 --tall-focal 0.42,0.50 --frame-of room-mp-office --frame lamp);;
+    room-mp-office-lamp-2) args+=(--hour night --focal 0.45,0.58 --tall-crop 240,0,1152,1440 --tall-focal 0.45,0.50 --frame-of room-mp-office --frame lamp-2);;
   esac
   if [ "$scene" = window ]; then args+=(--crop 0,122,1304,734 --quality 58 --widths 1280,640 --caps 30000,12000 --tall-size 780x975 --tall-cap 24000 --layer-cap 30000)
   else args+=(--crop 0,180,1920,1080 --quality 58 --layer-cap 70000); fi

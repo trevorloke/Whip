@@ -1,0 +1,189 @@
+{
+  "id": "room-mp-office-day-2",
+  "frame_of": "room-mp-office",
+  "frame": "day-2",
+  "kind": "picture",
+  "title": "A member's desk by day, nearer the papers",
+  "files": [
+    {
+      "file": "room-mp-office-day-2-1920.b51a291b.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 27855,
+      "cap": 140000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-day-2-1280.cd62d658.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 18313,
+      "cap": 70000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-day-2-640.f04af53e.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 8723,
+      "cap": 24000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-day-2-1280.d2dcf374.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 45102,
+      "cap": 112000,
+      "quality": 90
+    },
+    {
+      "file": "room-mp-office-day-2-780x975.8f4635ac.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 14294,
+      "cap": 60000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-day-2-back-1280.4c7faa47.avif",
+      "type": "avif",
+      "layer": "back",
+      "w": 1280,
+      "h": 720,
+      "bytes": 2902,
+      "cap": 70000,
+      "quality": 58
+    },
+    {
+      "file": "room-mp-office-day-2-front-1280.77152a85.avif",
+      "type": "avif",
+      "layer": "front",
+      "w": 1280,
+      "h": 720,
+      "bytes": 20949,
+      "cap": 70000,
+      "quality": 58
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.45,
+    0.607
+  ],
+  "avg": "#53493b",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.542,
+      0.5
+    ]
+  },
+  "season": null,
+  "hour": "day",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/desk.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1920x1080 at 0,180); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "includes": [
+    {
+      "title": "The Parliament of Canada (27249878088).jpg",
+      "author": "Michel Rathwell from Cornwall, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+      "licence": "CC BY",
+      "licence_name": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "changes": "Our plate title-hill, made from it, stands behind the window glass and is thrown out of focus by the lens."
+    },
+    {
+      "title": "Wood Table Worn",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+    },
+    {
+      "title": "Fabric Leather 02",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/fabric_leather_02",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk pad and the chair back; lit, coloured and photographed there."
+    },
+    {
+      "title": "Painted Plaster Wall",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+    },
+    {
+      "title": "Book Encyclopedia Set 01",
+      "author": "John Malcolm",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+    },
+    {
+      "title": "Mantel Clock 01",
+      "author": "Yann Kervran, Rico Cilliers",
+      "source": "https://polyhaven.com/a/mantel_clock_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the clock; lit, coloured and photographed there."
+    },
+    {
+      "title": "Stationery Supplies",
+      "author": "Mateusz Sadek",
+      "source": "https://polyhaven.com/a/stationery_supplies",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the pens and pencils; lit, coloured and photographed there."
+    },
+    {
+      "title": "Round Spectacles",
+      "author": "Sean Buckley",
+      "source": "https://polyhaven.com/a/round_spectacles",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the glasses; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A9"
+  ]
+}

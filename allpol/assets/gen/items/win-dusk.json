@@ -4,50 +4,50 @@
   "title": "The Centre Block at dusk through an office window, a lit desk lamp before it",
   "files": [
     {
-      "file": "win-dusk-1280.8e757d6f.avif",
+      "file": "win-dusk-1280.02bef803.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 15629,
+      "bytes": 15340,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-dusk-640.d63d18e3.avif",
+      "file": "win-dusk-640.adf9d16a.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 7104,
+      "bytes": 7015,
       "cap": 12000,
       "quality": 58
     },
     {
-      "file": "win-dusk-780x975.910b7178.avif",
+      "file": "win-dusk-780x975.4b3193bf.avif",
       "type": "avif",
       "crop": "tall",
       "w": 780,
       "h": 975,
-      "bytes": 17051,
+      "bytes": 16819,
       "cap": 24000,
       "quality": 58
     },
     {
-      "file": "win-dusk-back-1280.f7e19245.avif",
+      "file": "win-dusk-back-1280.4c518ea7.avif",
       "type": "avif",
       "layer": "back",
       "w": 1280,
       "h": 720,
-      "bytes": 8711,
+      "bytes": 8520,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-dusk-front-1280.472c1f6c.avif",
+      "file": "win-dusk-front-1280.e67ec1cd.avif",
       "type": "avif",
       "layer": "front",
       "w": 1280,
       "h": 720,
-      "bytes": 23937,
+      "bytes": 23132,
       "cap": 30000,
       "quality": 58
     }

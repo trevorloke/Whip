@@ -4,50 +4,50 @@
   "title": "The Centre Block in the morning through an office window, a folded newspaper and a cup on the desk",
   "files": [
     {
-      "file": "win-morning-1280.84c0b6ad.avif",
+      "file": "win-morning-1280.d3c6338e.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 19493,
+      "bytes": 19182,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-morning-640.30ec4f4d.avif",
+      "file": "win-morning-640.67125677.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 8664,
+      "bytes": 8633,
       "cap": 12000,
       "quality": 58
     },
     {
-      "file": "win-morning-780x975.463ec7ae.avif",
+      "file": "win-morning-780x975.7e1a3632.avif",
       "type": "avif",
       "crop": "tall",
       "w": 780,
       "h": 975,
-      "bytes": 19464,
+      "bytes": 19347,
       "cap": 24000,
       "quality": 58
     },
     {
-      "file": "win-morning-back-1280.afc2dad6.avif",
+      "file": "win-morning-back-1280.8c9f7502.avif",
       "type": "avif",
       "layer": "back",
       "w": 1280,
       "h": 720,
-      "bytes": 12295,
+      "bytes": 11523,
       "cap": 30000,
       "quality": 58
     },
     {
-      "file": "win-morning-front-1280.704906aa.avif",
+      "file": "win-morning-front-1280.afacf3bf.avif",
       "type": "avif",
       "layer": "front",
       "w": 1280,
       "h": 720,
-      "bytes": 27050,
+      "bytes": 26653,
       "cap": 30000,
       "quality": 58
     }
