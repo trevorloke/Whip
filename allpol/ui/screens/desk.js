@@ -11,7 +11,7 @@
 // so nothing on the desk is dead: { count(id), step(), rooms(), phone(), news(), drawer(), house(), shadow(), runOn() }.
 // The notice, the next step and the face in the shadow open a sheet of their own where no function is given.
 import { esc } from '../../art/index.js';
-import { deskTop, deskVars, deskWarm } from '../kit/deskset.js';
+import { DESK_LIGHTS, deskTop, deskVars, deskWarm } from '../kit/deskset.js';
 import { moment } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
 import { loadFaces, facesReady, lostFace } from '../desk/faces.js';
@@ -81,10 +81,29 @@ function shell(s, src) {
 const still = () => document.documentElement.classList.contains('is-reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const after = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+/** The picture of a light on paper, fetched and decoded once. */
+const PAPERS = new Map();
+function paperOf(light) {
+  if (!PAPERS.has(light)) {
+    const urls = [...deskVars(light).matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]), img = new Image();        // the phone's, then the desk's
+    if (urls.length) img.src = matchMedia('(max-width: 599px)').matches ? urls[0] : urls[urls.length - 1];
+    PAPERS.set(light, urls.length ? img.decode().catch(() => {}) : Promise.resolve());
+  }
+  return PAPERS.get(light);
+}
+/** The desk and the paper in a light, both here: a sheet must not stand white while its light is on the way. Nobody
+ *  waits for it longer than a second and a half. */
+function lit(light) {
+  const box = document.createElement('div');
+  box.innerHTML = deskTop(light);
+  const all = [paperOf(light), ...[...box.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))];
+  return Promise.race([Promise.all(all), new Promise((r) => { setTimeout(r, 1500); })]);
+}
+
 function attach(root, src) {
   here?.leave();
   const desk = root.querySelector('.dk'), stage = desk.querySelector('.dk-stage'), { game } = src, open = src.open || {};
-  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false;
+  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false, turns = 0;
   const drawn = new Map(things(s, light, src).map(([k, html]) => [k, html]));
   installPlateErrors(document);
 
@@ -130,8 +149,9 @@ function attach(root, src) {
 
   function redraw() {
     s = game.desk();
-    const next = P.lightFor(s.diary);
-    if (next !== light) turn(next, () => put(s)); else { put(s); relay(); }
+    put(s); relay();
+    const next = P.lightFor(s.diary), mine = ++turns;
+    if (next !== light) lit(next).then(() => { if (mine === turns && desk.isConnected) turn(next, () => put(s)); });
   }
 
   // ---- one thing in the hand at a time
@@ -281,6 +301,7 @@ function attach(root, src) {
   relay();
   document.fonts?.ready?.then(() => { if (desk.isConnected) relay(); });
   deskWarm(light);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(() => { if (!navigator.connection?.saveData) for (const l of DESK_LIGHTS) paperOf(l); });
   if (src.chair !== false) sitDown(desk, { room: s.you?.room, name: s.you?.name, light }).then((sat) => { if (sat && desk.isConnected) relay(); });
   return me;
 }

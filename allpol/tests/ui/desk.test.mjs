@@ -186,7 +186,7 @@ test('a folder is a whole answer: one key pencils it in, and each line can be ru
     await t.page.click('[data-dk=take]');
     await t.page.waitForSelector('.dk-rub');
     assert.deepEqual(await t.log(), [['takeFolder', 'karen']]);
-    assert.equal(await t.page.evaluate(() => document.querySelector('.dk').dataset.light), 'dusk', 'the hours are spoken for, and the light turns');
+    await t.page.waitForFunction(() => document.querySelector('.dk').dataset.light === 'dusk', null, { timeout: 5000 });      // the hours are spoken for, and the light turns
     const rows = await t.page.locator('.dk-rub').count();
     await t.page.click('.dk-rub >> nth=0');
     await t.page.waitForFunction((n) => document.querySelectorAll('.dk-rub').length === n - 1, rows);

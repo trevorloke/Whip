@@ -869,6 +869,8 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
 @media (max-width: 599px) { .dk-room { --rh: max(100vh, 125vw); left: auto; right: 0; top: 0; width: calc(var(--rh) * .8); height: var(--rh); margin: 0; } .dk-room-name { left: calc(var(--tx) - var(--tw) / 2); top: var(--ty); width: var(--tw); font-size: 21px; } }
 /* the lamp goes down over the desk when the fortnight ends */
 .dk::after { content: ''; position: fixed; inset: 0; z-index: 8; background: #0A0805; opacity: 0; pointer-events: none; } .dk.is-over::after { opacity: 1; transition: opacity 850ms ease-in; }
+/* and the sun comes up on the morning after */
+.dk--am::after { animation: dk-dawn 1s ease-out; } @keyframes dk-dawn { from { opacity: 1; } }
 html.dk-turning::view-transition-old(root), html.dk-turning::view-transition-new(root) { animation-duration: 900ms; }
 html.dk-locked { overflow: hidden; }
 
@@ -942,6 +944,6 @@ button.dk-did u { text-decoration-thickness: 1px; text-underline-offset: 4px; } 
   .dk-over--shadow .dk-leaf { grid-template-columns: 110px minmax(0, 1fr); column-gap: 16px; } .dk-over--shadow .dk-print { --pw: 110px; }
 }
 @media (max-width: 385px) { .dk-stage { --fit: .86; } } @media (max-width: 345px) { .dk-stage { --fit: .94; } .dk-plates { grid-template-columns: minmax(0, 188px); } .dk-plate .dk-tag { max-width: 262px; } }
-@media (prefers-reduced-motion: reduce) { .dk-person, .dk-shadow { transition: none; } .dk-answer.is-now .dk-box::after { animation: none; } .dk.is-over::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dk-person, .dk-shadow { transition: none; } .dk-answer.is-now .dk-box::after { animation: none; } .dk.is-over::after { transition: none; } .dk--am::after { animation: none; } }
 @media (forced-colors: active) { .dk-sheet, .dk-manila { border: 1px solid; } }
-html.is-reduced .dk-answer.is-now .dk-box::after { animation: none; } html.is-reduced .dk.is-over::after { transition: none; }
+html.is-reduced .dk-answer.is-now .dk-box::after { animation: none; } html.is-reduced .dk.is-over::after { transition: none; } html.is-reduced .dk--am::after { animation: none; }
