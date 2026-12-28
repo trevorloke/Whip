@@ -169,6 +169,18 @@ function tagged(tag, attrs, value) {
 }
 
 /**
+ * The end of the instructions when the reply format is not enforced (plainForm). It
+ * asks in words for what output_config.format would have guaranteed, and gives the
+ * schema in its own order: evidence is written before a score, and the text shown
+ * live comes first (schemas.js).
+ */
+function plainEndingFor(schema) {
+  return "\n\nReply with one JSON object and nothing else: no code fence, and no words before it or after it. " +
+    "Write every field that the JSON Schema below names, in its order. Where there is nothing to give, write null if the " +
+    "field allows null, or an empty list if the field is a list. The object must match this JSON Schema:\n" + JSON.stringify(schema);
+}
+
+/**
  * Build the Messages API request (DESIGN §13.7 order):
  *   system  = L0 bible only (1-hour cache breakpoint; byte-identical for all players)
  *   user    = L1 campaign record as data (1-hour breakpoint; per player)
@@ -213,8 +225,38 @@ export function buildRequest(kind, data, { model, tier }) {
     // The entry's own max_tokens bounds the fallback attempt, which is reserved too.
     params.fallbacks = [{ model: fallback, max_tokens: k.maxTokens }];
   }
-  const variableText = l1 + parts.join("\n") + instructions + (schema ? stableStringify(schema) : "");
-  return { params, schema, fallback, stableText: BIBLE_TEXT, variableText };
+  // The estimate covers both forms of the request. The plain form's ending holds the
+  // whole schema and a few more words, so it is never shorter than the enforced form.
+  const plainEnding = schema ? plainEndingFor(schema) : "";
+  const variableText = l1 + parts.join("\n") + instructions + plainEnding;
+  return { params, schema, fallback, effort: k.effort, plainEnding, stableText: BIBLE_TEXT, variableText };
+}
+
+/**
+ * The same request in its plainest form, for the one retry after a 400 (gm.js).
+ *
+ * It keeps the model, the rule book and the campaign record with their cache marks,
+ * the data, the player's document, the instructions, max_tokens and adaptive thinking.
+ * It leaves out every part the service could refuse for a reason of its own:
+ *   - output_config.format. "A request that exceeds the internal limits returns a 400
+ *     error with the message `Schema is too complex for compilation.`"
+ *     (https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules).
+ *     The instructions ask for the same JSON in words instead.
+ *   - fallbacks and its beta flag. "The API validates the request against every named
+ *     model before the first one runs."
+ *     (https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/requests)
+ *   - the effort-only message and its beta flag. The kind's own effort goes to the top
+ *     level: "The top-level `output_config.effort` applies to the whole request."
+ *     (https://platform.claude.com/docs/en/build-with-claude/effort)
+ * With both flags gone `betas` is left out altogether, so no anthropic-beta header is sent.
+ * It is built from the request as it was sent, so max_tokens is the reserved one.
+ */
+export function plainForm(built) {
+  const { betas, fallbacks, ...params } = built.params;
+  const messages = params.messages.filter((m) => !m.output_config);
+  const last = messages.length - 1; // this turn's instructions
+  messages[last] = { ...messages[last], content: messages[last].content + built.plainEnding };
+  return { ...params, output_config: { effort: built.effort }, messages };
 }
 
 /** Set the output ceiling of every attempt (the request and its fallback entry). */

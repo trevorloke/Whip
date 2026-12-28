@@ -115,3 +115,55 @@ export function validate(schema, value, path = "$", errors = [], depth = 0) {
   }
   return errors;
 }
+
+// ------------------------------------------------------------------ plain replies
+// The one retry after a 400 is sent without output_config.format (request.js, plainForm),
+// so the service no longer guarantees the shape of the reply. These two functions make a
+// plain reply fit the schema where that is safe; validate() then decides, as for any reply.
+
+/**
+ * Keys the schema does not know are dropped. A missing list becomes [], a missing nullable
+ * field null, a missing text at the top level "" (null counts as missing). In a list, an
+ * item that still does not fit is dropped. Anything else is left for validate() to refuse.
+ */
+export function conform(schema, value, top = true) {
+  if (schema.anyOf) {
+    if (value === undefined || value === null) return schema.anyOf.some((s) => s.type === "null") ? null : value;
+    for (const s of schema.anyOf) {
+      const v = conform(s, value, false);
+      if (validate(s, v).length === 0) return v;
+    }
+    return value;
+  }
+  if (schema.type === "array") {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value)) return value;
+    return value.map((v) => conform(schema.items, v, false)).filter((v) => validate(schema.items, v).length === 0);
+  }
+  if (schema.type === "object") {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+    const out = {};
+    for (const [key, s] of Object.entries(schema.properties)) {
+      let v = conform(s, Object.hasOwn(value, key) ? value[key] : undefined, false);
+      if (top && s.type === "string" && !s.enum && (v === undefined || v === null)) v = "";
+      if (v !== undefined) out[key] = v;
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * A plain reply as an object that fits the schema where possible. The whole text is tried
+ * first, then from the first { to the last } (a code fence, or words around the object).
+ * Throws when neither is JSON.
+ */
+export function readPlain(schema, text) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    value = JSON.parse(text.slice(Math.max(0, text.indexOf("{")), text.lastIndexOf("}") + 1));
+  }
+  return conform(schema, value);
+}
