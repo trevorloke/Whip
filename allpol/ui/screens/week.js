@@ -170,6 +170,10 @@ function ffPage() {
     <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
+  // nothing has been run on since the player was last here: say so, and say where the days are spent
+  if (s.phase !== 'wrap' && !v.stopReason && !(v.weeks || []).length && !v.away?.n) return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1></header>
+  <div class="ui-panel ui-shortnote"><p>You have not been away. Nothing has been answered in your name, and no week has gone by without you.</p><p>When a turn ends and the weeks ahead are quiet, the turn report offers to run them on; what was done in your name is then set down here.</p>
+  <p class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">My Office</a>${s.week > 1 ? `<a class="ui-btn" href="#wrap/${s.week - 1}">The last turn report</a>` : ``}</p></div></section>`;
   return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1><p>${esc(v.digest || '')}</p></header>
   ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
   ${awayReport(v.away, { title: 'What was done in your name' })}

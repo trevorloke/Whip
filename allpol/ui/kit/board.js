@@ -74,5 +74,5 @@ export function swingNoise(root) {
  */
 export function partyHead(party, { kicker = '', title = '', sub = '', extra = '' } = {}) {
   const k = String(party || 'OTH').replace(/[^\w-]/g, '');
-  return `<header class="ui-pagehead pr-partyhead" data-party="${k}" style="--pf:var(--party-${k}-fill, var(--p-ink));--po:var(--party-${k}-on, var(--p-paper))"><span class="pr-partyhead-logo">${art.emblem(k, { size: 48 })}</span><div><p class="ui-kicker">${kicker}</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></header>`;
+  return `<header class="ui-pagehead pr-partyhead" data-party="${k}" style="--pf:var(--party-${k}-fill, var(--p-ink));--po:var(--party-${k}-on, var(--p-paper))"><span class="pr-partyhead-logo">${art.emblem(k, { size: 64 })}</span><div><p class="ui-kicker">${kicker}</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></header>`;
 }

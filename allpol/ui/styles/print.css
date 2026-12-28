@@ -603,13 +603,6 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 .ui-live-order li.is-mine { outline: 3px solid var(--p-redfill); outline-offset: 2px; }
 
 /* the steps to a convention: every step in view (they wrap), the ones behind keep their ink and gain a tick */
-.ui-cv-steps { flex-wrap: wrap; overflow-x: visible; gap: 8px; }
-.ui-cv-steps li { flex: 1 1 148px; max-width: 240px; padding: 8px 10px; border: 1px solid var(--p-rule); background: var(--p-bond); color: var(--p-ink); font: 400 13px/18px var(--f-sans); }
-.ui-cv-steps li small { color: var(--p-ink2); font-size: 12px; line-height: 16px; }
-.ui-cv-steps li.is-done { opacity: 1; background: transparent; }
-.ui-cv-steps li.is-done b::after { content: ''; display: inline-block; width: 5px; height: 10px; margin: 0 2px 1px 8px; border: solid var(--p-ink); border-width: 0 2px 2px 0; transform: rotate(40deg); }
-.ui-cv-steps li.is-now { border-color: var(--i-paper); }
-.ui-cv-steps li.is-now small { color: var(--i-ink2); }
 
 /* a system line in a thread: the time keeps to one line, under the sentence when there is no room beside it */
 .ui-post--system { flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 0; font-size: 14px; line-height: 20px; }

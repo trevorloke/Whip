@@ -45,7 +45,7 @@ function index() {
 function page(sc) {
   const held = sc.status === 'held';
   const head = partyHead(sc.party, { kicker: `Policy convention · ${esc(sc.stage)}`, title: `The ${esc(sc.partyName)} convention${sc.host ? `, ${esc(sc.host.name)}` : ''}`, sub: `${esc(sc.dates)}${sc.host ? ` · ${esc(sc.host.hall)}` : ''} · ${esc(num(sc.delegates))} delegates${held ? '' : sc.weeksLeft ? ` · ${esc(sc.weeksLeft)} week${sc.weeksLeft === 1 ? '' : 's'} away` : ' · this weekend'}`, extra: `<p class="ui-cv-role">${esc(sc.role.label)}.</p>` });
-  const steps = `<ol class="ui-cv-steps" aria-label="The steps to the convention">${sc.steps.map((x) => `<li class="${x.done ? 'is-done' : ''}${!x.done && x.week === st().week ? ' is-now' : ''}"><b>${esc(x.label)}</b><small>${esc(weekOfLabel(x.week))}</small></li>`).join('')}</ol>`;
+  const steps = `<div class="ui-cv-table"><h2>The timetable</h2><ol class="ui-cv-steps" aria-label="The steps to the convention">${sc.steps.map((x) => `<li class="${x.done ? 'is-done' : ''}${!x.done && x.week === st().week ? ' is-now' : ''}"><b>${esc(x.label)}</b><small>${esc(weekOfLabel(x.week))}</small></li>`).join('')}</ol></div>`;
   const post = sc.postponed.length ? `<p class="ui-cv-note">Put back from ${esc(weekOfLabel(sc.postponed[sc.postponed.length - 1].from))}: ${esc(sc.postponed[sc.postponed.length - 1].why)}.</p>` : '';
   const parts = [];
   if (sc.live) parts.push(liveBlock(sc));

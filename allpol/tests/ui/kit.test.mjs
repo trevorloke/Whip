@@ -48,7 +48,7 @@ test('the Wire lists each headline once, with every paper that ran it', () => {
 test('Where you stand never prints NaN, whatever shape a part has', () => {
   assert.equal(partText({ label: 'Evidence', value: 'cold' }), 'Evidence: cold');
   assert.equal(partText({ label: 'Local', value: 61.4 }), 'Local 61');
-  assert.equal(partText({ label: 'Personal $', value: 21400 }), 'Personal $ $21,400');
+  assert.equal(partText({ label: 'Personal $', value: 21400 }), 'Personal $21,400');
   assert.equal(partText({ label: 'Stress', value: { band: 'very_high' } }), 'Stress: very high');
   for (const v of [undefined, null, NaN, '', {}]) assert.doesNotMatch(partText({ label: 'X', value: v }), /NaN|undefined|null|object/);
 });

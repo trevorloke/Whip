@@ -139,21 +139,20 @@ label:has(> input[type="checkbox"]) { cursor: pointer; }
 
 /* ------------------------------------------------------------------------------------------------ 4. the pages of a file */
 /* the tabs stand along the top edge of what they open; the page in hand is the paper's own colour and in front */
-.k-pages, .ui-steps, .ui-subtabs, .ui-life-tabs, .ui-cv-steps { position: relative; display: flex; align-items: flex-end; gap: 0; margin: 0 0 18px; padding: 8px 6px 0; list-style: none; overflow-x: auto; overflow-y: hidden; border: 0; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask: none; mask: none; box-shadow: inset 0 -1px 0 var(--p-ink2); }
-.k-pages::-webkit-scrollbar, .ui-steps::-webkit-scrollbar, .ui-subtabs::-webkit-scrollbar, .ui-cv-steps::-webkit-scrollbar { display: none; }
-.k-pages > li, .ui-steps li, .ui-cv-steps li { flex: none; }
-.k-page, .ui-steps a, .ui-subtabs a, .ui-life-tab, .ui-cv-steps li {
+.k-pages, .ui-steps, .ui-subtabs, .ui-life-tabs { position: relative; display: flex; align-items: flex-end; gap: 0; margin: 0 0 18px; padding: 8px 6px 0; list-style: none; overflow-x: auto; overflow-y: hidden; border: 0; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask: none; mask: none; box-shadow: inset 0 -1px 0 var(--p-ink2); }
+.k-pages::-webkit-scrollbar, .ui-steps::-webkit-scrollbar, .ui-subtabs::-webkit-scrollbar { display: none; }
+.k-pages > li, .ui-steps li { flex: none; }
+.k-page, .ui-steps a, .ui-subtabs a, .ui-life-tab {
   -webkit-appearance: none; appearance: none; position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; box-sizing: border-box; margin: 0 -5px 0 0; padding: 8px 18px 7px; border: 0; border-radius: 7px 7px 0 0; scroll-snap-align: start;
   background: linear-gradient(#EAD5A5, #DDC48C); color: #2B241A; font: 600 14px/18px var(--f-typed); letter-spacing: 0; text-transform: none; text-decoration: none; cursor: pointer;
   box-shadow: inset 1px 1px 0 rgba(255, 248, 225, .7), inset -1px 0 0 rgba(90, 66, 24, .5), inset 0 -1px 0 rgba(90, 66, 24, .65), -1px -1px 2px rgba(70, 50, 18, .3); }
-:root[data-look="night"] :is(.k-page, .ui-steps a, .ui-subtabs a, .ui-life-tab, .ui-cv-steps li) { background: linear-gradient(#D3BC87, #C6AE78); }
+:root[data-look="night"] :is(.k-page, .ui-steps a, .ui-subtabs a, .ui-life-tab) { background: linear-gradient(#D3BC87, #C6AE78); }
 .k-page:hover, .ui-steps a:hover, .ui-subtabs a:hover, .ui-life-tab:hover { color: #1B1A17; text-decoration: underline; text-underline-offset: 3px; }
-.k-page.is-on, .ui-steps .is-on a, .ui-subtabs a.is-on, .ui-life-tab.is-on, .ui-cv-steps li.is-now, :root[data-look="night"] :is(.k-page.is-on, .ui-steps .is-on a, .ui-subtabs a.is-on, .ui-life-tab.is-on, .ui-cv-steps li.is-now) {
+.k-page.is-on, .ui-steps .is-on a, .ui-subtabs a.is-on, .ui-life-tab.is-on, :root[data-look="night"] :is(.k-page.is-on, .ui-steps .is-on a, .ui-subtabs a.is-on, .ui-life-tab.is-on) {
   z-index: 2; min-height: 48px; background: var(--p-paper); color: var(--p-ink); font-weight: 700; text-decoration: none; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px var(--p-ink2), 2px -1px 3px rgba(70, 50, 18, .28); clip-path: inset(-6px -8px 0 -8px); }
 .ui-steps b { font: inherit; width: auto; height: auto; background: none; color: inherit; } .ui-steps b::after { content: '.'; }
 .ui-steps .is-done a::after { content: ''; width: 18px; height: 18px; margin: 0 -4px 0 -2px; background: var(--k-tickmark) center / contain no-repeat; }
 .ui-life-tab { flex: 1 1 0; padding-inline: 8px; }
-.ui-cv-steps li { flex-direction: column; align-items: flex-start; gap: 0; cursor: default; opacity: 1; } .ui-cv-steps li b { font: inherit; } .ui-cv-steps li small, .ui-cv-steps li.is-now small { font: 400 12px/16px var(--f-sans); color: inherit; }
 
 /* ------------------------------------------------------------------------------------------------ 5. a wheel */
 /* the wheel itself is .pr-wheel in desk.css; any other range is the same wheel with nothing round it */

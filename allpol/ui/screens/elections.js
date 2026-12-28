@@ -43,7 +43,7 @@ function debriefs(d, mine) {
 // ------------------------------------------------------------------------------------------------ results
 function results(arg, pick = null) {
   const list = g().view('elections');
-  if (!list.length) return `<section class="ui-panel"><h1>Election results</h1><p>No election has been held in this game yet. Results of every general election and by-election appear here.</p><a href="#polls">The polling brief ›</a></section>`;
+  if (!list.length) return `<section class="ui-panel ui-shortnote"><h1>Election results</h1><p>No writ has been returned since you took your seat. When a general election or a by-election is counted, the return for every riding is filed here.</p><p>Until then the polling brief says where the parties stand.</p><p class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#polls">The polling brief</a><a class="ui-btn" href="#live">On now</a></p></section>`;
   const i = Math.min(list.length - 1, Math.max(0, +arg || 0));
   const e = list[i];
   if (pick && e.ballots?.[pick]) lookRid = pick;

@@ -648,3 +648,12 @@ html.is-waiting { background-image: linear-gradient(rgba(13, 10, 7, .72), rgba(1
 .ui-cab-seat-text span { font-size: 14px; line-height: 19px; }
 a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
 .ui-cab-seat.has-print .ui-cab-seat-in { padding: 10px 4px; }
+
+/* a short page is a typed note with the next step on it, never a line and an empty sheet */
+.ui-shortnote { max-width: 40em; } .ui-shortnote p { font: 400 18px/1.55 var(--f-read); } .ui-shortnote .ui-tray-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+/* what is on now: slips on the page, one to an event */
+.ui-main .ui-live-list { gap: 0; border-top: 2px solid var(--p-ink); }
+.ui-main .ui-live-list a, .ui-main .ui-live-list li.is-urgent a { display: block; padding: 13px 2px; border: 0; border-bottom: 1px solid var(--p-rule); background: none; box-shadow: none; color: var(--p-ink); }
+.ui-main .ui-live-list a b { font: 600 18px/1.35 var(--f-read); text-decoration: underline; text-decoration-color: var(--p-rule); text-underline-offset: 4px; } .ui-main .ui-live-list a span { color: var(--p-ink2); }
+.ui-main .ui-live-list a:hover, .ui-main .ui-live-list a:hover span { background: none; color: var(--p-red); } .ui-main .ui-live-list a:hover b { text-decoration-color: currentColor; }
+.ui-main .ui-live-cand { align-items: start; padding: 16px; border: 0; background: var(--p-bond) var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; box-shadow: var(--sh-1); }

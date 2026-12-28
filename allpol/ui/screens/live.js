@@ -44,7 +44,7 @@ function index() {
   const items = g().live();
   const races = g().races().filter((r) => r.status !== 'open');
   return `<section class="ui-live"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(st().week))}</p><h1>On now</h1><p>The events you can walk into this week: watch them as they happen, and take your turn when it comes.</p></header>
-  <div class="ui-panel">${liveList(items, { empty: '<p class="ui-dim">Nothing is on this week: the House is not sitting, and no race, campaign or nomination is under way. The next sitting brings Question Period back.</p>' })}</div>
+  <div class="ui-panel">${liveList(items, { empty: '<div class="ui-shortnote"><p>Nothing is on this week: the House is not sitting, and no race, campaign or nomination is under way. The next sitting brings Question Period back.</p><p class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">My Office</a><a class="ui-btn" href="#house">The House</a></p></div>' })}</div>
   <div class="ui-panel"><h2>Seen already</h2><p class="ui-more-link"><a href="#results">Election results ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#convention">The party conventions ›</a>${races.map((r) => ` · <a href="#race/${esc(r.id)}">${esc(r.partyName)} convention ›</a>`).join('')}</p></div></section>`;
 }
 
@@ -165,7 +165,7 @@ function race(id) {
   let yours = '';
   if (open) {
     const bits = [];
-    if (m.canRun) bits.push('<p><button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button> <span class="ui-help">You need friends in caucus (Caucus 35). It is exhausting, and everyone will know your name.</span></p>');
+    if (m.canRun) bits.push('<p><button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button></p><p class="ui-help">You need friends in caucus (Caucus 35). It is exhausting, and everyone will know your name.</p>');
     if (m.actions.length) bits.push(`<h3>This week on the trail</h3>${m.acted ? '<p class="ui-ok">You have done your work on the race this week. More next week.</p>' : opts(m.actions, 'race-act', { data: ` data-race="${esc(sc.id)}"` })}`);
     if (m.debate) bits.push(`<h3>The debate ${m.debate.week === st().week ? 'this week' : 'next week'}</h3><p class="ui-help">How will you fight it? The debate is held when the week ends.</p>${opts(m.debate.options, 'race-plan', { chosen: m.debate.chosen, data: ` data-race="${esc(sc.id)}" data-kind="debate"` })}`);
     if (m.convention) bits.push(`<h3>Your convention plan</h3><p class="ui-help">Your speech to the hall before the first ballot:</p>${opts(m.convention.speeches, 'race-plan', { chosen: m.convention.speech, data: ` data-race="${esc(sc.id)}" data-kind="speech"` })}<p class="ui-help">If you are dropped from the ballot, whose box do you walk to? Most of your delegates will follow.</p><div class="ui-tray-acts">${m.convention.others.map((o) => `<button type="button" class="ui-btn ui-btn--small${m.convention.ifOut === o.id ? ' ui-btn--gold' : ''}" data-action="race-plan" data-race="${esc(sc.id)}" data-kind="ifout" data-id="${esc(o.id)}" aria-pressed="${m.convention.ifOut === o.id}">${esc(o.name)}</button>`).join('')}</div>`);
