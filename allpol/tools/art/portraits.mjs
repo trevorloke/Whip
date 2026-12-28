@@ -16,6 +16,8 @@
 //       "kept": [{ "id", "candidate", "prompt_set", "eyes": [x, y], "head", "title", "presents", "age_band", "hair",
 //                  "glasses", "facial_hair", "complexion", "reviewed_by": ["First", "Second"],
 //                  "owner_likeness_review": "pending" }],
+//                  (player and pool sets only, when the face reads one band from the one its prompt asked:
+//                  "rebanded": "asked 40 to 49; reads in his fifties", and "age_band" is the band it reads as)
 //       "deleted": { "<candidate>": "why" }, "without": { "<id>": "why this person has no print" },
 //       "pending": ["<prompt set>/<candidate>"] } } }       (prompts of a queued job whose picture is not made yet)
 //
@@ -214,6 +216,7 @@ export function ledgerProblems(set, name, run = null) {
     if (set.deleted && [k.candidate, `${k.prompt_set}/${k.candidate}`].some((c) => Object.prototype.hasOwnProperty.call(set.deleted, c))) p.push(`${name}/${k.id}: the candidate ${k.candidate} is also on the deleted list`);
     if (!LIKENESS.includes(k.owner_likeness_review)) p.push(`${name}/${k.id}: owner_likeness_review is one of ${LIKENESS.join(', ')}`);
     if (!Array.isArray(k.eyes) || k.eyes.length !== 2 || !(k.head > 0 && k.head <= 1)) p.push(`${name}/${k.id}: eyes [x, y] and head (0 to 1) place the crop`);
+    if (k.rebanded !== undefined && (name === 'fictional' || !has(k.rebanded))) p.push(`${name}/${k.id}: only a print of the player or pool set is filed under another age band, and "rebanded" says why`);
     if (!has(k.prompt_set) || (Array.isArray(set.prompt_sets) && !set.prompt_sets.includes(k.prompt_set))) p.push(`${name}/${k.id}: prompt_set names one of the set's prompt sets`);
     if (run && k.prompt_set === run.set && !run.pictures.some((x) => x.id === k.candidate)) p.push(`${name}/${k.id}: the candidate ${k.candidate} is not in the run`);
   }

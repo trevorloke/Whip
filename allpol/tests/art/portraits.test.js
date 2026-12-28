@@ -103,7 +103,15 @@ test('every entry has its attributes, two reviewers, a checkpoint sha256, a prom
     assert.equal(r.seed, p.seed, `${id}: the seed of its prompt`);
     assert.equal(r.prompt_hash, promptHash(p), `${id}: the hash of its prompt and negative line`);
     assert.equal(p.presents, e.presents, `${id}: the prompt asked for a ${e.presents}`);
-    assert.equal(p.age_band, e.age_band, `${id}: the prompt asked for that age band`);
+    // An authored person's print is the age the person is. A print of the player or pool set belongs to nobody, so it
+    // is filed under the age it reads as: the band asked for, or the one beside it when both reviewers read it so,
+    // and then the ledger says so in "rebanded" (the band that was asked, and why it moved).
+    if (e.set === 'fictional' || k.rebanded === undefined) {
+      assert.equal(p.age_band, e.age_band, `${id}: the prompt asked for that age band`);
+    } else {
+      assert.ok(typeof k.rebanded === 'string' && k.rebanded.length >= 8 && k.rebanded.includes(p.age_band), `${id}: "rebanded" names the band that was asked (${p.age_band}) and says why`);
+      assert.equal(Math.abs(AGE_BANDS.indexOf(p.age_band) - AGE_BANDS.indexOf(e.age_band)), 1, `${id}: filed one band from the one asked, never further`);
+    }
     assert.deepEqual([...new Set(r.reviewed_by)].sort(), [...new Set(k.reviewed_by)].sort(), `${id}: the reviewers the ledger records`);
     // the likeness check is the owner's: every generated face says where it stands, as the ledger does
     assert.ok(LIKENESS.includes(r.owner_likeness_review), `${id}: owner_likeness_review is ${LIKENESS.join(' or ')}`);
@@ -231,6 +239,10 @@ test('in a scratch library: one review switches the library off, a real person i
     assert.ok(ledgerProblems({ kept: [k('pool-m40-01', 'c1'), k('pool-m40-02', 'c1')], deleted: {} }, 'pool').some((p) => /given to two portraits/.test(p)));
     assert.ok(ledgerProblems({ kept: [k('pool-m40-01', 'c1')], deleted: { c1: 'reads too young' } }, 'pool').some((p) => /also on the deleted list/.test(p)));
     assert.ok(ledgerProblems({ kept: [k('npc_joe_clark', 'c1')], deleted: {} }, 'pool').some((p) => /real person/.test(p)));
+    // a print of the player or pool set may be filed under the band it reads as; an authored person's never is
+    assert.deepEqual(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), age_band: '50 to 59', rebanded: 'asked 40 to 49; reads in his fifties' }], deleted: {} }, 'player'), []);
+    assert.ok(ledgerProblems({ kept: [{ ...k('fic_someone', 'c1'), rebanded: 'asked 40 to 49; reads older' }], deleted: {} }, 'fictional').some((p) => /rebanded/.test(p)));
+    assert.ok(ledgerProblems({ kept: [{ ...k('player-m50-01', 'c1'), rebanded: '' }], deleted: {} }, 'player').some((p) => /rebanded/.test(p)));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
