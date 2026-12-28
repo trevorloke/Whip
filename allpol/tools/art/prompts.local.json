@@ -1753,10 +1753,10 @@
     "presents": "woman",
     "age_band": "30 to 39",
     "look": "c",
-    "prompt": "woman in her late thirties, a 39 year old chinese woman, headshot, face close-up, short black set hair, blouse with a bow and wool blazer, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "prompt": "woman in her late thirties, a 39 year old chinese woman, headshot, face close-up, short black set hair, blouse with a wide collar and wool blazer, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_woman",
     "seed": 210017,
-    "tokens": 57
+    "tokens": 58
    },
    {
     "id": "pb-m40-c",
@@ -1993,10 +1993,10 @@
     "presents": "woman",
     "age_band": "30 to 39",
     "look": "f",
-    "prompt": "woman in her late thirties, a 39 year old black african woman, headshot, face close-up, black hair combed back in a bun, large plastic-framed glasses, blouse with a bow, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "prompt": "woman in her late thirties, a 39 year old black african woman, headshot, face close-up, black hair combed back in a bun, large plastic-framed glasses, blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_woman",
     "seed": 210041,
-    "tokens": 65
+    "tokens": 66
    },
    {
     "id": "pb-m40-f",
@@ -2033,10 +2033,10 @@
     "presents": "woman",
     "age_band": "50 to 59",
     "look": "f",
-    "prompt": "woman in her fifties, a 57 year old black african woman, headshot, face close-up, short grey afro hair, wool blazer and blouse with a bow, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "prompt": "woman in her fifties, a 57 year old black african woman, headshot, face close-up, short grey afro hair, wool blazer and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_woman",
     "seed": 210045,
-    "tokens": 57
+    "tokens": 58
    },
    {
     "id": "pb-m60-f",
@@ -2113,10 +2113,10 @@
     "presents": "woman",
     "age_band": "50 to 59",
     "look": "g",
-    "prompt": "woman in her fifties, a 57 year old south asian woman, headshot, face close-up, short greying hair, large plastic-framed glasses, tweed jacket and blouse with a bow, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "prompt": "woman in her fifties, a 57 year old south asian woman, headshot, face close-up, short greying hair, large plastic-framed glasses, tweed jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_woman",
     "seed": 210053,
-    "tokens": 63
+    "tokens": 64
    },
    {
     "id": "pb-m60-g",
