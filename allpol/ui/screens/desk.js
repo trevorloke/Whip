@@ -14,7 +14,7 @@ import { esc } from '../../art/index.js';
 import { deskTop, deskVars, deskWarm } from '../kit/deskset.js';
 import { moment } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
-import { loadFaces, lostFace } from '../desk/faces.js';
+import { loadFaces, facesReady, lostFace } from '../desk/faces.js';
 import { lay, seats, isStage, moreRoom } from '../desk/lay.js';
 import { sitDown } from '../desk/chair.js';
 import * as P from '../desk/pieces.js';
@@ -26,12 +26,17 @@ let SOURCE = null;
 let here = null;                                       // the desk on the page: { redraw, leave }
 export function useDesk(source) { SOURCE = source; }
 export function render() { return SOURCE?.game ? shell(SOURCE.game.desk(), SOURCE) : '<div class="dk"></div>'; }
-export async function mount(root) { if (SOURCE?.game) await attach(root, SOURCE); }
+export async function mount(root) {
+  if (!SOURCE?.game) return;
+  if (!facesReady()) { await Promise.all([loadPlates(), loadFaces()]); const el = root.querySelector('.dk'); if (!el) return; el.outerHTML = render(); }
+  attach(root, SOURCE);
+}
 
 /** Draw the desk into an element and work it. */
 export async function sitAt(root, source) {
   await Promise.all([loadPlates(), loadFaces()]);
   root.innerHTML = shell(source.game.desk(), source);
+  scrollTo(0, 0);
   return attach(root, source);
 }
 

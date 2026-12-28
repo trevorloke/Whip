@@ -70,7 +70,10 @@ const lower = (t) => String(t || '').replace(/^(Parliamentary|Deputy|The|A|An|Ch
 
 const ANSWERED = { yes: 'Yes', word: 'My word', no: 'No', leave: 'Left', keep: 'Kept', later: 'Another day', break: 'Broken' };
 /** What a slip says in pencil once somebody has an answer. */
-export const pencilled = (p) => (p.answered === 'yes' && p.hours ? `Yes. ${cap(p.hours)}.` : `${ANSWERED[p.answered] || p.answered}.`);
+export function pencilled(p) {
+  const h = String(p.hours || '').match(/^(?:\d+|an?|one) \w+/)?.[0];
+  return p.answered === 'yes' && h ? `Yes. ${cap(h)}.` : `${ANSWERED[p.answered] || p.answered}.`;
+}
 
 /** One of the six: a print, and under it a slip with a name, one sentence in their own words, and the hours. */
 export function person(p, i, light, { avoid } = {}) {

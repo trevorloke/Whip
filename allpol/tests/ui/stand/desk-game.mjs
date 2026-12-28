@@ -22,7 +22,7 @@ export function standIn({ base, more, morning, cases = ['first-fortnight', 'rece
   const claims = new Map();
   function settle() {
     const d = s.diary, yes = s.six.filter((p) => p.answered === 'yes' || p.answered === 'keep');
-    d.lines = [...yes.map((p) => ({ id: p.id, label: p.name.replace(/^Rev\. /, ''), hours: p.hours.replace(' hours', '') })), ...[...claims].map(([k, h]) => ({ id: `claim:${k}`, label: h.label, hours: String(h.hours) }))];
+    d.lines = [...yes.map((p) => ({ id: p.id, label: p.name.replace(/^Rev\. /, ''), hours: /evening/.test(p.hours) ? 'evenings' : p.hours.replace(' hours', '') })), ...[...claims].map(([k, h]) => ({ id: `claim:${k}`, label: h.label, hours: String(h.hours) }))];
     const people = yes.reduce((n, p) => n + hoursOf(p), 0) + s.six.filter((p) => p.answered === 'no').length;
     d.planned = Math.min(d.open, people + [...claims.values()].reduce((n, h) => n + h.hours, 0));
     d.over = people > open() ? `That is ${people - open()} hours more than people can have. It comes out of the riding.` : null;

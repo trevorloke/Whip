@@ -14,7 +14,7 @@ const CASES = ['first-fortnight', 'recess', 'debts', 'vote', 'first', 'quiet', '
 const T = { timeout: 180000 };
 /** Everything of the page that lies on top of a word of another thing: nothing may. */
 const covered = (page) => page.evaluate(() => {
-  const own = (el) => el.closest('.dk-notice, .dk-who, .dk-shadow, .dk-plate, .dk-folder, .dk-diary, .dk-news, .dk-prop, .dk-end, .dk-when-card, .dk-over, .dk-strip');
+  const own = (el) => el.closest('.dk-notice, .dk-mark, .dk-person, .dk-who, .dk-shadow, .dk-plate, .dk-folder, .dk-diary, .dk-news, .dk-prop, .dk-end, .dk-when-card, .dk-over, .dk-strip');
   const out = [], w = document.createTreeWalker(document.querySelector('.dk-over') || document.querySelector('.dk-stage'), NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let t = w.nextNode(); t; t = w.nextNode()) {
     const el = t.parentElement;
@@ -48,15 +48,17 @@ test('the faces: a print belongs to one person, and fits the name', () => {
   const lib = read('assets/portraits/index.json').portraits, seen = new Map();
   for (const [name, ids] of Object.entries(FACES)) for (const id of ids) {
     if (!/^fic_/.test(id)) { assert.match(id, /^(pool|player)-[mw]\d0-\d\d$/); }
-    if (/^pool/.test(id)) assert.ok(!seen.has(id), `${id} is ${seen.get(id)} and ${name}`);
+    assert.ok(!seen.has(id), `${id} is ${seen.get(id)} and ${name}`);
     seen.set(id, name);
   }
-  // those who come to the desk in the played fortnights have a print now, whatever the pool holds, and no two the same
-  const desk = ['Gord Gallant', 'Betty MacNeil', 'Norma MacKinnon', 'Terry Smeltzer', 'Peter Crowell', 'Keith Murphy', 'Dorothy Zinck', 'Wendell MacIsaac', 'Norman Hendriks', 'Verne Burry', 'Allan Hatfield', 'Sandy MacRury', 'Karen Arsenault', 'Gary Snook', 'Dale Gillis', 'Barry Rafuse'];
+  // those who come to a desk in the fixtures have a print, and it can carry their surname
+  const desk = ['Gord Gallant', 'Betty MacNeil', 'Norma MacKinnon', 'Terry Smeltzer', 'Peter Crowell', 'Keith Murphy', 'Dorothy Zinck', 'Wendell MacIsaac', 'Norman Hendriks', 'Verne Burry', 'Allan Hatfield', 'Sandy MacRury', 'Karen Arsenault', 'Gary Snook', 'Dale Gillis', 'Barry Rafuse', 'Duncan McCallum', 'Doris Fehr', 'Edith Mann', 'Leonard Derksen', 'Walter Kostiuk', 'Keith Stewart', 'Russell Pike'];
   const first = desk.map((n) => FACES[n].find((id) => lib[id]?.files));
   assert.ok(first.every(Boolean), desk.filter((_, i) => !first[i]).join(', '));
   assert.equal(new Set(first).size, desk.length);
-  const women = new Set(['Betty MacNeil', 'Norma MacKinnon', 'Joan Theriault', 'Dorothy Zinck', 'Karen Arsenault', 'Donna Armstrong']);
+  const FAMILY = { Hendriks: 'germanic', Zinck: 'germanic', Fehr: 'germanic', Mann: 'germanic', Smeltzer: 'germanic', Arsenault: 'french', Theriault: 'french', Paquette: 'french', Roy: 'french', Rafuse: 'germanic', Olson: 'nordic' };
+  for (const [name, ids] of Object.entries(FACES)) for (const id of ids) if (lib[id]?.names) assert.ok(lib[id].names.includes(FAMILY[name.split(' ').pop()] || 'british'), `${name}: ${id}`);
+  const women = new Set(['Doris Fehr', 'Edith Mann', 'Betty MacNeil', 'Norma MacKinnon', 'Joan Theriault', 'Dorothy Zinck', 'Karen Arsenault', 'Donna Armstrong']);
   for (const [name, ids] of Object.entries(FACES)) for (const id of ids) if (lib[id]?.presents) assert.equal(lib[id].presents, women.has(name) ? 'woman' : 'man', `${name}: ${id}`);
 });
 
@@ -102,10 +104,10 @@ test('the desk says about 250 words, says the hours once, and nothing lies on a 
     }
     // a taken folder is the fullest desk there is
     await t.page.setViewportSize({ width: 1280, height: 800 });
-    for (const q of CASES.slice(0, 3)) {
+    for (const q of CASES.slice(0, 3)) for (const k of ['a', 'b']) {
       await t.open(`chair=0&case=${q}`);
-      await t.key('a'); await t.page.click('[data-dk=take]'); await t.key('Escape');
-      assert.deepEqual(await covered(t.page), [], `${q}, planned`);
+      await t.key(k); await t.page.click('[data-dk=take]'); await t.key('Escape');
+      assert.deepEqual(await covered(t.page), [], `${q}, planned by ${k}`);
     }
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
@@ -251,6 +253,13 @@ test('the end of the fortnight asks once when the diary is empty, says who was l
     await t.page.click('[data-dk="end-take"] >> nth=0');
     await t.page.waitForSelector('html[data-ready=morning]');
     assert.deepEqual((await t.log()).slice(-2).map((x) => x[0]), ['takeFolder', 'endFortnight']);
+    // on a phone the morning is read from its first line, however far down the End key was
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await t.open('chair=0');
+    await t.page.click('.dk-end');
+    await t.page.click('[data-dk="end-now"]');
+    await t.page.waitForSelector('html[data-ready=morning]');
+    assert.equal(await t.page.evaluate(() => scrollY), 0);
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });

@@ -1,47 +1,54 @@
 // Who has which photograph on the player's desk. One small table, read by the desk (ui/screens/desk.js), the morning
 // page, and by whoever else shows one of these people (the whip's card, the bells). Everybody in it is an invented
-// person; a real person never stands here. Each line names the prints in the order they are wanted: the pool that the
-// art lane keeps (assets/portraits, ids pool-*), and after it one of the forty that the builder's sheet offers, for as
-// long as the pool is not there. A print belongs to one person: tests/ui/desk.test.mjs holds that, and that the face
-// fits the name (the families of surnames in the print's ledger).
+// person; a real person never stands here. The prints are the pool's (assets/portraits, ids pool-*), and for the
+// people of the reporter's desk, who never share a room with the others, prints of the forty that the builder's sheet
+// offers. A print belongs to one person: tests/ui/desk.test.mjs holds that, and that the face fits the name (the
+// families of surnames in the ledger).
 //
-// The table is by surname, or by full name where two share one. The words of the two December fortnights and the
-// played pages use these names; a name that is not here gets no print and no invented one (face() returns null: the desk shows a card with the initials in pencil).
+// The table is by full name, without a title. A name that is not here gets no invented face (face() returns null: the
+// desk shows a card with the initials in pencil).
 import { esc } from '../../art/index.js';
 
-/** name → [prints, best first]. */
+/** name → [print, and any that may stand in for it]. */
 export const FACES = Object.freeze({
   // those who come to a member's desk from home
-  'Gord Gallant': ['pool-m60-01', 'player-m40-01'],          // the longshoremen's local: a plaid shirt and thirty winters
-  'Betty MacNeil': ['pool-w60-02', 'player-w60-02'],         // treasurer of the association
-  'Norma MacKinnon': ['pool-w50-07', 'player-w50-04'],       // its president
-  'Terry Smeltzer': ['pool-m50-04', 'player-m50-02'],        // the dry dock
-  'Peter Crowell': ['pool-m50-03', 'player-m50-04'],         // the minister at St. Mark's
-  'Keith Murphy': ['pool-m40-01', 'player-m50-01'],          // the paper at home
-  'Joan Theriault': ['pool-w40-02', 'player-w40-04'],        // the ward
+  'Gord Gallant': ['pool-m60-01'],  // the longshoremen's local: a plaid shirt and thirty winters
+  'Betty MacNeil': ['pool-w60-02'],  // treasurer of the association
+  'Norma MacKinnon': ['pool-w50-07'],  // its president
+  'Terry Smeltzer': ['pool-m50-04'],  // the dry dock
+  'Peter Crowell': ['pool-m50-03'],  // the minister at St. Mark's
+  'Keith Murphy': ['pool-m40-01'],  // the paper at home
+  'Joan Theriault': ['pool-w40-02'],  // the ward
   // from the Hill
-  'Dorothy Zinck': ['pool-w50-02', 'player-w50-03'],         // back-bencher, Sydney
-  'Wendell MacIsaac': ['pool-m60-09', 'player-m60-01'],      // deputy whip: a white shirt at eleven at night
-  'Norman Hendriks': ['pool-m60-06', 'player-m60-05'],       // clerk of the committee
-  'Verne Burry': ['pool-m60-04', 'player-m60-06'],           // chair of the Atlantic caucus
-  'Allan Hatfield': ['pool-m50-02', 'player-m50-03'],        // the friend
+  'Dorothy Zinck': ['pool-w50-02'],  // back-bencher, Sydney
+  'Wendell MacIsaac': ['pool-m60-09'],  // deputy whip: a white shirt at eleven at night
+  'Norman Hendriks': ['pool-m60-06'],  // clerk of the committee
+  'Verne Burry': ['pool-m60-04'],  // chair of the Atlantic caucus
+  'Allan Hatfield': ['pool-m50-02'],  // the friend
   'Sandy MacRury': ['fic_sandy_macrury'],   // the Chronicle: he has a file and a print in the game already
   // the two aides
-  'Karen Arsenault': ['pool-w30-05', 'player-w30-02'],
-  'Gary Snook': ['pool-m30-03', 'player-m30-06'],
+  'Karen Arsenault': ['pool-w30-05'],
+  'Gary Snook': ['pool-m30-03'],
   // who works against the player
-  'Dale Gillis': ['pool-m40-04', 'player-m30-03'],
-  'Barry Rafuse': ['pool-m40-02', 'player-m40-02'],
+  'Dale Gillis': ['pool-m40-04'],
+  'Barry Rafuse': ['pool-m40-02'],
   'Gerald Kerr': ['pool-m60-02'],
   // names on the whip's card in the prepared game
-  'Donna Armstrong': ['pool-w50-04', 'player-w40-02'],
+  'Donna Armstrong': ['pool-w50-04'],
   'Albert Paquette': ['pool-m60-10'],
   'Laurent Roy': ['pool-m40-03'],
   'Ross Henderson': ['pool-m60-05'],
   'James Truax': ['pool-m30-05'],
   'Duncan McCallum': ['pool-m50-01'],
   'Cecil Olson': ['pool-m60-11'],
-  'Rick Smith': ['pool-m30-01', 'player-m30-05'],
+  'Rick Smith': ['pool-m30-01'],
+  // the reporter's desk
+  'Doris Fehr': ['pool-w50-01'],  // the night desk in Winnipeg
+  'Edith Mann': ['pool-w60-03'],  // a reader in Brandon
+  'Leonard Derksen': ['player-m50-03'],  // the editor
+  'Walter Kostiuk': ['player-m60-06'],   // who farms at Minnedosa
+  'Keith Stewart': ['pool-m30-04'],  // who keeps the ledgers
+  'Russell Pike': ['player-m30-07'],     // the other paper
 });
 
 let LIB = null;
@@ -49,6 +56,7 @@ let reading = null;
 const lost = new Set();
 /** The ledger of the prints (assets/portraits/index.json). A test, or a page that has it in hand, gives it here. */
 export function setFaces(index) { LIB = index?.v === 1 && index.enabled !== false && index.portraits ? index.portraits : {}; return Object.keys(LIB).length; }
+export const facesReady = () => !!LIB;
 /** Read the ledger once. Nothing waits for it for ever: without it the desk has names and no faces. */
 export function loadFaces(fetchImpl = globalThis.fetch) {
   if (LIB) return Promise.resolve(true);

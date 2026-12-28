@@ -21,7 +21,7 @@ export function seats(sides, more = 0) {
   return sides.map((s, i) => ({ x: Math.round(start + i * p + (s === 'home' && both ? gap : 0)), y: DROP[i % 6], r: TURN[i % 6], w: Math.round(Math.min(188, p - 4)) }));
 }
 
-const WIDER = 150;                                     // units the things spread over; past that the desk goes on bare
+const WIDER = 240;                                     // units the things spread over; past that the desk goes on bare
 /** The stage's scale for a window, the room it leaves, and how much wider than 1280 the things may spread. */
 export function scaleFor(w, h, least = STAGE.least) {
   const s = Math.max(least, Math.min(w / STAGE.w, h / STAGE.h));

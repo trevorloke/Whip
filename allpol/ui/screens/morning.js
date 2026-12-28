@@ -12,7 +12,7 @@ import { esc } from '../../art/index.js';
 import { deskTop, deskVars } from '../kit/deskset.js';
 import { moment } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
-import { loadFaces, lostFace, facePhoto } from '../desk/faces.js';
+import { loadFaces, facesReady, lostFace, facePhoto } from '../desk/faces.js';
 import { lay } from '../desk/lay.js';
 import { print } from '../desk/pieces.js';
 
@@ -21,10 +21,15 @@ const LIGHT = 'morning';
 let SOURCE = null, here = null;
 export function useMorning(source) { SOURCE = source; }
 export function render() { return SOURCE?.page ? morningHtml(SOURCE.page, SOURCE) : '<div class="dk"></div>'; }
-export async function mount(root) { if (SOURCE?.page) attach(root, SOURCE); }
+export async function mount(root) {
+  if (!SOURCE?.page) return;
+  if (!facesReady()) { await Promise.all([loadPlates(), loadFaces()]); const el = root.querySelector('.dk'); if (!el) return; el.outerHTML = render(); }
+  attach(root, SOURCE);
+}
 export async function readAt(root, source) {
   await Promise.all([loadPlates(), loadFaces()]);
   root.innerHTML = morningHtml(source.page, source);
+  scrollTo(0, 0);
   return attach(root, source);
 }
 
@@ -85,7 +90,7 @@ function attach(root, src) {
   installPlateErrors(document);
   const relay = () => lay(desk);
   let frame = 0;
-  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(relay); };
+  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(relay); if (!desk.isConnected) leave(); };
   const go = {
     more: (el) => { const p = desk.querySelector(`#${el.getAttribute('aria-controls')}`), on = p.hidden; p.hidden = !on; el.setAttribute('aria-expanded', String(on)); if (on) moment('page-turn'); relay(); },
     desk: () => src.onDesk?.(), news: () => src.open?.news?.(), rest: () => src.open?.more?.(),

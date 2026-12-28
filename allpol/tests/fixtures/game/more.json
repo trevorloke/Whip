@@ -104,6 +104,7 @@
       "news": { "paper": "The Evening Times-Globe", "line": "Two hundred at supper; grace by Mr. Gillis" }
     },
     "fell": {
+      "news": { "paper": "The Evening Times-Globe", "line": "Government falls by one; election in the new year" },
       "story": "You kept two men out of the corridor and it was not enough by one.",
       "first": { "result": "The government falls, 136 to 135.", "changed": false, "without": "Without you it fell by three.", "yourVote": "You stood with your side.", "owe": "You owe Mr. McCallum a day in Algoma, by 4 February.", "nearest": "Kenneth Van Dusen was the nearest. He wanted his own vote, once, and the other side rang first.", "odds": "Your whip gave it six chances in ten." }
     }
