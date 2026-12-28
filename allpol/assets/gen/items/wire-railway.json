@@ -1,0 +1,55 @@
+{
+  "id": "wire-railway",
+  "kind": "picture",
+  "title": "Trains at Union Station, Washington, D.C.",
+  "subjects": [
+    "railways",
+    "transport",
+    "strike",
+    "via"
+  ],
+  "files": [
+    {
+      "file": "wire-railway-1200.b688851c.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 73403,
+      "cap": 80000,
+      "quality": 38
+    },
+    {
+      "file": "wire-railway-716.eb225cf8.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 34251,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#808080",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2013651421/",
+  "date": "11 October 1962",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3324x2216 px of that copy (from 217,72); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

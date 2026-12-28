@@ -1,0 +1,55 @@
+{
+  "id": "wire-parcels",
+  "kind": "picture",
+  "title": "Packages on a conveyor belt at the Sears & Roebuck Chicago Mail Order Branch, Chicago, Illinois",
+  "subjects": [
+    "post_office",
+    "strike",
+    "labour",
+    "mail"
+  ],
+  "files": [
+    {
+      "file": "wire-parcels-1200.8d0ee34e.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 71016,
+      "cap": 80000,
+      "quality": 38
+    },
+    {
+      "file": "wire-parcels-716.9724c02c.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 33804,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#b8b8b8",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2023630498/",
+  "date": "21 November 1958",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 143,121); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

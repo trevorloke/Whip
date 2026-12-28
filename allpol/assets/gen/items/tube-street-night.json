@@ -1,0 +1,45 @@
+{
+  "id": "tube-street-night",
+  "kind": "picture",
+  "title": "Philadelphia Police: at night",
+  "subjects": [
+    "city",
+    "crime",
+    "weather"
+  ],
+  "files": [
+    {
+      "file": "tube-street-night-640.87dec4bd.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 480,
+      "bytes": 19890,
+      "cap": 30000,
+      "quality": 50
+    }
+  ],
+  "w": 640,
+  "h": 480,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#6c6c6c",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2019636800/",
+  "date": "6 December 1969",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1744x1308 px of that copy (from 143,288), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). Philadelphia, December 1969; the police officer of the title is outside the cut. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

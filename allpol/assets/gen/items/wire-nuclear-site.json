@@ -1,0 +1,55 @@
+{
+  "id": "wire-nuclear-site",
+  "kind": "picture",
+  "title": "Clavert Cliffs Nuclear Power Plant",
+  "subjects": [
+    "nuclear",
+    "energy",
+    "ontario",
+    "construction"
+  ],
+  "files": [
+    {
+      "file": "wire-nuclear-site-1200.2de60eb3.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 79893,
+      "cap": 80000,
+      "quality": 38
+    },
+    {
+      "file": "wire-nuclear-site-716.f3db4e7c.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 37345,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#b0b0b0",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2019636756/",
+  "date": "9 September 1969",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2160x1440 px of that copy (from 540,850); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A power station being built in Maryland, September 1969; it stands for any such site. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

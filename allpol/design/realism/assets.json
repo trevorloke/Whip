@@ -3480,13 +3480,13 @@
   {
    "id": "wire-pool",
    "slot": "new",
-   "count": 24,
+   "count": 12,
    "kind": "newspaper picture (baked halftone), a pool keyed by story subject",
    "used_in": "lead stories whose subject has no named wire picture",
    "alt": "set per picture",
-   "how": "generated",
-   "made": "on this machine with the local model; two reviews",
-   "specification": "Up to 24 further generic scenes chosen from the subjects the newsdesk actually emits, each tagged with the subjects it can illustrate. People small, from behind and out of focus; no placard, sign or lettering; no real building.",
+   "how": "archival",
+   "made": "from the open archives, one review; the local model filled none of them",
+   "specification": "Generic scenes for subjects without a named picture, each tagged with the subjects it can illustrate. Real photographs of the period; people in them are seen from behind or in outline, and no shop sign or placard stands out.",
    "art_batch": "A13",
    "fallback": null,
    "optional": true,
@@ -3495,10 +3495,136 @@
     "1200x800",
     "716x478"
    ],
-   "format": "AVIF, baked 85-line screen",
-   "max_bytes": 80000,
+   "format": "AVIF, 1-channel, baked 85-line screen",
+   "max_bytes": {
+    "1200": 80000,
+    "716": 45000
+   },
    "ratio": "3:2",
-   "better_with_key": true
+   "better_with_key": false,
+   "pictures": [
+    {
+     "id": "wire-canal-ships",
+     "subjects": [
+      "trade",
+      "exports",
+      "transport",
+      "shipping",
+      "quebec"
+     ],
+     "alt": "Two cargo ships passing under a long steel bridge"
+    },
+    {
+     "id": "wire-imported-cars",
+     "subjects": [
+      "imports",
+      "trade",
+      "auto_industry",
+      "tariffs"
+     ],
+     "alt": "Rows of new imported cars on a dock beside a freighter and its cranes"
+    },
+    {
+     "id": "wire-nuclear-site",
+     "subjects": [
+      "nuclear",
+      "energy",
+      "ontario",
+      "construction"
+     ],
+     "alt": "Two men in hard hats with a plan above the round foundation of a reactor"
+    },
+    {
+     "id": "wire-coal-pile",
+     "subjects": [
+      "coal",
+      "energy",
+      "environment",
+      "power"
+     ],
+     "alt": "A hill of coal beside the tanks and stacks of a power station"
+    },
+    {
+     "id": "wire-furnace",
+     "subjects": [
+      "steel",
+      "industry",
+      "manufacturing",
+      "unemployment"
+     ],
+     "alt": "Three steelworkers in outline before a pouring furnace"
+    },
+    {
+     "id": "wire-shut-plant",
+     "subjects": [
+      "recession",
+      "unemployment",
+      "closure",
+      "layoffs"
+     ],
+     "alt": "An idle brick factory with broken windows and two tall stacks"
+    },
+    {
+     "id": "wire-tractor",
+     "subjects": [
+      "farm_debt",
+      "agriculture",
+      "farm",
+      "west_alienation"
+     ],
+     "alt": "A farmer on his tractor looks back over the planter and a bare field"
+    },
+    {
+     "id": "wire-railway",
+     "subjects": [
+      "railways",
+      "transport",
+      "strike",
+      "via"
+     ],
+     "alt": "Two trains side by side under the wires at a station"
+    },
+    {
+     "id": "wire-parcels",
+     "subjects": [
+      "post_office",
+      "strike",
+      "labour",
+      "mail"
+     ],
+     "alt": "Parcels piled on both sides of a long sorting belt"
+    },
+    {
+     "id": "wire-classroom",
+     "subjects": [
+      "education",
+      "universities",
+      "youth",
+      "students"
+     ],
+     "alt": "Students seen from behind at a laboratory bench, a teacher at the blackboard"
+    },
+    {
+     "id": "wire-inquiry-room",
+     "subjects": [
+      "inquiry",
+      "committee",
+      "royal_commission",
+      "hearings"
+     ],
+     "alt": "An empty hearing room with microphones on a curved bench"
+    },
+    {
+     "id": "wire-cell-door",
+     "subjects": [
+      "justice",
+      "prisons",
+      "penitentiary",
+      "crime"
+     ],
+     "alt": "A guard seen from behind at the door of a prison corridor"
+    }
+   ]
   },
   {
    "id": "tube-stills",
@@ -3507,9 +3633,9 @@
    "kind": "tube backdrop, a pool",
    "used_in": "the newscast and the debate, under captions",
    "alt": "set per picture",
-   "how": "generated",
-   "made": "on this machine with the local model; two reviews",
-   "specification": "Twelve 640x480 stills for the television filter to sit over: a studio corner, a map wall, a street at night, a hall. The filter hides what the model gets wrong.",
+   "how": "archival",
+   "made": "from the open archives, one review; the local model filled none of them",
+   "specification": "Twelve 640x480 stills in black and white for the television filter to sit over: a control room, a studio corner, a street at night, a committee room, and the work the news is about.",
    "art_batch": "A13",
    "fallback": null,
    "optional": true,
@@ -3517,10 +3643,120 @@
    "pixel_sizes": [
     "640x480"
    ],
-   "format": "AVIF",
+   "format": "AVIF, 1-channel, baked",
    "max_bytes": 30000,
    "ratio": "4:3",
-   "better_with_key": true
+   "better_with_key": false,
+   "pictures": [
+    {
+     "id": "tube-gallery",
+     "subjects": [
+      "television",
+      "broadcasting",
+      "election"
+     ],
+     "alt": "Three people seen from behind in a television control room, a wall of screens before them"
+    },
+    {
+     "id": "tube-studio",
+     "subjects": [
+      "television",
+      "broadcasting",
+      "interview"
+     ],
+     "alt": "Film cameras on tripods and a boom in the corner of a studio, a large globe behind"
+    },
+    {
+     "id": "tube-city-night",
+     "subjects": [
+      "city",
+      "economy",
+      "business"
+     ],
+     "alt": "Office towers at night with lit windows"
+    },
+    {
+     "id": "tube-street-night",
+     "subjects": [
+      "city",
+      "crime",
+      "weather"
+     ],
+     "alt": "A city street at night under a steel railway, headlights and shop lights beyond"
+    },
+    {
+     "id": "tube-committee-room",
+     "subjects": [
+      "parliament",
+      "committee",
+      "inquiry"
+     ],
+     "alt": "An empty committee room with microphones on the bench and sunlight on the wall"
+    },
+    {
+     "id": "tube-computers",
+     "subjects": [
+      "taxes",
+      "government",
+      "civil_service"
+     ],
+     "alt": "Two people at work in a computer room of the 1970s"
+    },
+    {
+     "id": "tube-steel",
+     "subjects": [
+      "industry",
+      "labour",
+      "unemployment"
+     ],
+     "alt": "A steelworker in outline against the smoke of a furnace"
+    },
+    {
+     "id": "tube-control-panel",
+     "subjects": [
+      "energy",
+      "nuclear",
+      "power"
+     ],
+     "alt": "A man in a hard hat at the panel of a control room"
+    },
+    {
+     "id": "tube-cattle",
+     "subjects": [
+      "agriculture",
+      "farm",
+      "prices"
+     ],
+     "alt": "Cattle at a feeding trough in winter"
+    },
+    {
+     "id": "tube-ship-canal",
+     "subjects": [
+      "trade",
+      "transport",
+      "grain"
+     ],
+     "alt": "A lake freighter coming up a canal toward a lift bridge"
+    },
+    {
+     "id": "tube-airfield",
+     "subjects": [
+      "transport",
+      "airlines",
+      "travel"
+     ],
+     "alt": "Small aeroplanes on a runway beyond a turning propeller"
+    },
+    {
+     "id": "tube-suburb",
+     "subjects": [
+      "housing",
+      "mortgages",
+      "family"
+     ],
+     "alt": "Cars on a curving street of new houses"
+    }
+   ]
   }
  ],
  "textures": [

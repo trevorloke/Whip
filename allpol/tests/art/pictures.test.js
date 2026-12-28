@@ -131,6 +131,28 @@ test('a newspaper picture is a baked halftone at exactly its two sizes, one chan
   }
 });
 
+test('the two pools of the plan: each picture has its slot, the same words, its subjects and one file a size; a still is 640 by 480 in one channel', async () => {
+  const pools = read(path.join(ALLPOL, 'design', 'realism', 'assets.json')).pictures.filter((p) => p.pictures);
+  assert.deepEqual(pools.map((p) => p.id).sort(), ['tube-stills', 'wire-pool']);
+  const files = read(path.join(ASSETS, 'gen', 'index.json')).files, slots = new Map(MORE_SLOTS.map((e) => [e.id, e]));
+  for (const p of pools) {
+    assert.equal(p.pictures.length, p.count, p.id);
+    for (const m of p.pictures) {
+      const e = files[m.id], s = slots.get(m.id);
+      assert.ok(e && s, `${m.id}: a picture and a slot`);
+      assert.equal(s.alt, m.alt, m.id); assert.equal(s.aspect, p.ratio, m.id); assert.equal(s.fallback, null, m.id);
+      assert.deepEqual(e.subjects, m.subjects, m.id);
+    }
+  }
+  for (const [id, e] of Object.entries(files).filter(([k]) => k.startsWith('tube-'))) {
+    assert.deepEqual(Object.keys(e.files), ['640'], id); assert.equal(e.webp, undefined, id);
+    const buf = readFileSync(path.join(ASSETS, 'gen', e.files[640])), m = await sharp(buf).metadata();
+    assert.deepEqual([m.width, m.height, m.format], [640, 480, 'heif'], id); assert.ok(buf.length <= 30000, `${id}: ${buf.length} bytes`);
+    const { data, info } = await sharp(buf).toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+    for (let i = 0; i < data.length; i += info.channels * 997) assert.ok(info.channels < 3 || Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) <= 3, `${id} is in black and white`);
+  }
+});
+
 test('every id in the index is in the slot list', async () => {
   const slots = new Set([...MORE_SLOTS, ...readManifest(path.join(ASSETS, 'plates', 'manifest.json'))].map((e) => e.id));
   assert.ok(slots.size > 0, 'the slot list is readable');

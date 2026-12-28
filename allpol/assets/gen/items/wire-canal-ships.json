@@ -1,0 +1,56 @@
+{
+  "id": "wire-canal-ships",
+  "kind": "picture",
+  "title": "Ships, including the Beaverburn, on the St. Lawrence Seaway passing under the Jacques Cartier bridge, Montreal, Canada",
+  "subjects": [
+    "trade",
+    "exports",
+    "transport",
+    "shipping",
+    "quebec"
+  ],
+  "files": [
+    {
+      "file": "wire-canal-ships-1200.8409ec29.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 77967,
+      "cap": 80000,
+      "quality": 42
+    },
+    {
+      "file": "wire-canal-ships-716.a62a6b3e.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 31463,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#c3c3c3",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2023630589/",
+  "date": "22 August 1958",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 143,146); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Montreal, August 1958. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

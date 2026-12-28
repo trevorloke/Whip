@@ -1,0 +1,45 @@
+{
+  "id": "tube-airfield",
+  "kind": "picture",
+  "title": "Private and commercial airplanes on the ground at National Airport, Arlington County, Virginia",
+  "subjects": [
+    "transport",
+    "airlines",
+    "travel"
+  ],
+  "files": [
+    {
+      "file": "tube-airfield-640.f69f0785.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 480,
+      "bytes": 11241,
+      "cap": 30000,
+      "quality": 50
+    }
+  ],
+  "w": 640,
+  "h": 480,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#bababa",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2024640651/",
+  "date": "25 July 1967",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2704x2028 px of that copy (from 180,245), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

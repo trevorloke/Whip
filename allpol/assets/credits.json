@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 296,
+    "records": 320,
     "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
@@ -32,7 +32,7 @@
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 82,
+      "photographs": 106,
       "photographs-share-alike": 11,
       "renders-textures": 21,
       "generated": 122,
@@ -1153,6 +1153,198 @@
           ]
         },
         {
+          "id": "tube-airfield",
+          "kind": "picture",
+          "title": "Private and commercial airplanes on the ground at National Airport, Arlington County, Virginia",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2024640651/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2704x2028 px of that copy (from 180,245), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "25 July 1967",
+          "files": [
+            "tube-airfield-640.f69f0785.avif"
+          ]
+        },
+        {
+          "id": "tube-cattle",
+          "kind": "picture",
+          "title": "Cattle standing at a feeding trough on the Reynolds ranch, North Platte, Nebraska",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2026166631/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2752x2064 px of that copy (from 144,247), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "25 January 1975",
+          "files": [
+            "tube-cattle-640.f3ca737f.avif"
+          ]
+        },
+        {
+          "id": "tube-city-night",
+          "kind": "picture",
+          "title": "Skyscrapers at night [New York City]",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2016649936/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1232x924 px of that copy (from 148,724), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). New York, 1967; the lettering on the towers is outside the cut. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1967",
+          "files": [
+            "tube-city-night-640.75f4794b.avif"
+          ]
+        },
+        {
+          "id": "tube-committee-room",
+          "kind": "picture",
+          "title": "New Senate Office Building, Washington, D.C. Government and operations committee hearing room",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2025164448/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2864x2148 px of that copy (from 107,196), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). It stands for a committee room, not for a room in Ottawa. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "26 February 1959",
+          "files": [
+            "tube-committee-room-640.d7f555c8.avif"
+          ]
+        },
+        {
+          "id": "tube-computers",
+          "kind": "picture",
+          "title": "IRS Computer Center, Martinsburg, WV",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017658328/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2848x2136 px of that copy (from 506,126), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "16 February 1977",
+          "files": [
+            "tube-computers-640.3187ac99.avif"
+          ]
+        },
+        {
+          "id": "tube-control-panel",
+          "kind": "picture",
+          "title": "Man in hard hat seated at a large control panel in the Baltimore solid waste disposal plant",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2026167865/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2864x2148 px of that copy (from 107,96), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "7 October 1975",
+          "files": [
+            "tube-control-panel-640.dfb8ee39.avif"
+          ]
+        },
+        {
+          "id": "tube-gallery",
+          "kind": "picture",
+          "title": "WETA - TV",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636791/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2896x2172 px of that copy (from 362,97), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). The control room of a public station in Washington, November 1969. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "25 November 1969",
+          "files": [
+            "tube-gallery-640.d12cb8cf.avif"
+          ]
+        },
+        {
+          "id": "tube-ship-canal",
+          "kind": "picture",
+          "title": "The Fort Henry cargo ship carrying grain in the Welland Canal, St. Lawrence Seaway, Ontario, Canada",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2023630621/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2864x2148 px of that copy (from 358,121), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). The Welland Canal, August 1958. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "25 August 1958",
+          "files": [
+            "tube-ship-canal-640.6a926668.avif"
+          ]
+        },
+        {
+          "id": "tube-steel",
+          "kind": "picture",
+          "title": "Worker inside a steel factory Pittsburgh, Pennsylvania",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2021644068/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2720x2040 px of that copy (from 719,193), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "14 July 1959",
+          "files": [
+            "tube-steel-640.79f691b6.avif"
+          ]
+        },
+        {
+          "id": "tube-street-night",
+          "kind": "picture",
+          "title": "Philadelphia Police: at night",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636800/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1744x1308 px of that copy (from 143,288), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade). Philadelphia, December 1969; the police officer of the title is outside the cut. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "6 December 1969",
+          "files": [
+            "tube-street-night-640.87dec4bd.avif"
+          ]
+        },
+        {
+          "id": "tube-studio",
+          "kind": "picture",
+          "title": "Joint Congressional TV, Facilities on Capitol Hill",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017647533/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1968x1476 px of that copy (from 359,123), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "July 1955",
+          "files": [
+            "tube-studio-640.f383fd19.avif"
+          ]
+        },
+        {
+          "id": "tube-suburb",
+          "kind": "picture",
+          "title": "Cars driving down a street lined with houses, Sterling Park, Virginia",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2024640662/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2880x2160 px of that copy (from 288,148), scaled to 640x480; levels and a slight halation (tools/art/treat.py grade).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "29 July 1967",
+          "files": [
+            "tube-suburb-640.eda8aacc.avif"
+          ]
+        },
+        {
           "id": "wire-airfield",
           "kind": "picture",
           "title": "342-C-KE-63687: Canadian Armed Forces CF-104 and ground crew",
@@ -1235,6 +1427,74 @@
           "files": [
             "wire-campaign-bus-1200.89ebfd53.avif",
             "wire-campaign-bus-716.98f6b1e5.avif"
+          ]
+        },
+        {
+          "id": "wire-canal-ships",
+          "kind": "picture",
+          "title": "Ships, including the Beaverburn, on the St. Lawrence Seaway passing under the Jacques Cartier bridge, Montreal, Canada",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2023630589/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 143,146); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Montreal, August 1958. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "22 August 1958",
+          "files": [
+            "wire-canal-ships-1200.8409ec29.avif",
+            "wire-canal-ships-716.a62a6b3e.avif"
+          ]
+        },
+        {
+          "id": "wire-cell-door",
+          "kind": "picture",
+          "title": "Prison guard standing by door leading to cells in the D.C. Jail (D.C. Central Detention Facility), Washington, D.C.",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2024640652/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 1896x1264 px of that copy (from 445,1190); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "26 July 1967",
+          "files": [
+            "wire-cell-door-1200.8edb9a8d.avif",
+            "wire-cell-door-716.f518e972.avif"
+          ]
+        },
+        {
+          "id": "wire-classroom",
+          "kind": "picture",
+          "title": "Prince George Comm. College Night & Day",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636701/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3216x2144 px of that copy (from 217,248); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "22-23 April 1969",
+          "files": [
+            "wire-classroom-1200.e4e4ff60.avif",
+            "wire-classroom-716.bf7c5bf0.avif"
+          ]
+        },
+        {
+          "id": "wire-coal-pile",
+          "kind": "picture",
+          "title": "Potomac Electric Power plant and coal supply, Alexandria, Virginia",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2026160312/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3324x2216 px of that copy (from 144,147); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). It stands for a coal yard at any power station. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1 December 1980",
+          "files": [
+            "wire-coal-pile-1200.8746c61c.avif",
+            "wire-coal-pile-716.24878162.avif"
           ]
         },
         {
@@ -1340,6 +1600,23 @@
           ]
         },
         {
+          "id": "wire-furnace",
+          "kind": "picture",
+          "title": "Workers inside a steel factory Pittsburgh, Pennsylvania",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2021641117/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2184x1456 px of that copy (from 96,1149); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "6 May 1959",
+          "files": [
+            "wire-furnace-1200.b8a1a356.avif",
+            "wire-furnace-716.3dd3e108.avif"
+          ]
+        },
+        {
           "id": "wire-gas-queue",
           "kind": "picture",
           "title": "Gas stations - line ups",
@@ -1442,6 +1719,74 @@
           ]
         },
         {
+          "id": "wire-imported-cars",
+          "kind": "picture",
+          "title": "MD: Volkswagens Unloaded From Ship, Marine Terminal",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636763/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3420x2280 px of that copy (from 72,72); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A marine terminal in Maryland, September 1969. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "23 September 1969",
+          "files": [
+            "wire-imported-cars-1200.f5bb6b27.avif",
+            "wire-imported-cars-716.53adf418.avif"
+          ]
+        },
+        {
+          "id": "wire-inquiry-room",
+          "kind": "picture",
+          "title": "New Senate Office Building, Washington, D.C. Government Operations Committee hearing room",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2025164449/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3180x2120 px of that copy (from 214,145); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). It stands for a hearing room, not for a room in Ottawa. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "27 February 1959",
+          "files": [
+            "wire-inquiry-room-1200.9f9e8fc6.avif",
+            "wire-inquiry-room-716.cf2b5dba.avif"
+          ]
+        },
+        {
+          "id": "wire-nuclear-site",
+          "kind": "picture",
+          "title": "Clavert Cliffs Nuclear Power Plant",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2019636756/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2160x1440 px of that copy (from 540,850); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A power station being built in Maryland, September 1969; it stands for any such site. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "9 September 1969",
+          "files": [
+            "wire-nuclear-site-1200.2de60eb3.avif",
+            "wire-nuclear-site-716.f3db4e7c.avif"
+          ]
+        },
+        {
+          "id": "wire-parcels",
+          "kind": "picture",
+          "title": "Packages on a conveyor belt at the Sears & Roebuck Chicago Mail Order Branch, Chicago, Illinois",
+          "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2023630498/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3300x2200 px of that copy (from 143,121); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "21 November 1958",
+          "files": [
+            "wire-parcels-1200.8d0ee34e.avif",
+            "wire-parcels-716.9724c02c.avif"
+          ]
+        },
+        {
           "id": "wire-pensioners",
           "kind": "picture",
           "title": "WELFARE- Pix of D.C. Public Welfare Office waiting room and welfare applciants [sic] being interviewed",
@@ -1510,6 +1855,23 @@
           ]
         },
         {
+          "id": "wire-railway",
+          "kind": "picture",
+          "title": "Trains at Union Station, Washington, D.C.",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2013651421/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3324x2216 px of that copy (from 217,72); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "11 October 1962",
+          "files": [
+            "wire-railway-1200.b688851c.avif",
+            "wire-railway-716.eb225cf8.avif"
+          ]
+        },
+        {
           "id": "wire-rally-hall",
           "kind": "picture",
           "title": "K.A.B. Congres in Den Bosch. Overzicht congreszaal bij openingsrede (congress of the K.A.B., the Catholic workers' movement, in Den Bosch: the hall at the opening speech)",
@@ -1541,6 +1903,40 @@
           "files": [
             "wire-scrum-1200.7d165b33.avif",
             "wire-scrum-716.756962b0.avif"
+          ]
+        },
+        {
+          "id": "wire-shut-plant",
+          "kind": "picture",
+          "title": "Exterior view of the Packard Motor Co. factory with smokestacks, Detroit, Michigan",
+          "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2022887112/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3216x2144 px of that copy (from 179,144); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "23 January 1958",
+          "files": [
+            "wire-shut-plant-1200.d866281f.avif",
+            "wire-shut-plant-716.e95b919c.avif"
+          ]
+        },
+        {
+          "id": "wire-tractor",
+          "kind": "picture",
+          "title": "ILL. FARM STORY",
+          "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+          "source": "https://www.loc.gov/item/2017646297/",
+          "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 4764x3176 px of that copy (from 1646,295); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "29 April 1971",
+          "files": [
+            "wire-tractor-1200.7503c547.avif",
+            "wire-tractor-716.f284bfec.avif"
           ]
         }
       ]

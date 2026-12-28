@@ -1,0 +1,55 @@
+{
+  "id": "wire-furnace",
+  "kind": "picture",
+  "title": "Workers inside a steel factory Pittsburgh, Pennsylvania",
+  "subjects": [
+    "steel",
+    "industry",
+    "manufacturing",
+    "unemployment"
+  ],
+  "files": [
+    {
+      "file": "wire-furnace-1200.b8a1a356.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 70188,
+      "cap": 80000,
+      "quality": 38
+    },
+    {
+      "file": "wire-furnace-716.3dd3e108.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 32480,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#7d7d7d",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Warren K. Leffler, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2021641117/",
+  "date": "6 May 1959",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2184x1456 px of that copy (from 96,1149); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}

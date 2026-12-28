@@ -28,7 +28,7 @@ const S = (o) => ({ family: 'plate', camera: 'location', optional: false, fallba
  * Slots the realism plan added after the first list (design/realism/assets.json). They stand here, not in
  * assets/plates/manifest.json, only because the art chain's tests/art/prompts.test.js still holds that file to the
  * ids of its prompt list; ui/kit/plate.js lays them under the manifest at boot, and an id in both takes the
- * manifest's entry. The two pools of the plan (wire-pool, tube-stills) get their slots with their own batches.
+ * manifest's entry. The two pools of the plan (wire-pool, tube-stills) stand at the end of it.
  */
 export const MORE_SLOTS = [
   S({ id: 'title-hill', aspect: '16:9', alt: 'The Centre Block and the Peace Tower from the front lawn on a summer day', use: 'Title screen; the default picture of the game', season: 'summer', hour: 'day' }),
@@ -54,6 +54,36 @@ export const MORE_SLOTS = [
   S({ id: 'newsstand-kiosk', aspect: '16:9', alt: 'Folded newspapers and string-tied bundles stacked beside a street kiosk', use: 'Newsstand' }),
   S({ id: 'oath-rideau-hall', aspect: '16:9', alt: 'The front of Rideau Hall, seen from the drive', use: 'The swearing-in: the first frame', fallback: 'inst-rideau-hall' }),
   S({ id: 'oath-register', aspect: '16:9', camera: 'desk', alt: 'An open register and a fountain pen on a table beside a closed book', use: 'The swearing-in', fallback: 'oath-rideau-hall' }),
+  // the newspaper's pool: cuts for subjects without a named picture (each record in assets/gen/items lists its subjects)
+  ...[
+    ['wire-canal-ships', 'Two cargo ships passing under a long steel bridge'],
+    ['wire-imported-cars', 'Rows of new imported cars on a dock beside a freighter and its cranes'],
+    ['wire-nuclear-site', 'Two men in hard hats with a plan above the round foundation of a reactor'],
+    ['wire-coal-pile', 'A hill of coal beside the tanks and stacks of a power station'],
+    ['wire-furnace', 'Three steelworkers in outline before a pouring furnace'],
+    ['wire-shut-plant', 'An idle brick factory with broken windows and two tall stacks'],
+    ['wire-tractor', 'A farmer on his tractor looks back over the planter and a bare field'],
+    ['wire-railway', 'Two trains side by side under the wires at a station'],
+    ['wire-parcels', 'Parcels piled on both sides of a long sorting belt'],
+    ['wire-classroom', 'Students seen from behind at a laboratory bench, a teacher at the blackboard'],
+    ['wire-inquiry-room', 'An empty hearing room with microphones on a curved bench'],
+    ['wire-cell-door', 'A guard seen from behind at the door of a prison corridor'],
+  ].map(([id, alt]) => S({ id, family: 'wire', aspect: '3:2', alt, use: 'A newspaper cut for its subjects', optional: true, tint: TINTS.wire })),
+  // the television's pool: stills for the newscast and the debate, under the tube and its captions
+  ...[
+    ['tube-gallery', 'Three people seen from behind in a television control room, a wall of screens before them'],
+    ['tube-studio', 'Film cameras on tripods and a boom in the corner of a studio, a large globe behind'],
+    ['tube-city-night', 'Office towers at night with lit windows'],
+    ['tube-street-night', 'A city street at night under a steel railway, headlights and shop lights beyond'],
+    ['tube-committee-room', 'An empty committee room with microphones on the bench and sunlight on the wall'],
+    ['tube-computers', 'Two people at work in a computer room of the 1970s'],
+    ['tube-steel', 'A steelworker in outline against the smoke of a furnace'],
+    ['tube-control-panel', 'A man in a hard hat at the panel of a control room'],
+    ['tube-cattle', 'Cattle at a feeding trough in winter'],
+    ['tube-ship-canal', 'A lake freighter coming up a canal toward a lift bridge'],
+    ['tube-airfield', 'Small aeroplanes on a runway beyond a turning propeller'],
+    ['tube-suburb', 'Cars on a curving street of new houses'],
+  ].map(([id, alt]) => S({ id, aspect: '4:3', alt, use: 'A still behind the newscast', optional: true })),
   S({ id: 'favicon-32', aspect: '1:1', camera: null, optional: true, alt: '', use: 'The browser tab' }),
 ];
 

@@ -1,0 +1,55 @@
+{
+  "id": "wire-classroom",
+  "kind": "picture",
+  "title": "Prince George Comm. College Night & Day",
+  "subjects": [
+    "education",
+    "universities",
+    "youth",
+    "students"
+  ],
+  "files": [
+    {
+      "file": "wire-classroom-1200.e4e4ff60.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 73662,
+      "cap": 80000,
+      "quality": 34
+    },
+    {
+      "file": "wire-classroom-716.bf7c5bf0.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 38704,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#979797",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
+  "source": "https://www.loc.gov/item/2019636701/",
+  "date": "22-23 April 1969",
+  "licence": "public domain",
+  "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3216x2144 px of that copy (from 217,248); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone).  Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A13"
+  ]
+}
