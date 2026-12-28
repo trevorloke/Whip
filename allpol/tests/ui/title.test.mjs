@@ -252,19 +252,28 @@ test('the weather: snow over a winter photograph when the turn has snow, never o
     const winter = await page.evaluate(async () => { const { state } = await import(new URL('ui/kit/director.js', location.href)); const c = document.querySelector('.st-weather'); return { ...document.getElementById('stage').dataset, on: getComputedStyle(c).display, drawn: state().weather }; });
     assert.deepEqual([winter.plate, winter.season, winter.weather, winter.on, winter.drawn], ['hill-winter', 'winter', 'snow', 'block', 'snow']);
     // the canvas holds flakes: some pixels, and not many
-    await page.waitForTimeout(200);
-    const ink = await page.evaluate(() => { const c = document.querySelector('.st-weather'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
-    assert.ok(ink > 100 && ink < 120 * 40, `${ink} pixels of snow`);
+    await page.evaluate(() => {
+      // a copy of what the canvas shows: it is drawn in a worker, so the page cannot open it
+      globalThis.__sky = () => { const c = document.querySelector('.st-weather'), k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, k.width, k.height).data; let ink = 0, sum = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) { ink++; sum = (sum * 31 + i) % 1000000007; } return { ink, sum, w: c.width }; };
+    });
+    await page.waitForFunction(() => globalThis.__sky().ink > 100);
+    const [s1, s2] = await page.evaluate(async () => { const a = globalThis.__sky(); await new Promise((r) => setTimeout(r, 400)); return [a, globalThis.__sky()]; });
+    assert.ok(s1.ink < 120 * 40, `${s1.ink} pixels of snow`); assert.equal(s1.w, 1280);
+    assert.notEqual(s1.sum, s2.sum, 'and they fall');
+    // a covered shot, a hidden tab, and a page at rest under a test: nothing is drawn
+    const still = () => page.evaluate(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(150); const a = globalThis.__sky(); await wait(300); return a.sum === globalThis.__sky().sum; });
+    await page.evaluate(() => scrollTo(0, 1200)); assert.equal(await still(), true, 'covered');
+    await page.evaluate(() => scrollTo(0, 0)); assert.equal(await still(), false, 'in view again');
     // a tab that is not being looked at draws nothing
     const hidden = await page.evaluate(async () => {
-      const c = document.querySelector('.st-weather'), put = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); };
-      put('hidden'); await new Promise((r) => setTimeout(r, 60)); c.getContext('2d').clearRect(0, 0, c.width, c.height); await new Promise((r) => setTimeout(r, 200));
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-      const paused = document.getElementById('stage').classList.contains('is-paused');
+      const put = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); };
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      put('hidden'); await wait(150); const a = globalThis.__sky().sum; await wait(300);
+      const out = { still: a === globalThis.__sky().sum, paused: document.getElementById('stage').classList.contains('is-paused') };
       put('visible');
-      return { n, paused };
+      return out;
     });
-    assert.deepEqual(hidden, { n: 0, paused: true });
+    assert.deepEqual(hidden, { still: true, paused: true });
     // the summer picture, whatever falls elsewhere: nothing
     await go(page, '#office');
     await set('1979-07-16', 7, 'rain', 0);

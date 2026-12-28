@@ -365,6 +365,7 @@ function onScroll() {
   box.classList.toggle('is-under', k >= 1);
   const dim = k > 0 && k < 1 && !motionReduced();
   box.classList.toggle('is-dim', dim);
+  rest();
   if (dim) box.style.setProperty('--st-k', k.toFixed(3)); else box.style.removeProperty('--st-k');
   // the menu bar that has reached the top of the window stands on the pages passing under it: it takes a ground
   const tabs = doc.querySelector('#ui-root .ui-tabs');
@@ -397,54 +398,34 @@ function air() {
   if (d && root().dataset.camera === 'location' && d.name !== 'question-period') up.layer.classList.add('is-push');
   weather(isStill() ? null : weatherFor(up.id, d));
 }
-const MOST = 120; // particles
-let sky = null;   // { kind, ctx, w, h, bits, raf, t }
+let falls = null; // what falls: { kind, w, h }
+let sky = null;   // the one who draws it (ui/kit/weather.js, fetched the first time anything falls)
 function weather(kind) {
   const c = $('stage')?.querySelector('.st-weather');
   if (!c) return;
-  if (!kind) { if (sky) cancelAnimationFrame(sky.raf); sky = null; c.classList.remove('is-on'); delete $('stage').dataset.weather; return; }
+  if (!kind) { if (falls) { falls = null; c.classList.remove('is-on'); delete $('stage').dataset.weather; rest(); } return; }
   const w = Math.round(globalThis.innerWidth), h = Math.round(heightOf(root().dataset.shot));
-  if (sky && sky.kind === kind && sky.w === w && sky.h === h) return;
-  if (sky) cancelAnimationFrame(sky.raf);
-  c.width = w; c.height = h; $('stage').dataset.weather = kind; c.classList.add('is-on');
-  const n = Math.min(MOST, Math.round((w * h) / (kind === 'snow' ? 3400 : 3000)));
-  const bits = Array.from({ length: n }, () => { const z = 0.35 + Math.random() * 0.65; return { x: Math.random() * w, y: Math.random() * h, z, p: Math.random() * 6.28 }; });
-  sky = { kind, ctx: c.getContext('2d'), w, h, bits, raf: 0, t: 0 };
-  sky.raf = requestAnimationFrame(fall);
+  if (falls && falls.kind === kind && falls.w === w && falls.h === h) return;
+  falls = { kind, w, h };
+  $('stage').dataset.weather = kind; c.classList.add('is-on');
+  sky ||= import('./weather.js').then((m) => m.createWeather(c)).catch(() => null);
+  rest();
 }
-function fall(now) {
+/** Nothing is drawn while nobody can see it, or while a test holds the stage. */
+let resting = '';
+function rest() {
   if (!sky) return;
-  const { ctx, w, h, bits, kind } = sky;
-  const idle = doc.visibilityState === 'hidden' || stage.isFrozen() || $('stage').classList.contains('is-under');
-  const dt = Math.min(0.05, sky.t ? (now - sky.t) / 1000 : 0.016);
-  if (now - sky.t < 30 && sky.t) { sky.raf = requestAnimationFrame(fall); return; } // thirty pictures a second are enough
-  sky.t = now;
-  if (!idle) {
-    ctx.clearRect(0, 0, w, h);
-    if (kind === 'snow') {
-      for (const b of bits) {
-        b.y += (26 + 46 * b.z) * dt; b.p += dt; b.x += (Math.sin(b.p) * 9 - 10 * b.z) * dt;
-        if (b.y > h + 4) { b.y = -4; b.x = Math.random() * w; } if (b.x < -4) b.x = w + 4;
-        const r = 0.7 + 1.7 * b.z * b.z;
-        ctx.globalAlpha = 0.28 + 0.5 * b.z; ctx.fillStyle = '#F4F1F4';
-        ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 6.284); ctx.fill();
-      }
-    } else {
-      ctx.strokeStyle = '#E4EAEC'; ctx.lineCap = 'round';
-      for (const b of bits) {
-        b.y += (420 + 380 * b.z) * dt; b.x -= 70 * b.z * dt;
-        if (b.y > h + 20) { b.y = -20 - Math.random() * 40; b.x = Math.random() * (w + 60); }
-        ctx.globalAlpha = 0.08 + 0.2 * b.z; ctx.lineWidth = 0.6 + 0.7 * b.z;
-        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - 1.6 * b.z, b.y + 9 + 13 * b.z); ctx.stroke();
-      }
-    }
-  }
-  sky.raf = requestAnimationFrame(fall);
+  const quiet = doc.visibilityState === 'hidden' || stage.isFrozen() || $('stage').classList.contains('is-under');
+  const now = JSON.stringify([falls, quiet]);
+  if (now === resting) return;
+  resting = now;
+  const word = { ...(falls || { kind: null }), rest: quiet };
+  sky.then((say) => say?.(word));
 }
 
 // ------------------------------------------------------------------------------------------------ boot
 /** What the stage shows, for a test or for a screen that wants to know: { id, cut, pulling, weather }. */
-export const state = () => ({ id: up?.id || null, cut: doc ? root().dataset.shot || 'none' : 'none', pulling: !!pull, weather: sky?.kind || null, seen: [...seen] });
+export const state = () => ({ id: up?.id || null, cut: doc ? root().dataset.shot || 'none' : 'none', pulling: !!pull, weather: falls?.kind || null, seen: [...seen] });
 
 /** Called once by boot(), before the first render. */
 export function start() {
@@ -458,8 +439,8 @@ export function start() {
     // after the scene itself has reached every listener
     queueMicrotask(() => stage.moment(look === 'night' ? 'lamp-on' : 'lamp-off'));
   });
-  doc.addEventListener('visibilitychange', () => { const off = doc.visibilityState === 'hidden'; $('stage').classList.toggle('is-paused', off); if (off) endPull(); else air(); });
-  doc.addEventListener('allpol:freeze', () => { endPull(); air(); doc.querySelectorAll('.m-leather > i').forEach((i) => i.remove()); });
+  doc.addEventListener('visibilitychange', () => { const off = doc.visibilityState === 'hidden'; $('stage').classList.toggle('is-paused', off); if (off) endPull(); else air(); rest(); });
+  doc.addEventListener('allpol:freeze', () => { endPull(); air(); rest(); doc.querySelectorAll('.m-leather > i').forEach((i) => i.remove()); });
   for (const g of ['pointerover', 'pointerdown', 'focusin']) doc.addEventListener(g, warm, { passive: true });
   addEventListener('scroll', scrolled, { passive: true });
   for (const g of ['pointerdown', 'wheel', 'touchmove', 'keydown', 'scroll']) addEventListener(g, hurry, { capture: true, passive: true });
