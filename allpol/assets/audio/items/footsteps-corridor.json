@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "footsteps-corridor": {
+   "tags": [
+    [
+     "Knock",
+     0.49
+    ],
+    [
+     "Wood",
+     0.18
+    ],
+    [
+     "Door",
+     0.06
+    ],
+    [
+     "Chop",
+     0.06
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.07
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

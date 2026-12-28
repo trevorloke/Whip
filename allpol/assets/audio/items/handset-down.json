@@ -29,6 +29,34 @@
   "ends": 5e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "handset-down": {
+   "tags": [
+    [
+     "Sound effect",
+     0.11
+    ],
+    [
+     "Plop",
+     0.09
+    ],
+    [
+     "Burst, pop",
+     0.02
+    ],
+    [
+     "Whoosh, swoosh, swish",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "Bye.",
+     -0.94
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

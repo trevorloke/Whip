@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "denied": {
+   "tags": [
+    [
+     "Knock",
+     0.38
+    ],
+    [
+     "Door",
+     0.08
+    ],
+    [
+     "Slam",
+     0.05
+    ],
+    [
+     "Chopping (food)",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "Bye.",
+     -0.91
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

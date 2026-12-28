@@ -29,6 +29,34 @@
   "ends": 0.0,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "crowd-cheer": {
+   "tags": [
+    [
+     "Speech",
+     0.2
+    ],
+    [
+     "Applause",
+     0.15
+    ],
+    [
+     "Crowd",
+     0.15
+    ],
+    [
+     "Cheering",
+     0.1
+    ]
+   ],
+   "words": [
+    [
+     "Thank you.",
+     -0.7
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

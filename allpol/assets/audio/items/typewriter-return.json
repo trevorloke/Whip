@@ -29,6 +29,34 @@
   "ends": 5e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "typewriter-return": {
+   "tags": [
+    [
+     "Ding",
+     0.17
+    ],
+    [
+     "Cash register",
+     0.1
+    ],
+    [
+     "Sound effect",
+     0.06
+    ],
+    [
+     "Typewriter",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.31
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

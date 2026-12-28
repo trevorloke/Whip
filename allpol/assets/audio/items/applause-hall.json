@@ -29,6 +29,34 @@
   "ends": 0.0,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "applause-hall": {
+   "tags": [
+    [
+     "Applause",
+     0.78
+    ],
+    [
+     "Clapping",
+     0.33
+    ],
+    [
+     "Sound effect",
+     0.07
+    ],
+    [
+     "Tap",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "Applause",
+     -0.71
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

@@ -75,6 +75,138 @@
    "true_peak_dbtp": -12.7
   }
  ],
+ "machine_ears": {
+  "typewriter-key-1": {
+   "tags": [
+    [
+     "Door",
+     0.3
+    ],
+    [
+     "Slam",
+     0.28
+    ],
+    [
+     "Whack, thwack",
+     0.05
+    ],
+    [
+     "Hammer",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.89
+    ]
+   ]
+  },
+  "typewriter-key-2": {
+   "tags": [
+    [
+     "Gasp",
+     0.11
+    ],
+    [
+     "Sound effect",
+     0.07
+    ],
+    [
+     "Scrape",
+     0.04
+    ],
+    [
+     "Quack",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.96
+    ]
+   ]
+  },
+  "typewriter-key-3": {
+   "tags": [
+    [
+     "Door",
+     0.4
+    ],
+    [
+     "Knock",
+     0.25
+    ],
+    [
+     "Slam",
+     0.21
+    ],
+    [
+     "Sliding door",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.72
+    ]
+   ]
+  },
+  "typewriter-key-4": {
+   "tags": [
+    [
+     "Door",
+     0.35
+    ],
+    [
+     "Slam",
+     0.17
+    ],
+    [
+     "Sliding door",
+     0.08
+    ],
+    [
+     "Whack, thwack",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.73
+    ]
+   ]
+  },
+  "typewriter-key-5": {
+   "tags": [
+    [
+     "Sound effect",
+     0.1
+    ],
+    [
+     "Door",
+     0.08
+    ],
+    [
+     "Machine gun",
+     0.07
+    ],
+    [
+     "Gunshot, gunfire",
+     0.07
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.8
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

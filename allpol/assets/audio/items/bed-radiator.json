@@ -36,6 +36,34 @@
   "join_step_db": -1.0,
   "swell_db": 7.5
  },
+ "machine_ears": {
+  "bed-radiator": {
+   "tags": [
+    [
+     "Pulse",
+     0.05
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Radio",
+     0.04
+    ],
+    [
+     "Ocean",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.42
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

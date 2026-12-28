@@ -29,6 +29,34 @@
   "ends": 0.0,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "tv-switch-on": {
+   "tags": [
+    [
+     "Music",
+     0.4
+    ],
+    [
+     "Static",
+     0.1
+    ],
+    [
+     "Musical instrument",
+     0.08
+    ],
+    [
+     "Sound effect",
+     0.07
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.94
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

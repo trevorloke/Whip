@@ -48,6 +48,60 @@
    "true_peak_dbtp": -4.4
   }
  ],
+ "machine_ears": {
+  "lamp-switch-1": {
+   "tags": [
+    [
+     "Slap, smack",
+     0.06
+    ],
+    [
+     "Bang",
+     0.03
+    ],
+    [
+     "Cash register",
+     0.03
+    ],
+    [
+     "Coin (dropping)",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.72
+    ]
+   ]
+  },
+  "lamp-switch-2": {
+   "tags": [
+    [
+     "Slap, smack",
+     0.13
+    ],
+    [
+     "Door",
+     0.05
+    ],
+    [
+     "Whack, thwack",
+     0.03
+    ],
+    [
+     "Slam",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.67
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

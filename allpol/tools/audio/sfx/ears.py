@@ -10,7 +10,7 @@ a short stock phrase ("Thank you.", "you") at a low mean log probability is what
 import sys, os, json, re, subprocess
 import numpy as np, torch
 from transformers import ASTFeatureExtractor, ASTForAudioClassification, WhisperProcessor, WhisperForConditionalGeneration
-torch.set_num_threads(3)
+torch.set_num_threads(int(os.environ.get('EARS_THREADS', 1)))
 
 def load(p):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout, dtype='<f4')
@@ -19,9 +19,11 @@ def load(p):
 def main(models, out, files):
     kw = dict(local_files_only=True); a, w = os.path.join(models, 'ast'), os.path.join(models, 'whisper')
     fa, ma = ASTFeatureExtractor.from_pretrained(a, **kw), ASTForAudioClassification.from_pretrained(a, **kw).eval()
-    fw, mw = WhisperProcessor.from_pretrained(w, **kw), WhisperForConditionalGeneration.from_pretrained(w, **kw).eval(); got = {}
+    fw, mw = WhisperProcessor.from_pretrained(w, **kw), WhisperForConditionalGeneration.from_pretrained(w, **kw).eval(); got = json.load(open(out)) if os.path.exists(out) else {}   # goes on where it stopped: delete OUT.json for a file that has changed
     for f in files:
-        x = load(f); name = os.path.basename(f)[:-4]
+        name = os.path.basename(f)[:-4]
+        if name in got: continue
+        x = load(f)
         with torch.no_grad():
             p = torch.sigmoid(ma(**fa(x[:160000], sampling_rate=16000, return_tensors='pt')).logits)[0]; t = p.topk(4)
             words = []
@@ -31,7 +33,6 @@ def main(models, out, files):
                 said = re.sub(r'(.)\1{5,}', r'\1\1\1', fw.batch_decode(g.sequences, skip_special_tokens=True)[0].strip())
                 words.append([said, round(float(s.mean()), 2)])
         got[name] = dict(tags=[[ma.config.id2label[int(i)], round(float(v), 2)] for v, i in zip(*t)], words=words)
-        print(name, got[name], flush=True)
-    json.dump(got, open(out, 'w'), indent=1)
+        print(name, got[name], flush=True); json.dump(got, open(out, 'w'), indent=1)
 
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3:])

@@ -29,6 +29,34 @@
   "ends": 0.0,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "pencil-rub": {
+   "tags": [
+    [
+     "Scratch",
+     0.12
+    ],
+    [
+     "Sound effect",
+     0.09
+    ],
+    [
+     "Static",
+     0.05
+    ],
+    [
+     "Whoosh, swoosh, swish",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-P-",
+     -0.17
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

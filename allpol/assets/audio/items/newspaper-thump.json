@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "newspaper-thump": {
+   "tags": [
+    [
+     "Whack, thwack",
+     0.12
+    ],
+    [
+     "Sound effect",
+     0.09
+    ],
+    [
+     "Smash, crash",
+     0.08
+    ],
+    [
+     "Scrape",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.26
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

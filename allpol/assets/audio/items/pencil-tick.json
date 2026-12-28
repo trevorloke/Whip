@@ -57,6 +57,86 @@
    "true_peak_dbtp": -10.4
   }
  ],
+ "machine_ears": {
+  "pencil-tick-1": {
+   "tags": [
+    [
+     "Sound effect",
+     0.08
+    ],
+    [
+     "Scratch",
+     0.06
+    ],
+    [
+     "Music",
+     0.03
+    ],
+    [
+     "Speech",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.17
+    ]
+   ]
+  },
+  "pencil-tick-2": {
+   "tags": [
+    [
+     "Sound effect",
+     0.08
+    ],
+    [
+     "Whoosh, swoosh, swish",
+     0.05
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Scrape",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.23
+    ]
+   ]
+  },
+  "pencil-tick-3": {
+   "tags": [
+    [
+     "Sound effect",
+     0.15
+    ],
+    [
+     "Scratch",
+     0.06
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Grunt",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "You",
+     -1.54
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

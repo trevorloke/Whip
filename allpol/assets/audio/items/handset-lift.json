@@ -29,6 +29,34 @@
   "ends": 2e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "handset-lift": {
+   "tags": [
+    [
+     "Door",
+     0.15
+    ],
+    [
+     "Chopping (food)",
+     0.08
+    ],
+    [
+     "Slam",
+     0.06
+    ],
+    [
+     "Whack, thwack",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.81
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

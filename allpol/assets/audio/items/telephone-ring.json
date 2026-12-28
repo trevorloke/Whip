@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "telephone-ring": {
+   "tags": [
+    [
+     "Telephone bell ringing",
+     0.71
+    ],
+    [
+     "Telephone",
+     0.33
+    ],
+    [
+     "Ringtone",
+     0.25
+    ],
+    [
+     "Alarm clock",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.69
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "crowd-groan": {
+   "tags": [
+    [
+     "Sound effect",
+     0.12
+    ],
+    [
+     "Speech",
+     0.08
+    ],
+    [
+     "Slam",
+     0.05
+    ],
+    [
+     "Explosion",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "Why?",
+     -1.08
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

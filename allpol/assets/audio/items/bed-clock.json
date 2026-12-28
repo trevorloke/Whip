@@ -36,6 +36,34 @@
   "join_step_db": 0.8,
   "swell_db": 4.6
  },
+ "machine_ears": {
+  "bed-clock": {
+   "tags": [
+    [
+     "Clock",
+     0.53
+    ],
+    [
+     "Tick-tock",
+     0.51
+    ],
+    [
+     "Tick",
+     0.36
+    ],
+    [
+     "Alarm clock",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-",
+     -0.15
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

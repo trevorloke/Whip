@@ -57,6 +57,86 @@
    "true_peak_dbtp": -11.1
   }
  ],
+ "machine_ears": {
+  "desk-thump-1": {
+   "tags": [
+    [
+     "Knock",
+     0.6
+    ],
+    [
+     "Door",
+     0.07
+    ],
+    [
+     "Tap",
+     0.02
+    ],
+    [
+     "Slam",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.13
+    ]
+   ]
+  },
+  "desk-thump-2": {
+   "tags": [
+    [
+     "Knock",
+     0.46
+    ],
+    [
+     "Door",
+     0.05
+    ],
+    [
+     "Chopping (food)",
+     0.02
+    ],
+    [
+     "Tap",
+     0.01
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.05
+    ]
+   ]
+  },
+  "desk-thump-3": {
+   "tags": [
+    [
+     "Knock",
+     0.57
+    ],
+    [
+     "Door",
+     0.05
+    ],
+    [
+     "Chopping (food)",
+     0.02
+    ],
+    [
+     "Slam",
+     0.01
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.27
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 6 dB under its level until one has."

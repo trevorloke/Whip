@@ -57,6 +57,86 @@
    "true_peak_dbtp": -9.5
   }
  ],
+ "machine_ears": {
+  "key-press-1": {
+   "tags": [
+    [
+     "Speech",
+     0.16
+    ],
+    [
+     "Throat clearing",
+     0.07
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Sound effect",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.87
+    ]
+   ]
+  },
+  "key-press-2": {
+   "tags": [
+    [
+     "Speech",
+     0.09
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Sound effect",
+     0.03
+    ],
+    [
+     "Throat clearing",
+     0.03
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.8
+    ]
+   ]
+  },
+  "key-press-3": {
+   "tags": [
+    [
+     "Speech",
+     0.1
+    ],
+    [
+     "Sound effect",
+     0.06
+    ],
+    [
+     "Music",
+     0.04
+    ],
+    [
+     "Throat clearing",
+     0.02
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.74
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

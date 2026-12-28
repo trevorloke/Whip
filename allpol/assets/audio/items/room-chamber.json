@@ -36,6 +36,38 @@
   "join_step_db": 0.2,
   "swell_db": 2.3
  },
+ "machine_ears": {
+  "room-chamber": {
+   "tags": [
+    [
+     "Speech",
+     0.72
+    ],
+    [
+     "Inside, public space",
+     0.34
+    ],
+    [
+     "Run",
+     0.06
+    ],
+    [
+     "Inside, large room or hall",
+     0.06
+    ]
+   ],
+   "words": [
+    [
+     "The only thing that I can do is to make sure that I'm not going to be able to do anything.",
+     -1.68
+    ],
+    [
+     "you",
+     -0.66
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

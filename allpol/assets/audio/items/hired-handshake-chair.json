@@ -29,6 +29,34 @@
   "ends": 1e-05,
   "held_by_peak": false
  },
+ "machine_ears": {
+  "hired-handshake-chair": {
+   "tags": [
+    [
+     "Scrape",
+     0.24
+    ],
+    [
+     "Crack",
+     0.07
+    ],
+    [
+     "Crackle",
+     0.06
+    ],
+    [
+     "Sound effect",
+     0.04
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.76
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

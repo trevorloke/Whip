@@ -36,6 +36,34 @@
   "join_step_db": -1.8,
   "swell_db": 6.5
  },
+ "machine_ears": {
+  "division-bell-loop": {
+   "tags": [
+    [
+     "Alarm clock",
+     0.3
+    ],
+    [
+     "Sonar",
+     0.22
+    ],
+    [
+     "Alarm",
+     0.21
+    ],
+    [
+     "Music",
+     0.11
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -0.7
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

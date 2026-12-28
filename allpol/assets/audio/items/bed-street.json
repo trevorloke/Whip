@@ -36,6 +36,38 @@
   "join_step_db": -0.3,
   "swell_db": 2.7
  },
+ "machine_ears": {
+  "bed-street": {
+   "tags": [
+    [
+     "Speech",
+     0.46
+    ],
+    [
+     "Eruption",
+     0.32
+    ],
+    [
+     "Field recording",
+     0.24
+    ],
+    [
+     "Vehicle",
+     0.22
+    ]
+   ],
+   "words": [
+    [
+     "Music",
+     -1.54
+    ],
+    [
+     "you",
+     -0.35
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

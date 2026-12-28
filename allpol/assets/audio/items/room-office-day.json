@@ -36,6 +36,34 @@
   "join_step_db": -0.5,
   "swell_db": 1.4
  },
+ "machine_ears": {
+  "room-office-day": {
+   "tags": [
+    [
+     "Fixed-wing aircraft, airplane",
+     0.31
+    ],
+    [
+     "Aircraft",
+     0.3
+    ],
+    [
+     "Vehicle",
+     0.19
+    ],
+    [
+     "Rumble",
+     0.14
+    ]
+   ],
+   "words": [
+    [
+     "you",
+     -1.31
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."

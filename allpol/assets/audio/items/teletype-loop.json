@@ -36,6 +36,34 @@
   "join_step_db": -0.1,
   "swell_db": 3.5
  },
+ "machine_ears": {
+  "teletype-loop": {
+   "tags": [
+    [
+     "Sewing machine",
+     0.57
+    ],
+    [
+     "Typewriter",
+     0.13
+    ],
+    [
+     "Music",
+     0.05
+    ],
+    [
+     "Inside, small room",
+     0.05
+    ]
+   ],
+   "words": [
+    [
+     "Thank you.",
+     -0.88
+    ]
+   ]
+  }
+ },
  "heard": {
   "by": null,
   "note": "No person has listened to this file yet. It plays 3 dB under its level until one has."
