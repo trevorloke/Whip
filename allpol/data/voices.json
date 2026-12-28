@@ -122,7 +122,7 @@
       "about": "His riding would not forgive him.", "by": "person",
       "lines": [
         { "manner": "dry", "says": "I agree with you. I also have to buy my groceries in {place}." },
-        { "manner": "blunt", "says": "They'd have me out by spring. Next." },
+        { "manner": "blunt", "says": "They'd never have me back. Next." },
         { "manner": "warm", "says": "If it was only me, I would. It's nine thousand people, and I know them." },
         { "manner": "formal", "says": "I gave an undertaking on the platform in {place}. It was a small platform. They heard." },
         { "manner": "sly", "says": "Find me one person in {place} who's for it, and I'll frame the photograph." },
@@ -318,7 +318,7 @@
       "lines": [
         { "manner": "dry", "claim": "file", "says": "The room was full by ten past, and nobody left before the end. The clerk checked twice." },
         { "manner": "blunt", "claim": "association", "says": "They came, they ate, they paid. {Name} counted the money on the hood of the car." },
-        { "manner": "warm", "claim": "riding", "says": "They kept you there an hour after it was over. Somebody's grandmother has your scarf." },
+        { "manner": "warm", "claim": "riding", "says": "They kept you there an hour after it was over. Somebody's grandmother has your umbrella." },
         { "manner": "formal", "claim": "house", "says": "You asked one question. The witness answered it, and then asked for a glass of water." },
         { "manner": "sly", "claim": "caucus", "says": "{Name} says that you did not look at your notes once. {He} looked at them for you." },
         { "manner": "tired", "claim": "press", "says": "Two columns, on page three, and your name spelled right in both." },
@@ -336,7 +336,7 @@
         { "manner": "sly", "claim": "caucus", "says": "They nodded all the way through. It was the nod they use for the weather." },
         { "manner": "tired", "claim": "press", "says": "The photographer took one picture, and asked you to move out of it." },
         { "manner": "funny", "claim": "riding", "says": "The microphone worked twice. Both times it was somebody else's cough." },
-        { "manner": "preaching", "claim": "riding", "says": "You said it well. It wanted an \"amen\", and it got the furnace." }
+        { "manner": "preaching", "claim": "riding", "says": "You said it well. It wanted an \"amen\", and it got the clock." }
       ]
     },
     "day.missed": {
@@ -384,9 +384,9 @@
         { "manner": "dry", "claim": "press", "says": "Whoever comes next has not decided about you. That is the best offer you will get." },
         { "manner": "blunt", "claim": "association", "says": "The annual meeting votes on all of it. Be there, and bring ten people." },
         { "manner": "warm", "claim": "riding", "says": "{Name} still asks people how you are. Start with one of them." },
-        { "manner": "formal", "claim": "house", "says": "The place is filled again in the spring. Your name may go forward like anybody's." },
+        { "manner": "formal", "claim": "house", "says": "The place is filled again within the year. Your name may go forward like anybody's." },
         { "manner": "sly", "claim": "caucus", "says": "Whoever sits in that chair next will want something. Find out what, and be early." },
-        { "manner": "tired", "claim": "file", "says": "The file is still in the building. Nobody has been known to stop a member from reading." },
+        { "manner": "tired", "claim": "file", "says": "The file is still in the building. Nobody has ever been stopped for reading." },
         { "manner": "funny", "claim": "riding", "says": "There is somebody new at that desk, who has heard all about you, and came anyway." },
         { "manner": "preaching", "claim": "riding", "says": "Go and say that you were wrong. Bring nothing. They will look at your hands." }
       ]
@@ -426,7 +426,7 @@
         { "manner": "formal", "claim": "house", "says": "{Name} has recorded that you were asked, and that you answered the same day." },
         { "manner": "sly", "claim": "caucus", "says": "{Name} smiled and said that {he} quite understood. {He} then went to see {rival}." },
         { "manner": "tired", "claim": "file", "says": "{Name} did it alone, and left you a copy. There are coffee rings on every page." },
-        { "manner": "funny", "claim": "riding", "says": "{Name} asked if that was a no or a member's no. You said the first kind." },
+        { "manner": "funny", "claim": "riding", "says": "{Name} asked if that was a no or a politician's no. You said the first kind." },
         { "manner": "preaching", "claim": "riding", "says": "{Name} says that he who refuses at once gives twice. It has not cheered {him} up." }
       ]
     },
@@ -446,7 +446,7 @@
     "reach": {
       "about": "How one person at your desk can reach a name on the count. {member} is the name.", "by": "page",
       "lines": [
-        { "manner": "dry", "claim": "file", "says": "{He} has handed {member} the same paper every Tuesday since the fall. Once, it was read." },
+        { "manner": "dry", "claim": "file", "says": "{He} has handed {member} the same paper every Tuesday for a year. Once, it was read." },
         { "manner": "blunt", "claim": "association", "says": "{His} sister runs {member}'s riding office. They talk on Sundays." },
         { "manner": "warm", "claim": "riding", "says": "{He} sat up with {member}'s father, the winter before he died." },
         { "manner": "formal", "claim": "house", "says": "{He} and {member} were two years on the same committee, and agreed on lunch." },
@@ -499,7 +499,7 @@
       "about": "A fortnight in which nothing is counted.", "by": "page",
       "lines": [
         { "manner": "dry", "says": "Nothing is due. You may want to check that again." },
-        { "manner": "blunt", "says": "No votes, no meetings, and nobody after your seat this week. Use it." },
+        { "manner": "blunt", "says": "No votes, no meetings, and nobody after your job this week. Use it." },
         { "manner": "warm", "says": "The people who never like to bother you have two weeks in which to bother you." },
         { "manner": "formal", "says": "Nothing is to be counted this fortnight. The next thing that is stands underneath." },
         { "manner": "sly", "says": "It is quiet. {rival} has noticed that too." },

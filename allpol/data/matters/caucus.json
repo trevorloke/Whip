@@ -2,7 +2,7 @@
   {
     "id": "ten_minutes", "claim": "caucus",
     "fits": { "trades": ["mp", "senator"], "kinds": [], "regions": [], "parties": [] },
-    "who": { "does": "a back-bencher who has not spoken yet", "manner": "tired", "ages": [54, 70], "sex": null },
+    "who": { "does": "a back-bencher who has not spoken yet", "manner": "tired", "from": ["fishery"], "ages": [54, 70], "sex": null },
     "holds": { "says": "Nothing at all. That is why the others tell {him} things.", "hall": 0, "polls": 1 },
     "steps": [
       {

@@ -86,6 +86,7 @@
       "asks": [
         {
           "who": "parsons", "step": "box", "hours": 18, "day": "Friday", "date": "Friday 28 December", "odds": null, "last": true, "going": "Last time I ask.",
+          "no": { "did": "{Name} did the doors alone, in the sleet. Two of the sixty-one were in hospital. {He} wrote down the ward.", "to": "two_left" },
           "says": "Sixty-one names are in my recipe box. Keith Smeltzer has asked to borrow it.",
           "wants": "you at sixty-one doors with her on Friday the 28th, the one night they are all home"
         },
@@ -147,6 +148,7 @@
       "asks": [
         {
           "who": "parsons", "step": "box", "hours": 18, "day": "Friday", "date": "Friday 28 December", "odds": null, "last": true, "going": "Last time I ask.",
+          "no": { "did": "{Name} did the doors alone, in the sleet. Two of the sixty-one were in hospital. {He} wrote down the ward.", "to": "two_left" },
           "says": "There's an election on, and your canvassers are in my recipe box. All sixty-one.",
           "wants": "you at sixty-one doors with her on Friday the 28th, before the cards run out"
         },
@@ -185,7 +187,8 @@
     "answers": ["word", "left", "no", "yes"],
     "people": ["burry", "ernst", "zinck"],
     "asks": {
-      "warm_room": { "who": "burry", "hours": 16, "day": null, "date": "before Christmas" },
+      "warm_room": { "who": "burry", "hours": 16, "day": null, "date": "before Christmas",
+        "yes": { "did": "Nine people are over your office, playing forty-fives. Mrs. Doyle is winning.", "to": "item_two" } },
       "back_room": { "who": "burry", "hours": 16, "day": null, "date": "before Christmas" },
       "keys": { "who": "burry", "hours": 17, "day": "Saturday", "date": "Saturday 22 December" },
       "letters": { "who": "ernst", "hours": 21, "day": null, "date": "between Christmas and New Year's" },

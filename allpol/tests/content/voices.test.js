@@ -61,3 +61,12 @@ test('no line is said twice, here or in a matter, and no opening is a habit', ()
 test('nobody praises the player for nothing, and no line speaks of a game', () => {
   for (const l of all) assert.doesNotMatch(l.says, /\b(great leader|proud of you|a true |well done, you|player|click|score|points|button|alternate|timeline)\b/i, `${l.k}: ${l.says}`);
 });
+
+test('a stock line comes in any month, and to somebody who is no member: it takes neither the winter nor a seat for granted', () => {
+  for (const l of all) {
+    if (!/^reach/.test(l.k)) assert.doesNotMatch(l.says, /\b(snow\w*|sleet|ice|plough\w*|winter|spring|summer|the fall|furnace|scarf|mitts?|Christmas)\b/i, `${l.k}, ${l.manner}: ${l.says}`);
+    // the bells, the count, the folders and a steady name are for a member; what follows an answer is for all eleven positions
+    if (/^(word|day|gone|back|answer|last_time|quiet)/.test(l.k)) assert.doesNotMatch(l.says, /\ba member('s)?\b|\byour seat\b/, `${l.k}, ${l.manner}: ${l.says}`);
+  }
+  assert.doesNotMatch(voices.reach.lines.map((l) => l.says).join(' '), /since the fall/);
+});

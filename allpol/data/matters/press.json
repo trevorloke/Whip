@@ -1,7 +1,7 @@
 [
   {
     "id": "two_front_pages", "claim": "press",
-    "fits": { "trades": ["mp", "candidate", "provincial", "mayor", "labour", "business"], "kinds": [], "regions": [], "parties": [] },
+    "fits": { "trades": ["mp", "provincial"], "kinds": [], "regions": [], "parties": [] },
     "who": { "does": "editor of the paper at home", "manner": "dry", "ages": [48, 64], "sex": null },
     "holds": { "says": "Page one, the letters page, and a long memory.", "hall": 8, "polls": 2 },
     "steps": [
@@ -31,9 +31,9 @@
         "gives": "one evening a month, and no help from your staff",
         "loses": "The bottom of page four is empty, and {he} has kept it for you.",
         "yes": { "did": "Your two hundred words ran on page four. {Name} cut one. It was \"very\".", "to": "egg_sandwich" },
-        "word": { "did": "{Name} has filled your corner with the tides until you write.", "to": "correction" },
+        "word": { "did": "{Name} has filled your corner with church suppers until you write.", "to": "correction" },
         "no": { "did": "{Name} ran the correction all the same, and spelled you right this time.", "to": "egg_sandwich" },
-        "left": { "did": "The correction ran on Saturday, in small type, under the tides.", "to": "answers" }
+        "left": { "did": "The correction ran on Saturday, in small type, under the church suppers.", "to": "answers" }
       },
       {
         "id": "answers", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
@@ -53,7 +53,7 @@
       {
         "id": "egg_sandwich", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
         "says": [
-          "I go in June. The new one's twenty-six, and thinks you're from Halifax.",
+          "I go in June. The new one's twenty-six, and thinks you're in the other party.",
           "Thirty years, and I never asked a politician to lunch. It's egg sandwiches.",
           "Somebody in that chair ought to know your voice. I won't be in it."
         ],
@@ -63,7 +63,7 @@
         "yes": { "did": "The new editor asked you fourteen questions. {Name} ate both sandwiches and said nothing.", "to": null },
         "word": { "did": "{Name} wrote you in the new editor's book, in ink, with a blank for the day.", "to": "egg_sandwich" },
         "no": { "did": "{Name} left the new editor your file. {He} tidied it a little first.", "to": null },
-        "left": { "did": "The new editor's first story has you down as the member from Halifax.", "to": null }
+        "left": { "did": "The new editor's first story has you down as a member of the other party.", "to": null }
       }
     ],
     "echo": { "after": [8, 26], "by": "press", "says": "There's a front page in a drawer at the paper that never ran. You're on it." }

@@ -1,9 +1,9 @@
 [
   {
     "id": "oil_stick", "claim": "riding",
-    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": [], "regions": [], "parties": [], "months": [11, 12, 1, 2, 3] },
-    "who": { "does": "runs your office in the riding", "manner": "warm", "ages": [45, 66], "sex": null },
-    "holds": { "says": "Every door in the south end, and who is behind it.", "hall": 14, "polls": 1 },
+    "fits": { "trades": ["mp", "candidate", "provincial"], "kinds": [], "regions": ["Atlantic", "Ontario"], "parties": [], "months": [11, 12, 1, 2, 3] },
+    "who": { "does": "volunteers at your office in the riding", "manner": "warm", "ages": [45, 66], "sex": null },
+    "holds": { "says": "Every door between the church and the tracks, and who is behind it.", "hall": 14, "polls": 1 },
     "steps": [
       {
         "id": "tank", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
@@ -17,7 +17,7 @@
         "loses": "The oil man comes on {day}, and {he} told him that you would be there.",
         "yes": { "did": "The oil truck stopped at Mrs. Doyle's the next morning", "because": "you sat down with the man who owns it", "to": "warm_room" },
         "word": {
-          "did": "{Name} told Mrs. Doyle that you are coming. She has ironed the tablecloth.", "to": "warm_room",
+          "did": "The oil man put in half a tank on your word. Mrs. Doyle has ironed the tablecloth.", "to": "warm_room",
           "due": {
             "says": [
               "You said you'd come to Mrs. Doyle's. She's asking what you take in your tea.",
@@ -42,7 +42,7 @@
         "wants": "the empty flat over your office for a warm room, with the heat on",
         "gives": "the flat, two days of carrying chairs, and the oil for it",
         "loses": "There are nine people and four chairs in your front office.",
-        "yes": { "did": "Nine people are over your office, playing forty-fives. Mrs. Doyle is winning.", "to": "item_two" },
+        "yes": { "did": "Nine people are over your office, playing cards for matches. Mrs. Doyle is winning.", "to": "item_two" },
         "word": { "did": "{Name} told the people around the radiator \"soon\". They bring their own chairs now.", "to": "item_two" },
         "no": { "did": "{Name} keeps your office open until nine at night, and makes the tea {himself}.", "to": "item_two" },
         "left": { "did": "{rival} found the street a warm room at the Legion, with the coffee on.", "to": "item_two" }
@@ -93,11 +93,11 @@
         "left": { "did": "Mrs. Doyle held item two open until ten o'clock. Then she put out the light.", "to": null }
       }
     ],
-    "echo": { "after": [8, 26], "by": "riding", "says": "Ask anybody on Waterloo Street how much oil they've got. They all own a stick." }
+    "echo": { "after": [8, 26], "by": "riding", "says": "Ask anybody on Mrs. Doyle's street how much oil they've got. They all own a stick." }
   },
   {
     "id": "air_cushion", "claim": "riding",
-    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": ["port"], "regions": ["Atlantic"], "parties": [], "ridings": ["Saint John"] },
+    "fits": { "trades": ["mp"], "kinds": ["port"], "regions": ["Atlantic"], "parties": [], "ridings": ["Saint John"], "months": [11, 12, 1] },
     "who": { "does": "mufflers, and the Ferry Committee", "manner": "funny", "ages": [40, 60], "sex": null },
     "holds": { "says": "The west side. {He} has been under most of its cars.", "hall": 12, "polls": 2 },
     "steps": [
@@ -181,7 +181,7 @@
   },
   {
     "id": "church_kitchen", "claim": "riding",
-    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": [], "regions": [], "parties": [] },
+    "fits": { "trades": ["mp", "candidate", "provincial"], "kinds": ["shipyard", "port", "fishery"], "regions": [], "parties": [], "months": [9, 10, 11, 12, 1, 2, 3] },
     "who": { "does": "runs a church with a full basement", "manner": "preaching", "ages": [40, 66], "sex": null },
     "holds": { "says": "A hundred and fifty people on a Sunday, who do as {he} says until about Monday.", "hall": 16, "polls": 1 },
     "steps": [
@@ -235,7 +235,7 @@
         "says": [
           "The father built boats for twenty years. He's washed my hall floor twice today.",
           "The father drew me a boat on a hymn sheet. You could build from it.",
-          "The father stood at your shipyard fence for an hour on Sunday. He didn't say why."
+          "The father stood at the boatyard fence for an hour on Sunday. He didn't say why."
         ],
         "wants": "you to walk the father through the yard gate, and say who he is",
         "gives": "one morning, and your name beside the father's",
@@ -243,7 +243,7 @@
         "yes": { "did": "The foreman gave the father a plank and a plane, and then went to get the others to watch.", "to": null },
         "word": { "did": "The father has sharpened every knife in the church kitchen while he waits.", "to": "plank" },
         "no": { "did": "{Name} took the father to the gate. The man there was very nice about it.", "to": null },
-        "left": { "did": "The father has gone to look in Halifax. He did the floor before he left.", "to": null }
+        "left": { "did": "The father has gone to try another yard. He did the floor before he left.", "to": null }
       }
     ],
     "echo": { "after": [8, 26], "by": "riding", "says": "That grandmother has moved my stove. I went in for a cup of sugar." }

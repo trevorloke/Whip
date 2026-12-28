@@ -17,7 +17,7 @@
         "loses": "{He} does sixty-one doors alone, with {rival} one street behind.",
         "yes": { "did": "You and {Name} did all sixty-one doors. {rival}'s aunt signed, and sent you home with fudge.", "to": "asked" },
         "word": { "did": "{Name} has hidden the recipe box in the freezer until you come.", "to": "asked" },
-        "no": { "did": "{Name} did the doors alone, in the sleet. Two of the sixty-one were in hospital. {He} wrote down the ward.", "to": "two_left" },
+        "no": { "did": "{Name} did the doors alone, in the dark. Two of the sixty-one were in hospital. {He} wrote down the ward.", "to": "two_left" },
         "left": { "did": "{Name} lent {rival} the recipe box.", "to": "alphabet" }
       },
       {
@@ -53,7 +53,7 @@
       {
         "id": "asked", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
         "says": [
-          "I wanted that seat myself last spring. Nobody asked me. You didn't either.",
+          "I wanted that nomination myself, the year you got it. Nobody asked me. You didn't either.",
           "I've run four campaigns out of my kitchen. I've never once been on the poster.",
           "There's a provincial seat coming open. Ask me to run. I'd like to hear it said."
         ],

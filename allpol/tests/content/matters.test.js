@@ -111,6 +111,29 @@ test('they speak like Canadians: one phones or calls, runs in an election, and h
   }
 });
 
+test('a matter is never dealt where its words would be false: what a line takes for granted stands in "fits"', () => {
+  const PROVINCES = ['Atlantic', 'Quebec', 'Ontario', 'Prairies', 'BC', 'North'], KINDS = ['port', 'fishery', 'shipyard'], winter = (f) => f.months?.length && f.months.every((x) => [11, 12, 1, 2, 3].includes(x));
+  const NEEDS = [
+    [/Digby|Lily Lake|west side/, (f) => f.ridings?.join() === 'Saint John', 'a place in Saint John'],
+    [/shipyard|boatyard|yard gate|\bforeman\b/, (f) => f.kinds.length && f.kinds.every((k) => KINDS.includes(k)), 'a yard that builds boats'],
+    [/oil man|oil truck/, (f) => winter(f) && f.regions.length && !f.regions.includes('Prairies'), 'a house that burns oil, in the winter'],
+    [/sleet|snow|\bice\b|frozen|winter boat/, winter, 'the winter'],
+    [/port report|first line of the port/, (f) => f.trades.join() === 'mp' && (f.kinds.includes('port') || f.ridings), 'a member of the committee, from a port'],
+    [/over your office|in the riding|over my office/, (f) => !f.trades.includes('mayor'), 'an office in the riding, which a mayor has not'],
+    [/other party|your party/, (f) => !f.trades.includes('mayor') && !f.trades.includes('business'), 'somebody who sits for a party'],
+    [/school board|grade (two|nine)/, (f) => f.months?.length && !f.months.some((x) => [6, 7, 8].includes(x)), 'a school that is open'],
+    [/MacDonalds/, (f) => f.regions.length && !f.regions.includes('Quebec'), 'a riding with MacDonalds in it'],
+    [/\btides?\b|Halifax|Waterloo Street|forty-fives|south end/, (f) => f.ridings?.length, 'one town and no other'],
+  ];
+  for (const m of matters) {
+    for (const r of m.fits.regions) assert.ok(PROVINCES.includes(r), `${m.id}: ${r} is no region of data/ridings-1979.json`);
+    const said = [m.who.does, m.holds.says, m.echo.says, ...m.steps.flatMap((s) => [s.thing ? things[s.thing].name : '', ...strings(s)]).map((x) => (Array.isArray(x) ? x[1] : x))];
+    for (const [re, ok, what] of NEEDS) for (const l of said) if (re.test(l)) assert.ok(ok(m.fits), `${m.id} needs ${what}, and "fits" does not ask for it: ${l}`);
+  }
+  // who comes from somewhere else says from where: his wharf and his gulls are not the player's
+  assert.deepEqual(byId.ten_minutes.who.from, ['fishery']);
+});
+
 test('the people are invented: none has the name of a real member, candidate or minister, or of a leader', () => {
   const real = new Set([...read('npcs-mps.json'), ...read('npcs-core.json')].map((x) => x.name));
   for (const r of read('ridings-1979.json')) for (const k of ['winner1979Name', 'secondPlace1979Name']) if (r[k]) real.add(r[k]);
