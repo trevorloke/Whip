@@ -118,8 +118,8 @@ const rank = (p) => (p.weeksLeft != null ? num(p.weeksLeft) : p.gap ? 50 : 90);
 
 /** One aide's whole answer to the fortnight, lying shut: who, one sentence, and how often he has been right. */
 export function folder(f, i, light) {
-  const pic = thing('folder', light);
-  return `<button type="button" class="dk-folder dk-folder--${i ? 'b' : 'a'}${f.taken ? ' is-taken' : ''}${pic ? ' has-thing' : ''}" data-dk="folder" data-id="${esc(f.id)}" data-focus-key="dk-f-${esc(f.id)}" aria-keyshortcuts="${i ? 'B' : 'A'}">${pic || '<span class="dk-manila" aria-hidden="true"></span>'}
+  const pic = thing('folder', light, 300);
+  return `<button type="button" class="dk-folder dk-folder--${i ? 'b' : 'a'}${f.taken ? ' is-taken' : ''}${pic ? ' has-thing' : ''}" data-dk="folder" data-id="${esc(f.id)}" data-focus-key="dk-f-${esc(f.id)}" aria-keyshortcuts="${i ? 'B' : 'A'}">${pic}<span class="dk-manila" aria-hidden="true"></span>
     <span class="dk-label dk-sheet"><b>${esc(f.aide)}’s folder</b> <span class="dk-said">“${esc(f.says)}”</span>${f.taken ? ' <span class="dk-pencil">Pencilled in</span>' : num(f.of) ? ` <span class="dk-hours">Right ${esc(f.right)} times of ${esc(f.of)}</span>` : ''}</span></button>`;
 }
 
@@ -128,7 +128,7 @@ const spoken = (d) => { const left = num(d?.open) - num(d?.planned); return !num
 export function diary(s, light) {
   const d = s.diary || {}, lines = d.lines || [], room = lines.length > 7 ? 6 : 7;
   const pic = thing('diary', light);
-  return `<button type="button" class="dk-diary${pic ? ' has-thing' : ''}" data-dk="diary" data-focus-key="dk-diary" aria-keyshortcuts="D">${pic || '<span class="dk-cover" aria-hidden="true"></span>'}
+  return `<button type="button" class="dk-diary${pic ? ' has-thing' : ''}" data-dk="diary" data-focus-key="dk-diary" aria-keyshortcuts="D">${pic}<span class="dk-cover" aria-hidden="true"></span>
     <span class="dk-page dk-sheet"><b>${esc(s.when?.line || 'The fortnight')}</b> <span>${num(d.open)} hours. ${esc(spoken(d))}</span>${d.tired ? ` <span class="dk-warn">${esc(dot(d.tired))}</span>` : ''}${d.over ? ` <span class="dk-warn">${esc(dot(d.over))}</span>` : ''}</span>
     <span class="dk-page dk-page--r dk-sheet">${lines.slice(0, room).map((l) => `<span class="dk-line dk-pencil"><span>${esc(l.label)}</span> <i>${esc(l.hours)}</i></span>`).join(' ')}${lines.length > room ? ` <span class="dk-line dk-pencil">and ${words(lines.length - room)} more</span>` : ''}</span></button>`;
 }

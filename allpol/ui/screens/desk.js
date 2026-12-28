@@ -57,7 +57,7 @@ function things(s, light, src) {
     ['news', P.newspaper(s, light, open.news)],
     ['phone', P.prop('telephone', 'Telephone', light, open.phone, 262)],
     ['rooms', P.prop('keys', s.rooms ? esc(s.rooms) : 'The rooms', light, open.rooms, 150)],
-    ['drawer', P.prop('drawer', 'The drawer', light, open.drawer, 300)],
+    ['drawer', P.prop('drawer', 'The drawer', light, open.drawer, 290)],
     ['end', P.endKey()],
     ['strip', src.strip === false ? '' : strip(open)],
   ];
