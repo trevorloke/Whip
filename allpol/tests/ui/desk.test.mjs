@@ -1,0 +1,313 @@
+// The desk from straight above, on its bare stand (tests/ui/stand/desk.html): what the player does, and what the desk
+// answers. The fixtures are the played pages (design/PLAYED.md) and cases made to strain it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { audit } from './_contrast.mjs';
+import { sit } from './stand/sit.mjs';
+import { seats, scaleFor } from '../../ui/desk/lay.js';
+import { firstWords, lightFor, andList } from '../../ui/desk/pieces.js';
+import { FACES } from '../../ui/desk/faces.js';
+
+const read = (p) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+const CASES = ['first-fortnight', 'recess', 'debts', 'vote', 'first', 'quiet', 'reporter'];
+const T = { timeout: 180000 };
+/** Everything of the page that lies on top of a word of another thing: nothing may. */
+const covered = (page) => page.evaluate(() => {
+  const own = (el) => el.closest('.dk-notice, .dk-who, .dk-shadow, .dk-plate, .dk-folder, .dk-diary, .dk-news, .dk-prop, .dk-end, .dk-when-card, .dk-over, .dk-strip');
+  const out = [], w = document.createTreeWalker(document.querySelector('.dk-over') || document.querySelector('.dk-stage'), NodeFilter.SHOW_TEXT), range = document.createRange();
+  for (let t = w.nextNode(); t; t = w.nextNode()) {
+    const el = t.parentElement;
+    if (!/\S/.test(t.nodeValue) || el.closest('style, .sb-sr, [aria-hidden="true"]') || !el.checkVisibility()) continue;
+    range.selectNodeContents(t);
+    for (const r of range.getClientRects()) for (const k of [0.1, 0.5, 0.9]) {
+      const x = r.left + r.width * k, y = r.top + r.height / 2;
+      if (r.width < 4 || y > innerHeight - 1 || y < 1) continue;                    // below the window: the page scrolls to it
+      const top = document.elementFromPoint(x, y);
+      if (!top || own(top) !== own(el)) out.push(`"${t.nodeValue.trim().slice(0, 30)}" under ${top?.className || 'the edge of the window'}`);
+    }
+  }
+  return [...new Set(out)];
+});
+
+test('the small rules of the desk', () => {
+  assert.equal(firstWords('No. The winter port people come Tuesday. I need the hour.'), 'No. The winter port people come Tuesday.');
+  assert.equal(andList(['Zinck', 'MacIsaac', 'Murphy']), 'Zinck, MacIsaac and Murphy');
+  for (const [planned, light] of [[0, 'morning'], [70, 'morning'], [80, 'afternoon'], [149, 'afternoon'], [160, 'dusk'], [223, 'dusk'], [224, 'night'], [240, 'night']]) assert.equal(lightFor({ open: 224, planned }), light, `${planned} hours`);
+  // the stage is scaled as a whole: a print is the same print at 1920, and the things spread over what is left
+  assert.equal(scaleFor(1280, 800).s, 1); assert.equal(scaleFor(1920, 1080).s, 1.35); assert.ok(scaleFor(1920, 1080).more > 100);
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    const at = seats([...'wwwhhh'].slice(6 - n).map((c) => (c === 'w' ? 'work' : 'home')));
+    assert.equal(at.length, n);
+    for (let i = 1; i < n; i++) assert.ok(at[i].x >= at[i - 1].x + at[i - 1].w, 'nobody lies on somebody else');
+    if (n > 2) assert.ok(new Set(at.map((p) => p.y)).size > 1, 'and nobody used a ruler');
+  }
+});
+
+test('the faces: a print belongs to one person, and fits the name', () => {
+  const lib = read('assets/portraits/index.json').portraits, seen = new Map();
+  for (const [name, ids] of Object.entries(FACES)) for (const id of ids) {
+    if (!/^fic_/.test(id)) { assert.match(id, /^(pool|player)-[mw]\d0-\d\d$/); }
+    if (/^pool/.test(id)) assert.ok(!seen.has(id), `${id} is ${seen.get(id)} and ${name}`);
+    seen.set(id, name);
+  }
+  // those who come to the desk in the played fortnights have a print now, whatever the pool holds, and no two the same
+  const desk = ['Gord Gallant', 'Betty MacNeil', 'Norma MacKinnon', 'Terry Smeltzer', 'Peter Crowell', 'Keith Murphy', 'Dorothy Zinck', 'Wendell MacIsaac', 'Norman Hendriks', 'Verne Burry', 'Allan Hatfield', 'Sandy MacRury', 'Karen Arsenault', 'Gary Snook', 'Dale Gillis', 'Barry Rafuse'];
+  const first = desk.map((n) => FACES[n].find((id) => lib[id]?.files));
+  assert.ok(first.every(Boolean), desk.filter((_, i) => !first[i]).join(', '));
+  assert.equal(new Set(first).size, desk.length);
+  const women = new Set(['Betty MacNeil', 'Norma MacKinnon', 'Joan Theriault', 'Dorothy Zinck', 'Karen Arsenault', 'Donna Armstrong']);
+  for (const [name, ids] of Object.entries(FACES)) for (const id of ids) if (lib[id]?.presents) assert.equal(lib[id].presents, women.has(name) ? 'woman' : 'man', `${name}: ${id}`);
+});
+
+test('at 390 by 844 the notice, the next step and four people stand on the first screen, and a finger hits everything', T, async () => {
+  const t = await sit('chair=0', { width: 390 });
+  try {
+    const at = await t.page.evaluate(() => {
+      const bar = document.querySelector('.dk-strip').getBoundingClientRect().top, r = (e) => e.getBoundingClientRect();
+      return { bar, notice: r(document.querySelector('.dk-notice')).bottom, next: r(document.querySelector('.dk-next')).bottom, people: [...document.querySelectorAll('.dk-who')].filter((e) => r(e.querySelector('.dk-slip b')).bottom < bar && r(e.querySelector('.dk-print')).top > 0).length, print: r(document.querySelector('.dk-print')).width, wide: document.documentElement.scrollWidth, head: r(document.querySelector('.dk-when-card')).bottom, top: r(document.querySelector('.dk-notice')).top };
+    });
+    assert.ok(at.notice < at.bar && at.next < at.bar, 'the notice and the next step');
+    assert.ok(at.people >= 4, `${at.people} people on the first screen`);
+    assert.ok(at.print >= 96, 'a face can be read');
+    assert.ok(at.wide <= 390, 'nothing scrolls sideways');
+    assert.ok(at.head <= at.top + 1 && at.top < 100, 'the date and the name take one row');
+    assert.deepEqual(await t.small(), []);
+    for (const q of ['recess', 'debts', 'quiet']) { await t.open(`chair=0&case=${q}`); assert.deepEqual(await t.small(), [], q); assert.ok(await t.page.evaluate(() => document.documentElement.scrollWidth) <= 390, q); }
+    // a card, a folder and the diary, whole on the phone
+    await t.open('chair=0');
+    for (const s of ['.dk-person', '.dk-folder', '.dk-diary']) {
+      await t.page.tap(s);
+      await t.page.waitForSelector('.dk-over');
+      assert.deepEqual(await t.small(), [], s);
+      assert.deepEqual(await t.page.evaluate(() => [...document.querySelectorAll('.dk-held *')].filter((e) => { const r = e.getBoundingClientRect(); return e.checkVisibility() && !e.closest('[aria-hidden="true"]') && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.className)), [], `${s}: nothing past the side`);
+      await t.page.tap('button[data-dk=close]');
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('the desk says about 250 words, says the hours once, and nothing lies on a word', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    for (const q of CASES) for (const [width, height] of [[1280, 800], [1920, 1080], [1536, 730]]) {
+      await t.page.setViewportSize({ width, height });
+      await t.open(`chair=0&case=${q}`);
+      const n = await t.words();
+      assert.ok(n <= 270, `${q}: ${n} words`);
+      assert.deepEqual(await covered(t.page), [], `${q} at ${width}`);
+      const s = await t.page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, high: document.documentElement.scrollHeight - innerHeight, hours: document.querySelector('.dk-stage').innerText.match(/\b224\b|\b214\b/g)?.length || 0 }));
+      assert.ok(s.wide <= 0 && s.high <= 1, `${q} at ${width}: the desk is the window`);
+      assert.ok(s.hours <= 1, `${q}: the hours of the fortnight stand once`);
+    }
+    // a taken folder is the fullest desk there is
+    await t.page.setViewportSize({ width: 1280, height: 800 });
+    for (const q of CASES.slice(0, 3)) {
+      await t.open(`chair=0&case=${q}`);
+      await t.key('a'); await t.page.click('[data-dk=take]'); await t.key('Escape');
+      assert.deepEqual(await covered(t.page), [], `${q}, planned`);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('by keyboard: everything in reading order, a letter or a number for each, and the focus is never lost', T, async () => {
+  const t = await sit('chair=0');
+  const on = () => t.page.evaluate(() => document.activeElement?.dataset?.focusKey || document.activeElement?.className || '');
+  try {
+    await t.page.evaluate(() => { document.activeElement?.blur(); });
+    const order = [];
+    for (let i = 0; i < 17; i++) { await t.key('Tab'); order.push(await on()); }
+    assert.deepEqual(order.map((k) => k.replace(/^dk-p-.*/, 'person')), ['dk-notice', 'dk-next', ...Array(6).fill('person'), 'dk-shadow', 'dk-diary', 'dk-f-karen', 'dk-f-gary', 'dk-news', 'dk-phone', 'dk-rooms', 'dk-drawer', 'dk-end']);
+    // a number turns a print over, a number answers, and the focus is on the same person again
+    await t.key('1');
+    assert.match(await t.page.textContent('.dk-over h2'), /Norman Hendriks/);
+    await t.key('1');
+    await t.page.waitForSelector('.dk-over', { state: 'detached' });
+    assert.deepEqual(await t.log(), [['answer', order[2].slice(5), 'yes']]);
+    assert.match(await t.page.textContent('.dk-who'), /Yes\. 12 hours\./);
+    assert.match(await on(), /^dk-p-/);
+    // and it can be taken back until the fortnight ends
+    await t.key('Tab');
+    assert.match(await on(), /^dk-r-/);
+    await t.key('Enter');
+    assert.deepEqual((await t.log()).map((x) => x[2]), [null]);
+    assert.match(await on(), /^dk-p-/, 'the focus goes back to the photograph');
+    for (const [k, name] of [['7', 'Dale Gillis'], ['n', 'What is counted next'], ['d', '3 to 16 December 1979'], ['a', 'Karen Arsenault’s folder'], ['b', 'Gary Snook’s folder']]) {
+      await t.key(k);
+      assert.equal(await t.page.textContent('.dk-over h2'), name, k);
+      for (let i = 0; i < 12; i++) await t.key('Tab');
+      assert.ok(await t.page.evaluate(() => !!document.activeElement.closest('.dk-over')), 'the tab key stays in the sheet');
+      await t.key('Escape');
+      assert.equal(await t.page.locator('.dk-over').count(), 0);
+      assert.ok((await on()).startsWith('dk-'), `${k}: the focus is back on the desk`);
+    }
+    for (const [k, what] of [['t', 'phone'], ['r', 'rooms']]) { await t.key(k); assert.equal(await t.page.evaluate(() => document.documentElement.dataset.opened), what); }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('the card: three lines, four answers with their price, and one tap answers', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    await t.page.click('.dk-person >> nth=1');
+    const card = await t.page.evaluate(() => ({ text: document.querySelector('.dk-card').innerText, answers: [...document.querySelectorAll('.dk-answer')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()), role: document.querySelector('.dk-over').getAttribute('role'), inputs: document.querySelectorAll('.dk input, .dk select, .dk textarea').length }));
+    assert.match(card.text, /Dorothy Zinck/); assert.match(card.text, /She wants/); assert.match(card.text, /You give/); assert.match(card.text, /Who pays/);
+    assert.deepEqual(card.answers.map((a) => a.split(/ (?=\d|nothing|one hour|it is out)/)[0]), ['Yes', 'My word', 'No, to her face', 'Leave it']);
+    for (const a of card.answers) assert.ok(a.split(' ').length > 2, `the price stands beside it: ${a}`);
+    assert.equal(card.role, 'dialog'); assert.equal(card.inputs, 0, 'nothing is a form');
+    await t.page.click('[data-how=word]');
+    await t.page.waitForSelector('.dk-over', { state: 'detached' });
+    // one word a fortnight: the next card says to whom it is out
+    await t.page.click('.dk-person >> nth=3');
+    assert.ok(await t.page.locator('[data-how=word]').isDisabled());
+    assert.match(await t.page.innerText('[data-how=word]'), /out already, to Dorothy Zinck: one in a fortnight/);
+    await t.key('Escape');
+    // the same answer again takes it back; so does the line under the card
+    await t.page.click('.dk-person .dk-slip >> nth=1');
+    assert.equal(await t.page.getAttribute('[data-how=word]', 'aria-pressed'), 'true');
+    await t.page.click('.dk-back');
+    assert.equal((await t.log()).pop()[2], null);
+    await t.key('Escape');
+    assert.equal(await t.page.locator('.dk-mark').count(), 0);
+    assert.deepEqual(await t.page.evaluate(() => [...new Set(globalThis.moments)].sort()), ['close-sheet', 'open-sheet', 'plan-cleared', 'plan-set']);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('a folder is a whole answer: one key pencils it in, and each line can be rubbed out', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    await t.key('a');
+    assert.match(await t.page.innerText('.dk-open'), /Goes up[\s\S]*Goes down[\s\S]*Karen bets/);
+    assert.equal(await t.page.locator('.dk-rub').count(), 0, 'nothing to rub out before it is in');
+    await t.page.click('[data-dk=take]');
+    await t.page.waitForSelector('.dk-rub');
+    assert.deepEqual(await t.log(), [['takeFolder', 'karen']]);
+    assert.equal(await t.page.evaluate(() => document.querySelector('.dk').dataset.light), 'dusk', 'the hours are spoken for, and the light turns');
+    const rows = await t.page.locator('.dk-rub').count();
+    await t.page.click('.dk-rub >> nth=0');
+    await t.page.waitForFunction((n) => document.querySelectorAll('.dk-rub').length === n - 1, rows);
+    assert.equal(await t.page.locator('.dk-lines li.is-out').count(), 1, 'the line stays, struck out');
+    await t.page.click('[data-dk="rub-hours"] >> nth=0');
+    await t.page.waitForFunction((n) => document.querySelectorAll('.dk-rub').length === n - 2, rows);
+    await t.key('Escape');
+    assert.equal(await t.page.locator('.dk-mark').count(), 5);
+    assert.match(await t.page.innerText('.dk-folder--a'), /Pencilled in/);
+    await t.key('d');
+    assert.match(await t.page.innerText('.dk-over'), /not spoken for/);
+    await t.page.click('[data-dk=clear]');
+    await t.page.waitForFunction(() => !document.querySelector('.dk-mark') && document.querySelector('.dk').dataset.light === 'morning');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('who is leaving lies face down, who has gone leaves the place, and what is coming loose says how long', T, async () => {
+  const t = await sit('chair=0&case=recess');
+  try {
+    const murphy = t.page.locator('.dk-who.is-going');
+    assert.match(await murphy.innerText(), /Keith\s+Murphy[\s\S]*Last time I ask/);
+    assert.equal(await murphy.locator('img').count(), await murphy.locator('.dk-print .dk-obj img').count(), 'the face is not shown');
+    await murphy.locator('button').first().click();
+    assert.match(await t.page.innerText('.dk-last'), /goes for good/, 'the danger is said before it is too late');
+    await t.key('Escape');
+    assert.match(await t.page.innerText('.dk-plate.is-cracked'), /Deputy chair[\s\S]*Loose\. One week left/);
+    assert.match(await t.page.innerText('.dk-plate.is-gone'), /Rafuse has it now/);
+    // the crack is the largest thing on the plate, and crosses no letter
+    const crack = await t.page.evaluate(() => { const p = document.querySelector('.dk-plate.is-cracked .dk-plate-in'), c = p.querySelector('.dk-cut'), range = document.createRange(); range.selectNodeContents(c); return { plate: p.offsetHeight, right: Math.max(...[...range.getClientRects()].map((r) => r.right)) - p.getBoundingClientRect().left, wide: p.offsetWidth }; });
+    assert.ok(crack.right < crack.wide * 0.7, `the letters end before the crack (${Math.round(crack.right)})`);
+    await t.open('chair=0&case=debts');
+    const gone = t.page.locator('.dk-who.is-gone');
+    assert.match(await gone.innerText(), /Keith Murphy/);
+    assert.equal(await gone.locator('button').count(), 0, 'nobody answers there');
+    // a word that has come due asks to be kept, put off once, or broken
+    await t.page.click('.dk-person >> nth=0');
+    assert.deepEqual(await t.page.locator('.dk-answer b').allTextContents(), ['Keep it', 'Ask for another day', 'Break it, to his face']);
+    await t.page.click('[data-how=later]');
+    assert.equal((await t.log())[0][0], 'settleWord');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('the end of the fortnight asks once when the diary is empty, says who was left, and then it is morning', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    await t.key('e');
+    assert.match(await t.page.innerText('.dk-over'), /The diary is empty[\s\S]*Take Karen’s, take Gary’s, or leave it empty\?/);
+    await t.key('Escape');
+    await t.key('2'); await t.key('3');
+    await t.page.waitForSelector('.dk-over', { state: 'detached' });
+    await t.key('e');
+    assert.match(await t.page.innerText('.dk-over'), /have had no answer[\s\S]*find out in the morning/, 'it says who');
+    assert.ok(!/Zinck/.test(await t.page.innerText('.dk-over h2')), 'and not who has one');
+    await t.page.click('[data-dk="end-now"]');
+    await t.page.waitForSelector('html[data-ready=morning]');
+    assert.ok((await t.page.evaluate(() => globalThis.moments)).includes('turn-commit'));
+    await t.page.click('[data-dk=desk]');
+    await t.page.waitForSelector('html[data-ready=desk]');
+    assert.match(await t.page.innerText('.dk-diary'), /17 to 30 December/);
+    // an empty diary with a folder taken from the question itself
+    await t.key('e');
+    await t.page.click('[data-dk="end-take"] >> nth=0');
+    await t.page.waitForSelector('html[data-ready=morning]');
+    assert.deepEqual((await t.log()).slice(-2).map((x) => x[0]), ['takeFolder', 'endFortnight']);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('the view from the chair comes once in a session, one key ends it, and reduced motion never sees it', T, async () => {
+  const t = await sit('chair=1', { reduced: false });
+  try {
+    // the stand is ready while the room is still there; the desk is under it
+    await t.page.waitForSelector('.dk-chair', { state: 'detached', timeout: 6000 });
+    assert.equal(await t.page.evaluate(() => sessionStorage.getItem('allpol.chair')), '1');
+    await t.page.evaluate(() => sessionStorage.clear());
+    await t.page.goto(t.page.url());
+    await t.page.waitForSelector('.dk-chair.is-here');
+    assert.match(await t.page.textContent('.dk-room-name'), /Nora Breen/, 'the name is on the plate');
+    await t.key('1');
+    await t.page.waitForSelector('.dk-chair', { state: 'detached', timeout: 1500 });
+    assert.equal(await t.page.locator('.dk-over').count(), 0, 'and the key does nothing else');
+    await t.page.goto(t.page.url());
+    await t.page.waitForSelector('html[data-ready]');
+    assert.equal(await t.page.locator('.dk-chair').count(), 0, 'once in a session');
+    await t.page.evaluate(() => sessionStorage.clear());
+    await t.page.emulateMedia({ reducedMotion: 'reduce' });
+    await t.page.goto(t.page.url());
+    await t.page.waitForSelector('html[data-ready]');
+    assert.equal(await t.page.locator('.dk-chair').count(), 0, 'not with reduced motion');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('every paper has the light of its own place, and every word can be read in all four lights', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    const at = await t.page.evaluate(() => [...document.querySelectorAll('.dk-sheet')].map((e) => { const r = e.getBoundingClientRect(); return [e.style.getPropertyValue('--x'), e.style.getPropertyValue('--y'), r.left, r.top].map(parseFloat); }));
+    assert.ok(at.length > 14);
+    for (const [x, y, left, top] of at) assert.ok(Math.abs(x - left) < 14 && Math.abs(y - top) < 14, `the light at ${x}, ${y} falls on what lies at ${Math.round(left)}, ${Math.round(top)}`);
+    for (const [width, height] of [[1280, 800], [390, 844]]) for (const light of ['morning', 'afternoon', 'dusk', 'night']) {
+      await t.page.setViewportSize({ width, height });
+      await t.open(`chair=0&light=${light}`);
+      assert.equal(await t.page.evaluate(() => document.querySelector('.dk').dataset.light), light);
+      const a = await audit(t.page);
+      assert.deepEqual(a.failures.map((f) => `${f.text} (${f.path}) ${f.ratio}`), [], `${light} at ${width}`);
+      assert.equal(a.overflow, null);
+      await t.page.click('.dk-person >> nth=0');
+      const b = await audit(t.page);
+      assert.deepEqual(b.failures.map((f) => `${f.text} (${f.path}) ${f.ratio}`), [], `the card by ${light} at ${width}`);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('a print that does not come leaves a card with the initials, and nothing on the desk is a dead button', T, async () => {
+  const t = await sit('chair=0&bare=1');
+  try {
+    assert.deepEqual(await t.page.evaluate(() => [...document.querySelectorAll('.dk button')].map((b) => b.dataset.dk).filter((k) => ['phone', 'rooms', 'news', 'drawer', 'house', 'run-on'].includes(k))), [], 'what opens nothing is no button');
+    await t.page.route('**/assets/portraits/*.avif', (r) => r.fulfill({ status: 200, contentType: 'image/avif', body: '' }));
+    await t.open('chair=0');
+    await t.page.waitForFunction(() => document.querySelectorAll('.dk-who .is-blank').length === 6, null, { timeout: 9000 });
+    assert.match(await t.page.innerText('.dk-who .is-blank'), /N\. ?H\./);
+  } finally { await t.close(); }
+});

@@ -15,7 +15,8 @@ export function sheetOf(base, more, name) {
 }
 
 /** standIn({ base, more, morning, cases }) → the methods of Game that the pages call, playing one case after another. */
-export function standIn({ base, more, morning, cases = ['first-fortnight', 'recess', 'debts'] }) {
+export function standIn({ base, more, morning, cases = ['first-fortnight', 'recess', 'debts'], light = null }) {
+  const share = { afternoon: 0.5, dusk: 0.8, night: 1 }[light];
   let round = 0, s = sheetOf(base, more, cases[0]), page = null;
   const open = () => 44 + (s.notice?.kind === 'question' ? 32 : 0);
   const claims = new Map();
@@ -31,7 +32,7 @@ export function standIn({ base, more, morning, cases = ['first-fortnight', 'rece
   return {
     log: [],
     get round() { return round; },
-    desk: () => clone(s),
+    desk() { const d = clone(s); if (share) d.diary.planned = Math.round(d.diary.open * share); return d; },
     answer(id, how) { this.log.push(['answer', id, how]); at(id).answered = how; settle(); },
     settleWord(id, how) { this.log.push(['settleWord', id, how]); at(id).answered = how; settle(); },
     takeFolder(id) {

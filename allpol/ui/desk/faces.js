@@ -6,7 +6,7 @@
 // fits the name (the families of surnames in the print's ledger).
 //
 // The table is by surname, or by full name where two share one. The words of the two December fortnights and the
-// played pages use these names; a name that is not here gets no print and no invented one (print() returns null).
+// played pages use these names; a name that is not here gets no print and no invented one (face() returns null: the desk shows a card with the initials in pencil).
 import { esc } from '../../art/index.js';
 
 /** name → [prints, best first]. */
@@ -25,7 +25,7 @@ export const FACES = Object.freeze({
   'Norman Hendriks': ['pool-m60-06', 'player-m60-05'],       // clerk of the committee
   'Verne Burry': ['pool-m60-04', 'player-m60-06'],           // chair of the Atlantic caucus
   'Allan Hatfield': ['pool-m50-02', 'player-m50-03'],        // the friend
-  'Sandy MacRury': ['fic_sandy_macrury', 'player-m30-06'],   // the Chronicle: he has a file and a print in the game already
+  'Sandy MacRury': ['fic_sandy_macrury'],   // the Chronicle: he has a file and a print in the game already
   // the two aides
   'Karen Arsenault': ['pool-w30-05', 'player-w30-02'],
   'Gary Snook': ['pool-m30-03', 'player-m30-06'],
@@ -37,8 +37,9 @@ export const FACES = Object.freeze({
   'Donna Armstrong': ['pool-w50-04', 'player-w40-02'],
   'Albert Paquette': ['pool-m60-10'],
   'Laurent Roy': ['pool-m40-03'],
-  'Ross Henderson': ['pool-m60-05', 'player-m40-03'],
-  'James Truax': ['pool-m50-01'],
+  'Ross Henderson': ['pool-m60-05'],
+  'James Truax': ['pool-m30-05'],
+  'Duncan McCallum': ['pool-m50-01'],
   'Cecil Olson': ['pool-m60-11'],
   'Rick Smith': ['pool-m30-01', 'player-m30-05'],
 });

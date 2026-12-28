@@ -50,7 +50,7 @@ export function thing(name, light, w) {
  *  (it is multiplied into it), so the shadow of the window's bars runs over both. */
 export function print(name, { sizes, avoid, cls = '', lazy } = {}) {
   const img = facePhoto(name, { sizes, avoid, lazy });
-  return `<span class="dk-print dk-sheet${cls ? ` ${cls}` : ''}${img ? '' : ' is-blank'}" aria-hidden="true"><span class="dk-print-in">${img}</span></span>`;
+  return `<span class="dk-print dk-sheet${cls ? ` ${cls}` : ''}${img ? '' : ' is-blank'}" aria-hidden="true">${img ? `<span class="dk-print-in">${img}</span>` : `<span class="dk-pencil">${esc(String(name || '').replace(/^\w+\. /, '').split(/\s+/).map((w) => w[0]).join('. '))}.</span>`}</span>`;
 }
 
 /** A line and its day: the day is added only where the line does not say it. */
@@ -76,7 +76,7 @@ export const pencilled = (p) => (p.answered === 'yes' && p.hours ? `Yes. ${cap(p
 export function person(p, i, light, { avoid } = {}) {
   const gone = p.trust === 'Gone', going = !gone && !!p.going;
   if (gone) {
-    return `<div class="dk-who is-gone"><span class="dk-place" aria-hidden="true"></span><p class="dk-tag dk-sheet"><b>${esc(p.name)}</b> <span>${esc(dot(p.why))}</span></p></div>`;
+    return `<div class="dk-who is-gone"><span class="dk-place" aria-hidden="true"></span><p class="dk-tag dk-sheet"><b>${esc(p.name)}.</b> <span>${esc(dot(p.why))}</span></p></div>`;
   }
   const back = going ? (thing('print-back', light, 124) || '') : '';
   const pic = going
@@ -120,13 +120,13 @@ export function folder(f, i, light) {
     <span class="dk-label dk-sheet"><b>${esc(f.aide)}’s folder</b> <span class="dk-said">“${esc(f.says)}”</span>${f.taken ? ' <span class="dk-pencil">Pencilled in</span>' : num(f.of) ? ` <span class="dk-hours">Right ${esc(f.right)} times of ${esc(f.of)}</span>` : ''}</span></button>`;
 }
 
-const spoken = (d) => { const left = num(d?.open) - num(d?.planned); return !num(d?.planned) ? 'None is spoken for.' : left > 0 ? `${left} are not spoken for.` : left === 0 ? 'All of them are spoken for.' : `That is ${-left} too many.`; };
+const spoken = (d) => { const left = num(d?.open) - num(d?.planned); return !num(d?.planned) ? 'None is spoken for.' : left > 0 ? `${left} not spoken for.` : left === 0 ? 'All of them are spoken for.' : `That is ${-left} too many.`; };
 /** The diary lies open and empty. An answer goes in as a pencil line. */
 export function diary(s, light) {
   const d = s.diary || {}, lines = d.lines || [], room = lines.length > 7 ? 6 : 7;
   const pic = thing('diary', light);
   return `<button type="button" class="dk-diary${pic ? ' has-thing' : ''}" data-dk="diary" data-focus-key="dk-diary" aria-keyshortcuts="D">${pic || '<span class="dk-cover" aria-hidden="true"></span>'}
-    <span class="dk-page dk-sheet"><b>${esc(s.when?.line || 'The fortnight')}</b> <span>The fortnight has ${num(d.open)} hours. ${esc(spoken(d))}</span>${d.tired ? ` <span class="dk-warn">${esc(dot(d.tired))}</span>` : ''}${d.over ? ` <span class="dk-warn">${esc(dot(d.over))}</span>` : ''}</span>
+    <span class="dk-page dk-sheet"><b>${esc(s.when?.line || 'The fortnight')}</b> <span>${num(d.open)} hours. ${esc(spoken(d))}</span>${d.tired ? ` <span class="dk-warn">${esc(dot(d.tired))}</span>` : ''}${d.over ? ` <span class="dk-warn">${esc(dot(d.over))}</span>` : ''}</span>
     <span class="dk-page dk-page--r dk-sheet">${lines.slice(0, room).map((l) => `<span class="dk-line dk-pencil"><span>${esc(l.label)}</span> <i>${esc(l.hours)}</i></span>`).join(' ')}${lines.length > room ? ` <span class="dk-line dk-pencil">and ${words(lines.length - room)} more</span>` : ''}</span></button>`;
 }
 

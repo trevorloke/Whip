@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- A bare stand for the desk and the morning after: the look's style sheets and one script. Nothing of the game is
      loaded but what the two pages load themselves. ?case=recess,debts plays those desks; ?page=morning opens the
-     morning after; ?chair=0 leaves out the view from the chair; ?bare=1 is a desk where nothing else opens. -->
+     morning after; ?chair=0 leaves out the view from the chair; ?bare=1 is a desk where nothing else opens;
+     ?light=night is a diary as full as that light. -->
 <html lang="en" data-theme="day" data-look="poster">
 <head>
 <meta charset="utf-8">
@@ -36,7 +37,7 @@ const q = new URLSearchParams(location.search), root = document.getElementById('
 const read = async (n) => (await fetch(`tests/fixtures/game/${n}.json`)).json();
 const [base, more, morning] = await Promise.all([read('sheet'), read('more'), read('morning')]);
 const cases = q.get('case')?.split(',') || undefined;
-const game = standIn({ base, more, morning, cases });
+const game = standIn({ base, more, morning, cases, light: q.get('light') });
 const said = (k) => () => { document.documentElement.dataset.opened = k; };
 const open = q.has('bare') ? {} : Object.fromEntries(['phone', 'rooms', 'news', 'drawer', 'house', 'runOn'].map((k) => [k, said(k)]));
 if (more.sheets[cases?.[0]]?.quiet == null) delete open.runOn;

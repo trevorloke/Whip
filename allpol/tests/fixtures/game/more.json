@@ -30,7 +30,7 @@
       "when": { "line": "31 December 1979 to 13 January 1980", "from": "31 December 1979" },
       "notice": { "line": "The Atlantic caucus decides on heating oil. Two are with you, one is against.", "day": "Friday 11 January", "kind": "question", "id": "q:heating-oil", "lines": ["Mr. Burry and Mr. Ernst would still not say."] },
       "six": [
-        { "id": "word:mccallum", "who": "boyle", "name": "Clifford Boyle", "sex": "m", "does": "who holds your word, Algoma", "trust": "Civil", "why": "you promised him a day in December", "says": "The ninth. It's when the hall's free.", "wants": "the day you promised him.", "gives": "the ninth, and two nights on trains.", "pays": { "who": "Norman Hendriks", "line": "The rail people want their answer that week." }, "hours": "10 hours", "day": "Wednesday 9 January", "odds": null, "side": "work", "marked": false, "owed": "You gave your word on 13 December.", "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "word:mccallum", "who": "mccallum", "name": "Duncan McCallum", "sex": "m", "does": "who holds your word, Algoma", "trust": "Civil", "why": "you promised him a day in December", "says": "The ninth. It's when the hall's free.", "wants": "the day you promised him.", "gives": "the ninth, and two nights on trains.", "pays": { "who": "Norman Hendriks", "line": "The rail people want their answer that week." }, "hours": "10 hours", "day": "Wednesday 9 January", "odds": null, "side": "work", "marked": false, "owed": "You gave your word on 13 December.", "reaches": null, "going": null, "answered": null, "over": null },
         { "id": "ask:hendriks", "who": "hendriks", "name": "Norman Hendriks", "sex": "m", "does": "clerk of your committee", "trust": "Friend", "why": "you had read the file", "says": "You put the dry dock first. The rail people want the reason in writing.", "wants": "six pages they cannot quarrel with.", "gives": "three evenings, and the end of a long argument.", "pays": { "who": "Verne Burry", "line": "It takes the nights before his caucus." }, "hours": "19 hours", "day": null, "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
         { "id": "word:macrury", "who": "macrury", "name": "Sandy MacRury", "sex": "m", "does": "the Chronicle-Herald, Halifax", "trust": "Civil", "why": "you gave him your word before Christmas", "says": "The twelfth and the thirteenth. You said.", "wants": "the two days that you promised.", "gives": "the two days, on the docks, in January.", "pays": { "who": "Betty MacNeil", "line": "Her supper is on the twelfth, in Saint John." }, "hours": "16 hours", "day": "Saturday 12 January", "odds": null, "side": "home", "marked": false, "owed": "You gave your word on 15 December.", "reaches": null, "going": null, "answered": null, "over": null },
         { "id": "ask:macneil", "who": "macneil", "name": "Betty MacNeil", "sex": "f", "does": "treasurer of your riding association", "trust": "Civil", "why": "the printer is paid", "says": "The supper is the twelfth. Two hundred tickets, and your name is on them.", "wants": "you at the head table, saying grace.", "gives": "one Saturday evening.", "pays": { "who": "Sandy MacRury", "line": "He has you on the Halifax docks that day." }, "hours": "8 hours", "day": "Saturday 12 January", "odds": "Should come off", "side": "home", "marked": true, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
@@ -41,7 +41,7 @@
         { "label": "Deputy chair, Atlantic caucus", "weeksLeft": null, "gap": "Barry Rafuse has it now.", "mend": null },
         { "label": "Committee on Transport", "weeksLeft": null, "gap": null, "mend": null }
       ],
-      "owed": ["Clifford Boyle: a day in Algoma, Wednesday 9 January", "Sandy MacRury: two days in Halifax, 12 and 13 January"],
+      "owed": ["Duncan McCallum: a day in Algoma, Wednesday 9 January", "Sandy MacRury: two days in Halifax, 12 and 13 January"],
       "diary": { "open": 224, "planned": 0, "tired": "You are tired. Ten hours fewer this fortnight.", "over": null, "evenings": null, "lines": [] },
       "news": { "paper": "The Evening Times-Globe", "line": "Association supper sold out" }
     },
@@ -105,7 +105,7 @@
     },
     "fell": {
       "story": "You kept two men out of the corridor and it was not enough by one.",
-      "first": { "result": "The government falls, 136 to 135.", "changed": false, "without": "Without you it fell by three.", "yourVote": "You stood with your side.", "owe": "You owe Mr. Boyle a day in Algoma, by 4 February.", "nearest": "Kenneth Van Dusen was the nearest. He wanted his own vote, once, and the other side rang first.", "odds": "Your whip gave it six chances in ten." }
+      "first": { "result": "The government falls, 136 to 135.", "changed": false, "without": "Without you it fell by three.", "yourVote": "You stood with your side.", "owe": "You owe Mr. McCallum a day in Algoma, by 4 February.", "nearest": "Kenneth Van Dusen was the nearest. He wanted his own vote, once, and the other side rang first.", "odds": "Your whip gave it six chances in ten." }
     }
   }
 }

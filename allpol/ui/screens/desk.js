@@ -15,7 +15,7 @@ import { deskTop, deskVars, deskWarm } from '../kit/deskset.js';
 import { moment } from '../kit/stage.js';
 import { loadPlates, installPlateErrors } from '../kit/plate.js';
 import { loadFaces, lostFace } from '../desk/faces.js';
-import { lay, seats, isStage } from '../desk/lay.js';
+import { lay, seats, isStage, moreRoom } from '../desk/lay.js';
 import { sitDown } from '../desk/chair.js';
 import * as P from '../desk/pieces.js';
 
@@ -39,7 +39,7 @@ export async function sitAt(root, source) {
 /** The things on the desk in the order a person would read them: [name, html]. */
 function things(s, light, src) {
   const open = src.open || {}, avoid = src.avoid || null;
-  const six = order(s.six || []), at = seats(six.map((p) => p.side));
+  const six = order(s.six || []), at = seats(six.map((p) => p.side), moreRoom());
   return [
     ['surface', deskTop(light)],
     ['when', `<p class="dk-when-card dk-sheet"><b>${esc(s.when?.line || '')}</b>${s.you?.name ? `<span>${esc(s.you.name)}</span>` : ''}</p>`],
@@ -66,7 +66,7 @@ function strip(open) {
   return keys.length ? `<nav class="dk-strip" aria-label="Keys"><button type="button" class="dk-cap is-on" data-dk="top" aria-current="page">Desk</button>${keys.map(([k, l]) => `<button type="button" class="dk-cap" data-dk="${k}">${l}</button>`).join('')}</nav>` : '';
 }
 
-const part = ([k, html, at]) => `<div class="dk-part" data-part="${esc(k)}"${at ? ` style="${at}"` : ''}>${html}</div>`;
+const part = ([k, html, at]) => `<div class="dk-part" data-part="${esc(k)}"${at ? ` style="${at}" data-at="${at}"` : ''}>${html}</div>`;
 function shell(s, src) {
   const light = P.lightFor(s.diary);
   return `<div class="dk" data-light="${light}" data-people="${(s.six || []).length}"><div class="dk-view"><div class="dk-stage" style="${esc(deskVars(light))}"><h1 class="sb-sr">Your desk, ${esc(s.when?.line || 'this fortnight')}</h1>${things(s, light, src).map(part).join('')}</div></div></div>`;
@@ -95,7 +95,7 @@ function attach(root, src) {
     for (const [k, html, at] of list) {
       let el = stage.querySelector(`:scope > [data-part="${CSS.escape(k)}"]`);
       if (!el) { el = document.createElement('div'); el.className = 'dk-part'; el.dataset.part = k; (before ? before.after(el) : stage.prepend(el)); }
-      if (at && el.getAttribute('style') !== at) el.setAttribute('style', at);
+      if (at && el.dataset.at !== at) { el.setAttribute('style', at); el.dataset.at = at; }
       if (k !== 'surface' && drawn.get(k) !== html) { el.innerHTML = html; if (/^p:|^diary/.test(k)) el.classList.add('is-fresh'); }
       drawn.set(k, html); before = el;
     }
@@ -260,7 +260,7 @@ function attach(root, src) {
   }
   const onError = (e) => { const t = e.target; if (t?.classList?.contains('dk-photo')) { lostFace(t.dataset.face); redraw(); } };
   let frame = 0;
-  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(relay); };
+  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { put(s); relay(); }); };
 
   desk.addEventListener('click', onClick);
   desk.addEventListener('error', onError, true);
