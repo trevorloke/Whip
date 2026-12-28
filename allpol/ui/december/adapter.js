@@ -171,7 +171,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
   /** Who pays for a yes: whoever wants the same day or the same thing and is still waiting, or home. */
   function paysOf(half, p, i) {
     if (!p.evenings) for (const q of cards(half)) if (q !== p && !['no', 'later', 'break'].includes(said(half)[q.who]) && ((p.day && q.day && p.date === q.date) || (p.thing && p.thing === q.thing))) return { who: q.call, line: q.loses };
-    return { who: 'Home', line: M.home.loses[(half + i) % 2] };
+    return { who: 'Home', line: M.home.loses[half * F(0).asks.length + i] };   // a line for every chair of both desks: none is read twice
   }
 
   // ---- what came of it

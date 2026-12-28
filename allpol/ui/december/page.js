@@ -66,7 +66,7 @@ export async function open(root) {
   /** The morning page: after the first fortnight to the desk, after the second begin again or the title page. */
   function last() {
     const page = G.morning();
-    return slot.half ? { page: { ...page, desk: 'Begin again', more: 'The title page' }, open: { more: title }, onDesk: again } : { page, onDesk: () => { G.next(); go('the second desk'); } };
+    return slot.half ? { page: { ...page, desk: 'Begin again', more: 'The title page', end: 'The two fortnights end here. What you did is kept until you begin again.' }, open: { more: title }, onDesk: again } : { page, onDesk: () => { G.next(); go('the second desk'); } };
   }
 
   // ---- what the telephone and the drawer open

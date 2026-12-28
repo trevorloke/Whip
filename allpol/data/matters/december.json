@@ -17,7 +17,18 @@
     "chan": { "name": "Louise Chan", "call": "Louise", "sex": "f", "does": "keeps your diary in Ottawa" }
   },
   "home": {
-    "loses": ["There is a plate in the oven at home, with another plate on top of it.", "There is a note for you on the refrigerator. It begins \"Dear Member\"."]
+    "loses": [
+      "There is a plate in the oven at home, with another plate on top of it.",
+      "You phoned home on Sunday. Whoever picked up said that you were out.",
+      "The lights are still in their box at home. The ladder has been out since Saturday.",
+      "Somebody at home has shovelled your side of the driveway too, and left the shovel where you will see it.",
+      "There is a note for you on the refrigerator. It begins \"Dear Member\".",
+      "The tree is up at home. One side of it has been left for you to do.",
+      "The Christmas cards have gone out from home. Somebody signed your name, and did it well.",
+      "There is a present for you under the tree at home. It is flat, and it feels like a calendar.",
+      "They have stopped setting your place at home. They put the gravy there.",
+      "Your chair at home has the clean laundry in it. It has been folded since Wednesday."
+    ]
   },
   "fortnights": {
     "vote": {

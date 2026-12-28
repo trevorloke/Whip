@@ -73,6 +73,7 @@ export function openNight(o) {
   }
   const his = () => { if (H.otherParty) brokerEvening(H, C, -side, broker.book, n.round, { hours: brokerHours }); };
   function closeEvening() {
+    const was = whole();
     if (side < 0) his();
     const knew = new Set(C.mem.flatMap((x) => x.pushes.filter((p) => heardOf(x, p))));
     R.gossip(H, C, n.round);
@@ -81,7 +82,8 @@ export function openNight(o) {
     n.base = { ...n.now };
     n.round++;
     // where he goes first in the evening, whoever told you where he stands tells you of it: the card says why a name has moved
-    if (n.round < T.rounds) { openEvening(); n.heard.push(...fresh((p) => p.round === n.round)); return; }
+    if (n.round < T.rounds) { openEvening(); n.heard.push(...fresh((p) => p.round === n.round)); n.shift = whole() - was; return; }
+    n.shift = whole() - was;
     n.now = Object.fromEntries(n.sheet.map((id) => [id, word(by.get(id))]));
     n.did = [];
     const V = read(); n.oddsLast = V.P;
@@ -114,6 +116,9 @@ export function openNight(o) {
     m *= side; if (n.how === 'away') m -= 1; if (n.how === 'against') m -= 2;
     return m;
   }
+  /** The number the first sentence says, and what is said when it has moved and nothing else on the card shows why. */
+  const whole = () => Math.round(estimate(read())) || 0;
+  const moved = (d) => `The count is ${W.num(Math.abs(d))} ${d > 0 ? 'better' : 'worse'}.`;
   const oddsNow = (V = read()) => (n.how === 'side' ? V.P : V.P + V.gain(-side * (n.how === 'against' ? 2 : 1)));
   /** Can he be brought to his feet for this side, or only to stay away? On confidence nobody crosses. */
   const capped = (x) => T.stayAway && C.conf === 'confidence' && ((x.line === 'yea' && side < 0) || (x.line === 'nay' && side > 0));
@@ -243,6 +248,7 @@ export function openNight(o) {
     for (const [p, k] of Object.entries(n2)) { const wd = W.partyWord(p, o.parties); out.push(k === 1 ? `One ${wd.one} says that ${Rival} has been to see him.` : `${W.cap(W.num(k))} ${wd.one}s say that ${Rival} has been to see them.`); }
     if (!out.length) out.push(`Nobody tells you where ${Rival} was last night.`);
     for (const id of n.phase === 'evening' ? n.whip : []) { const w = person(id).w; out.push(whipLine(by.get(id), `${w.sir}${w.sir.endsWith('s') ? '’' : '’s'} own whip`, by.get(id).m.party === H.party ? w.sir : w.him)); }
+    if (n.shift) out.push(moved(n.shift));
     return [...new Set(out)];
   }
   function owedLines() {
@@ -268,9 +274,9 @@ export function openNight(o) {
     let sit = '', spent = 0, line = '';
     if (m.k === 'sound') {
       if (x.away || x.sounded || hoursLeft() < T.h.sound) return no('Not tonight.');
-      sound(H, x, book); spent = T.h.sound; sit = `ask-${P.wants[0]}`;
+      const was = whole(); sound(H, x, book); spent = T.h.sound; sit = `ask-${P.wants[0]}`; const d = whole() - was, lean = W.LEAN[word(x)].toLowerCase();
       const said = say(sit, id, w) + (P.bar ? ` ${say(`bar-${P.bar}`, id, w)}` : '');
-      return done(x, m, spent, before, said, W.LEAN[word(x)] === W.LEAN[before] ? `It is as you were told: ${W.LEAN[word(x)].toLowerCase()}.` : `It is not what you were told. ${W.LEAN[word(x)]}.`);
+      return done(x, m, spent, before, said, W.LEAN[word(x)] === W.LEAN[before] ? (d ? `It is as you were told, ${lean}, ${d > 0 ? 'and nearer than that' : 'but not as near as that'}. ${moved(d)}` : `It is as you were told: ${lean}.`) : `It is not what you were told. ${W.LEAN[word(x)]}.`);
     }
     if (m.k === 'reach') {
       if (!o.reach || o.reach.id !== id || n.reached || x.away) return no('That has been done.');

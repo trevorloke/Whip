@@ -126,7 +126,7 @@ export function folder(f, i, light) {
     <span class="dk-label dk-sheet"><b>${esc(f.aide)}’s folder</b> <span class="dk-said">“${esc(f.says)}”</span>${f.taken ? ' <span class="dk-pencil">Pencilled in</span>' : num(f.of) ? ` <span class="dk-hours">Right ${esc(f.right)} times of ${esc(f.of)}</span>` : ''}</span></button>`;
 }
 
-const spoken = (d) => { const left = num(d?.open) - num(d?.planned); return !num(d?.planned) ? 'None is spoken for.' : left > 0 ? `${left} not spoken for.` : left === 0 ? 'All of them are spoken for.' : `That is ${-left} too many.`; };
+const spoken = (d) => { const left = num(d?.open) - num(d?.planned); return !num(d?.planned) ? (d?.evenings ? 'Only the evenings are spoken for.' : 'None is spoken for.') : left > 0 ? `${left} not spoken for.` : left === 0 ? 'All of them are spoken for.' : `That is ${-left} too many.`; };
 /** The diary lies open and empty. An answer goes in as a pencil line. */
 export function diary(s, light) {
   const d = s.diary || {}, lines = d.lines || [], room = lines.length > 7 ? 6 : 7;

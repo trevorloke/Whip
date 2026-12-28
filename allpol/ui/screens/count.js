@@ -70,7 +70,7 @@ function own(you) {
   return `<div class="ct-own"><p id="ct-own-k">Your own vote, ${esc(you.sir)}</p><div role="radiogroup" aria-labelledby="ct-own-k">${you.may.map((h) => `<button type="button" role="radio" class="ct-vote" data-do="vote" data-how="${h}" data-fk="v-${h}" aria-checked="${you.how === h}" tabindex="${you.how === h ? 0 : -1}"><span>${YOURS[h]}</span></button>`).join('')}</div>${you.cost ? `<p class="ct-own-cost">${esc(you.cost)}</p>` : ''}</div>`;
 }
 function card(v, U) {
-  const day = v.phase !== 'evening', since = !day && v.round > 1 ? [...v.heard, ...v.mate.did] : [];
+  const day = v.phase !== 'evening', since = day ? v.heard || [] : v.round > 1 ? [...v.heard, ...v.mate.did] : [];
   const loud = loudOnes(v), rest = v.people.filter((p) => !loud.includes(p));
   const key = ` <span>${[v.people.some((p) => p.pen === 'faint') && 'Pencil: they say.', v.people.some((p) => p.pen === 'ink') && 'Underlined: they told you.'].filter(Boolean).join(' ')}</span>`;
   const faces = loud.some((p) => face(p.name, { avoid: U.avoid }));
@@ -224,7 +224,7 @@ function attach(root, src) {
   function night() {
     if (busy || v.phase !== 'evening') return;
     const go = () => {
-      game.countNight(id); v = game.count(id); settle();
+      game.countNight(id); v = game.count(id); settle(); say('');   // what was read out last belongs to the page before
       if (v.phase === 'call') U.picked = false;
       draw(); root.classList.remove('is-between'); busy = false; scrollTo(0, 0);
       if (v.phase === 'call') { moment('message-in', { place: 'call' }); q('#ct-call-h')?.focus({ preventScroll: true }); } else { moment(v.phase === 'evening' ? 'page-turn' : 'lamp-off'); q('.ct-line')?.focus({ preventScroll: true }); }
@@ -233,7 +233,7 @@ function attach(root, src) {
     if (still()) { go(); return; }
     busy = true; root.classList.add('is-between'); later(go, 620);
   }
-  function answer(how) { if (how === 'home') moment('call-end'); game.lastCall(how); if (U.picked && how !== 'home') moment('call-end'); v = game.count(id); draw(); q('.ct-line')?.focus({ preventScroll: true }); }
+  function answer(how) { say(''); if (how === 'home') moment('call-end'); game.lastCall(how); if (U.picked && how !== 'home') moment('call-end'); v = game.count(id); draw(); q('.ct-line')?.focus({ preventScroll: true }); }
   function vote(how, focus) { game.declare(id, how); v = game.count(id); draw(); if (focus) q(`[data-fk="v-${how}"]`)?.focus({ preventScroll: true }); say(`${YOURS[how]}. ${v.line} ${v.guess}`); }
 
   const warm = () => ['place-commons', 'place-commons-gov', 'place-commons-opp', 'place-commons-chair'].forEach((p) => { const box = document.createElement('div'); box.innerHTML = stagePicture(p)?.html || ''; });

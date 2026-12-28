@@ -84,7 +84,7 @@ export function morningHtml(m, { open = {}, onDesk = null } = {}) {
       ${bet?.aide ? `<p class="dk-bet dk-sheet"><b>${esc(String(bet.aide).split(' ')[0])} was ${bet.right ? 'right' : 'wrong'}.</b> ${bet.told ? esc(dot(bet.line)) : `“${esc(bet.line)}”`}${has(bet.of) ? ` <span>Right ${esc(String(bet.of).replace(' of ', ' times of '))}.</span>` : ''}</p>` : ''}
       ${news ? (open.news ? `<button type="button" class="dk-news dk-news--big" data-dk="news" data-focus-key="dk-news">${news}</button>` : `<div class="dk-news dk-news--big">${news}</div>`) : ''}
     </div>
-    <p class="dk-am-go dk-sheet">${onDesk ? `<button type="button" class="k-key" data-dk="desk" data-focus-key="dk-desk">${esc(m.desk || 'To your desk')}</button>` : ''}${open.more && has(m.more) ? `<button type="button" class="k-text" data-dk="rest" data-focus-key="dk-rest">${esc(m.more)}</button>` : ''}</p>
+    <p class="dk-am-go dk-sheet">${has(m.end) ? `<span class="dk-am-end">${esc(dot(m.end))}</span>` : ''}${onDesk ? `<button type="button" class="k-key" data-dk="desk" data-focus-key="dk-desk">${esc(m.desk || 'To your desk')}</button>` : ''}${open.more && has(m.more) ? `<button type="button" class="k-text" data-dk="rest" data-focus-key="dk-rest">${esc(m.more)}</button>` : ''}</p>
     </div></div></div></div>`;
 }
 

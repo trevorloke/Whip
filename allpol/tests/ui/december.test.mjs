@@ -126,6 +126,33 @@ test('the fortnight of the vote has the count in its middle, and the diary stays
   assert.ok(goodSlot(slot)); for (const bad of [null, {}, { ...slot, half: 3 }, { ...slot, desks: [] }, { ...slot, at: 'moon' }]) assert.equal(goodSlot(bad), false);
 });
 
+test('the number on the whip’s card never moves without a word about it: after a question, overnight, and before the bells', () => {
+  const by = (v) => { const m = v.line.match(/(stands|falls)(?: by (\w+))?/); return v.line.includes('tie') ? 0 : (m[1] === 'stands' ? 1 : -1) * (v.line.match(/(\d+) to (\d+)/) ? Number(v.line.match(/(\d+) to (\d+)/)[1]) - Number(v.line.match(/(\d+) to (\d+)/)[2]) : ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(m[2])); };
+  let asked = 0, nights = 0, last = 0;
+  for (let luck = 0; luck < 120; luck++) {
+    const G = december(D, newSlot(luck)); G.game.answer('ask:macisaac', 'yes'); G.game.endFortnight(); const c = G.count(); let v = c.count();
+    for (let r = 0; r < 3; r++) {
+      const who = v.people.find((p) => p.moves.some((m) => m.k === 'sound' && m.can));
+      if (who) {
+        const a = by(v), x = c.countMove(null, who.id, { k: 'sound' }), b = by(v = c.count()), told = /^It is as you were told/.test(x.line);
+        if (told && a !== b) { asked++; assert.match(x.line, b > a ? /The count is \w+ better\.$/ : /The count is \w+ worse\.$/, `luck ${luck}`); }
+        if (told && a === b) assert.doesNotMatch(x.line, /The count is/);
+      }
+      const a = by(v); c.countNight(); v = c.count(); const b = by(v), said = v.heard.join(' ');
+      if (a !== b) { nights++; if (r === 2) last++; assert.match(said, b > a ? /The count is \w+ better\./ : /The count is \w+ worse\./, `luck ${luck}, evening ${r + 1}: ${a} to ${b}`); } else assert.doesNotMatch(said, /The count is/);
+    }
+  }
+  assert.ok(asked && nights && last, `${asked} questions, ${nights} nights, ${last} of them the last`);
+});
+
+test('no line about home stands twice on a desk, and none of the first desk comes back on the second', () => {
+  const home = (d) => d.six.filter((p) => p.pays.who === 'Home').map((p) => p.pays.line);
+  for (let i = 0; i < 80; i++) {
+    const how = ['no', 'yes', 'leave'][i % 3], o = played({ luck: i, said: { burry: how, ernst: 'no' }, then: { parsons: 'no', burry: how, crowell: 'no' } });
+    const one = home(o.first), two = home(o.second); assert.equal(new Set([...one, ...two]).size, one.length + two.length, `game ${i}: ${[...one, ...two].join(' / ')}`);
+  }
+});
+
 test('whoever stands up against his own side, or is not in his chair, reads that first in the morning', () => {
   const seen = new Set();
   for (const [own, line] of [['against', /^You stood up with the other side/], ['away', /chair was empty/]]) for (let luck = 1; luck <= 30; luck++) {
@@ -397,6 +424,27 @@ test('a slot that leads nowhere is Monday again, and never an empty page', T, as
   try {
     await t.open(); assert.match(await t.page.locator('.dk-notice').innerText(), /136 to 135/);
     const lines = await t.page.evaluate(() => JSON.parse(localStorage.getItem('allpol.december.record')).lines); assert.ok(lines.some((l) => l[1] === 'error'), 'and the record says so');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('four stand two and two on a phone, the diary knows whose the evenings are, nothing old is read out, and the last page says it is the last', T, async () => {
+  const t = await at({ width: 390, luck: 0 }), { page } = t;
+  const end = async () => { await page.locator('[data-dk="end"]').click(); await page.waitForTimeout(150); if (await page.locator('[data-dk="end-now"]').count()) await page.locator('[data-dk="end-now"]').click(); };
+  try {
+    await t.open();
+    const at4 = await page.locator('.dk-who').evaluateAll((a) => a.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y / 40)]; }));
+    assert.equal(at4.length, 4); assert.equal(new Set(at4.map((p) => p[0])).size, 2); assert.equal(at4[0][1], at4[1][1]); assert.equal(at4[2][1], at4[3][1]); assert.ok(at4[2][1] > at4[0][1]);
+    assert.match(await page.locator('.dk-diary').innerText(), /None is spoken for\./);
+    await page.locator('[data-focus-key="dk-p-ask:macisaac"]').click(); await page.locator('.dk-answer[data-how="yes"]').click(); await page.waitForTimeout(150);
+    assert.match(await page.locator('.dk-diary').innerText(), /Only the evenings\s+are\s+spoken\s+for\./);
+    await end(); await page.waitForSelector('.ct-name'); await page.locator('.ct-name').first().click(); await page.locator('.ct-move:visible:not([disabled])').first().click(); await page.waitForTimeout(150);
+    const live = () => page.locator('.ct [data-live], .ct-view [data-live], [data-live]').first().textContent(); assert.match(await live(), /\w/, 'the answer is read out');
+    for (let i = 0; i < 3; i++) { await page.locator('[data-do="shut"]:visible').first().click({ timeout: 500 }).catch(() => {}); await page.locator('[data-do="night"]').click(); await page.waitForTimeout(150); assert.equal((await live()).trim(), '', `evening ${i + 1} is over`); }
+    if (await page.locator('[data-do="pick"]').count()) { await page.locator('[data-do="pick"]').click(); await page.locator('[data-do="refuse"]').click(); }
+    await page.locator('[data-do="house"]').click(); await page.locator('[data-go="skip"]').click(); await page.locator('[data-go="done"]').click(); await page.waitForSelector('.dk-am');
+    assert.equal(await page.locator('.dk-am-end').count(), 0, 'the first morning is not the last'); await page.locator('[data-dk="desk"]').click(); await page.waitForSelector('.dk-who'); await end(); await page.waitForSelector('.dk-am');
+    assert.equal(await page.locator('.dk-am-end').innerText(), 'The two fortnights end here. What you did is kept until you begin again.');
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
