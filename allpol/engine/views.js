@@ -490,10 +490,11 @@ export function diaryView(state, world) {
  * the old desk, with another shape, and ten files read it.)
  */
 export function sheetView(state, world) {
-  const p = state.player, day = (iso) => longDate(iso, false);
+  // the dates are those of the whole fortnight, also while it stands still in its middle (steps.js pauseFor)
+  const p = state.player, day = (iso) => longDate(iso, false), first = state.desk?.half?.week ?? state.week;
   return {
     you: { name: p.name, office: roleOf(state, world, p.id), room: p.position === 'mp' ? 'room-mp-office' : null },
-    when: { line: datesLine(state.week, 2), from: day(weekStart(state.week)) },
+    when: { line: datesLine(first, 2), from: day(weekStart(first)) },
     notice: notice(state, world), next: nextStep(state, world), quiet: quiet(state, world),
     six: asksView(state, world), shadow: nextMove(state, world), diary: fortnight(state, world), folders: folders(state, world), plates: standing(state, world),
     owed: book(state, world), rooms: null, news: safe(() => newsOf(state), null),

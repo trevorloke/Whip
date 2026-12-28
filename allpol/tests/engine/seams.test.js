@@ -214,6 +214,7 @@ test('a fortnight stops in its middle for a day that is the player\'s own, keeps
   assert.equal(stop.kind, 'day'); assert.ok(stop.pause); assert.match(stop.line, /confidence/); assert.equal(stop.week, week + 1);
   assert.deepEqual([g.week, g.state.phase], [week + 1, 'open'], 'the first week is written, the second is open');
   assert.deepEqual(g.paused(), stop, 'whoever opens the game here can ask what it waits for');
+  assert.equal(g.desk().when.line, '4 to 17 June 1979', 'it is still the same fortnight');
   assert.ok(g.state.player.hours.plan.length && g.state.player.hours.plan.every((a) => plan.includes(a.activityId)), 'the diary stays as it was pencilled');
   assert.ok(!g.canFastForward?.());
   const page = await g.endFortnight();
@@ -289,6 +290,9 @@ test('the desk is the shape that its screen was built for', async () => {
   const m = JSON.parse(readFileSync(new URL('../fixtures/game/morning.json', import.meta.url), 'utf8'));
   g.useSuggestion(); const page = await g.endFortnight();
   for (const k of Object.keys(m)) assert.ok(k in page, `morning.${k}`);
+  assert.equal(page.when.line, 'Monday 18 June 1979');
+  g.nextWeek();
+  assert.equal(g.morning().when.line, page.when.line, 'the page of a turn keeps its date when it is read again from the next desk');
 });
 
 test('better words are laid down only while their own turn is on the page', async () => {

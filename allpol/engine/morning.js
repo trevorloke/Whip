@@ -9,7 +9,8 @@ export function page(state, world) {
   void world;
   const w = state.lastWrap;
   const did = (w?.people || []).slice(0, 5).map((x) => { const [line, ...more] = String(x.text || '').split(/(?<=[.!?]["”']?)\s+/); return { who: x.id || null, name: x.name, line: line || '', because: null, more: more.join(' ') || null }; });
-  return { when: { line: longDate(addDays(weekStart(state.week), 7)) }, story: null, first: null, did, loss: null, back: null, bet: null, news: null, more: w ? 'The rest of the fortnight' : null };
+  // the Monday after the turn it tells of, also when the next desk is open already
+  return { when: { line: longDate(addDays(weekStart(w?.week ?? state.week), w ? 7 : 0)) }, story: null, first: null, did, loss: null, back: null, bet: null, news: null, more: w ? 'The rest of the fortnight' : null };
 }
 
 /** The name of a turn that is written: the week it ended in. */
