@@ -26,8 +26,25 @@ export function chairHtml({ room = 'room-mp-office', name = '', light = 'morning
   return `<div class="dk-chair${lamp ? ' is-lamp' : ''}" style="${v}"><div class="dk-room"><picture>${f.tall?.files ? `<source media="(max-width: 599px)" type="image/avif" srcset="${set(f.tall.files)}">` : ''}<source type="image/avif" srcset="${set(f.files)}" sizes="100vw"><img src="${esc(src(last))}" width="${Number(f.w)}" height="${Number(f.h)}" alt="" decoding="async" fetchpriority="high"></picture>${at && name ? `<span class="dk-room-name"><span class="m-brass-cut">${esc(name)}</span></span>` : ''}</div></div>`;
 }
 
+/** A name is cut as large as its plate allows: a long one smaller, a very long one in two lines, clear of the screws. */
+function fitName(chair, win) {
+  const el = chair.querySelector('.dk-room-name'), cut = el?.firstElementChild;
+  if (!cut) return;
+  const room = el.offsetWidth * 0.84, wide = cut.getBoundingClientRect().width, size = Number.parseFloat(win.getComputedStyle(el).fontSize), k = room / wide;
+  if (k >= 1) return;
+  el.classList.toggle('is-two', k < 0.66);
+  el.style.fontSize = `${Math.floor(size * (k < 0.66 ? Math.min(0.72, k * 1.7) : k) * 10) / 10}px`;
+}
+
 const still = (win) => win.document.documentElement.classList.contains('is-reduced') || !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const after = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** The tap that ends the view is over when the finger comes up, and by then the desk lies under it: that click is nobody's. */
+function swallow(win) {
+  const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+  win.addEventListener('click', eat, { capture: true, once: true });
+  after(700).then(() => win.removeEventListener('click', eat, true));
+}
 
 /**
  * sitDown(root, { room, name, light, hold, force }) → a promise that ends when the eyes are on the desk. root holds
@@ -43,7 +60,7 @@ export async function sitDown(root, { room, name, light, hold = 950, wait = 800,
   box.innerHTML = html;
   const chair = box.firstElementChild, img = chair.querySelector('img');
   let skip; const skipped = new Promise((ok) => { skip = () => ok('skip'); });
-  const stop = (e) => { if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); skip(); };
+  const stop = (e) => { if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') swallow(win); skip(); };
   const types = ['pointerdown', 'click', 'keydown'];
   const done = () => { for (const t of types) win.removeEventListener(t, stop, true); chair.remove(); root.classList.remove('is-sitting'); };
   root.classList.add('is-sitting');                 // the desk is not seen before the room is
@@ -51,6 +68,7 @@ export async function sitDown(root, { room, name, light, hold = 950, wait = 800,
   const ready = await Promise.race([img.decode().then(() => 'ok', () => 'no'), after(wait).then(() => 'no')]);
   if (ready !== 'ok' || !root.isConnected) { done(); return false; }
   for (const t of types) win.addEventListener(t, stop, true);
+  fitName(chair, win);
   chair.classList.add('is-here');
   const wall = chair.firstElementChild;
   // settling into the chair: the picture comes a hair nearer

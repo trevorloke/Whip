@@ -447,3 +447,44 @@ test('what somebody costs is said the same way everywhere: who goes for good, an
   const no = folderSheet(gary, more).split('A polite no, for you')[1].split('</ul>')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(no, /Keith Murphy one hour; he goes for good Rev\. Peter Crowell one hour/);
 });
+
+test('a long name stays on its plate in the room', T, async () => {
+  const t = await sit('chair=0', { reduced: false });
+  try {
+    for (const [width, height] of [[1280, 800], [1920, 1080], [390, 844]]) for (const name of ['Nora Breen', 'Christopher MacKenzie', 'Marie-Antoinette Beauchemin-Lafontaine']) {
+      await t.page.setViewportSize({ width, height });
+      const r = await t.page.evaluate(async (name) => {
+        const { sitDown } = await import(new URL('ui/desk/chair.js', document.baseURI));
+        const down = sitDown(document.querySelector('.dk'), { room: 'room-mp-office', name, light: 'morning', hold: 60, force: true, wait: 4000 });
+        while (!document.querySelector('.dk-chair.is-here')) await new Promise((ok) => setTimeout(ok, 10));
+        const p = document.querySelector('.dk-room-name'), box = p.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(p);
+        const lines = [...range.getClientRects()], out = { left: Math.min(...lines.map((l) => l.left)) - box.left, right: box.right - Math.max(...lines.map((l) => l.right)), high: Math.max(...lines.map((l) => l.bottom)) - Math.min(...lines.map((l) => l.top)), wide: box.width, size: parseFloat(getComputedStyle(p).fontSize) };
+        dispatchEvent(new PointerEvent('pointerdown')); await down;
+        return out;
+      }, name);
+      assert.ok(r.left > r.wide * 0.05 && r.right > r.wide * 0.05, `${name} at ${width}: ${JSON.stringify(r)}`);
+      assert.ok(r.high < r.wide * 0.17 && r.size >= 11, `${name} at ${width} is no taller than the plate and can be read: ${JSON.stringify(r)}`);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('the tap that ends the view from the chair opens nothing on the desk', T, async () => {
+  const t = await sit('chair=0', { width: 390, reduced: false });
+  try {
+    const at = await t.page.locator('.dk-person >> nth=0').boundingBox(), finger = await t.page.context().newCDPSession(t.page);
+    await t.page.evaluate(() => sessionStorage.clear());
+    await t.page.goto(t.page.url().replace('chair=0', 'chair=1'));
+    await t.page.waitForSelector('.dk-chair.is-here');
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x + 40, y: at.y + 60 }] });
+    await t.page.waitForTimeout(90);
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await t.page.waitForTimeout(500);
+    assert.equal(await t.page.locator('.dk-chair').count(), 0, 'the view is over');
+    assert.equal(await title(t), null, 'and nobody was opened');
+    await t.page.waitForTimeout(300);
+    await t.page.tap('.dk-person');
+    assert.match(await title(t), /\w/, 'the next tap opens');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
