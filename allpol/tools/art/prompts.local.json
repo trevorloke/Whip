@@ -1829,26 +1829,6 @@
     "tokens": 65
    },
    {
-    "id": "pb-w30-d",
-    "presents": "woman",
-    "age_band": "30 to 39",
-    "look": "d",
-    "prompt": "woman in her late thirties, a 39 year old native american woman, headshot, face close-up, short black hair, large plastic-framed glasses, blouse with a wide collar and blazer, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210025,
-    "tokens": 63
-   },
-   {
-    "id": "pb-m40-d",
-    "presents": "man",
-    "age_band": "40 to 49",
-    "look": "d",
-    "prompt": "man in his forties, a 46 year old native american man, headshot, face close-up, short black side-parted hair, large metal-framed glasses, clean shaven, suit and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210026,
-    "tokens": 67
-   },
-   {
     "id": "pb-w40-d",
     "presents": "woman",
     "age_band": "40 to 49",
@@ -1857,36 +1837,6 @@
     "negative": "portrait_woman",
     "seed": 210027,
     "tokens": 59
-   },
-   {
-    "id": "pb-m50-d",
-    "presents": "man",
-    "age_band": "50 to 59",
-    "look": "d",
-    "prompt": "man in his fifties, a 56 year old native american man, headshot, face close-up, short greying hair, clean shaven, plaid jacket and wool tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210028,
-    "tokens": 59
-   },
-   {
-    "id": "pb-w50-d",
-    "presents": "woman",
-    "age_band": "50 to 59",
-    "look": "d",
-    "prompt": "woman in her fifties, a 56 year old native american woman, headshot, face close-up, short greying permed hair, large plastic-framed glasses, cardigan over a blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210029,
-    "tokens": 62
-   },
-   {
-    "id": "pb-m60-d",
-    "presents": "man",
-    "age_band": "60 and over",
-    "look": "d",
-    "prompt": "man in his sixties, a 66 year old native american man, headshot, face close-up, short grey hair, lined face, heavy-rimmed glasses, clean shaven, suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210030,
-    "tokens": 64
    },
    {
     "id": "pb-w60-d",
@@ -1909,76 +1859,6 @@
     "tokens": 66
    },
    {
-    "id": "pb-w30-e",
-    "presents": "woman",
-    "age_band": "30 to 39",
-    "look": "e",
-    "prompt": "woman in her late thirties, a 39 year old woman, headshot, face close-up, short set brown hair, large plastic-framed glasses, wool jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210033,
-    "tokens": 63
-   },
-   {
-    "id": "pb-m40-e",
-    "presents": "man",
-    "age_band": "40 to 49",
-    "look": "e",
-    "prompt": "man in his forties, a 45 year old man, headshot, face close-up, greying side-parted hair with sideburns, large metal-framed glasses, clean shaven, suit with wide lapels and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210034,
-    "tokens": 72
-   },
-   {
-    "id": "pb-w40-e",
-    "presents": "woman",
-    "age_band": "40 to 49",
-    "look": "e",
-    "prompt": "woman in her forties, a 45 year old woman, headshot, face close-up, short permed fair hair, tweed jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210035,
-    "tokens": 57
-   },
-   {
-    "id": "pb-m50-e",
-    "presents": "man",
-    "age_band": "50 to 59",
-    "look": "e",
-    "prompt": "man in his fifties, a 53 year old man, headshot, face close-up, thinning dark hair, clean shaven, suit with wide lapels and striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210036,
-    "tokens": 60
-   },
-   {
-    "id": "pb-w50-e",
-    "presents": "woman",
-    "age_band": "50 to 59",
-    "look": "e",
-    "prompt": "woman in her fifties, a 58 year old woman, headshot, face close-up, short permed grey hair, tweed jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210037,
-    "tokens": 57
-   },
-   {
-    "id": "pb-m60-e",
-    "presents": "man",
-    "age_band": "60 and over",
-    "look": "e",
-    "prompt": "man in his sixties, a 66 year old man, headshot, face close-up, bald, clean shaven, three piece suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210038,
-    "tokens": 53
-   },
-   {
-    "id": "pb-w60-e",
-    "presents": "woman",
-    "age_band": "60 and over",
-    "look": "e",
-    "prompt": "woman in her sixties, a 68 year old woman, headshot, face close-up, short permed white hair, lined face, wire-rimmed glasses, wool jacket and blouse, pearl necklace, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210039,
-    "tokens": 64
-   },
-   {
     "id": "pb-m30-f",
     "presents": "man",
     "age_band": "30 to 39",
@@ -1989,26 +1869,6 @@
     "tokens": 65
    },
    {
-    "id": "pb-w30-f",
-    "presents": "woman",
-    "age_band": "30 to 39",
-    "look": "f",
-    "prompt": "woman in her late thirties, a 39 year old black african woman, headshot, face close-up, black hair combed back in a bun, large plastic-framed glasses, blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210041,
-    "tokens": 66
-   },
-   {
-    "id": "pb-m40-f",
-    "presents": "man",
-    "age_band": "40 to 49",
-    "look": "f",
-    "prompt": "man in his forties, a 47 year old black african man, headshot, face close-up, receding short hair, thick trimmed moustache, suit and wide striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_man",
-    "seed": 210042,
-    "tokens": 59
-   },
-   {
     "id": "pb-w40-f",
     "presents": "woman",
     "age_band": "40 to 49",
@@ -2017,36 +1877,6 @@
     "negative": "portrait_woman",
     "seed": 210043,
     "tokens": 62
-   },
-   {
-    "id": "pb-m50-f",
-    "presents": "man",
-    "age_band": "50 to 59",
-    "look": "f",
-    "prompt": "man in his fifties, a 57 year old black african man, headshot, face close-up, bald, clean shaven, suit and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210044,
-    "tokens": 55
-   },
-   {
-    "id": "pb-w50-f",
-    "presents": "woman",
-    "age_band": "50 to 59",
-    "look": "f",
-    "prompt": "woman in her fifties, a 57 year old black african woman, headshot, face close-up, short grey afro hair, wool blazer and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210045,
-    "tokens": 58
-   },
-   {
-    "id": "pb-m60-f",
-    "presents": "man",
-    "age_band": "60 and over",
-    "look": "f",
-    "prompt": "man in his sixties, a 67 year old black african man, headshot, face close-up, balding with white hair at the temples, lined face, heavy-rimmed glasses, clean shaven, three piece suit and tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210046,
-    "tokens": 71
    },
    {
     "id": "pb-w60-f",
@@ -2069,26 +1899,6 @@
     "tokens": 64
    },
    {
-    "id": "pb-w30-g",
-    "presents": "woman",
-    "age_band": "30 to 39",
-    "look": "g",
-    "prompt": "woman in her late thirties, a 39 year old south asian woman, headshot, face close-up, short black hair with a side parting, large plastic-framed glasses, wool jacket and blouse, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210049,
-    "tokens": 64
-   },
-   {
-    "id": "pb-m40-g",
-    "presents": "man",
-    "age_band": "40 to 49",
-    "look": "g",
-    "prompt": "man in his forties, a 47 year old south asian man, headshot, face close-up, receding black hair, large metal-framed glasses, clean shaven, suit and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_shaven",
-    "seed": 210050,
-    "tokens": 64
-   },
-   {
     "id": "pb-w40-g",
     "presents": "woman",
     "age_band": "40 to 49",
@@ -2099,44 +1909,44 @@
     "tokens": 58
    },
    {
-    "id": "pb-m50-g",
+    "id": "pb-m30-h",
     "presents": "man",
-    "age_band": "50 to 59",
-    "look": "g",
-    "prompt": "man in his fifties, a 57 year old south asian man, headshot, face close-up, balding with grey hair at the temples, clean shaven, tweed jacket and wool tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "age_band": "30 to 39",
+    "look": "h",
+    "prompt": "man in his late thirties, a 37 year old black african man, headshot, face close-up, short black hair with sideburns, clean shaven, tweed jacket and wide striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_shaven",
-    "seed": 210052,
+    "seed": 210056,
     "tokens": 63
    },
    {
-    "id": "pb-w50-g",
-    "presents": "woman",
-    "age_band": "50 to 59",
-    "look": "g",
-    "prompt": "woman in her fifties, a 57 year old south asian woman, headshot, face close-up, short greying hair, large plastic-framed glasses, tweed jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210053,
-    "tokens": 64
-   },
-   {
-    "id": "pb-m60-g",
+    "id": "pb-m30-i",
     "presents": "man",
-    "age_band": "60 and over",
-    "look": "g",
-    "prompt": "man in his sixties, a 67 year old south asian man, headshot, face close-up, thin white hair, lined face, heavy-rimmed glasses, clean shaven, suit and striped tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "age_band": "30 to 39",
+    "look": "i",
+    "prompt": "man in his late thirties, a 37 year old man, headshot, face close-up, dark wavy hair over the collar with sideburns, clean shaven, corduroy jacket and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
     "negative": "portrait_shaven",
-    "seed": 210054,
+    "seed": 210057,
     "tokens": 65
    },
    {
-    "id": "pb-w60-g",
-    "presents": "woman",
-    "age_band": "60 and over",
-    "look": "g",
-    "prompt": "woman in her sixties, a 67 year old south asian woman, headshot, face close-up, short white hair, lined face, wool jacket and blouse with a wide collar, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
-    "negative": "portrait_woman",
-    "seed": 210055,
-    "tokens": 59
+    "id": "pb-m30-j",
+    "presents": "man",
+    "age_band": "30 to 39",
+    "look": "j",
+    "prompt": "man in his late thirties, a 37 year old south asian man, headshot, face close-up, thick black hair with long sideburns, thick trimmed moustache, suit with wide lapels and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_man",
+    "seed": 210058,
+    "tokens": 66
+   },
+   {
+    "id": "pb-m30-k",
+    "presents": "man",
+    "age_band": "30 to 39",
+    "look": "k",
+    "prompt": "man in his late thirties, a 37 year old man, headshot, face close-up, fair side-parted hair with sideburns, large metal-framed glasses, clean shaven, suit with wide lapels and wide tie, 1979 official portrait photograph, plain grey studio backdrop, soft light, black and white film, grain",
+    "negative": "portrait_shaven",
+    "seed": 210059,
+    "tokens": 72
    }
   ]
  }
