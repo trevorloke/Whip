@@ -1,9 +1,8 @@
 // Who has which photograph on the player's desk. One small table, read by the desk (ui/screens/desk.js), the morning
 // page, and by whoever else shows one of these people (the whip's card, the bells). Everybody in it is an invented
-// person; a real person never stands here. The prints are the pool's (assets/portraits, ids pool-*), and for the
-// people of the reporter's desk, who never share a room with the others, prints of the forty that the builder's sheet
-// offers. A print belongs to one person: tests/ui/desk.test.mjs holds that, and that the face fits the name (the
-// families of surnames in the ledger).
+// person; a real person never stands here. The prints are the pool's (assets/portraits, ids pool-*), never one of the
+// forty that the player can choose for himself. A print belongs to one person: tests/ui/desk.test.mjs holds that, and
+// that the face fits the name (the families of surnames in the ledger).
 //
 // The table is by full name, without a title. A name that is not here gets no invented face (face() returns null: the
 // desk shows a card with the initials in pencil).
@@ -42,13 +41,16 @@ export const FACES = Object.freeze({
   'Duncan McCallum': ['pool-m50-01'],
   'Cecil Olson': ['pool-m60-11'],
   'Rick Smith': ['pool-m30-01'],
+  'Kenneth Van Dusen': ['pool-m50-06'],
+  'Randy Fehr': ['pool-m30-06'],
+  'Clifford Ferreira': ['pool-m50-07'],
   // the reporter's desk
   'Doris Fehr': ['pool-w50-01'],  // the night desk in Winnipeg
   'Edith Mann': ['pool-w60-03'],  // a reader in Brandon
-  'Leonard Derksen': ['player-m50-03'],  // the editor
-  'Walter Kostiuk': ['player-m60-06'],   // who farms at Minnedosa
+  'Leonard Derksen': ['pool-m50-09'],  // the editor
+  'Walter Kostiuk': ['pool-m40-08'],  // who farms at Minnedosa: a jacket for the yard
   'Keith Stewart': ['pool-m30-04'],  // who keeps the ledgers
-  'Russell Pike': ['player-m30-07'],     // the other paper
+  'Russell Pike': ['pool-m30-07'],  // the other paper
 });
 
 let LIB = null;

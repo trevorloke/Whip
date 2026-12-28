@@ -47,7 +47,7 @@ test('the small rules of the desk', () => {
 test('the faces: a print belongs to one person, and fits the name', () => {
   const lib = read('assets/portraits/index.json').portraits, seen = new Map();
   for (const [name, ids] of Object.entries(FACES)) for (const id of ids) {
-    if (!/^fic_/.test(id)) { assert.match(id, /^(pool|player)-[mw]\d0-\d\d$/); }
+    if (!/^fic_/.test(id)) { assert.match(id, /^pool-[mw]\d0-\d\d$/, 'never one that the player can choose'); }
     assert.ok(!seen.has(id), `${id} is ${seen.get(id)} and ${name}`);
     seen.set(id, name);
   }
@@ -56,7 +56,7 @@ test('the faces: a print belongs to one person, and fits the name', () => {
   const first = desk.map((n) => FACES[n].find((id) => lib[id]?.files));
   assert.ok(first.every(Boolean), desk.filter((_, i) => !first[i]).join(', '));
   assert.equal(new Set(first).size, desk.length);
-  const FAMILY = { Hendriks: 'germanic', Zinck: 'germanic', Fehr: 'germanic', Mann: 'germanic', Smeltzer: 'germanic', Arsenault: 'french', Theriault: 'french', Paquette: 'french', Roy: 'french', Rafuse: 'germanic', Olson: 'nordic' };
+  const FAMILY = { Hendriks: 'germanic', Zinck: 'germanic', Fehr: 'germanic', Mann: 'germanic', Smeltzer: 'germanic', Arsenault: 'french', Theriault: 'french', Paquette: 'french', Ferreira: 'portuguese', Roy: 'french', Rafuse: 'germanic', Olson: 'nordic' };
   for (const [name, ids] of Object.entries(FACES)) for (const id of ids) if (lib[id]?.names) assert.ok(lib[id].names.includes(FAMILY[name.split(' ').pop()] || 'british'), `${name}: ${id}`);
   const women = new Set(['Doris Fehr', 'Edith Mann', 'Betty MacNeil', 'Norma MacKinnon', 'Joan Theriault', 'Dorothy Zinck', 'Karen Arsenault', 'Donna Armstrong']);
   for (const [name, ids] of Object.entries(FACES)) for (const id of ids) if (lib[id]?.presents) assert.equal(lib[id].presents, women.has(name) ? 'woman' : 'man', `${name}: ${id}`);
