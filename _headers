@@ -18,11 +18,12 @@
 /allpol/assets/portraits/*.avif
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-# The paper and leather tiles and the music carry no hash in their names yet, so they are kept for a day and then asked
-# about again in the background: a changed file is never held for long.
-/allpol/assets/tex/*
-  ! Cache-Control
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# The game asks for a piece of music by its version (?v= and the hash in assets/audio/index.json), so it is kept for a year too.
 /allpol/assets/audio/music/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# The paper and leather tiles carry no hash in their names yet, so they are kept for a day and then asked about again in
+# the background: a changed file is never held for long.
+/allpol/assets/tex/*
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
