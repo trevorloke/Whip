@@ -377,14 +377,18 @@ export function openNight(o) {
     const movedBy = C.mem.filter((x) => x.pushes.some((p) => p.by === 'you' && p.k !== 'sound') && toward(res.how[x.id]) > toward(wo.how[x.id]));
     const lostBy = C.mem.filter((x) => x.pushes.some((p) => p.by === 'you' && p.k !== 'sound') && toward(res.how[x.id]) < toward(wo.how[x.id]));
     const up = movedBy.filter((x) => toward(res.how[x.id]) > 0), off = movedBy.filter((x) => toward(res.how[x.id]) <= 0), sirs = (a) => list(a.map((x) => person(x.id).w.sir));
-    const deeds = movedBy.length ? `Your calls ${list([up.length ? `brought ${sirs(up)} to ${up.length > 1 ? 'their' : person(up[0].id).w.his} feet` : '', off.length ? `kept ${sirs(off)} away` : ''].filter(Boolean))}.` : '';
-    const again = `Counted again without you, ${M.it} ${wonWo ? M.good : M.bad}, ${score(wo)}.`;
+    const deeds = movedBy.length ? `They ${list([up.length ? `brought ${sirs(up)} to ${up.length > 1 ? 'their' : person(up[0].id).w.his} feet` : '', off.length ? `kept ${sirs(off)} away` : ''].filter(Boolean))}.` : '';
+    const again = `Counted again without your calls, ${M.it} ${wonWo ? M.good : M.bad}, ${score(wo)}.`;
     let changed;
     if (won !== wonWo) changed = how !== 'side' && wonMe === wonWo ? `Your vote did it. With you beside your side, ${M.it} ${wonMe ? M.good : M.bad}, ${score(withYou)}.` : won ? `You did that. ${again}${deeds ? ` ${deeds}` : ''}` : `You did that too. ${again}`;
     else if (how !== 'side' && wonMe !== won) changed = `Your vote did it. With you beside your side, ${M.it} ${wonMe ? M.good : M.bad}, ${score(withYou)}.`;
     else {
       const d = side * ((res.y - res.n) - (wo.y - wo.n));
-      changed = `It ${wonWo ? M.past : M.pastBad} without you, ${by1(wo)}. ${deeds || (lostBy.length ? 'Your calls made it no better.' : n.used || log.some((e) => e[0] === 'm') ? (d === 0 ? 'Your calls did not change one vote.' : d > 0 ? `The margin is ${W.num(d)} better, and not by anybody you rang.` : `The margin is ${W.num(-d)} worse: the other side answered your calls.`) : 'You rang nobody.')}`;
+      // his own vote, taken away again: did the whole House turn on it
+      const alone = !!me && how === 'side' && good({ carried: res.y - (side > 0 ? 1 : 0) > res.n - (side < 0 ? 1 : 0) }) !== won;
+      const rang = n.used || log.some((e) => e[0] === 'm');
+      changed = !rang ? `You rang nobody, and ${!me ? 'they settled it among themselves' : alone ? 'your own vote settled it' : how === 'side' ? 'it did not turn on your vote' : how === 'away' ? 'your empty seat did not decide it' : 'your own vote did not decide it'}.`
+        : `It ${wonWo ? M.past : M.pastBad} without your calls, ${by1(wo)}. ${deeds || (lostBy.length ? 'They made it no better.' : d === 0 ? 'They did not change one vote.' : d > 0 ? `The margin is ${W.num(d)} better, and not by anybody you rang.` : `The margin is ${W.num(-d)} worse: the other side answered them.`)}${alone ? ' Your own vote settled it.' : ''}`;
     }
     const owe = made.length ? made.map((p) => { const q = person(p.to); return `You owe ${q.w.sir} ${W.owedBy(p.kind, q.w, W.mondayOf(p.due))}.`; }) : ['You owe nobody anything for it.'];
     if (n.called === 'home' && o.offer) owe.push(how === 'away' ? `${Rival} owes you what he said.` : `You told ${Rival} that you would be at home. He will remember that you were not.`);

@@ -42,7 +42,7 @@ test('the three lines after the bells agree with the record, for the same 20 vot
     assert.equal(r.without.y, x.without.y, 'the second count is made with the player in his seat, whatever he did');
     if (/^You did that/.test(F.changed)) { did++; assert.notEqual(good(r.res), good(r.without), say); assert.ok(F.changed.includes(`${Math.max(r.without.y, r.without.n)} to ${Math.min(r.without.y, r.without.n)}`), say); }
     else if (/^Your vote did it/.test(F.changed)) { vote++; assert.notEqual(how, 'side', say); }
-    else { assert.equal(good(r.res), good(r.without), say); assert.match(F.changed, /without you/); }
+    else { assert.equal(good(r.res), good(r.without), say); assert.match(F.changed, x.moves.flat().length ? /^It would have (\w+ )+without your calls/ : /^You rang nobody/); }
     assert.equal(F.owe.filter((q) => /^You owe (Mr|Mrs|Miss)/.test(q)).length, r.owe.length, say);
     assert.equal(!!F.nearest, !b.won && !!F.nearest); assert.equal(!!F.yourVote, how !== 'side');
     // the blocks, the faces and the player's own name add up to the Speaker's numbers
@@ -51,6 +51,17 @@ test('the three lines after the bells agree with the record, for the same 20 vot
     for (const t of [F.result, F.changed, F.nearest, F.odds, ...F.owe, ...b.speaker]) assert.doesNotMatch(t, /undefined|null|NaN|\{|\bher her\b|\.\./, t);
   }
   assert.ok(did >= 6 && vote >= 2, `both kinds were seen (${did}, ${vote})`);
+});
+
+test('who rang nobody is told so, and whether the House turned on that one vote', () => {
+  const seen = new Set();
+  for (const [i, x] of REC.votes.entries()) for (const how of ['side', 'away', 'against']) {
+    const night = recordedNight(REC, i); night.declare(how); while (night.view().phase === 'evening') night.night(); if (night.view().phase === 'call') night.lastCall('no');
+    const { first: F, record: r, won } = night.bells(), good = (y, n) => (x.side > 0 ? y > n : y <= n), one = how === 'side' && good(r.res.y - (x.side > 0 ? 1 : 0), r.res.n - (x.side < 0 ? 1 : 0)) !== won;
+    if (/^Your vote did it/.test(F.changed)) { assert.notEqual(how, 'side'); continue; }
+    assert.match(F.changed, one ? /^You rang nobody, and your own vote settled it\.$/ : /^You rang nobody, and .* not (turn on|decide)/, `${x.vote.id} ${how}: ${F.changed}`); seen.add(F.changed);
+  }
+  assert.ok(seen.size >= 3, [...seen].join(' | '));
 });
 
 test('the same list of moves gives the same night back, and an evening is the same however it is reached', () => {
