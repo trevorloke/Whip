@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "id": "westbound",
+ "kind": "music",
+ "title": "Westbound, Day Three",
+ "files": [
+  "music/westbound.mp3"
+ ],
+ "bytes": 2673798,
+ "sha256": "b3e78e99cd319e112a963423cc68aaaf26ceb7b051a00efca4c821488efc07e1",
+ "seconds": 127.3,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -15.9,
+  "true_peak_dbtp": -4.0,
+  "loudness_range_lu": 4.0,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -3.56e-06,
+   -2.77e-06
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 1578,
+  "presence_db": -1.3,
+  "seam_step": 2e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "3A",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Composed for the project",
+ "source": "tools/audio/approved/rock/scores/westbound.py",
+ "score": "tools/audio/approved/rock/scores/westbound.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "year": "2026",
+ "how": "Composed for the project. Driving road rock. Every instrument but the drums is computed by code written for the piece (plucked strings, valve amplifier, organ and rotating speaker); the drum hits are single samples.",
+ "samples": [
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "drum hits"
+   ]
+  }
+ ],
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}

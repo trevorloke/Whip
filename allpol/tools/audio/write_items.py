@@ -42,7 +42,8 @@ def main(work, only):
                           stereo=m['stereo'], limiter_max_reduction_db=facts['limiter_max_reduction_db'], reverb_minus_dry_db=facts['wet_minus_dry_db']),
             tune=dict(first_notes_midi=h['tune'], intervals=h['intervals']),
             harmony=dict(checked_voices=h['voices'], problems=len(h['problems']), notes=h['notes']),
-            heard=dict(by=None, note='No person has listened to this file. Every figure in this record is a measurement or a statement about the written notes.'),
+            heard=(old['heard'] if old.get('sha256') == digest and old.get('heard') else   # the same bytes keep what a person said of them
+                   dict(by=None, note='No person has listened to this file. Every figure in this record is a measurement or a statement about the written notes.')),
             how='Composed for the project. The score is data (tools/audio/scores); each instrument is rendered alone with fluidsynth, seated in one synthesised hall, mastered to -18 LUFS and encoded with LAME.',
             tool='tools/audio/build.sh', score='tools/audio/scores/' + f, made=made, tools=facts['tools'],
             instruments=[dict(part=p['name'], sample_set=next(s['key'] for s in facts['sample_sets'] if p['name'] in s['parts']), program=p['program']) for p in facts['parts']],

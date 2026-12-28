@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "keep-on-burning",
+ "kind": "music",
+ "title": "Keep On Burning",
+ "files": [
+  "music/keep-on-burning.mp3"
+ ],
+ "bytes": 1324353,
+ "sha256": "f275cf22f0aca890205f2f89b663ff7876adca160cffea0877b582a8ead27deb",
+ "seconds": 86.7,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -2.1,
+  "loudness_range_lu": 3.6,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -1.91e-05,
+   -1.22e-06
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 714,
+  "presence_db": -9.3,
+  "seam_step": 1e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "1E",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "LowDown Brass Band",
+ "year": "2020",
+ "source": "https://www.jamendo.com/track/1847159",
+ "source_file": "https://archive.org/download/jamendo-290159/01-1847159-LowDown%20Brass%20Band-KEEP%20ON%20BURNING%20INSTRUMENTAL%2020201015.mp3",
+ "source_sha256": "5877d7224b5b4942184ff40e72dfe42b99e22385d4300206946e11b6aa0e0372",
+ "licence": "CC BY-SA",
+ "licence_name": "CC BY-SA 3.0",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+ "licence_of_our_file": "CC BY-SA 3.0",
+ "how": "recorded",
+ "licence_words": "\"You are free to: Share ... for any purpose, even commercially. Adapt ... for any purpose, even commercially\", with attribution and ShareAlike. Read on 28 December 2026 in a browser on the band's own release page at Jamendo: the page shows the marks cc-by and cc-sa, and the track's data on it says \"licenseCC\":[\"by\",\"sa\"], \"licenseCCUrl\":\"http://creativecommons.org/licenses/by-sa/3.0\", \"credits\":\"Written, performed, and produced by LowDown Brass Band\". The copy at the Internet Archive, from which the file was taken, says the same in its License.txt.",
+ "credit_line": "LowDown Brass Band, \"Keep On Burning (Instrumental)\", CC BY-SA 3.0, https://www.jamendo.com/track/1847159",
+ "composition": "the band's own song",
+ "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 3.0, the licence of the recording. The file is assets/audio/music/keep-on-burning.mp3.",
+ "changes": "Cut to the first minute and a half and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/keep-on-burning.mp3."
+}

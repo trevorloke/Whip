@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "valse-soir-de-neige",
+ "kind": "music",
+ "title": "Valse d'un soir de neige",
+ "files": [
+  "music/valse-soir-de-neige.mp3"
+ ],
+ "bytes": 1546306,
+ "sha256": "6dd654ae4033286f4cb4cb6aa016d63e7f87b40307bae4c58ab5659993c17ab9",
+ "seconds": 91.6,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -2.1,
+  "loudness_range_lu": 6.4,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -3.93e-06,
+   1.39e-06
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 1216,
+  "presence_db": -6.8,
+  "seam_step": 0.0
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "2B",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Composed for the project",
+ "source": "tools/audio/approved/french/scores/valse.py",
+ "score": "tools/audio/approved/french/scores/valse.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "year": "2026",
+ "how": "Composed for the project. A café waltz; the accordion is computed, the nylon-string guitar and the plucked bass are sampled.",
+ "samples": [
+  {
+   "name": "Spanish Classical Guitar (SF2, 2019-06-18)",
+   "author": "FreePats project; recorded by roberto (zenvoid.org)",
+   "source": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+   "licence": "CC0",
+   "licence_note": "Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+   "file": "SpanishClassicalGuitar-20190618.sf2",
+   "bytes": 19822546,
+   "sha256": "0d4c08ea8c1c8924b3829084b0c8778f6d6b906f331e44fde51bc159f76b03b9",
+   "used_for": [
+    "nylon-string guitar"
+   ]
+  },
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "plucked double bass"
+   ]
+  }
+ ],
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}

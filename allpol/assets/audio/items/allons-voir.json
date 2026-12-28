@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "allons-voir",
+ "kind": "music",
+ "title": "Allons voir",
+ "files": [
+  "music/allons-voir.mp3"
+ ],
+ "bytes": 1616000,
+ "sha256": "f01b7e0f13449ac82ca5864ace1c43ee1a2a6db25fd542bec0e1987e67e294c2",
+ "seconds": 82.9,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -5.9,
+  "loudness_range_lu": 1.9,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -2.37e-05,
+   -2.57e-05
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 508,
+  "presence_db": -14.1,
+  "seam_step": 1e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "2F",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar)",
+ "year": "2018",
+ "source": "https://archive.org/details/demi-sel-2018",
+ "source_file": "https://archive.org/download/demi-sel-2018/04_cercle.wav",
+ "source_sha256": "c7fb0e29c63c288e76ec1296ce15cbfce397bae53c0be7a500995193a1e07fde",
+ "licence": "CC BY-SA",
+ "licence_name": "CC BY-SA 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "licence_of_our_file": "CC BY-SA 4.0",
+ "how": "recorded",
+ "licence_words": "\"You are free to: Share ... for any purpose, even commercially. Adapt ... for any purpose, even commercially\", with attribution and ShareAlike. Read in the licence field of the page the group's violinist uploaded: http://creativecommons.org/licenses/by-sa/4.0/",
+ "credit_line": "Demi-sel, \"La Devise\" (2018), CC BY-SA 4.0, https://archive.org/details/demi-sel-2018",
+ "composition": "first part a seventeenth-century French melody; second part by Florent Coubard of the group",
+ "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 4.0, the licence of the recording. The file is assets/audio/music/allons-voir.mp3.",
+ "changes": "The first three times through, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/allons-voir.mp3."
+}

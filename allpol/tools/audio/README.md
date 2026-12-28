@@ -1,6 +1,12 @@
-# The score, from source
+# The music
 
-Everything the game plays as music is built here from written notes. One command rebuilds it:
+The game plays thirteen pieces (`design/realism/MUSIC-DIRECTION.md`). Twelve were chosen by the owner by ear on 28 December
+2026 and are shipped as they were heard, byte for byte: nothing here encodes, trims or levels them again. `approved.py`
+checks their sha256, measures them and writes their records (maker, source, licence, what was changed). The five of
+them that were written on this build keep their scores and instrument code in `approved/`, as they stood when the
+approved files were made; `build.sh` does not touch them.
+
+The thirteenth, the title theme, is built here from written notes. One command rebuilds it:
 
     allpol/tools/audio/build.sh WORK_DIR
 
@@ -10,7 +16,7 @@ On the shared build machine, run it through the render lock and name the piano:
       /home/user/realism-work/bin/with-render-lock allpol/tools/audio/build.sh /home/user/realism-work/build/audio/out
 
 Nobody can hear on the build machine. Every claim these tools make about sound is a measurement or a statement
-about the written notes. A person has to listen (`allpol/design/realism/listen.html`).
+about the written notes. A person has to listen.
 
 ## What is here
 
@@ -22,6 +28,7 @@ about the written notes. A person has to listen (`allpol/design/realism/listen.h
 | `render.py` | Each part alone through fluidsynth, dry; seating; one synthesised hall for everyone; bus shelves; loudness target; look-ahead true-peak limiter. Stems are cached in the work directory. |
 | `analyse.py` | The measurements and the gates: loudness, true peak, spectral centroid, the 2 to 8 kHz band against 200 Hz to 2 kHz, silence, DC, clipping, tone by eight-second stretch, the loop seam. |
 | `write_items.py` | Measures each encoded cue, refuses one that fails a gate, and writes its record in `assets/audio/items/`. |
+| `approved.py` | The records of the twelve pieces chosen by ear. The tonal gates below do not apply to them. |
 | `build_index.py` | Writes `assets/audio/index.json` from the records. Never edit the index by hand: after a merge conflict, run this. |
 | `build.sh` | All of the above in order, and the MP3 encode (LAME VBR quality 4, 44.1 kHz stereo). |
 | `setup.sh` | What a fresh machine needs. |

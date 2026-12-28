@@ -10,10 +10,15 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 51,
-    "share_alike": 2,
+    "records": 61,
+    "share_alike": 7,
     "share_alike_ids": [
+      "allons-voir",
+      "claire-fontaine",
+      "dapper-dan",
       "hill-dusk",
+      "hotcake-syrup",
+      "keep-on-burning",
       "title-hill-dusk"
     ],
     "share_alike_logos": 1,
@@ -22,7 +27,7 @@
       "photographs-share-alike": 2,
       "renders-textures": 14,
       "generated": 9,
-      "music-sound": 3,
+      "music-sound": 13,
       "party-logos": 4,
       "fonts": 4
     }
@@ -998,11 +1003,27 @@
       "note": "Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.",
       "rows": [
         {
-          "id": "desk-at-night",
+          "id": "allons-voir",
           "kind": "music",
-          "title": "The Desk at Night",
+          "title": "Allons voir",
+          "author": "Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar)",
+          "source": "https://archive.org/details/demi-sel-2018",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "The first three times through, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/allons-voir.mp3.",
+          "date": null,
+          "files": [
+            "music/allons-voir.mp3"
+          ]
+        },
+        {
+          "id": "arena-lights",
+          "kind": "music",
+          "title": "Arena Lights",
           "author": "Composed for the project",
-          "source": "tools/audio/scores/desk_at_night.py",
+          "source": "tools/audio/approved/rock/scores/arena_lights.py",
           "licence": "Original to the project",
           "licence_class": "original to the project",
           "licence_url": null,
@@ -1010,7 +1031,7 @@
           "changes": "none: rendered from our own score with the sample sets listed under samples",
           "date": null,
           "files": [
-            "music/desk-at-night.mp3"
+            "music/arena-lights.mp3"
           ],
           "made_with": [
             {
@@ -1020,15 +1041,65 @@
               "licence": "MIT",
               "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
               "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
-            },
-            {
-              "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
-              "author": "Alexander Holm",
-              "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
-              "licence": "CC BY",
-              "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
-              "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
             }
+          ]
+        },
+        {
+          "id": "backbench-boogaloo",
+          "kind": "music",
+          "title": "Backbench Boogaloo",
+          "author": "Composed for the project",
+          "source": "tools/audio/approved/jazz/scores/backbench_boogaloo.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/backbench-boogaloo.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
+            }
+          ]
+        },
+        {
+          "id": "claire-fontaine",
+          "kind": "music",
+          "title": "À la claire fontaine",
+          "author": "Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar)",
+          "source": "https://archive.org/details/demi-sel-2018",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Three times through the tune, cut from where the trio enters and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/claire-fontaine.mp3.",
+          "date": null,
+          "files": [
+            "music/claire-fontaine.mp3"
+          ]
+        },
+        {
+          "id": "dapper-dan",
+          "kind": "music",
+          "title": "Dapper Dan",
+          "author": "Shirazz (Melbourne); tune by Albert Von Tilzer, 1921",
+          "source": "https://archive.org/details/Shirazz-EnjoyResponsibly-FullAlbum",
+          "licence": "CC BY-SA 3.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "our_file": "CC BY-SA 3.0",
+          "changes": "Two rounds of the band's solos, cut from the middle and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/dapper-dan.mp3.",
+          "date": null,
+          "files": [
+            "music/dapper-dan.mp3"
           ]
         },
         {
@@ -1066,11 +1137,43 @@
           ]
         },
         {
-          "id": "wellington-street",
+          "id": "hotcake-syrup",
           "kind": "music",
-          "title": "Wellington Street",
+          "title": "Hotcake Syrup",
+          "author": "Derek K. Miller, Vancouver",
+          "source": "https://archive.org/details/DerekKMillerPenmachineSessions",
+          "licence": "CC BY-SA 2.5",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/2.5/",
+          "our_file": "CC BY-SA 2.5",
+          "changes": "The first eighty seconds, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 2.5, the licence of the recording: the file is assets/audio/music/hotcake-syrup.mp3.",
+          "date": null,
+          "files": [
+            "music/hotcake-syrup.mp3"
+          ]
+        },
+        {
+          "id": "keep-on-burning",
+          "kind": "music",
+          "title": "Keep On Burning",
+          "author": "LowDown Brass Band",
+          "source": "https://www.jamendo.com/track/1847159",
+          "licence": "CC BY-SA 3.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "our_file": "CC BY-SA 3.0",
+          "changes": "Cut to the first minute and a half and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/keep-on-burning.mp3.",
+          "date": null,
+          "files": [
+            "music/keep-on-burning.mp3"
+          ]
+        },
+        {
+          "id": "late-sitting",
+          "kind": "music",
+          "title": "Late Sitting",
           "author": "Composed for the project",
-          "source": "tools/audio/scores/wellington_street.py",
+          "source": "tools/audio/approved/jazz/scores/late_sitting.py",
           "licence": "Original to the project",
           "licence_class": "original to the project",
           "licence_url": null,
@@ -1078,7 +1181,7 @@
           "changes": "none: rendered from our own score with the sample sets listed under samples",
           "date": null,
           "files": [
-            "music/wellington-street.mp3"
+            "music/late-sitting.mp3"
           ],
           "made_with": [
             {
@@ -1096,6 +1199,117 @@
               "licence": "CC BY",
               "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
               "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
+            }
+          ]
+        },
+        {
+          "id": "prairie-highway",
+          "kind": "music",
+          "title": "Prairie highway",
+          "author": "Made by an open music model on our own machine; nobody played or wrote the notes",
+          "source": "ACE-Step 1.5, https://huggingface.co/ACE-Step/Ace-Step1.5",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": "generated on our own machine",
+          "changes": "Made whole by the model from a fixed description that names no artist; trimmed where it died away, the bass turned down 4 dB, and levelled",
+          "date": null,
+          "files": [
+            "music/prairie-highway.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "ACE-Step 1.5 (an open music model)",
+              "author": "ACE Studio and StepFun",
+              "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+              "licence": "MIT",
+              "licence_note": "MIT; its makers write that the music it makes may be used for commercial purposes",
+              "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7"
+            }
+          ],
+          "model": "ACE-Step 1.5 (turbo), by ACE Studio and StepFun",
+          "model_licence": "MIT",
+          "checkpoint_sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
+          "prompt_hash": "1d84f72dfc09be5612a608668a1555db92f68bb25c4463eda1d60ff0e12d7d8d",
+          "seed": 1979,
+          "reviewed_by": [
+            "The owner, who listened to it and said yes on 28 December 2026",
+            "The build's own check by measurement only: level, clicks, and a machine screen for voices"
+          ]
+        },
+        {
+          "id": "sundown",
+          "kind": "music",
+          "title": "Sundown",
+          "author": "Josh Woodward",
+          "source": "https://www.joshwoodward.com/song/Sundown",
+          "licence": "CC BY 4.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+          "our_file": "CC BY 4.0",
+          "changes": "The first eighty seconds of the version he publishes without the voice, faded out. One level change; nothing else was altered. The credit in the form its maker asks for: Music - \"Sundown\" by Josh Woodward. Free download: https://www.joshwoodward.com/",
+          "date": null,
+          "files": [
+            "music/sundown.mp3"
+          ]
+        },
+        {
+          "id": "valse-soir-de-neige",
+          "kind": "music",
+          "title": "Valse d'un soir de neige",
+          "author": "Composed for the project",
+          "source": "tools/audio/approved/french/scores/valse.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/valse-soir-de-neige.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "Spanish Classical Guitar (SF2, 2019-06-18)",
+              "author": "FreePats project; recorded by roberto (zenvoid.org)",
+              "source": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+              "licence": "CC0",
+              "licence_note": "Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+              "sha256": "0d4c08ea8c1c8924b3829084b0c8778f6d6b906f331e44fde51bc159f76b03b9"
+            },
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
+            }
+          ]
+        },
+        {
+          "id": "westbound",
+          "kind": "music",
+          "title": "Westbound, Day Three",
+          "author": "Composed for the project",
+          "source": "tools/audio/approved/rock/scores/westbound.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/westbound.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
             }
           ]
         }
@@ -1238,6 +1452,17 @@
   ],
   "sample_sets": [
     {
+      "name": "ACE-Step 1.5 (an open music model)",
+      "author": "ACE Studio and StepFun",
+      "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+      "licence": "MIT",
+      "licence_note": "MIT; its makers write that the music it makes may be used for commercial purposes",
+      "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
+      "used_in": [
+        "prairie-highway"
+      ]
+    },
+    {
       "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
       "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
       "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
@@ -1245,9 +1470,12 @@
       "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
       "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
       "used_in": [
-        "desk-at-night",
+        "arena-lights",
+        "backbench-boogaloo",
         "hill-1979",
-        "wellington-street"
+        "late-sitting",
+        "valse-soir-de-neige",
+        "westbound"
       ]
     },
     {
@@ -1258,9 +1486,19 @@
       "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
       "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7",
       "used_in": [
-        "desk-at-night",
         "hill-1979",
-        "wellington-street"
+        "late-sitting"
+      ]
+    },
+    {
+      "name": "Spanish Classical Guitar (SF2, 2019-06-18)",
+      "author": "FreePats project; recorded by roberto (zenvoid.org)",
+      "source": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+      "licence": "CC0",
+      "licence_note": "Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+      "sha256": "0d4c08ea8c1c8924b3829084b0c8778f6d6b906f331e44fde51bc159f76b03b9",
+      "used_in": [
+        "valse-soir-de-neige"
       ]
     }
   ]

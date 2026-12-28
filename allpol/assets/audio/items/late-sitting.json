@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "late-sitting",
+ "kind": "music",
+ "title": "Late Sitting",
+ "files": [
+  "music/late-sitting.mp3"
+ ],
+ "bytes": 2241740,
+ "sha256": "c45940458b9ef33b19ab2bb74eb9d422f8dea9667abc6133ae83fe8e095988ab",
+ "seconds": 124.35,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -1.5,
+  "loudness_range_lu": 2.9,
+  "longest_silence_s": 1.4,
+  "dc_offset": [
+   2.02e-06,
+   6.03e-07
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 1186,
+  "presence_db": -6.4,
+  "seam_step": 0.0
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "1A",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Composed for the project",
+ "source": "tools/audio/approved/jazz/scores/late_sitting.py",
+ "score": "tools/audio/approved/jazz/scores/late_sitting.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "year": "2026",
+ "how": "Composed for the project. Fast swing for a small group; the score is data and every solo is written; sampled vibraphone, piano, upright bass and drums in a synthesised club room.",
+ "samples": [
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "vibraphone",
+    "upright bass",
+    "drum kit"
+   ]
+  },
+  {
+   "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+   "author": "Alexander Holm",
+   "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+   "licence": "CC BY",
+   "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+   "file": "SalamanderGrandPiano-V3+20200602.sf2",
+   "bytes": 1266462334,
+   "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7",
+   "used_for": [
+    "piano"
+   ]
+  }
+ ],
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}

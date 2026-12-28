@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "claire-fontaine",
+ "kind": "music",
+ "title": "À la claire fontaine",
+ "files": [
+  "music/claire-fontaine.mp3"
+ ],
+ "bytes": 1347751,
+ "sha256": "07f682f8c6877b8f855fd3043106675811135d51171507e5ee1705f1d1ba3574",
+ "seconds": 68.9,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -3.2,
+  "loudness_range_lu": 3.1,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -1.07e-05,
+   -1.22e-05
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 583,
+  "presence_db": -13.0,
+  "seam_step": 2e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "2E",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar)",
+ "year": "2018",
+ "source": "https://archive.org/details/demi-sel-2018",
+ "source_file": "https://archive.org/download/demi-sel-2018/03_hanter-dro.wav",
+ "source_sha256": "aa5f766b961aee1a7e9dec9d7fb3fc773d0b37d6662d89f57ea3013588f3a428",
+ "licence": "CC BY-SA",
+ "licence_name": "CC BY-SA 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "licence_of_our_file": "CC BY-SA 4.0",
+ "how": "recorded",
+ "licence_words": "\"You are free to: Share ... for any purpose, even commercially. Adapt ... for any purpose, even commercially\", with attribution and ShareAlike. Read in the licence field of the page the group's violinist uploaded: http://creativecommons.org/licenses/by-sa/4.0/",
+ "credit_line": "Demi-sel, \"La Devise\" (2018), CC BY-SA 4.0, https://archive.org/details/demi-sel-2018",
+ "composition": "traditional; arranged by the group",
+ "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 4.0, the licence of the recording. The file is assets/audio/music/claire-fontaine.mp3.",
+ "changes": "Three times through the tune, cut from where the trio enters and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/claire-fontaine.mp3."
+}

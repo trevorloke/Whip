@@ -14,6 +14,9 @@ def build():
         r = json.load(open(os.path.join(d, name), encoding='utf-8'))
         e = dict(file=r['files'][0], v=r['sha256'][:8], bytes=r['bytes'], seconds=r['seconds'],
                  loop_s=(r['loop']['period_s'] if r.get('loop') else None), lufs=r['measured']['integrated_lufs'], title=r['title'])
+        # gain_db: how much the player turns the file; ch and rate: how a bed is held once decoded (engine.js)
+        for k in ('gain_db', 'ch', 'rate'):
+            if r.get(k) is not None: e[k] = r[k]
         out['music' if r['kind'] == 'music' else 'sfx'][r['id']] = e
     return out
 

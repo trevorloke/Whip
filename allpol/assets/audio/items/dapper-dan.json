@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "dapper-dan",
+ "kind": "music",
+ "title": "Dapper Dan",
+ "files": [
+  "music/dapper-dan.mp3"
+ ],
+ "bytes": 1594957,
+ "sha256": "d4f4240eb44b2d346a5d03ce0a03f604687b72d0da9dc1fe28cefc27af886eb7",
+ "seconds": 75.2,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -15.9,
+  "true_peak_dbtp": -2.5,
+  "loudness_range_lu": 3.1,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -0.000152,
+   -0.000125
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 505,
+  "presence_db": -6.0,
+  "seam_step": 2e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "1F",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Shirazz (Melbourne); tune by Albert Von Tilzer, 1921",
+ "year": "2012",
+ "source": "https://archive.org/details/Shirazz-EnjoyResponsibly-FullAlbum",
+ "source_file": "https://archive.org/download/Shirazz-EnjoyResponsibly-FullAlbum/01.Shirazz-DapperDan.mp3",
+ "source_sha256": "7428b7dbce134364f6d7c85295af03934a5504fc88cc19fd9923a0cd4f19ecd4",
+ "licence": "CC BY-SA",
+ "licence_name": "CC BY-SA 3.0",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+ "licence_of_our_file": "CC BY-SA 3.0",
+ "how": "recorded",
+ "licence_words": "\"You are free to: Share ... for any purpose, even commercially. Adapt ... for any purpose, even commercially\", with attribution and ShareAlike. Read in the licence field of the archive page.",
+ "credit_line": "Shirazz, \"Dapper Dan\", from Enjoy Responsibly (2012), CC BY-SA 3.0, https://archive.org/details/Shirazz-EnjoyResponsibly-FullAlbum",
+ "composition": "Albert Von Tilzer (died 1956), published 1921: in the public domain in Canada and the United States; it may be protected in Europe until the end of 2028",
+ "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 3.0, the licence of the recording. The file is assets/audio/music/dapper-dan.mp3.",
+ "changes": "Two rounds of the band's solos, cut from the middle and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/dapper-dan.mp3."
+}

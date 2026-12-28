@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "hotcake-syrup",
+ "kind": "music",
+ "title": "Hotcake Syrup",
+ "files": [
+  "music/hotcake-syrup.mp3"
+ ],
+ "bytes": 1643512,
+ "sha256": "6e5224eebb1cdbf90f310f3bb3e7479367720d1619de499295c79163b4ed6001",
+ "seconds": 83.37,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -2.6,
+  "loudness_range_lu": 5.1,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   -1.44e-05,
+   -2.11e-06
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 392,
+  "presence_db": -7.9,
+  "seam_step": 1e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "3F",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Derek K. Miller, Vancouver",
+ "year": "2005",
+ "source": "https://archive.org/details/DerekKMillerPenmachineSessions",
+ "source_file": "https://archive.org/download/DerekKMillerPenmachineSessions/penmachinehotcake_syrup.mp3",
+ "source_sha256": "a5cb3b71b3fd38e1dd9d76f2b79daee84d263970c302c4134b02ab0c43d34254",
+ "licence": "CC BY-SA",
+ "licence_name": "CC BY-SA 2.5",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/2.5/",
+ "licence_of_our_file": "CC BY-SA 2.5",
+ "how": "recorded",
+ "licence_words": "\"You are free to: Share ... for any purpose, even commercially. Adapt ... for any purpose, even commercially\", with attribution and ShareAlike. Read in the licence field of the archive page, which the musician uploaded himself: http://creativecommons.org/licenses/by-sa/2.5/",
+ "credit_line": "Derek K. Miller, \"Hotcake Syrup\", from Penmachine Sessions (2005), CC BY-SA 2.5, https://archive.org/details/DerekKMillerPenmachineSessions",
+ "composition": "his own tune",
+ "share_alike_notice": "Our cut of this recording is offered under CC BY-SA 2.5, the licence of the recording. The file is assets/audio/music/hotcake-syrup.mp3.",
+ "changes": "The first eighty seconds, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 2.5, the licence of the recording: the file is assets/audio/music/hotcake-syrup.mp3."
+}

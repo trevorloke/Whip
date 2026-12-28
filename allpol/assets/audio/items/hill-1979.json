@@ -105,8 +105,9 @@
   ]
  },
  "heard": {
-  "by": null,
-  "note": "No person has listened to this file. Every figure in this record is a measurement or a statement about the written notes."
+  "by": "the owner",
+  "on": "2026-12-28",
+  "note": "Heard by the owner on 28 December 2026 and kept as the title theme (design/realism/progress/listening.md)."
  },
  "how": "Composed for the project. The score is data (tools/audio/scores); each instrument is rendered alone with fluidsynth, seated in one synthesised hall, mastered to -18 LUFS and encoded with LAME.",
  "tool": "tools/audio/build.sh",

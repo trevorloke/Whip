@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "id": "backbench-boogaloo",
+ "kind": "music",
+ "title": "Backbench Boogaloo",
+ "files": [
+  "music/backbench-boogaloo.mp3"
+ ],
+ "bytes": 2464821,
+ "sha256": "ab9b216aeb7f48b2b41196d610c55cde110d8a8de81f24895374c5deecc9ff85",
+ "seconds": 138.4,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.1,
+  "true_peak_dbtp": -1.8,
+  "loudness_range_lu": 3.8,
+  "longest_silence_s": 0.9,
+  "dc_offset": [
+   5.45e-06,
+   -1.84e-07
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 1204,
+  "presence_db": -5.8,
+  "seam_step": 0.0
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "1B",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Composed for the project",
+ "source": "tools/audio/approved/jazz/scores/backbench_boogaloo.py",
+ "score": "tools/audio/approved/jazz/scores/backbench_boogaloo.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "year": "2026",
+ "how": "Composed for the project. Soul-jazz with a backbeat; the electric piano is computed, the organ, guitar, bass, drums and congas are sampled.",
+ "samples": [
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "organ",
+    "guitar",
+    "electric bass",
+    "drum kit",
+    "congas",
+    "tambourine"
+   ]
+  }
+ ],
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}

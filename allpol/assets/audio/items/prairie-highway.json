@@ -1,0 +1,67 @@
+{
+ "v": 1,
+ "id": "prairie-highway",
+ "kind": "music",
+ "title": "Prairie highway",
+ "files": [
+  "music/prairie-highway.mp3"
+ ],
+ "bytes": 1161549,
+ "sha256": "67357920791ed0d232561d6dabd16138a756a5138862785f0f57550a2ca1eb79",
+ "seconds": 59.55,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -1.9,
+  "loudness_range_lu": 3.3,
+  "longest_silence_s": 0.55,
+  "dc_offset": [
+   -1.84e-05,
+   7.03e-05
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 468,
+  "presence_db": -8.8,
+  "seam_step": 0.0
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "3D",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Made by an open music model on our own machine; nobody played or wrote the notes",
+ "year": "2026",
+ "source": "ACE-Step 1.5, https://huggingface.co/ACE-Step/Ace-Step1.5",
+ "how": "generated",
+ "licence": "generated on our own machine",
+ "licence_of_our_file": "generated on our own machine",
+ "model": "ACE-Step 1.5 (turbo), by ACE Studio and StepFun",
+ "model_licence": "MIT",
+ "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+ "checkpoint_sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7",
+ "prompt": "Driving 1970s radio rock instrumental. Two overdriven electric guitars play a big open-chord riff and a melodic lead line, melodic electric bass, a solid live drum kit with a steady backbeat and tom fills, a touch of electric organ. Confident, wide-open highway feel under a prairie sky. Recorded to analog tape in a large studio room, warm, punchy and slightly saturated. Instrumental, no vocals.",
+ "seed": 1979,
+ "reviewed_by": [
+  "The owner, who listened to it and said yes on 28 December 2026",
+  "The build's own check by measurement only: level, clicks, and a machine screen for voices"
+ ],
+ "made_with": [
+  {
+   "name": "ACE-Step 1.5 (an open music model)",
+   "author": "ACE Studio and StepFun",
+   "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+   "licence": "MIT",
+   "licence_note": "MIT; its makers write that the music it makes may be used for commercial purposes",
+   "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7"
+  }
+ ],
+ "disclosure": "A shop or a publisher that asks about generated content must be told of this piece.",
+ "changes": "Made whole by the model from a fixed description that names no artist; trimmed where it died away, the bass turned down 4 dB, and levelled",
+ "prompt_hash": "1d84f72dfc09be5612a608668a1555db92f68bb25c4463eda1d60ff0e12d7d8d"
+}

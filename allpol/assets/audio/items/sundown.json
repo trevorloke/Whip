@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "id": "sundown",
+ "kind": "music",
+ "title": "Sundown",
+ "files": [
+  "music/sundown.mp3"
+ ],
+ "bytes": 1506119,
+ "sha256": "d7767f4dbb9411656a4e35e0eba7ef92ae0c23e3000b4a4ba8d94913b3edacaa",
+ "seconds": 80.52,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -2.8,
+  "loudness_range_lu": 5.1,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   8.37e-05,
+   7.32e-05
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 372,
+  "presence_db": -6.5,
+  "seam_step": 2e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "3E",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Josh Woodward",
+ "year": "2004",
+ "source": "https://www.joshwoodward.com/song/Sundown",
+ "source_file": "https://www.joshwoodward.com/flac/NoVox/files/JoshWoodward-CS-NoVox-12-Sundown.flac",
+ "source_sha256": "285f269ef9fea228631b3268a0c11453ab2e9844d6be70ad849bba3e2a630532",
+ "licence": "CC BY",
+ "licence_name": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "licence_of_our_file": "CC BY 4.0",
+ "how": "recorded",
+ "licence_words": "His FAQ: \"all of my original music is licensed as Creative Commons 4.0 Attribution. That means you can use it in your projects with a single small requirement: you need to list me in the credits.\"",
+ "credit_line": "Music - \"Sundown\" by Josh Woodward. Free download: https://www.joshwoodward.com/",
+ "composition": "his own song",
+ "changes": "The first eighty seconds of the version he publishes without the voice, faded out. One level change; nothing else was altered. The credit in the form its maker asks for: Music - \"Sundown\" by Josh Woodward. Free download: https://www.joshwoodward.com/"
+}

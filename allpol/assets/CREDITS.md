@@ -18,9 +18,9 @@ The game names real 1979 newspapers, magazines and broadcasters. Their nameplate
 
 ## In this build
 
-51 recorded items: 23 photographs, 2 photographs under share-alike, 14 renders and textures, 9 generated pictures, 3 pieces of music and sound.
+61 recorded items: 23 photographs, 2 photographs under share-alike, 14 renders and textures, 9 generated pictures, 13 pieces of music and sound.
 
-Share-alike: 2 of the recorded items are under a share-alike licence (`hill-dusk`, `title-hill-dusk`), and so is one party logo (`pc.png`).
+Share-alike: 7 of the recorded items are under a share-alike licence (`allons-voir`, `claire-fontaine`, `dapper-dan`, `hill-dusk`, `hotcake-syrup`, `keep-on-burning`, `title-hill-dusk`), and so is one party logo (`pc.png`).
 
 ## Photographs
 
@@ -104,9 +104,19 @@ Composed and rendered for the game, with the sample sets each piece uses; outsid
 
 | Piece | What | Author | Source | Licence | Made with | Changes |
 |---|---|---|---|---|---|---|
-| `desk-at-night` | The Desk at Night | Composed for the project | `tools/audio/scores/desk_at_night.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+| `allons-voir` | Allons voir | Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar) | [Internet Archive](https://archive.org/details/demi-sel-2018) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | nothing from outside | The first three times through, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/allons-voir.mp3. |
+| `arena-lights` | Arena Lights | Composed for the project | `tools/audio/approved/rock/scores/arena_lights.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | none: rendered from our own score with the sample sets listed under samples |
+| `backbench-boogaloo` | Backbench Boogaloo | Composed for the project | `tools/audio/approved/jazz/scores/backbench_boogaloo.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | none: rendered from our own score with the sample sets listed under samples |
+| `claire-fontaine` | À la claire fontaine | Demi-sel (Florent Coubard, violin; Brice Giraudet, viola; Gauthier Ansquer, guitar) | [Internet Archive](https://archive.org/details/demi-sel-2018) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | nothing from outside | Three times through the tune, cut from where the trio enters and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 4.0, the licence of the recording: the file is assets/audio/music/claire-fontaine.mp3. |
+| `dapper-dan` | Dapper Dan | Shirazz (Melbourne); tune by Albert Von Tilzer, 1921 | [Internet Archive](https://archive.org/details/Shirazz-EnjoyResponsibly-FullAlbum) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | nothing from outside | Two rounds of the band's solos, cut from the middle and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/dapper-dan.mp3. |
 | `hill-1979` | The Hill, 1979 | Composed for the project | `tools/audio/scores/hill_1979.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
-| `wellington-street` | Wellington Street | Composed for the project | `tools/audio/scores/wellington_street.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+| `hotcake-syrup` | Hotcake Syrup | Derek K. Miller, Vancouver | [Internet Archive](https://archive.org/details/DerekKMillerPenmachineSessions) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) | nothing from outside | The first eighty seconds, faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 2.5, the licence of the recording: the file is assets/audio/music/hotcake-syrup.mp3. |
+| `keep-on-burning` | Keep On Burning | LowDown Brass Band | [www.jamendo.com](https://www.jamendo.com/track/1847159) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | nothing from outside | Cut to the first minute and a half and faded out. One level change; nothing else was altered. Our cut is offered under CC BY-SA 3.0, the licence of the recording: the file is assets/audio/music/keep-on-burning.mp3. |
+| `late-sitting` | Late Sitting | Composed for the project | `tools/audio/approved/jazz/scores/late_sitting.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+| `prairie-highway` | Prairie highway | Made by an open music model on our own machine; nobody played or wrote the notes | ACE-Step 1.5, https://huggingface.co/ACE-Step/Ace-Step1.5 | Generated on our own machine | ACE-Step 1.5 (an open music model) | Made whole by the model from a fixed description that names no artist; trimmed where it died away, the bass turned down 4 dB, and levelled |
+| `sundown` | Sundown | Josh Woodward | [www.joshwoodward.com](https://www.joshwoodward.com/song/Sundown) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | nothing from outside | The first eighty seconds of the version he publishes without the voice, faded out. One level change; nothing else was altered. The credit in the form its maker asks for: Music - "Sundown" by Josh Woodward. Free download: https://www.joshwoodward.com/ |
+| `valse-soir-de-neige` | Valse d'un soir de neige | Composed for the project | `tools/audio/approved/french/scores/valse.py` | Original to the project | Spanish Classical Guitar (SF2, 2019-06-18); MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | none: rendered from our own score with the sample sets listed under samples |
+| `westbound` | Westbound, Day Three | Composed for the project | `tools/audio/approved/rock/scores/westbound.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | none: rendered from our own score with the sample sets listed under samples |
 
 ### Sample sets
 
@@ -114,8 +124,10 @@ The instruments are played from these sample sets. Each is listed once, with its
 
 | Sample set | Author | Source | Licence | Used in |
 |---|---|---|---|---|
-| MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | S. Christian Collins, Michael Cowgill, Frank Wen and others | Debian package musescore-general-soundfont-lossless 0.2.1-1 | MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say | `desk-at-night`, `hill-1979`, `wellington-street` |
-| Salamander Grand Piano V3+20200602 (SF2 by FreePats) | Alexander Holm | [freepats.zenvoid.org](https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz) | Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/) | `desk-at-night`, `hill-1979`, `wellington-street` |
+| ACE-Step 1.5 (an open music model) | ACE Studio and StepFun | [huggingface.co](https://huggingface.co/ACE-Step/Ace-Step1.5) | MIT; its makers write that the music it makes may be used for commercial purposes | `prairie-highway` |
+| MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | S. Christian Collins, Michael Cowgill, Frank Wen and others | Debian package musescore-general-soundfont-lossless 0.2.1-1 | MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say | `arena-lights`, `backbench-boogaloo`, `hill-1979`, `late-sitting`, `valse-soir-de-neige`, `westbound` |
+| Salamander Grand Piano V3+20200602 (SF2 by FreePats) | Alexander Holm | [freepats.zenvoid.org](https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz) | Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/) | `hill-1979`, `late-sitting` |
+| Spanish Classical Guitar (SF2, 2019-06-18) | FreePats project; recorded by roberto (zenvoid.org) | [freepats.zenvoid.org](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) | Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | `valse-soir-de-neige` |
 
 ## Party logos
 

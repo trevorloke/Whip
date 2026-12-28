@@ -1,14 +1,55 @@
 {
  "v": 1,
  "music": {
-  "desk-at-night": {
-   "file": "music/desk-at-night.mp3",
-   "v": "a7b4a16b",
-   "bytes": 1363992,
-   "seconds": 65.95,
-   "loop_s": 64.0,
-   "lufs": -18.0,
-   "title": "The Desk at Night"
+  "allons-voir": {
+   "file": "music/allons-voir.mp3",
+   "v": "f01b7e0f",
+   "bytes": 1616000,
+   "seconds": 82.9,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Allons voir",
+   "gain_db": -2
+  },
+  "arena-lights": {
+   "file": "music/arena-lights.mp3",
+   "v": "2d5d5302",
+   "bytes": 2053417,
+   "seconds": 97.6,
+   "loop_s": null,
+   "lufs": -15.9,
+   "title": "Arena Lights",
+   "gain_db": -2
+  },
+  "backbench-boogaloo": {
+   "file": "music/backbench-boogaloo.mp3",
+   "v": "ab9b216a",
+   "bytes": 2464821,
+   "seconds": 138.4,
+   "loop_s": null,
+   "lufs": -16.1,
+   "title": "Backbench Boogaloo",
+   "gain_db": -2
+  },
+  "claire-fontaine": {
+   "file": "music/claire-fontaine.mp3",
+   "v": "07f682f8",
+   "bytes": 1347751,
+   "seconds": 68.9,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "À la claire fontaine",
+   "gain_db": -2
+  },
+  "dapper-dan": {
+   "file": "music/dapper-dan.mp3",
+   "v": "d4f4240e",
+   "bytes": 1594957,
+   "seconds": 75.2,
+   "loop_s": null,
+   "lufs": -15.9,
+   "title": "Dapper Dan",
+   "gain_db": -2
   },
   "hill-1979": {
    "file": "music/hill-1979.mp3",
@@ -19,14 +60,75 @@
    "lufs": -18.0,
    "title": "The Hill, 1979"
   },
-  "wellington-street": {
-   "file": "music/wellington-street.mp3",
-   "v": "a16cebcb",
-   "bytes": 1401136,
-   "seconds": 73.55,
-   "loop_s": 72.0,
-   "lufs": -17.9,
-   "title": "Wellington Street"
+  "hotcake-syrup": {
+   "file": "music/hotcake-syrup.mp3",
+   "v": "6e5224ee",
+   "bytes": 1643512,
+   "seconds": 83.37,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Hotcake Syrup",
+   "gain_db": -2
+  },
+  "keep-on-burning": {
+   "file": "music/keep-on-burning.mp3",
+   "v": "f275cf22",
+   "bytes": 1324353,
+   "seconds": 86.7,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Keep On Burning",
+   "gain_db": -2
+  },
+  "late-sitting": {
+   "file": "music/late-sitting.mp3",
+   "v": "c4594045",
+   "bytes": 2241740,
+   "seconds": 124.35,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Late Sitting",
+   "gain_db": -2
+  },
+  "prairie-highway": {
+   "file": "music/prairie-highway.mp3",
+   "v": "67357920",
+   "bytes": 1161549,
+   "seconds": 59.55,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Prairie highway",
+   "gain_db": -2
+  },
+  "sundown": {
+   "file": "music/sundown.mp3",
+   "v": "d7767f4d",
+   "bytes": 1506119,
+   "seconds": 80.52,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Sundown",
+   "gain_db": -2
+  },
+  "valse-soir-de-neige": {
+   "file": "music/valse-soir-de-neige.mp3",
+   "v": "6dd654ae",
+   "bytes": 1546306,
+   "seconds": 91.6,
+   "loop_s": null,
+   "lufs": -16.0,
+   "title": "Valse d'un soir de neige",
+   "gain_db": -2
+  },
+  "westbound": {
+   "file": "music/westbound.mp3",
+   "v": "b3e78e99",
+   "bytes": 2673798,
+   "seconds": 127.3,
+   "loop_s": null,
+   "lufs": -15.9,
+   "title": "Westbound, Day Three",
+   "gain_db": -2
   }
  },
  "sfx": {}

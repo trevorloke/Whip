@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "id": "arena-lights",
+ "kind": "music",
+ "title": "Arena Lights",
+ "files": [
+  "music/arena-lights.mp3"
+ ],
+ "bytes": 2053417,
+ "sha256": "2d5d5302dccdef546d2c355f4aa82e9dc2c8f95d2b836ca63ac21528e5da8d49",
+ "seconds": 97.6,
+ "loop": null,
+ "form": "piece",
+ "gain_db": -2,
+ "format": "MP3, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -15.9,
+  "true_peak_dbtp": -2.7,
+  "loudness_range_lu": 2.0,
+  "longest_silence_s": 0.0,
+  "dc_offset": [
+   6.99e-07,
+   -7.58e-07
+  ],
+  "clipped_samples": 0,
+  "centroid_hz": 1609,
+  "presence_db": -1.0,
+  "seam_step": 1e-05
+ },
+ "heard": {
+  "by": "the owner",
+  "on": "2026-12-28",
+  "label": "3C",
+  "note": "Heard and approved by the owner on 28 December 2026 (design/realism/progress/listening.md). The file is the one they heard, byte for byte."
+ },
+ "tool": "tools/audio/approved.py",
+ "made": "2026-12-28",
+ "author": "Composed for the project",
+ "source": "tools/audio/approved/rock/scores/arena_lights.py",
+ "score": "tools/audio/approved/rock/scores/arena_lights.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "year": "2026",
+ "how": "Composed for the project. A blues-rock shuffle. Every instrument but the drums is computed by code written for the piece (plucked strings, valve amplifier, organ and rotating speaker); the drum hits are single samples.",
+ "samples": [
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "drum hits"
+   ]
+  }
+ ],
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}
