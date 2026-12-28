@@ -253,6 +253,14 @@ test('the end of the fortnight asks once when the diary is empty, says who was l
     await t.page.click('[data-dk="end-take"] >> nth=0');
     await t.page.waitForSelector('html[data-ready=morning]');
     assert.deepEqual((await t.log()).slice(-2).map((x) => x[0]), ['takeFolder', 'endFortnight']);
+    // a diary that is mostly free asks as well, and says that a folder writes over what is pencilled in
+    await t.open('chair=0');
+    await t.page.click('.dk-person .dk-slip >> nth=3'); await t.page.click('[data-how=yes]');
+    await t.page.waitForSelector('.dk-mark');
+    await t.key('e');
+    assert.match(await t.page.innerText('.dk-over'), /214 hours are not spoken for[\s\S]*Take Karen’s, take Gary’s, or leave them as rest\?[\s\S]*writes over the answers/);
+    await t.page.click('[data-dk="end-take"] >> nth=1');
+    await t.page.waitForSelector('html[data-ready=morning]');
     // on a phone the morning is read from its first line, however far down the End key was
     await t.page.setViewportSize({ width: 390, height: 844 });
     await t.open('chair=0');

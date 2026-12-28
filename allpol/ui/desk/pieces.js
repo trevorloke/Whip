@@ -12,6 +12,9 @@ import { facePhoto } from './faces.js';
 
 // ------------------------------------------------------------------------------------------------ small tools
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+/** A folder is a whole answer: what the player has pencilled in alone gives way to it, and the sheet says so. */
+const hasOwn = (s) => (s.six || []).some((p) => p.answered && !p.owed) && !(s.folders || []).some((f) => f.taken);
+const OVERWRITES = 'A folder writes over the answers you have pencilled in.';
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 const dot = (s) => { const t = String(s || '').trim(); return !t || /[.!?”"]$/.test(t) ? t : `${t}.`; };
 const words = (n) => (['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n));
@@ -200,7 +203,7 @@ export function folderSheet(f, sheet, { rubHours = false } = {}) {
   return over('folder', `${esc(f.aide)}’s folder`, `<div class="dk-open"><span class="dk-manila" aria-hidden="true"></span><div class="dk-leaf dk-sheet">
       ${print(f.aide, { sizes: '120px' })}<div class="dk-leaf-head">%T%<blockquote>“${esc(f.says)}”</blockquote></div>
       <div class="dk-three"><p><b>Goes up:</b> ${esc(dot(f.up))}</p><p><b>Goes down:</b> ${esc(dot(f.down))}</p><p><b>${esc(String(f.aide).split(' ')[0])} bets:</b> “${esc(f.bet)}”${num(f.of) ? ` Right ${esc(f.right)} times of ${esc(f.of)}.` : ''}</p></div>
-      %F%${f.taken ? '' : '<p class="dk-note">Nothing is done until you end the fortnight.</p>'}
+      %F%${f.taken ? '' : `<p class="dk-note">Nothing is done until you end the fortnight.${hasOwn(sheet) ? ` ${OVERWRITES}` : ''}</p>`}
     </div><div class="dk-leaf dk-leaf--r dk-sheet">
       <h3>Yes, for you</h3><ul class="dk-lines">${(f.yes || []).map((id) => who(id, 'yes')).join('')}</ul>
       <h3>A polite no, for you</h3><ul class="dk-lines">${(f.no || []).map((id) => who(id, 'no')).join('')}</ul>
@@ -225,15 +228,19 @@ export const nextSheet = (s) => over('note', 'Your next step', `<div class="dk-l
 export const shadowSheet = (s, { avoid } = {}) => over('note dk-over--shadow', esc(s.shadow?.name), `<div class="dk-leaf dk-sheet">${print(s.shadow?.name, { sizes: '150px', avoid })}%T%<p class="dk-big">${esc(dot(s.shadow?.line))}</p><p>${esc(dot(s.shadow?.move))}</p>${(s.shadow?.lines || []).map((l) => `<p>${esc(dot(l))}</p>`).join('')}%F%</div>`);
 
 /** Before the fortnight ends: with an empty diary it asks once whose folder to take; with somebody unanswered it says who. */
+/** Hours of the fortnight that nobody has a claim on. */
+const free = (s) => num(s.diary?.open) - num(s.diary?.planned);
+/** Does ending the fortnight ask first? When no folder is taken and more than half of the hours are free. */
+export const asksFirst = (s) => !(s.folders || []).some((f) => f.taken) && free(s) > num(s.diary?.open) / 2;
 export function endSheet(s, why) {
   const left = (s.six || []).filter((p) => !p.answered && p.trust !== 'Gone'), many = left.length > 1, first = (f) => esc(String(f.aide).split(' ')[0]);
   const waiting = `${esc(andList(left.map((p) => p.name)))} ${many ? 'have' : 'has'} had no answer`;
   const cost = `Left like that, ${many ? 'they find' : `${left[0] ? he(left[0]) : 'he'} finds`} out in the morning, and ${many ? 'mind' : 'minds'} it more than a no.`;
   const doit = (what, label, id) => `<button type="button" class="k-text" data-dk="${what}"${id ? ` data-id="${esc(id)}"` : ''} data-focus-key="dk-e-${esc(id || 'now')}">${label}</button>`;
   if (why === 'empty') {
-    const f = s.folders || [];
-    return over('note dk-over--end', 'The diary is empty', `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${f.length ? `Take ${f.map((x) => `${first(x)}’s`).join(', take ')}, or leave it empty?` : 'Leave it empty?'}</p>${left.length ? `<p>${waiting}. ${cost}</p>` : ''}
-      <div class="dk-choices">${f.map((x) => doit('end-take', `Take ${first(x)}’s, and end the fortnight`, x.id)).join('')}${doit('end-now', 'Leave it empty, and end the fortnight')}</div>%F%</div>`);
+    const f = s.folders || [], none = !num(s.diary?.planned) && !(s.diary?.lines || []).length, rest = none ? 'leave it empty' : 'leave them as rest';
+    return over('note dk-over--end', none ? 'The diary is empty' : `${free(s)} hours are not spoken for`, `<div class="dk-leaf dk-sheet">%T%<p class="dk-big">${f.length ? `Take ${f.map((x) => `${first(x)}’s`).join(', take ')}, or ${rest}?` : `${cap(rest)}?`}</p>${left.length ? `<p>${waiting}. ${cost}</p>` : ''}${f.length && hasOwn(s) ? `<p>${OVERWRITES}</p>` : ''}
+      <div class="dk-choices">${f.map((x) => doit('end-take', `Take ${first(x)}’s, and end the fortnight`, x.id)).join('')}${doit('end-now', `${cap(rest)}, and end the fortnight`)}</div>%F%</div>`);
   }
   return over('note dk-over--end', waiting, `<div class="dk-leaf dk-sheet">%T%<p>${cost}</p><div class="dk-choices">${doit('end-now', 'End the fortnight like that')}</div>%F%</div>`);
 }

@@ -34,6 +34,8 @@ export async function readAt(root, source) {
 }
 
 const dot = (s) => { const t = String(s || '').trim(); return !t || /[.!?”"]$/.test(t) ? t : `${t}.`; };
+/** The way back is a line, or a thing that holds one. */
+const lineOf = (v) => (v && typeof v === 'object' ? v.line : v);
 const has = (v) => v != null && String(v).trim() !== '';
 
 /** The words that open somebody's piece: the name, where the line has it; the deed, where it has not. */
@@ -58,7 +60,7 @@ function loss(m) {
   const l = m.loss;
   if (!l) return '';
   return `<section class="dk-loss" aria-label="What you have lost"><div class="dk-loose"><span class="dk-plate-in dk-brass"><span class="dk-cut">${esc(l.label)}</span></span><i class="dk-screw"></i><i class="dk-screw"></i></div>
-    <div class="dk-loss-slip dk-sheet">${l.name ? print(l.name, { sizes: '96px', cls: 'dk-print--m' }) : ''}<p><b class="sb-sr">${esc(l.label)}, lost. </b>${esc(dot(l.line))}</p>${has(m.back) ? `<p class="dk-wayback"><b>The way back:</b> ${esc(dot(m.back))}</p>` : ''}</div></section>`;
+    <div class="dk-loss-slip dk-sheet">${l.name ? print(l.name, { sizes: '96px', cls: 'dk-print--m' }) : ''}<p><b class="sb-sr">${esc(l.label)}, lost. </b>${esc(dot(l.line))}</p>${has(lineOf(m.back)) ? `<p class="dk-wayback"><b>The way back:</b> ${esc(dot(lineOf(m.back)))}</p>` : ''}</div></section>`;
 }
 
 export function morningHtml(m, { open = {}, onDesk = null } = {}) {

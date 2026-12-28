@@ -696,7 +696,7 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
    Wide: a stage of 1280 by 800 units, scaled as a whole (--s). Narrow: the same things on a page that scrolls.
    One light, from the upper left. No word stands on the wood or the leather: words are on paper, brass or a tag. */
 .dk { position: relative; min-height: 100vh; background: #15140F; overflow: clip; color: #1D1A16; font: 400 14px/18px var(--f-typed); }
-:where(.dk) button { -webkit-appearance: none; appearance: none; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+:where(.dk) button { -webkit-appearance: none; appearance: none; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition-property: transform, box-shadow, background-color, color, filter, opacity; }
 .dk-view { position: relative; overflow: clip; }
 .dk-stage { position: relative; width: 100%; margin: 0; padding: 0; max-width: none; color: var(--dk-ink, #1D1A16); }
 .dk-part { display: contents; }

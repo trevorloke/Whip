@@ -60,6 +60,9 @@ test('a loss is a scene: the plate is off the wood, with who has it now, why, an
     const loss = await t.page.innerText('.dk-loss');
     assert.match(loss, /Deputy chair[\s\S]*Barry Rafuse has it now\. The caucus[\s\S]*The way back:/);
     assert.equal(await t.page.locator('.dk-loss .dk-print img').count(), 1, 'the face of whoever has it');
+    // the engine may send the way back as a thing with a line
+    await t.page.evaluate(async () => { const { readAt } = await import(new URL('ui/screens/morning.js', document.baseURI)); await readAt(document.getElementById('ui-main'), { page: { story: 'A morning.', loss: { label: 'Whip', name: 'Barry Rafuse', line: 'He has it now' }, back: { line: 'the next opening is in April', day: null } } }); });
+    assert.match(await t.page.innerText('.dk-loss'), /The way back: the next opening is in April\./);
     await t.open(at('first-fortnight'));
     assert.equal(await t.page.locator('.dk-loss').count(), 0);
     assert.deepEqual(t.problems, []);

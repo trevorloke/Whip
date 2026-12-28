@@ -223,8 +223,8 @@ function attach(root, src) {
 
   /** End the fortnight: it asks once if the diary is empty, and says who has had no answer. Then the lamp goes down. */
   function end() {
-    const lines = s.diary?.lines || [], left = (s.six || []).some((p) => !p.answered && p.trust !== 'Gone');
-    if (!lines.length && !asked) { asked = true; hold('end', 'empty'); } else if (left) hold('end', 'left'); else finish();
+    const left = (s.six || []).some((p) => !p.answered && p.trust !== 'Gone');
+    if (!asked && P.asksFirst(s)) { asked = true; hold('end', 'empty'); } else if (left) hold('end', 'left'); else finish();
   }
   async function finish() {
     if (busy) return;
