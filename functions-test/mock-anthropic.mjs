@@ -6,7 +6,7 @@
 //   MOCK_FALLBACK    a server-side fallback: a `fallback` block, then the answer
 //                    from claude-opus-5, with per-attempt usage.iterations
 //   MOCK_COST_<n>    report <n> output tokens (to drive spend up)
-//   MOCK_SLOW_<ms>   wait <ms> before finishing the stream
+//   MOCK_SLOW_<ms>   wait <ms> before finishing the stream (or before refusing)
 //   MOCK_MAXTOKENS   stop_reason "max_tokens"
 //   MOCK_BADJSON     text that is not valid JSON
 //   MOCK_INVALID     valid JSON that fails the schema (a judge result without scores)
@@ -15,9 +15,33 @@
 //   MOCK_GENEROUS    a judge result that over-scores: 4s without a standout_reason,
 //                    a quotation that is not in the document, an unknown reactor
 //   MOCK_401_ECHO    a 401 whose error message echoes the credentials it received
+// Refusals, as the documentation describes them (refusalFor below):
+//   MOCK_400_SCHEMA     refuse any request that carries output_config.format
+//   MOCK_400_FALLBACKS  refuse any request that carries a fallbacks list
+//   MOCK_400_ALL        refuse every request
+//   MOCK_400_ECHO       refuse every request, quoting the key, the rule book, the
+//                       instructions, the game data and the player's text
+//   MOCK_400_SPEND      refuse every request: a spend limit is reached (a 400 too)
+//   MOCK_STATUS_<n>     answer with status 401, 403, 413, 429, 500 or 529
+//   MOCK_STREAM_ERROR   an error event after the stream has begun
+// Replies to a request without output_config.format (the plain form, whose instructions
+// end with the schema). By default the mock answers with the object it would have sent:
+//   MOCK_PLAIN_MESSY    a code fence and words around it, one list missing, one unknown
+//                       key, one item that does not fit its list
+//   MOCK_PLAIN_PROSE    words, not JSON
+//   MOCK_PLAIN_EMPTY    a JSON object that holds nothing the schema knows
+//   MOCK_PLAIN_WRAPPED  the reply inside one more object
+//
+// The mock is strict. Every request is first checked against the documented rules
+// (api-rules.mjs). One that breaks a rule gets a 400 and is kept in `violations`. A test
+// file must also check that `violations` is empty at its end: the server sends a refused
+// request again in its plain form, so a fault in the first form would not show otherwise.
+// Where a test cannot put a marker in the data (the game in a browser writes its own),
+// it sets `markers` on the running mock, and they count for every request from then on.
 // It also stands in for Turnstile's siteverify (POST /turnstile/v0/siteverify):
 // the token "good-token" passes, anything else fails.
 import http from "node:http";
+import { brokenRules } from "./api-rules.mjs";
 
 const FIXTURES = {
   judge: {
@@ -76,8 +100,16 @@ const FIXTURES = {
   answer: { answer: "Yes, as things stand. The whip counts heads before every division, and yours is one of them.", next_steps: ["Tell the deputy whip how you will vote before Wednesday."] },
 };
 
+/** The schema the reply must fit: from output_config.format, or from the end of the plain form's instructions. */
+function schemaOf(params) {
+  if (params.output_config?.format) return params.output_config.format.schema;
+  const last = params.messages?.at(-1)?.content;
+  const m = typeof last === "string" ? /JSON Schema:\n(\{.*\})$/.exec(last) : null;
+  return m ? JSON.parse(m[1]) : null;
+}
+
 function fixtureFor(params) {
-  const schema = params.output_config?.format?.schema;
+  const schema = schemaOf(params);
   if (!schema) return null;
   const p = schema.properties || {};
   if (p.minister_reply) return { minister_reply: "The member opposite knows better.", minister_npc_id: "npc_minister", ...FIXTURES.judge, exchange_edge: "even", speaker_intervention: "none", clip_worthy: false };
@@ -116,7 +148,7 @@ function smartFixture(params, fixture) {
   const doc = tagged(params, "player_document");
   // Only the game sends request.meta.schema; the API tests never do.
   if (!req || typeof req !== "object" || !fixture || !req.meta || typeof req.meta.schema !== "string") return fixture;
-  const p = params.output_config?.format?.schema?.properties || {};
+  const p = schemaOf(params)?.properties || {};
   const npcIds = Array.isArray(req.npcs) ? req.npcs.map((n) => (n && typeof n === "object" ? n.id : n)).filter(Boolean) : [];
   const judged = () => ({
     ...FIXTURES.judge,
@@ -183,11 +215,69 @@ function smartFixture(params, fixture) {
   return fixture;
 }
 
+// ------------------------------------------------------------------ refusals
+// api/errors: "The API always returns errors as JSON, with a top-level `error` object that
+// always includes a `type` and `message` value. The response also includes a `request_id` field".
+const STATUS_ERRORS = {
+  401: ["authentication_error", "invalid x-api-key"],
+  403: ["permission_error", "Your API key does not have permission to use the specified resource."],
+  413: ["request_too_large", "Request exceeds the maximum allowed number of bytes."],
+  // api/rate-limits, "Reaching your spend cap"
+  429: ["rate_limit_error", "You have reached your API usage limits: your organization has crossed its monthly API usage threshold, set based on your organization's API tier. You will regain access on 2026-09-01 at 00:00 UTC.", { error_code: "enforced_spend_limit_reached" }],
+  500: ["api_error", "Internal server error"],
+  529: ["overloaded_error", "Overloaded"],
+};
+
+const blockText = (content) => (Array.isArray(content) ? content.map((c) => c.text || "").join("\n") : String(content || ""));
+
+/** The refusal a marker asks for, as [status, type, message, details], or null. */
+function refusalFor(raw, params, headers) {
+  const bad = (message) => [400, "invalid_request_error", message];
+  // structured-outputs/schema-rules: "a 400 error with the message `Schema is too complex for compilation.`"
+  if (raw.includes("MOCK_400_SCHEMA") && params.output_config?.format) return bad("Schema is too complex for compilation.");
+  // server-side-fallback/troubleshooting, "Model isn't a permitted fallback"
+  if (raw.includes("MOCK_400_FALLBACKS") && params.fallbacks) {
+    return bad(`'${params.fallbacks[0].model}' is not a valid fallback target for '${params.model}'. See this model's \`allowed_fallback_models\` on GET /v1/models/${params.model}.`);
+  }
+  // effort-per-message, "The beta header is missing"
+  if (raw.includes("MOCK_400_ALL")) return bad("messages.1.output_config: Extra inputs are not permitted");
+  // api/rate-limits: "The message starts with `You have reached your specified API usage limits`"
+  if (raw.includes("MOCK_400_SPEND")) return bad("You have reached your specified API usage limits. You will regain access on 2026-09-01 at 00:00 UTC.");
+  if (raw.includes("MOCK_400_ECHO")) {
+    const user = params.messages.filter((m) => m.role === "user").map((m) => blockText(m.content)).join("\n");
+    const system = blockText(params.system);
+    const instructions = String(params.messages.at(-1).content);
+    // One of these pieces leads, by the request's number, so each is tried first.
+    const pieces = [
+      `near ${headers["x-api-key"]}`,
+      `input 'Hollis' for "Whip 24" near Peterborough`,
+      user.slice(-160, -20),
+      system.slice(200, 340),
+      instructions.slice(0, 140),
+    ];
+    const n = Number(/MOCK_400_ECHO_(\d)/.exec(raw)?.[1] || 0);
+    return bad(`messages.2.content.0.text: Input should be valid. ${[...pieces.slice(n), ...pieces.slice(0, n)].join(" | ")}`);
+  }
+  const status = Number(/MOCK_STATUS_(\d+)/.exec(raw)?.[1]);
+  return STATUS_ERRORS[status] ? [status, ...STATUS_ERRORS[status]] : null;
+}
+
+/** A plain reply as a careless writer might send it. */
+function messyReply(fixture, schema) {
+  const lists = Object.keys(schema.properties).filter((k) => schema.properties[k].type === "array");
+  const full = lists.find((k) => fixture[k].length > 0);
+  const { [lists.find((k) => k !== full)]: missing, ...rest } = fixture;
+  const messy = { ...rest, not_in_the_schema: "x", [full]: [{ ...fixture[full][0], also_unknown: 1 }, { nothing: "that fits" }] };
+  return "Here is the reply you asked for:\n```json\n" + JSON.stringify(messy, null, 1) + "\n```\nThat is all.";
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function startMockAnthropic() {
   const requests = [];
+  const violations = [];
   const turnstile = [];
+  const running = { markers: "", requests, violations, turnstile };
   const server = http.createServer(async (req, res) => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
@@ -207,6 +297,24 @@ export function startMockAnthropic() {
       res.end(JSON.stringify({ type: "error", error: { type: "not_found_error", message: "not found" } }));
       return;
     }
+    const refuseWith = (status, type, message, details) => {
+      res.writeHead(status, { "content-type": "application/json", "request-id": `req_mock_${requests.length}` });
+      res.end(JSON.stringify({ type: "error", error: { type, message, ...(details ? { details } : {}) }, request_id: `req_mock_${requests.length}` }));
+    };
+    raw += running.markers;
+    const broken = brokenRules(params, req.headers);
+    if (broken.length > 0) {
+      violations.push(...broken);
+      refuseWith(400, "invalid_request_error", broken[0]);
+      return;
+    }
+    const slow = /MOCK_SLOW_(\d+)/.exec(raw);
+    const refusal = refusalFor(raw, params, req.headers);
+    if (refusal) {
+      if (slow) await sleep(Number(slow[1]));
+      refuseWith(...refusal);
+      return;
+    }
     if (raw.includes("MOCK_401_ECHO")) {
       const creds = `${req.headers["x-api-key"] || ""} ${req.headers.authorization || ""}`;
       res.writeHead(401, { "content-type": "application/json", "request-id": "req_mock" });
@@ -215,7 +323,6 @@ export function startMockAnthropic() {
     }
 
     const model = params.model;
-    const slow = /MOCK_SLOW_(\d+)/.exec(raw);
     const costMatch = /MOCK_COST_(\d+)/.exec(raw);
     const refuse = raw.includes("MOCK_REFUSE");
     const fallback = raw.includes("MOCK_FALLBACK");
@@ -254,6 +361,12 @@ export function startMockAnthropic() {
     if (raw.includes("MOCK_SPIKED") && fixture && fixture.scores) {
       text = JSON.stringify({ ...fixture, flags: [...fixture.flags, "fabrication"], risk: 3 });
     }
+    if (fixture && !params.output_config?.format) {
+      if (raw.includes("MOCK_PLAIN_MESSY")) text = messyReply(fixture, schemaOf(params));
+      if (raw.includes("MOCK_PLAIN_EMPTY")) text = '{"error": "I cannot write this turn."}';
+      if (raw.includes("MOCK_PLAIN_WRAPPED")) text = JSON.stringify({ reply_object: fixture });
+      if (raw.includes("MOCK_PLAIN_PROSE")) text = "I am sorry, I would rather tell you about it in my own words {as it were}.";
+    }
     const outputTokens = costMatch ? Number(costMatch[1]) : 800;
     const baseUsage = {
       input_tokens: 1200,
@@ -274,6 +387,12 @@ export function startMockAnthropic() {
     ev("content_block_stop", { index });
     index++;
     if (slow) await sleep(Number(slow[1]));
+    if (raw.includes("MOCK_STREAM_ERROR")) {
+      // build-with-claude/streaming, "Error events"
+      ev("error", { error: { type: "overloaded_error", message: "Overloaded" } });
+      res.end();
+      return;
+    }
 
     let stopReason = "end_turn";
     let stopDetails = null;
@@ -312,7 +431,7 @@ export function startMockAnthropic() {
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const { port } = server.address();
-      resolve({ url: `http://127.0.0.1:${port}`, requests, turnstile, close: () => new Promise((r) => server.close(r)) });
+      resolve(Object.assign(running, { url: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(r)) }));
     });
   });
 }

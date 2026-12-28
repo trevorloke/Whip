@@ -115,3 +115,98 @@ export function validate(schema, value, path = "$", errors = [], depth = 0) {
   }
   return errors;
 }
+
+// ------------------------------------------------------------------ plain replies
+// The one retry after a 400 is sent without output_config.format (request.js, plainForm),
+// so the service no longer guarantees the shape of the reply. These functions make a
+// plain reply fit the schema where that is safe; validate() then decides, as for any reply.
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// The fields that are the reply itself, over all kinds. The other fields go with them. A
+// reply whose main fields are all missing or empty is no reply: filling the gaps would give
+// the player an empty fortnight, where the desk can write a full one.
+const MAIN_FIELDS = ["world_desk", "week_summary", "reply", "replies", "minister_reply", "answer", "chronicle"];
+const isEmpty = (v) => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
+
+/**
+ * Keys the schema does not know are dropped. A missing list becomes [], a missing nullable
+ * field null, a missing text at the top level "" (null counts as missing). So does the deck
+ * or the body of a headline, because the game's papers write a story that has none. In a
+ * list, an item that still does not fit is dropped. Anything else is left for validate() to
+ * refuse. `repairs` counts the fields filled and the items dropped. What was done inside an
+ * item that is dropped in the end does not count.
+ */
+export function conform(schema, value, repairs = { filled: 0, dropped: 0 }, top = true) {
+  const attempt = (s, v) => {
+    const inside = { filled: 0, dropped: 0 };
+    const out = conform(s, v, inside, false);
+    if (validate(s, out).length) return null;
+    repairs.filled += inside.filled;
+    repairs.dropped += inside.dropped;
+    return { out };
+  };
+  const fill = (v) => {
+    repairs.filled++;
+    return v;
+  };
+  if (schema.anyOf) {
+    if (value === undefined || value === null) {
+      if (!schema.anyOf.some((s) => s.type === "null")) return value;
+      return value === null ? null : fill(null);
+    }
+    for (const s of schema.anyOf) {
+      const fits = attempt(s, value);
+      if (fits) return fits.out;
+    }
+    return value;
+  }
+  if (schema.type === "array") {
+    if (value === undefined || value === null) return fill([]);
+    if (!Array.isArray(value)) return value;
+    const kept = value.map((v) => attempt(schema.items, v)).filter(Boolean);
+    repairs.dropped += value.length - kept.length;
+    return kept.map((k) => k.out);
+  }
+  if (schema.type === "object") {
+    if (!isObject(value)) return value;
+    const isHeadline = "deck" in schema.properties;
+    const out = {};
+    for (const [key, s] of Object.entries(schema.properties)) {
+      let v = conform(s, Object.hasOwn(value, key) ? value[key] : undefined, repairs, false);
+      const mayBeEmpty = top || (isHeadline && (key === "deck" || key === "body"));
+      if (mayBeEmpty && s.type === "string" && !s.enum && (v === undefined || v === null)) v = fill("");
+      if (v !== undefined) out[key] = v;
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * A plain reply as an object that fits the schema where possible. The whole text is tried
+ * first, then from the first { to the last } (a code fence, or words around the object).
+ * Throws when neither is JSON. An object whose one key is not the schema's, and holds an
+ * object with keys that are, is a wrapped reply: the inner object is used. A reply with none
+ * of the schema's keys, or with nothing in its main fields, is not repaired at all: what is
+ * empty is left out, so validate() refuses it and the desk writes the answer.
+ */
+export function readPlain(schema, text, repairs) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    value = JSON.parse(text.slice(Math.max(0, text.indexOf("{")), text.lastIndexOf("}") + 1));
+  }
+  const known = (v) => isObject(v) && Object.keys(v).some((k) => Object.hasOwn(schema.properties, k));
+  if (isObject(value) && !known(value)) {
+    const inner = Object.values(value);
+    if (inner.length !== 1 || !known(inner[0])) return value;
+    value = inner[0];
+  }
+  const main = MAIN_FIELDS.filter((k) => Object.hasOwn(schema.properties, k));
+  if (isObject(value) && main.length && main.every((k) => !Object.hasOwn(value, k) || isEmpty(value[k]))) {
+    return Object.fromEntries(Object.entries(value).filter(([k]) => !main.includes(k)));
+  }
+  return conform(schema, value, repairs);
+}
