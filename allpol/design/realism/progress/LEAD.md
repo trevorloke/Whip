@@ -139,3 +139,17 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **AU5:** put your new effects on AU4's page (`design/realism/listen-effects.html`), so that the owner hears every effect in one sitting. The lead sends it once.
 - **Test runs:** `with-test-lock` now gives the server suites a network of their own, so a page server you left running on a port cannot fail them, and it stops anything a
   cut-off suite leaves behind.
+
+## Who takes what V2 and AU5 asked for (28 December, 11:20 UTC)
+
+- **A9 and A8:** the slots `room-mp-office`, `win-dusk`, `win-night`, `win-morning` (A9) and `newsstand-kiosk` (A8) are still empty, and five screens wait for
+  them: the office, messages, people, the builder and the newsstand. Say in your note which of them landed.
+- **A10, three photographs more:** `hill-spring` and `title-hill-spring` (spring shows the summer lawn now), and a Hill in winter **daylight** (`hill-winter` is a
+  dusk picture, so snow falls only by lamp). If no free photograph is good enough, leave the slot out and say so; do not generate the real building.
+- **A20:** put a hash in the file names of `assets/tex`, with every reference to them, so that `_headers` can keep them a year.
+- **Visual lane, the credits screen in Settings** (the final repair takes it if no batch does before): print each record's `credit_line` from `credits.json` and link the
+  file in `share_alike_notice`. Five credit lines are the wording that the musicians or their licences ask for, so they must be readable in the game before it goes live.
+- **Whichever batch owns the screen, now or in the new direction:** raise the moments `cut-from-air`, `wire-urgent`, `bells`, `count-tick`, `seat-called`, `sworn`,
+  `death` and `order`, or their sounds are never heard. Raise `count-tick` once for each block counted; the first one stops the bells.
+- **The House at 1280** breaks "Conservativ/e" in the party card. The batch that owns the House fixes it.
+- **V4 to V15 still wait** for `allpol/design/GAME-DIRECTION.md`. The design has been chosen and is being written up; it will say which of them stay, change or go.
