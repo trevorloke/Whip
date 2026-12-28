@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "music": {
+  "desk-at-night": {
+   "file": "music/desk-at-night.mp3",
+   "v": "a7b4a16b",
+   "bytes": 1363992,
+   "seconds": 65.95,
+   "loop_s": 64.0,
+   "lufs": -18.0,
+   "title": "The Desk at Night"
+  },
+  "hill-1979": {
+   "file": "music/hill-1979.mp3",
+   "v": "73b14d5e",
+   "bytes": 1302671,
+   "seconds": 66.0,
+   "loop_s": null,
+   "lufs": -18.0,
+   "title": "The Hill, 1979"
+  },
+  "wellington-street": {
+   "file": "music/wellington-street.mp3",
+   "v": "a16cebcb",
+   "bytes": 1401136,
+   "seconds": 73.55,
+   "loop_s": 72.0,
+   "lufs": -17.9,
+   "title": "Wellington Street"
+  }
+ },
+ "sfx": {}
+}

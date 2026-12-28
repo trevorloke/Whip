@@ -1,0 +1,222 @@
+{
+ "v": 1,
+ "id": "hill-1979",
+ "kind": "music",
+ "title": "The Hill, 1979",
+ "files": [
+  "music/hill-1979.mp3"
+ ],
+ "bytes": 1302671,
+ "sha256": "73b14d5ec513981e273ee663f1f3b6c7ea4e7a6a444540299f01127ada7b372a",
+ "seconds": 66.0,
+ "loop": null,
+ "form": "statement",
+ "key": "E flat major",
+ "tempo_bpm": 72,
+ "bars": 18.5,
+ "format": "MP3, LAME VBR quality 4, 44.1 kHz stereo",
+ "measured": {
+  "integrated_lufs": -18.0,
+  "true_peak_dbtp": -2.3,
+  "loudness_range_lu": 8.3,
+  "centroid_hz": 1280,
+  "presence_db": -5.9,
+  "spectrum_db_rel_total": {
+   "sub <60": -28.8,
+   "bass 60-250": -12.1,
+   "low-mid 250-500": -8.7,
+   "mid 500-2k": -2.2,
+   "upper-mid 2-4k": -7.8,
+   "presence 4-8k": -15.6,
+   "air 8-16k": -33.2
+  },
+  "longest_silence_s": 0.75,
+  "dc_offset": [
+   5.21e-07,
+   -4.04e-06
+  ],
+  "clipped_samples": 0,
+  "dullest_stretch": {
+   "centroid_hz": 969,
+   "presence_db": -8.7
+  },
+  "seam_step": 0.0,
+  "step_across_seam": null,
+  "largest_step_anywhere": null,
+  "loop_overlapped_peak_dbfs": null,
+  "stereo": {
+   "correlation": 0.274,
+   "side_minus_mid_db": -2.4,
+   "balance_l_minus_r_db": -0.2,
+   "mono_fold_loss_db": -1.96
+  },
+  "limiter_max_reduction_db": -0.0,
+  "reverb_minus_dry_db": -8.1
+ },
+ "tune": {
+  "first_notes_midi": [
+   63,
+   65,
+   67,
+   70,
+   67,
+   63,
+   60,
+   63,
+   67,
+   65,
+   63,
+   62
+  ],
+  "intervals": [
+   2,
+   2,
+   3,
+   -3,
+   -4,
+   -3,
+   3,
+   4,
+   -2,
+   -2,
+   -1
+  ]
+ },
+ "harmony": {
+  "checked_voices": [
+   "bass",
+   "pad1",
+   "pad2",
+   "pad3",
+   "tune_a",
+   "tune_b"
+  ],
+  "problems": 0,
+  "notes": [
+   "beat 64: pad1 and tune_b in parallel octaves (D/D -> Eb/Eb)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 28: pad2 and tune_a in parallel octaves (Bb/Bb -> C/C)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 44: pad2 and tune_b in parallel octaves (G/G -> Ab/Ab)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 52: pad2 and tune_b in parallel octaves (G/G -> F/F)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 22: pad3 and tune_a in parallel octaves (Eb/Eb -> D/D)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 24: pad3 and tune_a in parallel octaves (D/D -> Eb/Eb)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 60: pad3 and tune_b in parallel octaves (B/B -> Bb/Bb)  <- a voice of the harmony doubling the tune, not an independent part",
+   "beat 30: tune_a has Bb for 1 beats over ['Ab', 'C', 'Eb'] (not a chord tone: check it is a seventh, ninth or suspension)",
+   "beat 62: tune_b has C for 1 beats over ['Ab', 'Bb', 'D', 'F'] (not a chord tone: check it is a seventh, ninth or suspension)"
+  ]
+ },
+ "heard": {
+  "by": null,
+  "note": "No person has listened to this file. Every figure in this record is a measurement or a statement about the written notes."
+ },
+ "how": "Composed for the project. The score is data (tools/audio/scores); each instrument is rendered alone with fluidsynth, seated in one synthesised hall, mastered to -18 LUFS and encoded with LAME.",
+ "tool": "tools/audio/build.sh",
+ "score": "tools/audio/scores/hill_1979.py",
+ "made": "2026-12-28",
+ "tools": {
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "scipy": "1.11.4",
+  "fluidsynth": "2.3.4",
+  "ffmpeg": "6.1.1-3ubuntu5",
+  "lame": "3.100"
+ },
+ "instruments": [
+  {
+   "part": "strings_pad",
+   "sample_set": "musescore",
+   "program": 49
+  },
+  {
+   "part": "strings_bass",
+   "sample_set": "musescore",
+   "program": 49
+  },
+  {
+   "part": "violins",
+   "sample_set": "musescore",
+   "program": 48
+  },
+  {
+   "part": "violins_air",
+   "sample_set": "musescore",
+   "program": 48
+  },
+  {
+   "part": "violins_8va",
+   "sample_set": "musescore",
+   "program": 48
+  },
+  {
+   "part": "horns",
+   "sample_set": "musescore",
+   "program": 60
+  },
+  {
+   "part": "tine_piano",
+   "sample_set": "musescore",
+   "program": 4
+  },
+  {
+   "part": "piano",
+   "sample_set": "salamander",
+   "program": 0
+  },
+  {
+   "part": "piano_left",
+   "sample_set": "salamander",
+   "program": 0
+  },
+  {
+   "part": "piano_tune",
+   "sample_set": "salamander",
+   "program": 0
+  },
+  {
+   "part": "piano_top",
+   "sample_set": "salamander",
+   "program": 0
+  }
+ ],
+ "samples": [
+  {
+   "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+   "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+   "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+   "licence": "MIT",
+   "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+   "file": "MuseScore_General_Full.sf2",
+   "bytes": 489519900,
+   "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+   "used_for": [
+    "strings_pad",
+    "strings_bass",
+    "violins",
+    "violins_air",
+    "violins_8va",
+    "horns",
+    "tine_piano"
+   ]
+  },
+  {
+   "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+   "author": "Alexander Holm",
+   "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+   "licence": "CC BY",
+   "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+   "file": "SalamanderGrandPiano-V3+20200602.sf2",
+   "bytes": 1266462334,
+   "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7",
+   "used_for": [
+    "piano",
+    "piano_left",
+    "piano_tune",
+    "piano_top"
+   ]
+  }
+ ],
+ "author": "Composed for the project",
+ "source": "tools/audio/scores/hill_1979.py",
+ "licence": "original to the project",
+ "licence_of_our_file": "original to the project",
+ "changes": "none: rendered from our own score with the sample sets listed under samples"
+}
