@@ -331,7 +331,11 @@ export function idsInCode(dir) {
   return out;
 }
 
-/** Every delivered file of one asset directory against its records: exists, decodes, right size, under cap, hashed name. */
+/**
+ * Every delivered file of one asset directory against its records: exists, decodes, right size, under cap, hashed name.
+ * hashed: true (every name must carry the hash of its bytes), false (fixed names, as the tiles have), or 'loose' (a name
+ * that carries a hash must carry the right one; the portraits, whose naming their own batch settles).
+ */
 export async function checkFiles(assets, set, { hashed = true } = {}) {
   const sharp = require('sharp');
   const problems = [];
@@ -357,7 +361,7 @@ export async function checkFiles(assets, set, { hashed = true } = {}) {
       }
       if (hashed) {
         const m = HASHED.exec(name);
-        if (!m) problems.push(`${rec.id}: ${name} does not carry a content hash (<id>-<width>.<hash8>.<type>)`);
+        if (!m) { if (hashed === true) problems.push(`${rec.id}: ${name} does not carry a content hash (<id>-<width>.<hash8>.<type>)`); }
         else {
           if (m[1] !== rec.id) problems.push(`${rec.id}: ${name} is named for another id`);
           if (m[4] !== hash8(buf)) problems.push(`${rec.id}: ${name} does not carry the hash of its own bytes (${hash8(buf)})`);
@@ -387,7 +391,7 @@ export async function check(o) {
   // files
   const gen = await checkFiles(assets, 'gen');
   problems.push(...gen.problems);
-  const por = existsSync(path.join(assets, 'portraits', 'items')) ? await checkFiles(assets, 'portraits') : { problems: [], total: 0, count: 0 };
+  const por = existsSync(path.join(assets, 'portraits', 'items')) ? await checkFiles(assets, 'portraits', { hashed: 'loose' }) : { problems: [], total: 0, count: 0 };
   problems.push(...por.problems);
   const total = gen.total + por.total;
   if (total > PICTURES_MAX) problems.push(`the picture library is ${total} bytes, over ${PICTURES_MAX}`);

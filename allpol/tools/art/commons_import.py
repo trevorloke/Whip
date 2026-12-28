@@ -269,7 +269,8 @@ def main(argv=None):
     width = 500 if a.preview else min(STD_WIDTHS, key=lambda w: abs(w - a.width))
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.abspath(a.out)
-    if out == here or out.startswith(os.path.dirname(os.path.dirname(here)) + os.sep):
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(here)))      # this file sits three directories down
+    if (out + os.sep).startswith(repo + os.sep):
         raise SystemExit('OUT_DIR must be outside the repository: downloads are untrusted data and are never committed as they come')
     os.makedirs(os.path.join(out, 'records'), exist_ok=True)
 
