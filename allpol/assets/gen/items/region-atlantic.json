@@ -1,0 +1,67 @@
+{
+  "id": "region-atlantic",
+  "kind": "picture",
+  "title": "South East Bight, NL Fishing Stage.jpg",
+  "files": [
+    {
+      "file": "region-atlantic-1920.c5f2d277.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 120794,
+      "cap": 140000,
+      "quality": 56
+    },
+    {
+      "file": "region-atlantic-1280.80f4b910.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 63078,
+      "cap": 70000,
+      "quality": 52
+    },
+    {
+      "file": "region-atlantic-640.dd369fd7.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 22414,
+      "cap": 24000,
+      "quality": 52
+    },
+    {
+      "file": "region-atlantic-1280.5d235770.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 102450,
+      "cap": 112000,
+      "quality": 78
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.45,
+    0.8
+  ],
+  "avg": "#736a64",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "KKKNL1488",
+  "source": "https://commons.wikimedia.org/wiki/File:South_East_Bight,_NL_Fishing_Stage.jpg",
+  "date": "2019-09-01 01:38:07",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "Scaled from 4896x3672 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,180); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). South East Bight, Newfoundland. Left in, small: plastic barrels and an outboard motor. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

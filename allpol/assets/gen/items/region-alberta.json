@@ -1,0 +1,67 @@
+{
+  "id": "region-alberta",
+  "kind": "picture",
+  "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+  "files": [
+    {
+      "file": "region-alberta-1920.7427a978.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 69542,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "region-alberta-1280.367a866a.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 43472,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "region-alberta-640.11ee09d6.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 16361,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "region-alberta-1280.d04ebe8c.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 86464,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.36,
+    0.45
+  ],
+  "avg": "#d2baa5",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+  "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+  "date": "2007-08-12",
+  "licence": "CC BY",
+  "licence_name": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "licence_of_our_file": "CC BY 3.0",
+  "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,110); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). Left in, small: the maker's plate on the beam and notices on the fence, none of which can be read. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

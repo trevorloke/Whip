@@ -1,0 +1,56 @@
+{
+  "id": "wire-pumpjacks",
+  "kind": "picture",
+  "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+  "subjects": [
+    "petro_can",
+    "oil_pricing",
+    "oil",
+    "energy",
+    "alberta"
+  ],
+  "files": [
+    {
+      "file": "wire-pumpjacks-1200.f923cdbe.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 75335,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-pumpjacks-716.27595b03.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 27786,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#c4c4c4",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+  "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+  "date": "2007-08-12",
+  "licence": "CC BY",
+  "licence_name": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "licence_of_our_file": "CC BY 3.0",
+  "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1560x1040 px of that copy (from 340,150); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Alberta. Nothing on the fence can be read. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

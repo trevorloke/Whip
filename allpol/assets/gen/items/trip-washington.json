@@ -1,0 +1,67 @@
+{
+  "id": "trip-washington",
+  "kind": "picture",
+  "title": "DOCUMERICA 412-DA-4250: the Capitol, looking west to the Washington Monument",
+  "files": [
+    {
+      "file": "trip-washington-1920.ac6d61e1.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 99910,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "trip-washington-1280.8dab7c9c.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 63854,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "trip-washington-640.1f170f46.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 21758,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "trip-washington-1280.4d826c2d.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 102944,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.46,
+    0.42
+  ],
+  "avg": "#867c73",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Yoichi R. Okamoto, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/546737",
+  "date": "1973-05",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Cut to 2880x1620 px of that copy (from 60,120); graded as a colour slide of the period (tools/art/treat.py grade --balance 1 --halation 0.2 --heal 1938,342,134,98,142,0 --heal 1052,484,40,36,-48,0 --heal 1152,449,16,16,20,0 --heal 612,90,44,58,60,0 --heal 812,169,16,16,20,0: levels, halation, the stock's curves, a slight fall-off of light). A hair and four dust spots on the slide were covered with the picture beside them; nothing in the scene was changed. Cropped to 16:9 (2880x1620 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

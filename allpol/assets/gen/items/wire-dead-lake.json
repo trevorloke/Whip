@@ -1,0 +1,53 @@
+{
+  "id": "wire-dead-lake",
+  "kind": "picture",
+  "title": "DOCUMERICA 412-DA-12303: misty morning on Twitchell Lake",
+  "subjects": [
+    "acid_rain",
+    "environment"
+  ],
+  "files": [
+    {
+      "file": "wire-dead-lake-1200.fa564376.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 71187,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-dead-lake-716.99eba576.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 27865,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#9a9a9a",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Anne LaBastille, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/554755",
+  "date": "1973-10",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Cut to 1800x1200 px of that copy (from 30,110); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A lake in the Adirondacks, on the southern edge of the Canadian Shield. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

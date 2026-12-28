@@ -1,0 +1,58 @@
+{
+  "id": "region-quebec",
+  "kind": "picture",
+  "title": "St-Arsène.JPG",
+  "files": [
+    {
+      "file": "region-quebec-1280.7c177ef1.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 55959,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "region-quebec-640.adcfa54a.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20967,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "region-quebec-1280.d7fd127a.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 111216,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.72,
+    0.22
+  ],
+  "avg": "#918078",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Nicogag",
+  "source": "https://commons.wikimedia.org/wiki/File:St-Ars%C3%A8ne.JPG",
+  "date": "2009-06-03",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain",
+  "changes": "Scaled from 1459x976 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 0,100); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Saint-Arsène, Quebec. No car, sign or person is in the frame. Cropped to 16:9 (1280x720 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

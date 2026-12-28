@@ -1,0 +1,58 @@
+{
+  "id": "region-bc",
+  "kind": "picture",
+  "title": "North Van, 1974.jpg",
+  "files": [
+    {
+      "file": "region-bc-1280.1c3a6e40.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 42556,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "region-bc-640.032b50ee.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 15715,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "region-bc-1280.e40d034f.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 93400,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.42,
+    0.62
+  ],
+  "avg": "#838784",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Miranda.Kopetzky",
+  "source": "https://commons.wikimedia.org/wiki/File:North_Van,_1974.jpg",
+  "date": "1974-08",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 3326x2229 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1680x945 px of that copy (from 0,200); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). A slide of August 1974. Cropped to 16:9 (1680x945 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

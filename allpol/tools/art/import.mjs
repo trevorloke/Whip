@@ -32,6 +32,7 @@
 //   --frame-of <slot> --frame <name>   another frame of a slot that has a picture (the same desk by lamplight). It has
 //                        a record and a credit of its own; the index lists it under the slot, in "frames".
 //   --season, --hour     tags the director chooses a plate by
+//   --subjects a,b       the story subjects a newspaper picture can illustrate (issue ids and topics, lower case)
 //   --credit file.json   the credit fields as tools/art/commons_import.py writes them; or give them one by one:
 //   --title --author --source --licence --licence-name --licence-url --licence-of-our-file --date --changes
 //   --how archival|rendered|generated|procedural   --tool name   --reviewed-by "A. Name" (twice for a generated picture)
@@ -53,7 +54,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALLPOL, LICENCES, OUTSIDE, SHARE_ALIKE, GENERATED, ORIGINAL, licenceClass, problems as recordProblems, fileNames, pretty } from '../credits/lib.mjs';
-import { buildIndex, indexOf, indexText } from './build-index.mjs';
+import { ASKED_LATER, buildIndex, indexOf, indexText } from './build-index.mjs';
 
 const require = createRequire(new URL('../../../package.json', import.meta.url));
 export const PICTURES_MAX = 22 * 1000 * 1000;      // pictures (gen and portraits), the library budget
@@ -153,6 +154,7 @@ function parseArgs(argv) {
     else if (a === '--frame') o.frame = argv[++i];
     else if (a === '--season') o.season = argv[++i];
     else if (a === '--hour') o.hour = argv[++i];
+    else if (a === '--subjects') o.subjects = String(argv[++i]).split(',').map((v) => v.trim()).filter(Boolean);
     else if (a === '--seed') o.credit.seed = Number(argv[++i]);
     else if (a === '--reviewed-by') o.reviewedBy.push(...String(argv[++i]).split(';').map((s) => s.trim()).filter(Boolean));
     else if (a === '--credit') o.creditFile = path.resolve(argv[++i]);
@@ -314,6 +316,7 @@ export async function importPicture(o, log = console.log) {
   const reviewedBy = [...new Set([...(Array.isArray(credit.reviewed_by) ? credit.reviewed_by : []), ...o.reviewedBy])];
   const rec = {
     id: o.id, ...(o.frameOf ? { frame_of: o.frameOf, frame: o.frame } : {}), kind: o.set === 'portraits' ? 'portrait' : 'picture', title: credit.title || (slot && slot.alt) || o.id,
+    ...(o.subjects?.length ? { subjects: o.subjects } : {}),      // the stories a newspaper picture can illustrate
     ...(o.extra && typeof o.extra === 'object' ? o.extra : {}),   // a portrait's attributes (tools/art/portraits.mjs)
     files, w: main.w, h: main.h, focal: main.focal, avg,
     ...(tall ? { tall: { w: tall.w, h: tall.h, focal: tall.focal } } : {}),
@@ -432,11 +435,13 @@ export async function check(o) {
   const want = indexText(indexOf(assets));
   if (!existsSync(indexFile)) problems.push('assets/gen/index.json is missing: run node tools/art/build-index.mjs');
   else if (readFileSync(indexFile, 'utf8') !== want) problems.push('assets/gen/index.json is not what tools/art/build-index.mjs writes: run it');
-  const planIds = new Set();
+  const planIds = new Set(ASKED_LATER);
   try { for (const p of JSON.parse(readFileSync(o.plan || path.join(ALLPOL, 'design', 'realism', 'assets.json'), 'utf8')).pictures || []) planIds.add(p.id); } catch { /* no plan: the slot list alone decides */ }
-  const waiting = [];
+  // asked for after the plan: held out of the index until the slot list names them (build-index.mjs)
+  const waiting = recs.filter((r) => ASKED_LATER.includes(r.id) && !ids.has(r.id)).map((r) => r.id);
   for (const id of Object.keys(indexOf(assets).files)) {
     if (ids.has(id)) continue;
+    if (waiting.includes(id)) continue;
     if (planIds.has(id)) waiting.push(id); else problems.push(`${id}: has a picture but is in neither the slot list nor the plan`);
   }
   const used = idsInCode(o.code || ALLPOL);

@@ -1,0 +1,58 @@
+{
+  "id": "wire-hill-snow",
+  "kind": "picture",
+  "title": "Centre Block Parliament of Canada.jpg",
+  "subjects": [
+    "parliament",
+    "commons",
+    "house",
+    "government",
+    "confidence",
+    "freedom_of_information",
+    "winter"
+  ],
+  "files": [
+    {
+      "file": "wire-hill-snow-1200.fd094d0d.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 77897,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-hill-snow-716.0bde5754.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 30262,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#ababab",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Robyn Gibbard",
+  "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_Parliament_of_Canada.jpg",
+  "date": "2014-01-21 17:57:42",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "licence_of_our_file": "CC BY-SA 3.0",
+  "changes": "Scaled from 4893x3241 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3738x2492 px of that copy (from 60,50); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Left in, a few dots each: later buildings at both edges. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

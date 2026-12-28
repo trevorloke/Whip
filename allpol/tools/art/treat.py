@@ -4,7 +4,7 @@ directory a picture sits in. Run with -I when the picture is a download.
 
   python3 -I tools/art/treat.py grade     IN OUT.png [--crop x,y,w,h] [--width W] [--balance 0.5] [--grain 0] [--vignette 0.15] [--halation 0.55]
   python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04] [--grain 0.11] [--soften 0.45] [--tone frame|face]
-  python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--pitch 5] [--angle 45] [--paper '#D9D2BE']
+  python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--height H] [--crop x,y,w,h] [--pitch 5] [--angle 45] [--paper '#D9D2BE']
 
 grade      The colour slide: one grade for every place, whatever its source. Levels, a half-way white balance and a
            common saturation bring the sources together; then halation, a little softness, the stock's three curves
@@ -12,6 +12,8 @@ grade      The colour slide: one grade for every place, whatever its source. Lev
            light. Grain is a live layer in the game and is not baked (it doubles a plate's size): --grain is 0.
            --balance (default 0.5) is how far the average colour is pulled to grey: lower it for a frame that is
            mostly one colour by nature (a wide blue sky, a red chamber), or the balance paints a cast over it.
+           --heal x,y,w,h,dx,dy (repeatable) covers a hair or a dust spot on a slide with the patch beside it;
+           --heal x,y,w,h makes a lettered sign blank. Say so in the credit's changes. The halftone takes it too.
            --crop cuts the frame first (source pixels), so the levels and the fall-off belong to the picture used.
 fileprint  The file print: every portrait becomes the same object. A 4:5 crop with the eyes on the upper third
            (--eyes: the point between the eyes, as fractions of the source; --head: the height of the crop as a
@@ -35,7 +37,7 @@ import io
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
@@ -73,19 +75,43 @@ def to_srgb(im):
         return im
 
 
-def load(path, width=None, crop=None):
+def heal(im, spec):
+    """Dust and hairs on a slide: x,y,w,h,dx,dy lays the patch at x+dx,y+dy over the mark at x,y with a soft edge.
+    x,y,w,h alone fills the box with its own ground colour: a lettered sign made blank."""
+    n = [int(round(float(v))) for v in spec.split(',')]
+    x, y, w, h = n[:4]
+    if len(n) == 4:
+        a = np.asarray(im.crop((x, y, x + w, y + h)), float)
+        ground = np.percentile(a.reshape(-1, 3), 30, axis=0)
+        noise = np.random.default_rng(7).normal(0, 3.0, a.shape[:2])[..., None]
+        patch = Image.fromarray(np.clip(ground + noise, 0, 255).astype('uint8'))
+    else:
+        patch = im.crop((x + n[4], y + n[5], x + n[4] + w, y + n[5] + h))
+    edge = max(2, min(w, h) // 6)
+    mask = Image.new('L', (w, h), 0)
+    mask.paste(255, (edge, edge, w - edge, h - edge))
+    im.paste(patch, (x, y), mask.filter(ImageFilter.GaussianBlur(edge / 2)))
+
+
+def load(path, width=None, crop=None, height=None, heals=()):
     im = Image.open(path)
     im.load()
     im = to_srgb(im).convert('RGB')
+    for spec in heals or ():
+        heal(im, spec)
     if crop:
         x, y, w, h = [int(round(v)) for v in crop]
         if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > im.width or y + h > im.height:
             raise SystemExit('%s is %dx%d: the crop %d,%d,%d,%d lies outside it' % (path, im.width, im.height, x, y, w, h))
         im = im.crop((x, y, x + w, y + h))
-    if width and width != im.width:
-        if width > im.width:
-            raise SystemExit('%s is %d px wide: it is not enlarged to %d' % (path, im.width, width))
-        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    if width and width != im.width or height:
+        if width > im.width or (height or 0) > im.height:
+            raise SystemExit('%s is %dx%d px: it is not enlarged to %dx%s' % (path, im.width, im.height, width, height or ''))
+        box = None
+        if height:                                                        # an exact size: trim evenly to its shape
+            w = min(im.width, im.height * width / height); h = w * height / width
+            box = ((im.width - w) / 2, (im.height - h) / 2, (im.width + w) / 2, (im.height + h) / 2)
+        im = im.resize((width, height or round(im.height * width / im.width)), Image.LANCZOS, box=box)
     return np.asarray(im, float) / 255
 
 
@@ -243,6 +269,7 @@ def main(argv=None):
     g.add_argument('--vignette', type=float, default=0.15); g.add_argument('--halation', type=float, default=0.55)
     g.add_argument('--seed', type=int, default=1979)
     g.add_argument('--crop', help='x,y,w,h in source pixels: the part to grade (cut before anything is measured)')
+    g.add_argument('--heal', action='append', help='x,y,w,h,dx,dy in source pixels: cover a hair or a dust spot with the patch dx,dy away')
     g.add_argument('--balance', type=float, default=0.5, help='how far to pull the average colour to grey (0 to 1)')
     f = sub.add_parser('fileprint')
     f.add_argument('src'); f.add_argument('dst')
@@ -254,12 +281,13 @@ def main(argv=None):
     f.add_argument('--tone', choices=['frame', 'face'], default='frame', help='frame: one middle grey for every print; face: the skin prints as dark as it is in the picture')
     t = sub.add_parser('halftone')
     t.add_argument('src'); t.add_argument('dst')
-    t.add_argument('--width', type=int, required=True); t.add_argument('--pitch', type=float, default=5.0)
+    t.add_argument('--width', type=int, required=True); t.add_argument('--height', type=int, help='with --width, the exact size: the picture is trimmed evenly to that shape')
+    t.add_argument('--crop', help='x,y,w,h in source pixels: the part to print (cut before anything is measured)'); t.add_argument('--heal', action='append', help='as for grade'); t.add_argument('--pitch', type=float, default=5.0)
     t.add_argument('--angle', type=float, default=45.0); t.add_argument('--paper'); t.add_argument('--seed', type=int, default=7)
     o = ap.parse_args(argv)
 
     if o.mode == 'grade':
-        out = grade(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette, balance=o.balance)
+        out = grade(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, heals=o.heal), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette, balance=o.balance)
         save(out, o.dst)
     elif o.mode == 'fileprint':
         im = Image.open(o.src)
@@ -274,7 +302,7 @@ def main(argv=None):
         save(out, o.dst, grey=True)
         print('crop %d,%d to %d,%d of %dx%d' % (box + (im.width, im.height)))
     else:
-        ink = halftone(load(o.src, o.width), pitch=o.pitch, angle=o.angle, seed=o.seed)
+        ink = halftone(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, o.height, o.heal), pitch=o.pitch, angle=o.angle, seed=o.seed)
         if o.paper:
             paper, inkc = hexrgb(o.paper), np.array([0.105, 0.10, 0.11])
             out = paper[None, None, :] * (1 - ink[..., None] * 0.93) + inkc[None, None, :] * ink[..., None] * 0.93

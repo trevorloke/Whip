@@ -1,0 +1,53 @@
+{
+  "id": "wire-wharf",
+  "kind": "picture",
+  "title": "Wharves, Three Fathom Harbour, Nova Scotia, Canada.jpg",
+  "subjects": [
+    "fisheries",
+    "atlantic"
+  ],
+  "files": [
+    {
+      "file": "wire-wharf-1200.9fddcae8.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 89456,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-wharf-716.956f4be5.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 33951,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#b1b1b1",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Tunamackeral",
+  "source": "https://commons.wikimedia.org/wiki/File:Wharves,_Three_Fathom_Harbour,_Nova_Scotia,_Canada.jpg",
+  "date": "1972-07-15",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 3030x2020 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1830x1220 px of that copy (from 30,60); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Three Fathom Harbour, Nova Scotia, July 1972. The specks are on the slide. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

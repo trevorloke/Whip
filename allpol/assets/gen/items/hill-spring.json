@@ -1,0 +1,85 @@
+{
+  "id": "hill-spring",
+  "kind": "picture",
+  "title": "Centre Block March 2012.jpg",
+  "files": [
+    {
+      "file": "hill-spring-1920.94e05e38.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 74407,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "hill-spring-1280.bef715bb.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 45026,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "hill-spring-640.14c1eb3c.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 17107,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "hill-spring-1280.af07c928.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 100112,
+      "cap": 112000,
+      "quality": 90
+    },
+    {
+      "file": "hill-spring-780x975.edf77819.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 33358,
+      "cap": 60000,
+      "quality": 60
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.55,
+    0.66
+  ],
+  "avg": "#858f84",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.5,
+      0.66
+    ]
+  },
+  "season": "spring",
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Brent Eades",
+  "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_March_2012.jpg",
+  "date": "2012-03-21 04:19",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 4663x3089 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,192); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Seen in small, at the right and by the lamp at the left: passers-by, none of whom can be recognised. Cropped to 16:9 (1920x1080 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

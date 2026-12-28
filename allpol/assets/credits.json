@@ -10,23 +10,28 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 165,
-    "share_alike": 9,
+    "records": 191,
+    "share_alike": 14,
     "share_alike_ids": [
       "allons-voir",
       "claire-fontaine",
       "dapper-dan",
       "hill-dusk",
+      "hill-winter-day",
       "hotcake-syrup",
       "inst-library",
       "keep-on-burning",
       "place-wellington",
-      "title-hill-dusk"
+      "region-bc",
+      "region-ontario-town",
+      "title-hill-dusk",
+      "wire-hill-snow",
+      "wire-wharf"
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 31,
-      "photographs-share-alike": 4,
+      "photographs": 52,
+      "photographs-share-alike": 9,
       "renders-textures": 21,
       "generated": 49,
       "music-sound": 60,
@@ -40,6 +45,23 @@
       "title": "Photographs",
       "note": "Real photographs under public domain, CC0 or CC BY terms, as each source states them. Our cropped and graded files are offered under the terms shown.",
       "rows": [
+        {
+          "id": "cover-energy",
+          "kind": "picture",
+          "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+          "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+          "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 848x1130 px of that copy (from 480,80); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --vignette 0.4: levels, halation, the stock's curves, a slight fall-off of light). Left in: the maker's name on the beam. Cropped to 3:4 (848x1130 at 0,0); resized to 600 and 330 px wide and encoded as AVIF.",
+          "date": "2007-08-12",
+          "files": [
+            "cover-energy-600.175b1e6c.avif",
+            "cover-energy-330.7ad8cc55.avif"
+          ]
+        },
         {
           "id": "cover-unity",
           "kind": "picture",
@@ -55,6 +77,24 @@
           "files": [
             "cover-unity-600.188a5a78.avif",
             "cover-unity-330.9376c2c4.avif"
+          ]
+        },
+        {
+          "id": "event-campaign-bus",
+          "kind": "picture",
+          "title": "Vintage Greyhound coaches in BC.jpg",
+          "author": "Robert Rynerson",
+          "source": "https://commons.wikimedia.org/wiki/File:Vintage_Greyhound_coaches_in_BC.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 1473x1180 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 0,215); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4 --heal 548,381,202,34 --heal 1018,378,120,28 --heal 0,0,8,1025,8,0: levels, halation, the stock's curves, a slight fall-off of light). The route names on the two coaches' blinds were made blank. The bus line's emblem on the side is left. The people are strangers. The source gives no date for the slide: the coaches, pumps and clothes are of the early 1970s. Cropped to 16:9 (1280x720 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "not stated; shared 2020-05-18",
+          "files": [
+            "event-campaign-bus-1280.c09fc385.avif",
+            "event-campaign-bus-640.9fbcea79.avif",
+            "event-campaign-bus-1280.f8d3a277.webp"
           ]
         },
         {
@@ -128,6 +168,26 @@
             "hill-night-1280.c4c6e143.avif",
             "hill-night-640.81e9d770.avif",
             "hill-night-780x975.ede525de.avif"
+          ]
+        },
+        {
+          "id": "hill-spring",
+          "kind": "picture",
+          "title": "Centre Block March 2012.jpg",
+          "author": "Brent Eades",
+          "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_March_2012.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 4663x3089 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,192); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Seen in small, at the right and by the lamp at the left: passers-by, none of whom can be recognised. Cropped to 16:9 (1920x1080 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2012-03-21 04:19",
+          "files": [
+            "hill-spring-1920.94e05e38.avif",
+            "hill-spring-1280.bef715bb.avif",
+            "hill-spring-640.14c1eb3c.avif",
+            "hill-spring-1280.af07c928.webp",
+            "hill-spring-780x975.edf77819.avif"
           ]
         },
         {
@@ -509,6 +569,116 @@
           ]
         },
         {
+          "id": "region-alberta",
+          "kind": "picture",
+          "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+          "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+          "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,110); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). Left in, small: the maker's plate on the beam and notices on the fence, none of which can be read. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2007-08-12",
+          "files": [
+            "region-alberta-1920.7427a978.avif",
+            "region-alberta-1280.367a866a.avif",
+            "region-alberta-640.11ee09d6.avif",
+            "region-alberta-1280.d04ebe8c.webp"
+          ]
+        },
+        {
+          "id": "region-atlantic",
+          "kind": "picture",
+          "title": "South East Bight, NL Fishing Stage.jpg",
+          "author": "KKKNL1488",
+          "source": "https://commons.wikimedia.org/wiki/File:South_East_Bight,_NL_Fishing_Stage.jpg",
+          "licence": "CC0",
+          "licence_class": "CC0",
+          "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "our_file": "CC0",
+          "changes": "Scaled from 4896x3672 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,180); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). South East Bight, Newfoundland. Left in, small: plastic barrels and an outboard motor. Cropped to 16:9 (1920x1080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2019-09-01 01:38:07",
+          "files": [
+            "region-atlantic-1920.c5f2d277.avif",
+            "region-atlantic-1280.80f4b910.avif",
+            "region-atlantic-640.dd369fd7.avif",
+            "region-atlantic-1280.5d235770.webp"
+          ]
+        },
+        {
+          "id": "region-north",
+          "kind": "picture",
+          "title": "C-FGYN Adlair Aviation de Havilland Beaver (DHC2) 01.jpg",
+          "author": "CambridgeBayWeather",
+          "source": "https://commons.wikimedia.org/wiki/File:C-FGYN_Adlair_Aviation_de_Havilland_Beaver_(DHC2)_01.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 1544x787 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1159x652 px of that copy (from 15,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --heal 438,268,140,38 --heal 432,286,140,48: levels, halation, the stock's curves, a slight fall-off of light). The operator's painted name on the side, which carried a year after 1979, was made blank. The aircraft's own registration is left. Cropped to 16:9 (1159x652 at 0,0); resized to 1120 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2005-07-31 17:10",
+          "files": [
+            "region-north-1120.f2a7df10.avif",
+            "region-north-640.91fd19bf.avif",
+            "region-north-1120.2475ead9.webp"
+          ]
+        },
+        {
+          "id": "region-prairie",
+          "kind": "picture",
+          "title": "4 Photos from Canada from Roger Puta (27480781006).jpg",
+          "author": "Roger Puta (photograph); railfan 44 (the account that shared it)",
+          "source": "https://commons.wikimedia.org/wiki/File:4_Photos_from_Canada_from_Roger_Puta_(27480781006).jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 2000x1249 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1520x855 px of that copy (from 400,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Wakaw, Saskatchewan: the station's own name board, outside the cut, names the place. Cut above the snow on the ground, so it serves in any season; a little is left on the roof. The lettering on the elevator is real. Cropped to 16:9 (1520x855 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "not stated; shared 2016-06-06",
+          "files": [
+            "region-prairie-1280.33c71ee5.avif",
+            "region-prairie-640.ce0550c6.avif",
+            "region-prairie-1280.a6f350ce.webp"
+          ]
+        },
+        {
+          "id": "region-quebec",
+          "kind": "picture",
+          "title": "St-Arsène.JPG",
+          "author": "Nicogag",
+          "source": "https://commons.wikimedia.org/wiki/File:St-Ars%C3%A8ne.JPG",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 1459x976 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 0,100); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Saint-Arsène, Quebec. No car, sign or person is in the frame. Cropped to 16:9 (1280x720 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2009-06-03",
+          "files": [
+            "region-quebec-1280.7c177ef1.avif",
+            "region-quebec-640.adcfa54a.avif",
+            "region-quebec-1280.d7fd127a.webp"
+          ]
+        },
+        {
+          "id": "region-toronto",
+          "kind": "picture",
+          "title": "CN Tower at Twlight (35328084621).jpg",
+          "author": "Roger Puta (photograph); Marty Bernard (who shared it)",
+          "source": "https://commons.wikimedia.org/wiki/File:CN_Tower_at_Twlight_(35328084621).jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 2000x1364 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1568x882 px of that copy (from 0,30); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out a lit cigarette sign at the right. Cropped to 16:9 (1568x882 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "Taken in September 1979",
+          "files": [
+            "region-toronto-1280.f57acfce.avif",
+            "region-toronto-640.9a9761dd.avif",
+            "region-toronto-1280.e580bf36.webp"
+          ]
+        },
+        {
           "id": "room-legislature",
           "kind": "picture",
           "title": "Saskatchewan-Legislature-Chamber.jpg",
@@ -586,6 +756,26 @@
           ]
         },
         {
+          "id": "title-hill-spring",
+          "kind": "picture",
+          "title": "Centre Block March 2012.jpg",
+          "author": "Brent Eades",
+          "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_March_2012.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 4663x3089 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1080 px of that copy (from 0,30); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Seen in small, at the right and by the lamp at the left: passers-by, none of whom can be recognised. Cropped to 16:9 (1920x1080 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2012-03-21 04:19",
+          "files": [
+            "title-hill-spring-1920.b6d48c3b.avif",
+            "title-hill-spring-1280.4a298d62.avif",
+            "title-hill-spring-640.60e0de65.avif",
+            "title-hill-spring-1280.cffffcb3.webp",
+            "title-hill-spring-780x975.e0b9f9d3.avif"
+          ]
+        },
+        {
           "id": "title-hill-tall",
           "kind": "picture",
           "title": "The Parliament of Canada (27249878088).jpg",
@@ -619,6 +809,196 @@
             "title-hill-winter-640.5449a820.avif",
             "title-hill-winter-1280.f3c3a96f.webp"
           ]
+        },
+        {
+          "id": "trip-abroad",
+          "kind": "picture",
+          "title": "Air Canada Douglas DC-9, Edmonton Airport, May 1979.jpg",
+          "author": "Barry Lewis",
+          "source": "https://commons.wikimedia.org/wiki/File:Air_Canada_Douglas_DC-9,_Edmonton_Airport,_May_1979.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3332x2258 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1290x726 px of that copy (from 440,575); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The terminal's name is above the cut. The airline's and the fuel company's own names are on the aircraft and the vehicles. Cropped to 16:9 (1290x726 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1979-05",
+          "files": [
+            "trip-abroad-1280.16d81249.avif",
+            "trip-abroad-640.11d128a1.avif",
+            "trip-abroad-1280.dc8f2bdf.webp"
+          ]
+        },
+        {
+          "id": "trip-washington",
+          "kind": "picture",
+          "title": "DOCUMERICA 412-DA-4250: the Capitol, looking west to the Washington Monument",
+          "author": "Yoichi R. Okamoto, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/546737",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Cut to 2880x1620 px of that copy (from 60,120); graded as a colour slide of the period (tools/art/treat.py grade --balance 1 --halation 0.2 --heal 1938,342,134,98,142,0 --heal 1052,484,40,36,-48,0 --heal 1152,449,16,16,20,0 --heal 612,90,44,58,60,0 --heal 812,169,16,16,20,0: levels, halation, the stock's curves, a slight fall-off of light). A hair and four dust spots on the slide were covered with the picture beside them; nothing in the scene was changed. Cropped to 16:9 (2880x1620 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1973-05",
+          "files": [
+            "trip-washington-1920.ac6d61e1.avif",
+            "trip-washington-1280.8dab7c9c.avif",
+            "trip-washington-640.1f170f46.avif",
+            "trip-washington-1280.4d826c2d.webp"
+          ]
+        },
+        {
+          "id": "wire-airfield",
+          "kind": "picture",
+          "title": "342-C-KE-63687: Canadian Armed Forces CF-104 and ground crew",
+          "author": "United States Air Force",
+          "source": "https://catalog.archives.gov/id/176247000",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Cut to 7200x4800 px of that copy (from 568,300); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Ground crew at work beside a CF-104 Starfighter. The archive does not say where; no face can be recognised. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1971-06",
+          "files": [
+            "wire-airfield-1200.2887c2c9.avif",
+            "wire-airfield-716.220bad10.avif"
+          ]
+        },
+        {
+          "id": "wire-bank-front",
+          "kind": "picture",
+          "title": "Bank of Canada.jpg",
+          "author": "Colin Rose from Montreal, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Canada.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3320x2488 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1502x1001 px of that copy (from 217,75); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The Bank of Canada's stone front. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2007-08-03 17:42",
+          "files": [
+            "wire-bank-front-1200.36ecefcc.avif",
+            "wire-bank-front-716.2cd05bd9.avif"
+          ]
+        },
+        {
+          "id": "wire-campaign-bus",
+          "kind": "picture",
+          "title": "Vintage Greyhound coaches in BC.jpg",
+          "author": "Robert Rynerson",
+          "source": "https://commons.wikimedia.org/wiki/File:Vintage_Greyhound_coaches_in_BC.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 1473x1180 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1266x844 px of that copy (from 8,140); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The route names on the two coaches' blinds were made blank. The bus line's emblem on the side is left. The people are strangers. The source gives no date for the slide: the coaches, pumps and clothes are of the early 1970s. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "not stated; shared 2020-05-18",
+          "files": [
+            "wire-campaign-bus-1200.89ebfd53.avif",
+            "wire-campaign-bus-716.98f6b1e5.avif"
+          ]
+        },
+        {
+          "id": "wire-dead-lake",
+          "kind": "picture",
+          "title": "DOCUMERICA 412-DA-12303: misty morning on Twitchell Lake",
+          "author": "Anne LaBastille, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/554755",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Cut to 1800x1200 px of that copy (from 30,110); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A lake in the Adirondacks, on the southern edge of the Canadian Shield. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1973-10",
+          "files": [
+            "wire-dead-lake-1200.fa564376.avif",
+            "wire-dead-lake-716.99eba576.avif"
+          ]
+        },
+        {
+          "id": "wire-grain-train",
+          "kind": "picture",
+          "title": "Another Roger Puta Cab Ride -- Western Canada This Time -- 13 Photos (35562015990).jpg",
+          "author": "Roger Puta (photograph); Marty Bernard (who shared it)",
+          "source": "https://commons.wikimedia.org/wiki/File:Another_Roger_Puta_Cab_Ride_--_Western_Canada_This_Time_--_13_Photos_(35562015990).jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 2000x1320 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1700x1133 px of that copy (from 120,130); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Elevators beside the railway at Chauvin, Alberta: the companies' names are on the walls. No train is in the frame. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "not stated; shared 2017-07-12",
+          "files": [
+            "wire-grain-train-1200.0b3d12b9.avif",
+            "wire-grain-train-716.b883f750.avif"
+          ]
+        },
+        {
+          "id": "wire-half-mast",
+          "kind": "picture",
+          "title": "Flag at half mast on the Peace Tower for Jack Layton.jpg",
+          "author": "Shawn Dearn",
+          "source": "https://commons.wikimedia.org/wiki/File:Flag_at_half_mast_on_the_Peace_Tower_for_Jack_Layton.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3681x2454 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1650x1100 px of that copy (from 270,0); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The flag of the Peace Tower at half-mast; nothing in the picture shows for whom. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2011-08-22 12:48",
+          "files": [
+            "wire-half-mast-1200.becae81d.avif",
+            "wire-half-mast-716.38b43812.avif"
+          ]
+        },
+        {
+          "id": "wire-hill-lawn",
+          "kind": "picture",
+          "title": "The Parliament of Canada (27249878088).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1760x1173 px of that copy (from 100,50); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The same photograph as the title page, cut to 3:2. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "wire-hill-lawn-1200.86b11b13.avif",
+            "wire-hill-lawn-716.8d6d82e4.avif"
+          ]
+        },
+        {
+          "id": "wire-housing-street",
+          "kind": "picture",
+          "title": "DOCUMERICA 412-DA-5459: recently built houses",
+          "author": "Arthur Tress, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/547946",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Cut to 2400x1600 px of that copy (from 40,320); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). New houses in the New York suburbs. The people at the door are strangers, and none can be recognised. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1973-05",
+          "files": [
+            "wire-housing-street-1200.6123b396.avif",
+            "wire-housing-street-716.56266353.avif"
+          ]
+        },
+        {
+          "id": "wire-pumpjacks",
+          "kind": "picture",
+          "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+          "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+          "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+          "licence": "CC BY 3.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "our_file": "CC BY 3.0",
+          "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1560x1040 px of that copy (from 340,150); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Alberta. Nothing on the fence can be read. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2007-08-12",
+          "files": [
+            "wire-pumpjacks-1200.f923cdbe.avif",
+            "wire-pumpjacks-716.27595b03.avif"
+          ]
         }
       ]
     },
@@ -644,6 +1024,26 @@
             "hill-dusk-1280.8e8d4e6d.avif",
             "hill-dusk-640.bacaa11e.avif",
             "hill-dusk-1280.1066d935.webp"
+          ]
+        },
+        {
+          "id": "hill-winter-day",
+          "kind": "picture",
+          "title": "Centre Block Peace Tower.jpg",
+          "author": "EgorovaSvetlana",
+          "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_Peace_Tower.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 4320x3240 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1440 px of that copy (from 0,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Snow on the lawns by daylight. Left in, small: two pale screens on the terrace and a few visitors on the steps, none of whom can be recognised. Cropped to 16:9 (1920x1080 at 0,280); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-11-27 08:50:50",
+          "files": [
+            "hill-winter-day-1920.598654da.avif",
+            "hill-winter-day-1280.87ed971e.avif",
+            "hill-winter-day-640.aa706b36.avif",
+            "hill-winter-day-1280.005327ab.webp",
+            "hill-winter-day-780x975.14b5fed4.avif"
           ]
         },
         {
@@ -685,6 +1085,42 @@
           ]
         },
         {
+          "id": "region-bc",
+          "kind": "picture",
+          "title": "North Van, 1974.jpg",
+          "author": "Miranda.Kopetzky",
+          "source": "https://commons.wikimedia.org/wiki/File:North_Van,_1974.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 3326x2229 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1680x945 px of that copy (from 0,200); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). A slide of August 1974. Cropped to 16:9 (1680x945 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1974-08",
+          "files": [
+            "region-bc-1280.1c3a6e40.avif",
+            "region-bc-640.032b50ee.avif",
+            "region-bc-1280.e40d034f.webp"
+          ]
+        },
+        {
+          "id": "region-ontario-town",
+          "kind": "picture",
+          "title": "Perth Town Hall, Ontario.jpg",
+          "author": "Dwong33",
+          "source": "https://commons.wikimedia.org/wiki/File:Perth_Town_Hall,_Ontario.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 3577x2684 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1716x965 px of that copy (from 24,60); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). The town hall of Perth, Ontario. The cut leaves out the street, a parked car, street signs and a newer building. Cropped to 16:9 (1716x965 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2022-10-31",
+          "files": [
+            "region-ontario-town-1280.b9d53846.avif",
+            "region-ontario-town-640.4d717a2b.avif",
+            "region-ontario-town-1280.ebc72bd5.webp"
+          ]
+        },
+        {
           "id": "title-hill-dusk",
           "kind": "picture",
           "title": "Ottawa - ON - Parlamentshügel nachts.jpg",
@@ -701,6 +1137,40 @@
             "title-hill-dusk-1280.49327d2a.avif",
             "title-hill-dusk-640.722a01b1.avif",
             "title-hill-dusk-1280.b5de79b7.webp"
+          ]
+        },
+        {
+          "id": "wire-hill-snow",
+          "kind": "picture",
+          "title": "Centre Block Parliament of Canada.jpg",
+          "author": "Robyn Gibbard",
+          "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_Parliament_of_Canada.jpg",
+          "licence": "CC BY-SA 3.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "our_file": "CC BY-SA 3.0",
+          "changes": "Scaled from 4893x3241 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3738x2492 px of that copy (from 60,50); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Left in, a few dots each: later buildings at both edges. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2014-01-21 17:57:42",
+          "files": [
+            "wire-hill-snow-1200.fd094d0d.avif",
+            "wire-hill-snow-716.0bde5754.avif"
+          ]
+        },
+        {
+          "id": "wire-wharf",
+          "kind": "picture",
+          "title": "Wharves, Three Fathom Harbour, Nova Scotia, Canada.jpg",
+          "author": "Tunamackeral",
+          "source": "https://commons.wikimedia.org/wiki/File:Wharves,_Three_Fathom_Harbour,_Nova_Scotia,_Canada.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 3030x2020 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1830x1220 px of that copy (from 30,60); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Three Fathom Harbour, Nova Scotia, July 1972. The specks are on the slide. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1972-07-15",
+          "files": [
+            "wire-wharf-1200.9fddcae8.avif",
+            "wire-wharf-716.956f4be5.avif"
           ]
         }
       ]

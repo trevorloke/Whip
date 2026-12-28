@@ -1,0 +1,58 @@
+{
+  "id": "wire-hill-lawn",
+  "kind": "picture",
+  "title": "The Parliament of Canada (27249878088).jpg",
+  "subjects": [
+    "parliament",
+    "commons",
+    "house",
+    "government",
+    "confidence",
+    "freedom_of_information",
+    "summer"
+  ],
+  "files": [
+    {
+      "file": "wire-hill-lawn-1200.86b11b13.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 78556,
+      "cap": 90000,
+      "quality": 38
+    },
+    {
+      "file": "wire-hill-lawn-716.8d6d82e4.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 34113,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#929292",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Michel Rathwell from Cornwall, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+  "date": "2010-08-28 09:59",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3504x2336 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1760x1173 px of that copy (from 100,50); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The same photograph as the title page, cut to 3:2. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

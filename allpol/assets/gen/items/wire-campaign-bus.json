@@ -1,0 +1,54 @@
+{
+  "id": "wire-campaign-bus",
+  "kind": "picture",
+  "title": "Vintage Greyhound coaches in BC.jpg",
+  "subjects": [
+    "campaign",
+    "tour",
+    "election"
+  ],
+  "files": [
+    {
+      "file": "wire-campaign-bus-1200.89ebfd53.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 79103,
+      "cap": 90000,
+      "quality": 38
+    },
+    {
+      "file": "wire-campaign-bus-716.98f6b1e5.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 37636,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#888888",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Robert Rynerson",
+  "source": "https://commons.wikimedia.org/wiki/File:Vintage_Greyhound_coaches_in_BC.jpg",
+  "date": "not stated; shared 2020-05-18",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 1473x1180 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1266x844 px of that copy (from 8,140); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The route names on the two coaches' blinds were made blank. The bus line's emblem on the side is left. The people are strangers. The source gives no date for the slide: the coaches, pumps and clothes are of the early 1970s. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

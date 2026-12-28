@@ -1,0 +1,53 @@
+{
+  "id": "wire-half-mast",
+  "kind": "picture",
+  "title": "Flag at half mast on the Peace Tower for Jack Layton.jpg",
+  "subjects": [
+    "death",
+    "obituary"
+  ],
+  "files": [
+    {
+      "file": "wire-half-mast-1200.becae81d.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 72708,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-half-mast-716.38b43812.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 27531,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#a5a5a5",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Shawn Dearn",
+  "source": "https://commons.wikimedia.org/wiki/File:Flag_at_half_mast_on_the_Peace_Tower_for_Jack_Layton.jpg",
+  "date": "2011-08-22 12:48",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3681x2454 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1650x1100 px of that copy (from 270,0); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The flag of the Peace Tower at half-mast; nothing in the picture shows for whom. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

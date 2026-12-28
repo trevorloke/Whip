@@ -1,0 +1,49 @@
+{
+  "id": "cover-energy",
+  "kind": "picture",
+  "title": "31 Pumpjack in oil well - oil industry in Alberta, Canada.jpg",
+  "files": [
+    {
+      "file": "cover-energy-600.175b1e6c.avif",
+      "type": "avif",
+      "w": 600,
+      "h": 800,
+      "bytes": 40862,
+      "cap": 60000,
+      "quality": 60
+    },
+    {
+      "file": "cover-energy-330.7ad8cc55.avif",
+      "type": "avif",
+      "w": 330,
+      "h": 440,
+      "bytes": 15715,
+      "cap": 24000,
+      "quality": 60
+    }
+  ],
+  "w": 600,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#b39989",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+  "source": "https://commons.wikimedia.org/wiki/File:31_Pumpjack_in_oil_well_-_oil_industry_in_Alberta,_Canada.jpg",
+  "date": "2007-08-12",
+  "licence": "CC BY",
+  "licence_name": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "licence_of_our_file": "CC BY 3.0",
+  "changes": "Scaled from 3888x2592 to 1920 px wide by Wikimedia's thumbnailer. Cut to 848x1130 px of that copy (from 480,80); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --vignette 0.4: levels, halation, the stock's curves, a slight fall-off of light). Left in: the maker's name on the beam. Cropped to 3:4 (848x1130 at 0,0); resized to 600 and 330 px wide and encoded as AVIF.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "hill-winter-day",
+  "kind": "picture",
+  "title": "Centre Block Peace Tower.jpg",
+  "files": [
+    {
+      "file": "hill-winter-day-1920.598654da.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 103536,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "hill-winter-day-1280.87ed971e.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 62212,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "hill-winter-day-640.aa706b36.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 23625,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "hill-winter-day-1280.005327ab.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 105532,
+      "cap": 112000,
+      "quality": 86
+    },
+    {
+      "file": "hill-winter-day-780x975.14b5fed4.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 46080,
+      "cap": 60000,
+      "quality": 60
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.503,
+    0.987
+  ],
+  "avg": "#879493",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.499,
+      0.55
+    ]
+  },
+  "season": "winter",
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "EgorovaSvetlana",
+  "source": "https://commons.wikimedia.org/wiki/File:Centre_Block_Peace_Tower.jpg",
+  "date": "2010-11-27 08:50:50",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 4320x3240 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1920x1440 px of that copy (from 0,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0: levels, halation, the stock's curves, a slight fall-off of light). Snow on the lawns by daylight. Left in, small: two pale screens on the terrace and a few visitors on the steps, none of whom can be recognised. Cropped to 16:9 (1920x1080 at 0,280); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "wire-airfield",
+  "kind": "picture",
+  "title": "342-C-KE-63687: Canadian Armed Forces CF-104 and ground crew",
+  "subjects": [
+    "cruise",
+    "defence"
+  ],
+  "files": [
+    {
+      "file": "wire-airfield-1200.2887c2c9.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 87791,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-airfield-716.220bad10.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 35327,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#a2a2a2",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "United States Air Force",
+  "source": "https://catalog.archives.gov/id/176247000",
+  "date": "1971-06",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Cut to 7200x4800 px of that copy (from 568,300); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Ground crew at work beside a CF-104 Starfighter. The archive does not say where; no face can be recognised. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

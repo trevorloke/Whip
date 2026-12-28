@@ -1,0 +1,58 @@
+{
+  "id": "region-north",
+  "kind": "picture",
+  "title": "C-FGYN Adlair Aviation de Havilland Beaver (DHC2) 01.jpg",
+  "files": [
+    {
+      "file": "region-north-1120.f2a7df10.avif",
+      "type": "avif",
+      "w": 1120,
+      "h": 630,
+      "bytes": 55722,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "region-north-640.91fd19bf.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19484,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "region-north-1120.2475ead9.webp",
+      "type": "webp",
+      "w": 1120,
+      "h": 630,
+      "bytes": 90402,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1120,
+  "h": 630,
+  "focal": [
+    0.5,
+    0.45
+  ],
+  "avg": "#716e6c",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "CambridgeBayWeather",
+  "source": "https://commons.wikimedia.org/wiki/File:C-FGYN_Adlair_Aviation_de_Havilland_Beaver_(DHC2)_01.jpg",
+  "date": "2005-07-31 17:10",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain",
+  "changes": "Scaled from 1544x787 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1159x652 px of that copy (from 15,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --heal 438,268,140,38 --heal 432,286,140,48: levels, halation, the stock's curves, a slight fall-off of light). The operator's painted name on the side, which carried a year after 1979, was made blank. The aircraft's own registration is left. Cropped to 16:9 (1159x652 at 0,0); resized to 1120 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

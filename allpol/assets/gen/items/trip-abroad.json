@@ -1,0 +1,58 @@
+{
+  "id": "trip-abroad",
+  "kind": "picture",
+  "title": "Air Canada Douglas DC-9, Edmonton Airport, May 1979.jpg",
+  "files": [
+    {
+      "file": "trip-abroad-1280.16d81249.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 63132,
+      "cap": 70000,
+      "quality": 48
+    },
+    {
+      "file": "trip-abroad-640.11d128a1.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20890,
+      "cap": 24000,
+      "quality": 52
+    },
+    {
+      "file": "trip-abroad-1280.dc8f2bdf.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 111736,
+      "cap": 112000,
+      "quality": 74
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.55,
+    0.18
+  ],
+  "avg": "#6d6a5e",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Barry Lewis",
+  "source": "https://commons.wikimedia.org/wiki/File:Air_Canada_Douglas_DC-9,_Edmonton_Airport,_May_1979.jpg",
+  "date": "1979-05",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3332x2258 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1290x726 px of that copy (from 440,575); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The terminal's name is above the cut. The airline's and the fuel company's own names are on the aircraft and the vehicles. Cropped to 16:9 (1290x726 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

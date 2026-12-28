@@ -111,6 +111,26 @@ test('the Blender scripts pin what they fetch: every outside piece is CC0, has a
   assert.deepEqual(readdirSync(dir).filter((n) => !/\.(py|sh|json)$/.test(n) && n !== '__pycache__'), [], 'scripts and their list only');
 });
 
+test('a newspaper picture is a baked halftone at exactly its two sizes, one channel, never a PNG, tagged with the stories it can illustrate', async () => {
+  const wires = Object.entries(read(path.join(ASSETS, 'gen', 'index.json')).files).filter(([id]) => id.startsWith('wire-'));
+  assert.ok(wires.length >= 10, `${wires.length} newspaper pictures`);
+  const CAP = { 1200: 90000, 716: 45000 };
+  for (const [id, e] of wires) {
+    assert.deepEqual(Object.keys(e.files), ['716', '1200'], `${id}: the column's size and the phone's, and no other`);
+    assert.equal(e.webp, undefined, `${id}: no fallback that a browser would have to resize`);
+    assert.ok(Array.isArray(e.subjects) && e.subjects.length && e.subjects.every((x) => /^[a-z][a-z_]*$/.test(x)), `${id}: story subjects`);
+    for (const [w, h] of [[716, 478], [1200, 800]]) {
+      const buf = readFileSync(path.join(ASSETS, 'gen', e.files[w])), m = await sharp(buf).metadata();
+      assert.deepEqual([m.width, m.height, m.format], [w, h, 'heif'], `${id} at ${w}`);
+      assert.ok(buf.length <= CAP[w], `${id} at ${w}: ${buf.length} bytes`);
+      // a screen of dots: a 5 px pitch at 45 degrees repeats every 7.07 px along a row, so neighbours differ strongly
+      const { data, info } = await sharp(buf).greyscale().raw().toBuffer({ resolveWithObject: true });
+      let d = 0; for (let i = 1; i < data.length / info.channels; i += 7) d += Math.abs(data[i * info.channels] - data[(i - 1) * info.channels]);
+      assert.ok(d / (data.length / info.channels / 7) > 12, `${id} at ${w} is screened`);
+    }
+  }
+});
+
 test('every id in the index is in the slot list', async () => {
   const slots = new Set(readManifest(path.join(ASSETS, 'plates', 'manifest.json')).map((e) => e.id));
   assert.ok(slots.size > 0, 'the slot list is readable');

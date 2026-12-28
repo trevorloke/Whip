@@ -1,0 +1,55 @@
+{
+  "id": "wire-grain-train",
+  "kind": "picture",
+  "title": "Another Roger Puta Cab Ride -- Western Canada This Time -- 13 Photos (35562015990).jpg",
+  "subjects": [
+    "west_alienation",
+    "crow_rate",
+    "agriculture",
+    "west"
+  ],
+  "files": [
+    {
+      "file": "wire-grain-train-1200.0b3d12b9.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 81808,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-grain-train-716.b883f750.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 32019,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#a1a1a1",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Roger Puta (photograph); Marty Bernard (who shared it)",
+  "source": "https://commons.wikimedia.org/wiki/File:Another_Roger_Puta_Cab_Ride_--_Western_Canada_This_Time_--_13_Photos_(35562015990).jpg",
+  "date": "not stated; shared 2017-07-12",
+  "licence": "public domain",
+  "licence_name": "Public domain",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain",
+  "changes": "Scaled from 2000x1320 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1700x1133 px of that copy (from 120,130); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Elevators beside the railway at Chauvin, Alberta: the companies' names are on the walls. No train is in the frame. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "wire-housing-street",
+  "kind": "picture",
+  "title": "DOCUMERICA 412-DA-5459: recently built houses",
+  "subjects": [
+    "mortgage_deductibility",
+    "housing",
+    "interest_rates"
+  ],
+  "files": [
+    {
+      "file": "wire-housing-street-1200.6123b396.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 76362,
+      "cap": 90000,
+      "quality": 38
+    },
+    {
+      "file": "wire-housing-street-716.56266353.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 36414,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#8c8c8c",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Arthur Tress, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/547946",
+  "date": "1973-05",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Cut to 2400x1600 px of that copy (from 40,320); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). New houses in the New York suburbs. The people at the door are strangers, and none can be recognised. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

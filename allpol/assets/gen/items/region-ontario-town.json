@@ -1,0 +1,58 @@
+{
+  "id": "region-ontario-town",
+  "kind": "picture",
+  "title": "Perth Town Hall, Ontario.jpg",
+  "files": [
+    {
+      "file": "region-ontario-town-1280.b9d53846.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 53982,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "region-ontario-town-640.4d717a2b.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19839,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "region-ontario-town-1280.ebc72bd5.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 93312,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.52,
+    0.122
+  ],
+  "avg": "#b5ada1",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Dwong33",
+  "source": "https://commons.wikimedia.org/wiki/File:Perth_Town_Hall,_Ontario.jpg",
+  "date": "2022-10-31",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 3577x2684 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1716x965 px of that copy (from 24,60); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.4: levels, halation, the stock's curves, a slight fall-off of light). The town hall of Perth, Ontario. The cut leaves out the street, a parked car, street signs and a newer building. Cropped to 16:9 (1716x965 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A10"
+  ]
+}

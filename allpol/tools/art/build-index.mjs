@@ -15,6 +15,7 @@
 //     "tall": { "files": { "780": "<id>-780x975.<hash8>.avif" }, "w": 780, "h": 975, "focal": [0.5, 0.4] },   the 4:5 phone crop (absent when none)
 //     "season": "summer", "hour": "day",                                           tags, or null
 //     "screen": [x, y, w, h],          fractions: the television's screen in the plate (absent when none)
+//     "subjects": ["fisheries"],     the stories a newspaper picture can illustrate (newspaper pictures only)
 //     "layers": { "w": 1280, "h": 720, "back": "<id>-back-1280.<hash8>.avif", "front": "<id>-front-1280.<hash8>.avif" },
 //                                      the same picture in two layers, for a few pixels of parallax (absent when none):
 //                                      the front has an alpha channel, and laid on the back it is the picture
@@ -29,6 +30,19 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALLPOL } from '../credits/lib.mjs';
+import { MORE_SLOTS } from '../../art/plates.js';
+
+/**
+ * Pictures the lead asked for after the plan was written. Each is recorded, checked and credited, and stays out of the
+ * index until the slot list names its id: then run this script again and the game has it.
+ */
+export const ASKED_LATER = Object.freeze(['hill-spring', 'hill-winter-day', 'title-hill-spring']);
+function slotIds(assets) {
+  try {
+    const m = JSON.parse(readFileSync(path.join(assets, 'plates', 'manifest.json'), 'utf8'));
+    return new Set([...(Array.isArray(m) ? m : m.slots || []), ...MORE_SLOTS].map((e) => e.id));
+  } catch { return new Set(MORE_SLOTS.map((e) => e.id)); }
+}
 
 /** The index as text: one slot a line, so it is small to fetch at boot and still reads in a diff. */
 export const indexText = (index) => {
@@ -39,11 +53,11 @@ export const indexText = (index) => {
 /** The index for an assets directory, as an object. */
 export function indexOf(assets = path.join(ALLPOL, 'assets')) {
   const items = path.join(assets, 'gen', 'items');
-  const files = {}, frames = [];
+  const files = {}, frames = [], slots = slotIds(assets);
   const names = existsSync(items) ? readdirSync(items).filter((n) => n.endsWith('.json')).sort() : [];
   for (const n of names) {
     const r = JSON.parse(readFileSync(path.join(items, n), 'utf8'));
-    if (!r.reviewed || !r.id) continue;
+    if (!r.reviewed || !r.id || (ASKED_LATER.includes(r.id) && !slots.has(r.id))) continue;
     const list = (Array.isArray(r.files) ? r.files : []).filter((f) => f && typeof f === 'object');
     const byWidth = (pick) => Object.fromEntries(list.filter(pick).sort((a, b) => a.w - b.w).map((f) => [String(f.w), f.file]));
     const main = byWidth((f) => f.type !== 'webp' && !f.crop && !f.layer);
@@ -56,6 +70,7 @@ export function indexOf(assets = path.join(ALLPOL, 'assets')) {
     if (Object.keys(tall).length && r.tall) e.tall = { files: tall, w: r.tall.w, h: r.tall.h, focal: r.tall.focal || [0.5, 0.5] };
     e.season = r.season || null; e.hour = r.hour || null;
     if (Array.isArray(r.screen)) e.screen = r.screen;
+    if (Array.isArray(r.subjects)) e.subjects = r.subjects;
     const back = list.find((f) => f.layer === 'back'), front = list.find((f) => f.layer === 'front');
     if (back && front) e.layers = { w: back.w, h: back.h, back: back.file, front: front.file };
     e.credit = { author: r.author, source: r.source, licence: r.licence_name || r.licence, licence_of_our_file: r.licence_of_our_file || null, changes: r.changes };
