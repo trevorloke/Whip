@@ -273,3 +273,19 @@ this game exists. Nothing below is a reason to rebuild anything. For S4's checke
   `hour-press-desk` (an editor's desk by night: proofs, a pen, a green lamp), `hour-hall-night` (a small hall with stacking chairs and a microphone, before anybody has come), `hour-car-night` (from the back seat: a windshield, wipers, snow in the headlights), `hour-hospital` (a corridor at night, one door ajar),
   `hour-porch-summer`, `hour-farm-dusk` (a yard light, a grain truck). Generate four of each and keep one, or none: a picture that gives itself away is worse than the region's own. If time runs short, the first seven are the ones that December needs. File names begin with `hour-`, and the index needs nothing new.
 - **A15's last three stills** (event-budget, oath-register, cover-election) are rendered at the end of A17 if A15 has left them.
+
+## The repaired end-of-turn request is on this branch (29 December, 00:25 UTC)
+
+Seventeen commits, from "A reply whose stream breaks in the middle is used as far as it is whole" to "The check of the turn's texts leaves honest stories alone", and a new bundle. Two independent checkers
+had read and played the first version; one of them has read these repairs as well. What it means for whoever builds now:
+
+- **A reply that breaks off is used as far as it is whole,** whatever broke it (`engine/turnwords.js`, `functions/allpol/api/_lib/schemas.js`). No page may assume that all twenty texts came.
+- **The check of texts beside a real name is in one place** (`engine/lint.js`, used by `engine/validate.js`), with tests of its own. G13a builds on it; nobody else changes it. Whoever writes words that
+  the desk prints beside a real person runs `tests/engine/lint.test.js` and `validate.test.js`.
+- `engine/candidates.js`: only somebody who holds a seat, or seeks one, has a rival for the nomination.
+- `engine/deeds.js`: every line of "What they did about it" names its matter. The first sentence stands alone (G10 prints it on the morning page).
+- On election week the riding paper leads on its own count. The caption under a picture is its own, or else the headline.
+- Still open, and noted for G10: the request after a fast-forward that stops early; blank paper beside a short lead story.
+- **`tests/engine/longrun-save.test.js` measures the time of the processor now and not the clock on the wall.** On a full machine "fifty years held" failed for everybody: a year in the 2020s took 36 seconds by the wall and 7.6 of the processor. Measured before and after the repairs, year by year: no difference.
+- `tests/ui/budget.test.mjs`: 10,000 bytes more are allowed for the first load, counted, until G2 brings both caps down.
+- **The machine is full** (load 50). Run single test files while you work, one browser at a time, and no sweep of games with more than two processes. A long simulation goes at `nice -n 12`.
