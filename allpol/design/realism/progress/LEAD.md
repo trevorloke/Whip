@@ -248,3 +248,22 @@ this game exists. Nothing below is a reason to rebuild anything. For S4's checke
 6. **The last page does not say that it is the last.** One line above "Begin again": that the two fortnights end here, and that what the player did is kept until somebody begins again.
 7. For a screen reader: the line that was read out last at the count stays in its place when the page changes, with the old forecast in it ("stands by two" beside a card that says "by one"). Empty it when the page changes.
 8. Look, and leave it if it is meant: the print of somebody who asks for the last time lies face down with the name on its back. I liked it very much. Does a newcomer understand that it can be turned?
+
+## What three players found in the December piece, and what follows for everybody (29 December, 00:15 UTC)
+
+**Read `design/GAME-DIRECTION.md` B18 before you go on.** It is new, it is short, and it goes before the older sections. Three players remembered the people by name; the game under the people has to become as good as they are. By batch:
+
+- **G4 (now being built).** (a) The forecast: B18.2. The sample's whip was right for a careful player and far too hopeful for one who does nothing, because the sentence and the chance were two different sums. Yours is one sum, and the test runs a silent,
+  a half-hearted and a careful player, band by band, also for the notice on the desk before the first evening. (b) Arguments wear out across members, by kind: B18.3. In the sample "argue the election" with everybody won more votes than careful play. Test one habit at a time:
+  the same argument for all; the first promise on the list for all; pressing; asking and then promising. (c) `nearest` looks through the player's card first: B18.4. (d) `bells(id)` gives the end of the vote for all three ways the player can still choose, with the same draws: B18.5.
+  (e) A line for each evening: who moved, by whom, and by how much the count changed.
+- **G5 (now being built).** The hours must be felt by somebody who opens no folder: B18.6. Give the desk one number, the hours that people can have this fortnight, and one line for whoever goes over it, with the name of the one who pays. A folder's hours must do what the folder says they do
+  ("the count goes up" was not true in the sample). A yes to everybody must leave the player short in at least two fortnights of three.
+- **G6.** `scene` and `mark` (B18.1): choose whom to visit, keep the mark as the reason of trust. A folder fills only what is open (B18.8), and never one evening or one flat twice. `word` is refused where the thing ends on its day (B18.7): a flag on the step and a line. After a vote against his own side, the first card
+  of the next desk is about that (B18.9).
+- **G8.** The House: B18.5 and B18.11. **G9a, G9b:** B18.10. **G10:** the page of the hour is `ui/screens/hour.js`, built by the repair of the December piece; feed it from the engine, and lay it into the wait.
+- **G11.** A stranger must know in ten seconds who he is: name, party and place on the brass plate, the first notice on the letterhead of whoever sent it, with the party's emblem.
+- **A17 (pictures): these come first, before everything else on your list.** The House with people in it, because every picture we have shows bare benches while 270 members vote. Four pictures, 16:9 and a tall cut for the phone: `event-commons-full` (the chamber full in the evening, from the gallery or from behind the last row: backs, shoulders and
+  heads, nobody's face), `event-commons-rising` (one bench getting to its feet, from behind or in silhouette against the lamps), `event-commons-watching` (rows across the floor, out of focus, all turned one way), `event-commons-papers` (paper in the air over the benches). Dark suits, a few dresses, 1979, the green of the benches, the carved oak. No face that
+  could be recognized, no lettering, and never the picture of a real sitting. If the generator can't do the benches, light our own empty chamber darker and set rendered or generated figures into the foreground, out of focus. And two for the winter: `region-atlantic-winter` (a harbour town under snow at dusk) and `win-winter` (the office window with snow
+  on the sill). Send me one sheet of proofs before you import.

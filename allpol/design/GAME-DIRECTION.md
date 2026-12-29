@@ -46,6 +46,8 @@ Nothing goes to the live game until you say so.
 
 ## B. The game
 
+*What the first players changed is in B18, and it goes before the older sections.*
+
 *For the builders. The owner's notes win over this document. This document wins over the two tested rule papers, the realism plan's list of screens, and everything older. Eight judges compared four designs, and five of them put this one first: the people on the desk. Its sums were weak, so the tested rules of two others replace them. The build plan is section G and `game-batches.json`. `ANSWERS.md` says how each point of the critics was met.*
 
 ### B1. One idea, four things to learn
@@ -647,6 +649,26 @@ The words are the game when no AI answers, and they are the largest risk in this
 - **Real people** speak only on public matters, in public words, and never on a want.
 
 **What the second reader looks for.** Every batch of words is read by somebody who did not write it, aloud, with these questions. Could another of the twelve say this line? Who, what, when, how much? What does he want from me today? Who loses by my yes? Is it true to 1979 and to the place? Is the outcome an act, and not a mood? Would I remember him tomorrow? Can it be said in one breath? Is a real person anywhere near a want?
+
+### B18. What the first players changed (29 December)
+
+*From the lead. Three players have been through the two December fortnights, about seventeen games by hand and many more by script. They remembered the people: five, five and ten of them by name, where the test asked for four. What stands here goes before B3, B4, B5, B9 and B15 where they differ.*
+
+1. **The hour you gave.** A yes was a mark on a card, and two sentences nine days later. From now on the player *is there* for one evening of a fortnight that he said yes to; for two when a close vote falls in it, or when nothing else is counted. It is a page of its own (`ui/screens/hour.js`): a photograph that fills the screen, one line that says when and where, two to four short beats, one moment that wants an answer, two keys, and what came of it. About 100 words. Nothing is explained or scored, and neither key is the right one.
+   - The words are the field `scene` on a step of a matter: `at, pic, light, beats[2..4], turn, say[2]{key, then, mark}`, and `outcome: true` where the marked day's good or flat line is its last beat. `mark` is kept with the person and becomes the reason of his trust: "Warm: you told him that Ida needed no reason."
+   - **It stands in the wait** at the end of the fortnight (B15). The request has gone out by then, so what he says there is for the next one. With the AI and without it, it is the same page.
+   - Whoever said "last time I ask" goes first, then a word that was kept, then the longest. Nobody is visited twice before the others have been.
+   - Later (G37) there is a third key: say something of your own, and the person answers that.
+2. **The whip can be believed because he has played it.** The chance and the sentence come from one sum: the rest of the evenings and the vote, played to the end two hundred times from what the player knows now, with him doing nothing more. The test is the table in B5 for a silent player, a half-hearted one and a careful one, in every band of ten.
+3. **An argument wears out.** The same argument used again in the same vote is worth 1, then 0.5, then 0.2, whoever hears it: they talk to each other. Before the player has asked a member where he stands, it is worth half. A promise of what he asked for is the strongest move, and it costs a debt. Careful play beats every habit by 8 in 100 or more.
+4. **Every evening says why the number moved,** and who did it. After a lost vote the nearest one is somebody from the player's own card.
+5. **Your vote is yours to the last second.** Your name is called last, and the House waits for as long as you like. You may stand with your side, against it, or stay in your chair, whatever you told the whip before.
+6. **Hours are shown as what you have to give.** "Thirty hours are yours to give. These four ask for forty." The rest belongs to the seven claims, and the diary says so once. The diary still opens empty and the game books nothing: whoever gives more is told, before he presses, whose hours they are, by name.
+7. **Your word is no answer where the thing itself ends on its day.** Cards run out, a printer shuts, a vote is called. There the third key is missing, and one line in the person's own voice says why.
+8. **A folder never rubs out what the player wrote himself.** It answers whoever has no answer, and fills only what is left. It never gives one evening to two people.
+9. **To go against your own side has a second page.** The next desk has a card about it, from somebody who can put you out, and it can cost you the party.
+10. **Whatever six people hold is counted at the end of a fortnight in which nothing else is:** the cards of the association, or what the riding would do today. The first line of the morning gives the number, and the second says whose it was.
+11. **The House is full when it votes.** People on the benches, a voice for each block, a face for each name. The bare chamber is the last picture, after a government has fallen.
 
 ## C. The owner's list
 
