@@ -9,13 +9,17 @@ import { restore } from '../../engine/save.js';
 
 const MB = 1048576;
 const NAMES = ['Colette Arsenault', 'Martin Okafor', 'Priya Lalonde', 'Gordon Weiss', 'Hélène Tremblay'];
+// Time is what this process spent on the processor, not what the clock on the wall says: on a machine that does ten other
+// things a year can take three times as long and be the same work. (Fifty years on 28 December: about 5,000 ms a year in
+// the 1980s and 7,600 in the 2020s, while the wall clock said 11 seconds and 36.)
+const spent = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
 
 test('fifty years held: the save stays under 4 MB and a held year takes about as long in the 2020s as in the 1980s', { timeout: 1500000 }, async () => {
   const g = await game({ seed: 3 });
   const per = [], sizes = [];
   let heirs = 0;
   for (let y = 1; y <= 50; y++) {
-    const t = performance.now(), to = 1 + 52 * y;
+    const t = spent(), to = 1 + 52 * y;
     while (g.week < to) {
       await holdTo(g, to);
       if (g.state.ending) {
@@ -23,7 +27,7 @@ test('fifty years held: the save stays under 4 MB and a held year takes about as
         await g.succeed({ name: NAMES[heirs++ % NAMES.length], position: 'organiser', party: 'LIB', ridingDeferred: true, life: { ...blankLife(9), styled: 'mrs', born: year - 40, homeProv: 'NB', hometown: 'Moncton' }, record: [] }, { mode: 'death' });
       }
     }
-    per.push(performance.now() - t);
+    per.push(spent() - t);
     if (y % 10 === 0) sizes.push([y, JSON.stringify(g.state).length]);
   }
   const s = g.state;
@@ -32,7 +36,7 @@ test('fifty years held: the save stays under 4 MB and a held year takes about as
   // a held year now and then: the mean of the last ten against the mean of years three to twelve
   const mean = (a) => a.reduce((x, v) => x + v, 0) / a.length;
   const early = mean(per.slice(2, 12)), late = mean(per.slice(40, 50));
-  assert.ok(late < early * 2, `a held year: ${Math.round(early)} ms in the 1980s, ${Math.round(late)} ms in the 2020s`);
+  assert.ok(late < early * 2, `a held year: ${Math.round(early)} ms of the processor in the 1980s, ${Math.round(late)} in the 2020s`);
   // the stores that grew without end are bounded
   assert.ok(Object.keys(s.ledger).length <= KEEP.weeks + 14 && Object.keys(s.wraps).length <= KEEP.weeks + 14 + (s.press.scrapbook || []).length);
   for (const k of ['gossip', 'frontPages', 'cartoon']) if (s.press[k]) assert.ok(Object.keys(s.press[k]).length <= KEEP.weeks + 14, `press.${k}`);

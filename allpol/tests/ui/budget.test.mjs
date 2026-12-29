@@ -22,9 +22,10 @@ const TODAY = { requests: 245, bytes: 8_039_224 };
 // bytes, counted on 28 December. G1a adds the 28 modules of the new rules, 75,000 bytes, as files that the engine names:
 // steps, acts, word, forward, claims, claimsmodel, count, backbench, twelve, asks, contests, question, rivals, calendar,
 // next, morning, opening, argue, cause, hardone, habits, closing, positions/index and mp, and rules/claims, asks, contests
-// and level; one more is left for rules/count, which G4 reads. Batch G2 opens the title without the engine; then both
-// caps come down for good.
-const ALLOWANCE = { requests: 17 + 29, bytes: 490_000 + 75_000 };
+// and level; one more is left for rules/count, which G4 reads. The repairs of the small end-of-turn request after its
+// first two checks add 10,000 bytes to modules that were there already, counted on 28 December. Batch G2 opens the title
+// without the engine; then both caps come down for good.
+const ALLOWANCE = { requests: 17 + 29, bytes: 490_000 + 75_000 + 10_000 };
 const RASTER_CAP = 150_000;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const num = (n) => n.toLocaleString('en-CA');
